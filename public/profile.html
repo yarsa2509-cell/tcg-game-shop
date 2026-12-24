@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCG Profile — Member Account</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand-link">
+      <img src="/assets/logos/tcg-logo.svg" alt="TCG Game Shop" />
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Top-Up Store
+      </a>
+      <a href="/live.html" class="nav-item ">
+        <span class="live-dot"></span>
+        Live Arena
+      </a>
+      <a href="/highlights.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Highlights &amp; News
+      </a>
+      <a href="/profile.html" class="nav-item active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+      <a href="/admin.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin
+      </a>
+    </nav>
+  </div>
+</header>
+
+
+  <main class="container" style="max-width:860px;">
+    <div id="profileAlert"></div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h1 class="panel-title">TCG Member Profile &amp; Saved Game IDs</h1>
+        <span id="memberIdBadge" class="status-pill status-DELIVERED">NEW MEMBER</span>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:18px;margin-bottom:20px;flex-wrap:wrap;">
+        <img id="avatarPreview" src="/assets/logos/tcg-logo.svg" alt="Avatar" style="width:78px;height:78px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);background:var(--bg-card);" />
+        <div>
+          <label class="form-label" for="avatarInput">ပရိုဖိုင်ဓာတ်ပုံ တင်ရန်</label>
+          <input type="file" id="avatarInput" accept="image/*" class="form-input" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">အမည် (Display Name)</label>
+          <input id="pName" class="form-input" placeholder="သင့်အမည် ထည့်ပါ" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">ဖုန်းနံပါတ် (Phone Number)</label>
+          <input id="pPhone" class="form-input" placeholder="09-xxxxxxxxx" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Mobile Legends ID</label>
+          <input id="pMlbbId" class="form-input" placeholder="123456789" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mobile Legends Server / Zone ID</label>
+          <input id="pMlbbServer" class="form-input" placeholder="1234" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">PUBG Mobile Player ID</label>
+          <input id="pPubgId" class="form-input" placeholder="5123456789" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Free Fire Player ID</label>
+          <input id="pFfId" class="form-input" placeholder="2145678901" />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveProfileBtn">Profile သိမ်းဆည်းမည်</button>
+    </section>
+  </main>
+
+  <script src="/js/config.js"></script>
+  <script>
+    (function () {
+      let avatarBase64 = null;
+      const u = window.TCG.getUser();
+
+      if (!u.isGuest) {
+        document.getElementById('memberIdBadge').textContent = u.userId;
+        document.getElementById('avatarPreview').src = u.avatar || '/assets/logos/tcg-logo.svg';
+        document.getElementById('pName').value = u.name || '';
+        document.getElementById('pPhone').value = u.phone || '';
+        document.getElementById('pMlbbId').value = u.mlbbId || '';
+        document.getElementById('pMlbbServer').value = u.mlbbServer || '';
+        document.getElementById('pPubgId').value = u.pubgId || '';
+        document.getElementById('pFfId').value = u.ffId || '';
+      }
+
+      document.getElementById('avatarInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        avatarBase64 = await window.TCG.fileToBase64(file);
+        document.getElementById('avatarPreview').src = avatarBase64;
+      });
+
+      document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+        const resp = await fetch(window.TCG.api('/api/profile'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: u.isGuest ? null : u.userId,
+            name: document.getElementById('pName').value,
+            phone: document.getElementById('pPhone').value,
+            avatarBase64,
+            mlbbId: document.getElementById('pMlbbId').value,
+            mlbbServer: document.getElementById('pMlbbServer').value,
+            pubgId: document.getElementById('pPubgId').value,
+            ffId: document.getElementById('pFfId').value,
+          }),
+        });
+        const d = await resp.json();
+        const alertEl = document.getElementById('profileAlert');
+        if (!d.ok) {
+          alertEl.innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(d.error)}</div>`;
+        } else {
+          window.TCG.saveUser(d.profile);
+          document.getElementById('memberIdBadge').textContent = d.profile.userId;
+          alertEl.innerHTML = `<div class="alert alert-success">Profile (${d.profile.userId}) သိမ်းဆည်းပြီးပါပြီ။ Top-Up Store နှင့် Live Chat တွင် ချက်ချင်းအသုံးပြုနိုင်ပါပြီ။</div>`;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

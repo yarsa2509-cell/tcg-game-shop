@@ -1,0 +1,28 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/admin",
+        "destination": "/admin.html"
+      },
+      {
+        "source": "/live",
+        "destination": "/live.html"
+      },
+      {
+        "source": "/highlights",
+        "destination": "/highlights.html"
+      },
+      {
+        "source": "/profile",
+        "destination": "/profile.html"
+      }
+    ]
+  }
+}

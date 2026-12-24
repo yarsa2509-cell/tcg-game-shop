@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="dTop" x1="32" y1="6" x2="32" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="dLeft" x1="6" y1="24" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="dRight" x1="58" y1="24" x2="32" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <polygon points="18,8 46,8 58,24 32,58 6,24" fill="#0EA5E9"/>
+  <polygon points="18,8 46,8 42,24 22,24" fill="url(#dTop)"/>
+  <polygon points="18,8 22,24 6,24" fill="#7DD3FC"/>
+  <polygon points="46,8 58,24 42,24" fill="#0284C7"/>
+  <polygon points="6,24 22,24 32,58" fill="url(#dLeft)"/>
+  <polygon points="22,24 42,24 32,58" fill="#2563EB"/>
+  <polygon points="42,24 58,24 32,58" fill="url(#dRight)"/>
+  <polygon points="18,8 46,8 58,24 32,58 6,24" stroke="#BAE6FD" stroke-width="1.2" fill="none"/>
+</svg>

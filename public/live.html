@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCG Live Arena — Esports Broadcast</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+</head>
+<body>
+  
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand-link">
+      <img src="/assets/logos/tcg-logo.svg" alt="TCG Game Shop" />
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Top-Up Store
+      </a>
+      <a href="/live.html" class="nav-item active">
+        <span class="live-dot"></span>
+        Live Arena
+      </a>
+      <a href="/highlights.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Highlights &amp; News
+      </a>
+      <a href="/profile.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+      <a href="/admin.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin
+      </a>
+    </nav>
+  </div>
+</header>
+
+
+  <main class="container">
+    <div class="live-layout">
+      <!-- Left Column: Video Screen + Clean Minimal Scoreboard + Ad Banner -->
+      <div>
+        <div class="video-stage" id="videoStage">
+          <div class="live-overlay-top">
+            <div id="liveStatusPill" class="live-pill">LIVE</div>
+            <div class="viewer-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span id="viewerCount">1</span> ကြည့်ရှုနေသည်
+            </div>
+          </div>
+          <div id="playerContainer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;">
+            <div style="font-size:15px;font-weight:700;color:#E2E8F0;">Live Stream ချိတ်ဆက်နေပါသည်...</div>
+          </div>
+        </div>
+
+        <!-- Clean Minimal Scoreboard (NO kills, NO cartoon clutter) -->
+        <div class="clean-scoreboard">
+          <div class="sb-team">
+            <img id="teamALogo" src="/assets/logos/team-alpha.svg" alt="Team A" />
+            <div>
+              <div id="teamAName" class="sb-team-name">TEAM A</div>
+            </div>
+          </div>
+
+          <div class="sb-score-box">
+            <div class="sb-score-numbers">
+              <span id="teamAScore">0</span>
+              <span class="sb-score-sep">:</span>
+              <span id="teamBScore">0</span>
+            </div>
+            <div id="matchFormatLabel" class="sb-format">5v5 • BO3</div>
+          </div>
+
+          <div class="sb-team right">
+            <img id="teamBLogo" src="/assets/logos/team-omega.svg" alt="Team B" />
+            <div>
+              <div id="teamBName" class="sb-team-name">TEAM B</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Match Title + Like Bar -->
+        <div class="panel" style="margin-top:14px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+          <div>
+            <div id="matchGameBadge" style="font-size:11.5px;font-weight:800;color:#60A5FA;text-transform:uppercase;letter-spacing:0.8px;">MOBILE LEGENDS: BANG BANG</div>
+            <h1 id="matchTitle" style="font-size:17px;font-weight:800;margin-top:2px;">TCG Championship Match</h1>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button type="button" class="btn btn-secondary" id="likeBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+              Like (<span id="likeCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sponsor / Ad Banner Strip -->
+        <div class="ad-banner" id="adBannerBox">
+          <div>
+            <div id="adTitle" style="font-size:14px;font-weight:800;color:#FFFFFF;">TCG OFFICIAL TOP-UP</div>
+            <div id="adSubtitle" style="font-size:12.5px;color:#BFDBFE;margin-top:2px;">24/7 Verified Diamond &amp; UC Store</div>
+          </div>
+          <a id="adCta" href="/" class="btn btn-primary btn-sm">အခုဝယ်မည်</a>
+        </div>
+      </div>
+
+      <!-- Right Column: Real-Time Myanmar/English Live Chat & Reporting -->
+      <aside class="chat-panel">
+        <div class="chat-header">
+          <div>
+            <div style="font-size:14.5px;font-weight:800;">Live Comments</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);">မြန်မာ / English မှတ်ချက်ရေးနိုင်သည်</div>
+          </div>
+          <span id="chatUserBadge" style="font-size:11.5px;color:#93C5FD;font-weight:700;"></span>
+        </div>
+
+        <div id="banNotice" style="padding:10px 12px;display:none;"></div>
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <form id="chatForm" class="chat-input-bar">
+          <input id="chatInput" class="form-input" placeholder="မှတ်ချက်ရေးရန်..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary" id="chatSendBtn">ပို့မည်</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/live.js"></script>
+</body>
+</html>

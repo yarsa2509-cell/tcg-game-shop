@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 48" fill="none">
+  <rect width="140" height="48" rx="8" fill="#0055A5"/>
+  <rect x="8" y="8" width="32" height="32" rx="6" fill="#FFFFFF"/>
+  <text x="24" y="31" text-anchor="middle" font-family="Inter,Arial Black,sans-serif" font-weight="900" font-size="19" fill="#0055A5">K</text>
+  <text x="48" y="25" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="15" fill="#FFFFFF">KBZPay</text>
+  <text x="48" y="38" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="600" font-size="9" fill="#93C5FD">MMK INSTANT</text>
+</svg>

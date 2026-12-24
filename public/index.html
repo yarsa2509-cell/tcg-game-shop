@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCG Game Shop — Official Game Top-Up Store</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand-link">
+      <img src="/assets/logos/tcg-logo.svg" alt="TCG Game Shop" />
+    </a>
+    <nav class="nav-links">
+      <a href="/" class="nav-item active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Top-Up Store
+      </a>
+      <a href="/live.html" class="nav-item ">
+        <span class="live-dot"></span>
+        Live Arena
+      </a>
+      <a href="/highlights.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Highlights &amp; News
+      </a>
+      <a href="/profile.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+      <a href="/admin.html" class="nav-item ">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Admin
+      </a>
+    </nav>
+  </div>
+</header>
+
+
+  <main class="container">
+    <div id="storeAlert"></div>
+
+    <!-- Step 1: Game Selection -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><span class="step-badge">1</span> ဂိမ်းရွေးချယ်ပါ (Official Direct Top-Up)</h2>
+        <span style="font-size:12px;color:#6EE7B7;font-weight:700;">24/7 STRICT VERIFIED SYSTEM</span>
+      </div>
+      <div id="gameGrid" class="game-grid"></div>
+    </section>
+
+    <!-- Step 2: Game ID & Server ID -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><span class="step-badge">2</span> ဂိမ်းအိုင်ဒီ (Game ID &amp; Server ID) ထည့်ပါ</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="fillSavedBtn">Profile ID ဖြည့်မည်</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="gameIdInput">Player / Game ID</label>
+          <input id="gameIdInput" class="form-input" placeholder="ဥပမာ - 123456789" />
+        </div>
+        <div class="form-group" id="serverIdWrap">
+          <label class="form-label" for="serverIdInput">Server / Zone ID</label>
+          <input id="serverIdInput" class="form-input" placeholder="ဥပမာ - 1234" />
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" id="verifyIdBtn">ID စစ်ဆေးမည်</button>
+        <span id="idVerifyStatus" style="font-size:13px;color:var(--text-secondary);"></span>
+      </div>
+    </section>
+
+    <!-- Step 3: Diamond / UC Package Selection -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title"><span class="step-badge">3</span> <span id="pkgSectionLabel">Diamond / UC ပမာဏ ရွေးချယ်ပါ</span></h2>
+      </div>
+      <div id="packageGrid" class="package-grid"></div>
+    </section>
+
+    <!-- Step 4: Bank Transfer & Strict Payment Slip Verification -->
+    <section class="panel" id="paymentPanel">
+      <div class="panel-header">
+        <h2 class="panel-title"><span class="step-badge">4</span> ဘဏ်ငွေလွှဲ &amp; ပြေစာတင်ရန် (ငွေအစစ်လွှဲမှသာ ဂိမ်းထဲဝင်မည်)</h2>
+      </div>
+
+      <div id="selectedOrderSummary" class="alert alert-info">
+        အပေါ်မှ Game ID နှင့် ဝယ်ယူမည့် Package ကို ရွေးချယ်ပြီးပါက ဘဏ်အကောင့်နံပါတ်များ ပေါ်လာပါမည်။
+      </div>
+
+      <div id="bankSection" style="display:none;">
+        <label class="form-label">ငွေလွှဲမည့် ဘဏ်ရွေးချယ်ပါ</label>
+        <div id="bankGrid" class="bank-grid"></div>
+
+        <div id="bankDetailBox" class="bank-detail-box"></div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="txnIdInput">ငွေလွှဲ Transaction ID / Reference No. (မဖြစ်မနေ)</label>
+            <input id="txnIdInput" class="form-input" placeholder="ဥပမာ - 010023498765" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="senderNameInput">ငွေလွှဲသူ အမည် သို့မဟုတ် ဖုန်းနံပါတ်</label>
+            <input id="senderNameInput" class="form-input" placeholder="ဥပမာ - Kyaw Zin / 0977xxxx" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="slipFileInput">ငွေလွှဲပြေစာ (Payment Slip Screenshot) တင်ပါ</label>
+          <input type="file" id="slipFileInput" accept="image/*" class="form-input" />
+          <div id="slipPreviewWrap" style="margin-top:10px;display:none;">
+            <img id="slipPreviewImg" alt="Slip Preview" style="max-height:220px;border-radius:8px;border:1px solid var(--border);" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;padding:14px;font-size:15px;">
+          ငွေလွှဲပြေစာတင်ပြီး အော်ဒါအတည်ပြုမည်
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Order Status Tracker -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">အော်ဒါအခြေအနေ စစ်ဆေးရန် (Real-Time Order Tracker)</h2>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <input id="trackOrderInput" class="form-input" style="max-width:300px;" placeholder="Order ID (ဥပမာ TCG-1234567)" />
+        <button type="button" class="btn btn-secondary" id="trackOrderBtn">စစ်ဆေးမည်</button>
+      </div>
+      <div id="orderHistoryWrap"></div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/store.js"></script>
+</body>
+</html>
