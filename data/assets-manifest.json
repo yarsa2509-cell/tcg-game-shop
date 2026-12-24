@@ -1,5 +1,5 @@
 {
-  "version": 1798136652705,
+  "version": 1798137403760,
   "items": {
     "game-mlbb": {
       "key": "game-mlbb",
@@ -117,10 +117,10 @@
       "urlPath": "/assets/images/item-dia-medium.png",
       "label": "MLBB Diamonds — Medium Pack (Official)",
       "category": "Currency",
-      "status": "fallback",
-      "source": "Local Fallback",
-      "sourceUrl": "",
-      "updatedAt": "2026-12-24T18:24:03.876Z"
+      "status": "official",
+      "source": "Codashop Official CDN (Verified)",
+      "sourceUrl": "local-official-copy",
+      "updatedAt": "2026-12-24T18:36:41.860Z"
     },
     "item-dia-large": {
       "key": "item-dia-large",
@@ -128,10 +128,10 @@
       "urlPath": "/assets/images/item-dia-large.png",
       "label": "MLBB Diamonds — Large Pack (Official)",
       "category": "Currency",
-      "status": "fallback",
-      "source": "Local Fallback",
-      "sourceUrl": "",
-      "updatedAt": "2026-12-24T18:24:06.009Z"
+      "status": "official",
+      "source": "Codashop Official CDN (Verified)",
+      "sourceUrl": "local-official-copy",
+      "updatedAt": "2026-12-24T18:36:42.236Z"
     },
     "item-uc-small": {
       "key": "item-uc-small",
@@ -161,10 +161,10 @@
       "urlPath": "/assets/images/item-ff-dia-small.png",
       "label": "Free Fire Diamonds — Small Pack (Official)",
       "category": "Currency",
-      "status": "fallback",
-      "source": "Local Fallback",
-      "sourceUrl": "",
-      "updatedAt": "2026-12-24T18:24:10.431Z"
+      "status": "official",
+      "source": "Garena Official CDN",
+      "sourceUrl": "https://cdn-gop.garenanow.com/gop/app/0000/100/067/point.png",
+      "updatedAt": "2026-12-24T18:36:43.186Z"
     },
     "item-ff-dia-large": {
       "key": "item-ff-dia-large",
@@ -172,10 +172,10 @@
       "urlPath": "/assets/images/item-ff-dia-large.png",
       "label": "Free Fire Diamonds — Large Pack (Official)",
       "category": "Currency",
-      "status": "fallback",
-      "source": "Local Fallback",
-      "sourceUrl": "",
-      "updatedAt": "2026-12-24T18:24:12.703Z"
+      "status": "official",
+      "source": "Garena Official CDN",
+      "sourceUrl": "https://cdn-gop.garenanow.com/gop/app/0000/100/067/point.png",
+      "updatedAt": "2026-12-24T18:36:43.759Z"
     }
   }
 }
