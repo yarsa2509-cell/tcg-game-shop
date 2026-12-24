@@ -1,0 +1,181 @@
+{
+  "version": 1798136652705,
+  "items": {
+    "game-mlbb": {
+      "key": "game-mlbb",
+      "file": "game-mlbb.png",
+      "urlPath": "/assets/images/game-mlbb.png",
+      "label": "Mobile Legends: Bang Bang (Official Logo)",
+      "category": "Game",
+      "status": "official",
+      "source": "Apple App Store Official",
+      "sourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4a/2e/21/4a2e2141-3d72-7bb2-a6a3-c064d1ea88c6/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
+      "updatedAt": "2026-12-24T18:23:57.772Z"
+    },
+    "game-pubg": {
+      "key": "game-pubg",
+      "file": "game-pubg.png",
+      "urlPath": "/assets/images/game-pubg.png",
+      "label": "PUBG Mobile (Official Logo)",
+      "category": "Game",
+      "status": "official",
+      "source": "Google Play Official",
+      "sourceUrl": "https://play-lh.googleusercontent.com/Se7jR6A5R0Mk9ClaIguf46yi2K3k32JsqKb3gAtrktIh3JwnFfxrQRmG9GLvdMpbxbMrReUOxzDkStxGxNo-5Q=s0-br30",
+      "updatedAt": "2026-12-24T18:23:58.426Z"
+    },
+    "game-freefire": {
+      "key": "game-freefire",
+      "file": "game-freefire.png",
+      "urlPath": "/assets/images/game-freefire.png",
+      "label": "Garena Free Fire (Official Logo)",
+      "category": "Game",
+      "status": "official",
+      "source": "Google Play Official",
+      "sourceUrl": "https://play-lh.googleusercontent.com/pcsb/AEecphahcYvDOj9TY2n_Ow0PghMcPHDcOiya9n_yZAhusS4JmV60NpgnRx7omoGLwODEObmeX7WX2lsFvhIDBE-1bPysttMqviE=s0-br30",
+      "updatedAt": "2026-12-24T18:23:58.932Z"
+    },
+    "bank-kbzpay": {
+      "key": "bank-kbzpay",
+      "file": "bank-kbzpay.png",
+      "urlPath": "/assets/images/bank-kbzpay.png",
+      "label": "KBZPay (Official Bank Logo)",
+      "category": "Bank",
+      "status": "official",
+      "source": "Google Play Official",
+      "sourceUrl": "https://play-lh.googleusercontent.com/j6BY-OwYrsmoqH2zJDTPEvceb-xkQjsCUyHxU0gJfvcnrSH7XtVorx1GIFn4FLRcpLZFMnF25k8QiwucwujirQ=s0-br30",
+      "updatedAt": "2026-12-24T18:23:59.275Z"
+    },
+    "bank-wavepay": {
+      "key": "bank-wavepay",
+      "file": "bank-wavepay.png",
+      "urlPath": "/assets/images/bank-wavepay.png",
+      "label": "WavePay (Official Bank Logo)",
+      "category": "Bank",
+      "status": "official",
+      "source": "Google Play Official",
+      "sourceUrl": "https://play-lh.googleusercontent.com/uxB0rAW_ij7_WrhnBp2HGjE9h0sX10ZPTi9CNyxKMfUoiSzNO2vjwubGShVRWozYfGuJc_4g5ZN5weYOeUiSQOM=s0-br30",
+      "updatedAt": "2026-12-24T18:23:59.519Z"
+    },
+    "bank-ayapay": {
+      "key": "bank-ayapay",
+      "file": "bank-ayapay.png",
+      "urlPath": "/assets/images/bank-ayapay.png",
+      "label": "AYA Pay (Official Bank Logo)",
+      "category": "Bank",
+      "status": "official",
+      "source": "Google Play Official",
+      "sourceUrl": "https://play-lh.googleusercontent.com/Lgulng3ncFuuFVYTmT-JQxuZ_IQ9-iPCojY5lM6c3wK9uvSx_ZRqLGcq8dTQcez1HDvQiSvfmJHZN1EHg1oWfLk=s0-br30",
+      "updatedAt": "2026-12-24T18:23:59.782Z"
+    },
+    "bank-cbpay": {
+      "key": "bank-cbpay",
+      "file": "bank-cbpay.png",
+      "urlPath": "/assets/images/bank-cbpay.png",
+      "label": "CB Pay (Official Bank Logo)",
+      "category": "Bank",
+      "status": "official",
+      "source": "Google Play Official",
+      "sourceUrl": "https://play-lh.googleusercontent.com/J4HuYOBxFWUtmp2jcVniTcHCw2822KocDgAZYNejtX5RXQuCxKvZ3ahqiGXTFHRVpyhNGrevb4gP912OrJXutg=s0-br30",
+      "updatedAt": "2026-12-24T18:24:00.026Z"
+    },
+    "item-weekly-pass": {
+      "key": "item-weekly-pass",
+      "file": "item-weekly-pass.png",
+      "urlPath": "/assets/images/item-weekly-pass.png",
+      "label": "MLBB Weekly Diamond Pass (Official)",
+      "category": "Currency",
+      "status": "official",
+      "source": "Codashop Official CDN",
+      "sourceUrl": "https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/MLBB-Diamond-Pass_Popular-tag%20(2).png",
+      "updatedAt": "2026-12-24T18:24:00.393Z"
+    },
+    "item-dia-single": {
+      "key": "item-dia-single",
+      "file": "item-dia-single.png",
+      "urlPath": "/assets/images/item-dia-single.png",
+      "label": "MLBB Diamonds — Single Pack (Official)",
+      "category": "Currency",
+      "status": "official",
+      "source": "Codashop Official CDN",
+      "sourceUrl": "https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/50orless_MLBB_Diamonds.png",
+      "updatedAt": "2026-12-24T18:24:00.426Z"
+    },
+    "item-dia-small": {
+      "key": "item-dia-small",
+      "file": "item-dia-small.png",
+      "urlPath": "/assets/images/item-dia-small.png",
+      "label": "MLBB Diamonds — Small Pack (Official)",
+      "category": "Currency",
+      "status": "official",
+      "source": "Codashop Official CDN",
+      "sourceUrl": "https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/50orless_MLBB_Diamonds.png",
+      "updatedAt": "2026-12-24T18:24:00.585Z"
+    },
+    "item-dia-medium": {
+      "key": "item-dia-medium",
+      "file": "item-dia-medium.png",
+      "urlPath": "/assets/images/item-dia-medium.png",
+      "label": "MLBB Diamonds — Medium Pack (Official)",
+      "category": "Currency",
+      "status": "fallback",
+      "source": "Local Fallback",
+      "sourceUrl": "",
+      "updatedAt": "2026-12-24T18:24:03.876Z"
+    },
+    "item-dia-large": {
+      "key": "item-dia-large",
+      "file": "item-dia-large.png",
+      "urlPath": "/assets/images/item-dia-large.png",
+      "label": "MLBB Diamonds — Large Pack (Official)",
+      "category": "Currency",
+      "status": "fallback",
+      "source": "Local Fallback",
+      "sourceUrl": "",
+      "updatedAt": "2026-12-24T18:24:06.009Z"
+    },
+    "item-uc-small": {
+      "key": "item-uc-small",
+      "file": "item-uc-small.png",
+      "urlPath": "/assets/images/item-uc-small.png",
+      "label": "PUBG Mobile UC — Small Pack (Official)",
+      "category": "Currency",
+      "status": "official",
+      "source": "Midasbuy Official CDN",
+      "sourceUrl": "https://cdn.midasbuy.com/images/apps/pubgm/1599546007887MVeNUtB6.png",
+      "updatedAt": "2026-12-24T18:24:06.346Z"
+    },
+    "item-uc-large": {
+      "key": "item-uc-large",
+      "file": "item-uc-large.png",
+      "urlPath": "/assets/images/item-uc-large.png",
+      "label": "PUBG Mobile UC — Large Pack (Official)",
+      "category": "Currency",
+      "status": "official",
+      "source": "Midasbuy Official CDN",
+      "sourceUrl": "https://cdn.midasbuy.com/images/apps/pubgm/1599546007887MVeNUtB6.png",
+      "updatedAt": "2026-12-24T18:24:06.666Z"
+    },
+    "item-ff-dia-small": {
+      "key": "item-ff-dia-small",
+      "file": "item-ff-dia-small.png",
+      "urlPath": "/assets/images/item-ff-dia-small.png",
+      "label": "Free Fire Diamonds — Small Pack (Official)",
+      "category": "Currency",
+      "status": "fallback",
+      "source": "Local Fallback",
+      "sourceUrl": "",
+      "updatedAt": "2026-12-24T18:24:10.431Z"
+    },
+    "item-ff-dia-large": {
+      "key": "item-ff-dia-large",
+      "file": "item-ff-dia-large.png",
+      "urlPath": "/assets/images/item-ff-dia-large.png",
+      "label": "Free Fire Diamonds — Large Pack (Official)",
+      "category": "Currency",
+      "status": "fallback",
+      "source": "Local Fallback",
+      "sourceUrl": "",
+      "updatedAt": "2026-12-24T18:24:12.703Z"
+    }
+  }
+}

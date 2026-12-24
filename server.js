@@ -7,6 +7,14 @@ const cors = require('cors');
 const { Server } = require('socket.io');
 const { validateOrderSubmission } = require('./services/paymentVerifier');
 const { deliverTopUpOrder } = require('./services/topupSupplier');
+const {
+  syncAllOfficialAssets,
+  loadManifest,
+  saveManifest,
+  downloadImageToFile,
+  OFFICIAL_APPS,
+  OFFICIAL_CURRENCIES,
+} = require('./scripts/sync-official-assets');
 
 const app = express();
 const server = http.createServer(app);
@@ -284,11 +292,30 @@ function containsAbuse(text) {
 // ---------------------------------------------------------
 // Public User APIs
 // ---------------------------------------------------------
+function withAssetVersion(url, v) {
+  if (!url || !url.startsWith('/assets/images/')) return url;
+  const clean = url.split('?')[0];
+  return `${clean}?v=${v}`;
+}
+
 app.get('/api/bootstrap', (req, res) => {
+  const m = loadManifest();
+  const v = m.version || 1;
+  const games = db.games.map((g) => ({
+    ...g,
+    logo: withAssetVersion(g.logo, v),
+    heroIcon: withAssetVersion(g.heroIcon, v),
+    packages: g.packages.map((p) => ({ ...p, icon: withAssetVersion(p.icon, v) })),
+  }));
+  const banks = db.banks.map((b) => ({
+    ...b,
+    logo: withAssetVersion(b.logo, v),
+  }));
   res.json({
     ok: true,
-    games: db.games,
-    banks: db.banks,
+    assetVersion: v,
+    games,
+    banks,
     liveMatch: db.liveMatch,
     highlights: db.highlights,
     viewerCount: liveViewerSockets.size,
@@ -665,6 +692,84 @@ app.delete('/api/admin/highlights/:id', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+
+// Official Assets Manager APIs (Auto-Fetch from Play Store / App Store / Wiki + Custom PNG/URL Override)
+app.get('/api/admin/assets', requireAdmin, (req, res) => {
+  const manifest = loadManifest();
+  const allDefs = [...OFFICIAL_APPS, ...OFFICIAL_CURRENCIES];
+  const items = allDefs.map((def) => {
+    const saved = manifest.items[def.key];
+    return (
+      saved || {
+        key: def.key,
+        file: def.file,
+        urlPath: `/assets/images/${def.file}`,
+        label: def.label,
+        category: def.category,
+        status: 'fallback',
+        source: 'Local Fallback',
+        sourceUrl: '',
+        updatedAt: null,
+      }
+    );
+  });
+  res.json({ ok: true, version: manifest.version || Date.now(), items });
+});
+
+app.post('/api/admin/assets/sync', requireAdmin, async (req, res) => {
+  try {
+    const force = Boolean(req.body?.force);
+    const result = await syncAllOfficialAssets({ force, silent: false });
+    addLog('SUCCESS', `Official Logos & Currency Synced (${result.items.filter((x) => x.status === 'official').length}/${result.items.length} official)`);
+    saveDB(db);
+    res.json({ ok: true, ...result });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.post('/api/admin/assets/override', requireAdmin, async (req, res) => {
+  const { key, imageBase64, imageUrl } = req.body || {};
+  const allDefs = [...OFFICIAL_APPS, ...OFFICIAL_CURRENCIES];
+  const def = allDefs.find((d) => d.key === key);
+  if (!def) return res.status(400).json({ ok: false, error: 'Asset key မမှန်ကန်ပါ။' });
+
+  const dest = path.join(__dirname, 'public', 'assets', 'images', def.file);
+  let sourceLabel = 'Custom Admin Upload';
+  let sourceUrl = '';
+
+  if (imageBase64 && imageBase64.startsWith('data:image/')) {
+    const match = imageBase64.match(/^data:image\/[a-zA-Z0-9+.-]+;base64,(.+)$/);
+    if (!match) return res.status(400).json({ ok: false, error: 'Image format မမှန်ကန်ပါ။' });
+    fs.writeFileSync(dest, Buffer.from(match[1], 'base64'));
+  } else if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
+    const ok = await downloadImageToFile(imageUrl.trim(), dest);
+    if (!ok) return res.status(400).json({ ok: false, error: 'ပေးထားသော URL မှ ပုံဒေါင်းလုဒ်ဆွဲ၍မရပါ။ တိုက်ရိုက် PNG/JPG URL ထည့်ပါ။' });
+    sourceLabel = 'Custom Direct URL';
+    sourceUrl = imageUrl.trim();
+  } else {
+    return res.status(400).json({ ok: false, error: 'ပုံဖိုင် (PNG/JPG) သို့မဟုတ် Image URL တစ်ခုခု ထည့်ပါ။' });
+  }
+
+  const manifest = loadManifest();
+  manifest.items[def.key] = {
+    key: def.key,
+    file: def.file,
+    urlPath: `/assets/images/${def.file}`,
+    label: def.label,
+    category: def.category,
+    status: 'custom',
+    source: sourceLabel,
+    sourceUrl,
+    updatedAt: new Date().toISOString(),
+  };
+  manifest.version = Date.now();
+  saveManifest(manifest);
+  addLog('INFO', `Admin updated official asset: ${def.file} (${sourceLabel})`);
+  saveDB(db);
+  res.json({ ok: true, version: manifest.version, item: manifest.items[def.key] });
+});
+
 // ---------------------------------------------------------
 // Socket.IO Real-time Sync
 // ---------------------------------------------------------
@@ -730,6 +835,16 @@ app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'public', 'p
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TCG Game Shop v2 running at http://localhost:${PORT}`);
+  console.log(`TCG Game Shop v3 running at http://localhost:${PORT}`);
   console.log(`Private Admin Center: http://localhost:${PORT}/admin.html (PIN: ${ADMIN_PIN})`);
+
+  // Auto-fetch real official Game/Bank/Diamond/UC logos on startup if not yet synced
+  const m = loadManifest();
+  const syncedCount = Object.values(m.items || {}).filter((x) => x.status === 'official' || x.status === 'custom').length;
+  if (syncedCount < 7) {
+    console.log('[TCG] Fetching official publisher logos from Google Play, App Store & Game CDNs...');
+    syncAllOfficialAssets({ force: false, silent: false }).catch((err) =>
+      console.error('[TCG] Background asset sync warning:', err.message)
+    );
+  }
 });

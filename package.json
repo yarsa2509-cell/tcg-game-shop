@@ -1,11 +1,13 @@
 {
   "name": "tcg-game-shop",
-  "version": "2.0.0",
-  "description": "TCG Game Shop v2 — Enterprise Responsive Game Top-Up Store, Live Esports Arena & Separate Admin Control Center",
+  "version": "3.0.0",
+  "description": "TCG Game Shop v3 — Official Publisher Logos, Real Currencies & Banks, Live Esports Arena & Separate Admin Center",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "sync-assets": "node scripts/sync-official-assets.js",
+    "postinstall": "node scripts/sync-official-assets.js || true"
   },
   "engines": {
     "node": ">=18.0.0"

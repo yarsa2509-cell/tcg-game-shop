@@ -86,6 +86,7 @@
     renderHighlights();
     renderBanks();
     renderLogs();
+    loadOfficialAssets();
   }
 
   function syncLiveUI() {
@@ -400,6 +401,86 @@
       )
       .join('')}</tbody></table></div>`;
   }
+
+
+  async function loadOfficialAssets() {
+    const r = await apiAdmin('/api/admin/assets');
+    if (!r.ok) return;
+    const v = r.version || Date.now();
+    const grid = document.getElementById('admAssetsGrid');
+    if (!grid) return;
+
+    const officialCount = r.items.filter((x) => x.status === 'official' || x.status === 'custom').length;
+    document.getElementById('admAssetsStatus').textContent = `Synced Official / Custom Assets: ${officialCount} / ${r.items.length}`;
+
+    grid.innerHTML = r.items
+      .map(
+        (it) => `
+      <div class="mod-item" style="margin:0;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="${it.urlPath}?v=${v}" alt="" style="width:56px;height:56px;border-radius:11px;object-fit:cover;background:#070B14;border:1px solid var(--adm-border);" />
+          <div style="min-width:0;">
+            <div style="font-size:12.5px;font-weight:800;">${window.TCG.escapeHtml(it.label)}</div>
+            <div style="font-size:11px;color:var(--adm-muted);margin-top:2px;">${window.TCG.escapeHtml(it.source)}</div>
+            <span class="status-pill ${it.status === 'official' || it.status === 'custom' ? 'status-DELIVERED' : 'status-PENDING_VERIFICATION'}" style="margin-top:4px;">${it.status.toUpperCase()}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <label class="adm-btn adm-btn-ghost" style="position:relative;overflow:hidden;flex:1;">
+            Upload PNG
+            <input type="file" accept="image/*" class="asset-upload-in" data-key="${it.key}" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+          </label>
+          <button type="button" class="adm-btn adm-btn-blue asset-url-btn" data-key="${it.key}">Paste URL</button>
+        </div>
+      </div>`
+      )
+      .join('');
+
+    grid.querySelectorAll('.asset-upload-in').forEach((inp) => {
+      inp.onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const b64 = await window.TCG.fileToBase64(f);
+        const resp = await apiAdmin('/api/admin/assets/override', {
+          method: 'POST',
+          body: JSON.stringify({ key: inp.dataset.key, imageBase64: b64 }),
+        });
+        if (!resp.ok) alert(resp.error);
+        loadOfficialAssets();
+      };
+    });
+
+    grid.querySelectorAll('.asset-url-btn').forEach((btn) => {
+      btn.onclick = async () => {
+        const url = prompt('Official PNG/JPG Direct URL ထည့်ပါ (https://...):');
+        if (!url) return;
+        const resp = await apiAdmin('/api/admin/assets/override', {
+          method: 'POST',
+          body: JSON.stringify({ key: btn.dataset.key, imageUrl: url }),
+        });
+        if (!resp.ok) alert(resp.error);
+        loadOfficialAssets();
+      };
+    });
+  }
+
+  async function runAssetSync(force) {
+    const statusEl = document.getElementById('admAssetsStatus');
+    statusEl.textContent = 'Google Play Store, Apple App Store & Official Game CDNs မှ Logo အစစ်များ ဒေါင်းယူနေပါသည်...';
+    const r = await apiAdmin('/api/admin/assets/sync', {
+      method: 'POST',
+      body: JSON.stringify({ force }),
+    });
+    if (!r.ok) {
+      alert(r.error || 'Sync failed');
+    } else {
+      alert('Official Logos & Currencies အားလုံး Sync လုပ်ပြီးပါပြီ။ Store စာမျက်နှာကို Refresh လုပ်ကြည့်ပါ။');
+      loadOfficialAssets();
+    }
+  }
+
+  document.getElementById('syncOfficialAssetsBtn').onclick = () => runAssetSync(false);
+  document.getElementById('forceSyncAssetsBtn').onclick = () => runAssetSync(true);
 
   socket.on('admin:new-order', () => { if (adminPin) loadDashboard(); });
   socket.on('admin:new-report', () => { if (adminPin) loadDashboard(); });
