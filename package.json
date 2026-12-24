@@ -1,7 +1,7 @@
 {
   "name": "tcg-game-shop",
-  "version": "1.0.0",
-  "description": "TCG Game Shop — 24/7 Game Top-Up, Esports Live Arena, Highlights, News & Admin Control Center",
+  "version": "2.0.0",
+  "description": "TCG Game Shop v2 — Enterprise Responsive Game Top-Up Store, Live Esports Arena & Separate Admin Control Center",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

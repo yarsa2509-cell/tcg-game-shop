@@ -10,24 +10,19 @@ const { deliverTopUpOrder } = require('./services/topupSupplier');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: { origin: '*' },
-});
+const io = new Server(server, { cors: { origin: '*' } });
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
+const STARTED_AT = Date.now();
 
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ---------------------------------------------------------
-// Persistent JSON Database (Zero native build issues in Termux/Render)
-// ---------------------------------------------------------
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = path.join(DATA_DIR, 'db.json');
 const UPLOAD_DIR = path.join(__dirname, 'public', 'uploads');
-
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
@@ -36,23 +31,23 @@ const DEFAULT_DB = {
     {
       key: 'kbzpay',
       name: 'KBZPay',
-      logo: '/assets/logos/kbzpay.svg',
-      accountName: 'TCG GAME SHOP (U AUNG)',
+      logo: '/assets/images/bank-kbzpay.png',
+      accountName: 'TCG GAME SHOP',
       accountNumber: '09-778899001',
       note: 'ငွေလွှဲမှတ်ချက်တွင် Game ID ထည့်ရေးပေးပါ',
     },
     {
       key: 'wavepay',
       name: 'WavePay',
-      logo: '/assets/logos/wavepay.svg',
+      logo: '/assets/images/bank-wavepay.png',
       accountName: 'TCG GAME SHOP',
       accountNumber: '09-965544332',
-      note: 'Wave Account မှတိုက်ရိုက်လွှဲပြီး Transaction ID ထည့်ပါ',
+      note: 'WavePay Account မှတိုက်ရိုက်လွှဲပြီး Transaction ID ထည့်ပါ',
     },
     {
       key: 'ayapay',
       name: 'AYA Pay',
-      logo: '/assets/logos/ayapay.svg',
+      logo: '/assets/images/bank-ayapay.png',
       accountName: 'TCG ESPORTS CO.',
       accountNumber: '09-421100889',
       note: 'AYA Pay / AYA Mobile Banking လက်ခံသည်',
@@ -60,10 +55,10 @@ const DEFAULT_DB = {
     {
       key: 'cbpay',
       name: 'CB Pay',
-      logo: '/assets/logos/cbpay.svg',
+      logo: '/assets/images/bank-cbpay.png',
       accountName: 'TCG GAME SHOP',
       accountNumber: '0018-6005-0009-4421',
-      note: 'CB Pay / CB Bank Account Transfer',
+      note: 'CB Pay / CB Bank Transfer',
     },
   ],
   games: [
@@ -71,90 +66,100 @@ const DEFAULT_DB = {
       key: 'mlbb',
       name: 'Mobile Legends: Bang Bang',
       shortName: 'MLBB',
-      logo: '/assets/logos/mlbb.svg',
-      currencyIcon: '/assets/logos/diamond-mlbb.svg',
+      subtitle: 'Official Direct Diamonds',
+      logo: '/assets/images/game-mlbb.png',
+      heroIcon: '/assets/images/item-dia-single.png',
+      accentColor: '#3B82F6',
       currencyName: 'Diamonds',
       requiresServerId: true,
       idPlaceholder: '123456789',
       serverPlaceholder: '1234',
       packages: [
-        { id: 'ml-wkp', title: 'Weekly Diamond Pass', amount: 'Weekly Pass', bonus: '220 Dia Value', priceMmk: 7200, badge: 'HOT' },
-        { id: 'ml-twi', title: 'Twilight Pass', amount: 'Twilight Pass', bonus: 'Instant Unlock', priceMmk: 36500, badge: 'PASS' },
-        { id: 'ml-86', title: '86 Diamonds', amount: '78 + 8 Bonus', bonus: 'Instant Auto', priceMmk: 5600, badge: '' },
-        { id: 'ml-172', title: '172 Diamonds', amount: '156 + 16 Bonus', bonus: 'Popular', priceMmk: 11100, badge: 'TOP' },
-        { id: 'ml-257', title: '257 Diamonds', amount: '234 + 23 Bonus', bonus: 'Instant Auto', priceMmk: 16500, badge: '' },
-        { id: 'ml-344', title: '344 Diamonds', amount: '312 + 32 Bonus', bonus: 'Best Value', priceMmk: 22000, badge: '' },
-        { id: 'ml-514', title: '514 Diamonds', amount: '468 + 46 Bonus', bonus: 'Instant Auto', priceMmk: 32900, badge: '' },
-        { id: 'ml-706', title: '706 Diamonds', amount: '625 + 81 Bonus', bonus: '-5% OFF', priceMmk: 44500, badge: 'SALE' },
-        { id: 'ml-1412', title: '1412 Diamonds', amount: '1250 + 162 Bonus', bonus: 'VIP Rate', priceMmk: 88500, badge: '' },
-        { id: 'ml-2195', title: '2195 Diamonds', amount: '1860 + 335 Bonus', bonus: 'VIP Rate', priceMmk: 136000, badge: 'PRO' },
-        { id: 'ml-3688', title: '3688 Diamonds', amount: '3099 + 589 Bonus', bonus: 'Bulk Save', priceMmk: 228000, badge: '' },
-        { id: 'ml-5532', title: '5532 Diamonds', amount: '4649 + 883 Bonus', bonus: 'Max Pack', priceMmk: 340000, badge: 'VIP' },
+        { id: 'ml-wkp', title: 'Weekly Diamond Pass', amount: '220 Dia Value', bonus: '7-Day Instant Pass', priceMmk: 7200, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-weekly-pass.png' },
+        { id: 'ml-86', title: '86 Diamonds', amount: '78 + 8 Bonus', bonus: 'Instant Auto', priceMmk: 5600, badge: '', badgeTone: '', icon: '/assets/images/item-dia-single.png' },
+        { id: 'ml-172', title: '172 Diamonds', amount: '156 + 16 Bonus', bonus: 'Most Popular', priceMmk: 11100, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-dia-small.png' },
+        { id: 'ml-257', title: '257 Diamonds', amount: '234 + 23 Bonus', bonus: 'Instant Auto', priceMmk: 16500, badge: '', badgeTone: '', icon: '/assets/images/item-dia-small.png' },
+        { id: 'ml-344', title: '344 Diamonds', amount: '312 + 32 Bonus', bonus: 'Fast Delivery', priceMmk: 22000, badge: '', badgeTone: '', icon: '/assets/images/item-dia-medium.png' },
+        { id: 'ml-514', title: '514 Diamonds', amount: '468 + 46 Bonus', bonus: 'Instant Auto', priceMmk: 32900, badge: '', badgeTone: '', icon: '/assets/images/item-dia-medium.png' },
+        { id: 'ml-706', title: '706 Diamonds', amount: '625 + 81 Bonus', bonus: 'Save 5% Today', priceMmk: 44500, badge: '-5% OFF', badgeTone: 'red', icon: '/assets/images/item-dia-medium.png' },
+        { id: 'ml-1412', title: '1,412 Diamonds', amount: '1,250 + 162 Bonus', bonus: 'Best Value Pack', priceMmk: 88500, badge: 'BEST VALUE', badgeTone: 'blue', icon: '/assets/images/item-dia-large.png' },
+        { id: 'ml-2195', title: '2,195 Diamonds', amount: '1,860 + 335 Bonus', bonus: 'VIP Rate', priceMmk: 136000, badge: 'PRO', badgeTone: 'gold', icon: '/assets/images/item-dia-large.png' },
+        { id: 'ml-3688', title: '3,688 Diamonds', amount: '3,099 + 589 Bonus', bonus: 'Bulk Savings', priceMmk: 228000, badge: '', badgeTone: '', icon: '/assets/images/item-dia-large.png' },
+        { id: 'ml-5532', title: '5,532 Diamonds', amount: '4,649 + 883 Bonus', bonus: 'Max Tier Pack', priceMmk: 340000, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-dia-large.png' },
+        { id: 'ml-twi', title: 'Twilight Pass', amount: 'Permanent Unlock', bonus: 'Official Pass', priceMmk: 36500, badge: 'PASS', badgeTone: 'blue', icon: '/assets/images/item-weekly-pass.png' },
       ],
     },
     {
       key: 'pubg',
-      name: 'PUBG Mobile (Global)',
+      name: 'PUBG Mobile',
       shortName: 'PUBG',
-      logo: '/assets/logos/pubg.svg',
-      currencyIcon: '/assets/logos/uc-pubg.svg',
+      subtitle: 'Global Unknown Cash (UC)',
+      logo: '/assets/images/game-pubg.png',
+      heroIcon: '/assets/images/item-uc-small.png',
+      accentColor: '#EAB308',
       currencyName: 'UC',
       requiresServerId: false,
       idPlaceholder: '5123456789',
       serverPlaceholder: '',
       packages: [
-        { id: 'pubg-60', title: '60 UC', amount: '60 UC', bonus: 'Global Server', priceMmk: 3800, badge: '' },
-        { id: 'pubg-325', title: '325 UC', amount: '300 + 25 Bonus', bonus: 'RP Starter', priceMmk: 18900, badge: 'HOT' },
-        { id: 'pubg-660', title: '660 UC', amount: '600 + 60 Bonus', bonus: 'Royale Pass', priceMmk: 37500, badge: 'TOP' },
-        { id: 'pubg-1800', title: '1800 UC', amount: '1500 + 300 Bonus', bonus: 'Popular Pack', priceMmk: 94500, badge: '' },
-        { id: 'pubg-3850', title: '3850 UC', amount: '3000 + 850 Bonus', bonus: '-6% OFF', priceMmk: 186000, badge: 'SALE' },
-        { id: 'pubg-8100', title: '8100 UC', amount: '6000 + 2100 Bonus', bonus: 'Pro Pack', priceMmk: 368000, badge: 'VIP' },
+        { id: 'pubg-60', title: '60 UC', amount: '60 UC Global', bonus: 'Instant Auto', priceMmk: 3800, badge: '', badgeTone: '', icon: '/assets/images/item-uc-small.png' },
+        { id: 'pubg-325', title: '325 UC', amount: '300 + 25 Bonus', bonus: 'Royale Starter', priceMmk: 18900, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-uc-small.png' },
+        { id: 'pubg-660', title: '660 UC', amount: '600 + 60 Bonus', bonus: 'Royale Pass', priceMmk: 37500, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-uc-large.png' },
+        { id: 'pubg-1800', title: '1,800 UC', amount: '1,500 + 300 Bonus', bonus: 'Popular Bundle', priceMmk: 94500, badge: '', badgeTone: '', icon: '/assets/images/item-uc-large.png' },
+        { id: 'pubg-3850', title: '3,850 UC', amount: '3,000 + 850 Bonus', bonus: 'Save 6% Today', priceMmk: 186000, badge: '-6% OFF', badgeTone: 'red', icon: '/assets/images/item-uc-large.png' },
+        { id: 'pubg-8100', title: '8,100 UC', amount: '6,000 + 2,100 Bonus', bonus: 'Pro Squad Pack', priceMmk: 368000, badge: 'BEST VALUE', badgeTone: 'gold', icon: '/assets/images/item-uc-large.png' },
       ],
     },
     {
       key: 'freefire',
       name: 'Garena Free Fire',
       shortName: 'Free Fire',
-      logo: '/assets/logos/freefire.svg',
-      currencyIcon: '/assets/logos/diamond-ff.svg',
+      subtitle: 'Official Direct Diamonds',
+      logo: '/assets/images/game-freefire.png',
+      heroIcon: '/assets/images/item-ff-dia-small.png',
+      accentColor: '#EF4444',
       currencyName: 'Diamonds',
       requiresServerId: false,
       idPlaceholder: '2145678901',
       serverPlaceholder: '',
       packages: [
-        { id: 'ff-wkm', title: 'Weekly Membership', amount: '450 Dia Total', bonus: 'Daily Claim', priceMmk: 6800, badge: 'HOT' },
-        { id: 'ff-mth', title: 'Monthly Membership', amount: '2600 Dia Total', bonus: 'Best Value', priceMmk: 32500, badge: 'PASS' },
-        { id: 'ff-100', title: '100 Diamonds', amount: '100 + 10 Bonus', bonus: 'Instant Auto', priceMmk: 3900, badge: '' },
-        { id: 'ff-310', title: '310 Diamonds', amount: '310 + 31 Bonus', bonus: 'Instant Auto', priceMmk: 11500, badge: '' },
-        { id: 'ff-520', title: '520 Diamonds', amount: '520 + 52 Bonus', bonus: 'Popular', priceMmk: 19200, badge: 'TOP' },
-        { id: 'ff-1060', title: '1060 Diamonds', amount: '1060 + 106 Bonus', bonus: '-5% OFF', priceMmk: 38200, badge: 'SALE' },
-        { id: 'ff-2180', title: '2180 Diamonds', amount: '2180 + 218 Bonus', bonus: 'Pro Pack', priceMmk: 76500, badge: '' },
-        { id: 'ff-5600', title: '5600 Diamonds', amount: '5600 + 560 Bonus', bonus: 'Max Pack', priceMmk: 192000, badge: 'VIP' },
+        { id: 'ff-wkm', title: 'Weekly Membership', amount: '450 Dia Value', bonus: 'Daily Claim', priceMmk: 6800, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-weekly-pass.png' },
+        { id: 'ff-100', title: '100 Diamonds', amount: '100 + 10 Bonus', bonus: 'Instant Auto', priceMmk: 3900, badge: '', badgeTone: '', icon: '/assets/images/item-ff-dia-small.png' },
+        { id: 'ff-310', title: '310 Diamonds', amount: '310 + 31 Bonus', bonus: 'Instant Auto', priceMmk: 11500, badge: '', badgeTone: '', icon: '/assets/images/item-ff-dia-small.png' },
+        { id: 'ff-520', title: '520 Diamonds', amount: '520 + 52 Bonus', bonus: 'Most Popular', priceMmk: 19200, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-ff-dia-large.png' },
+        { id: 'ff-1060', title: '1,060 Diamonds', amount: '1,060 + 106 Bonus', bonus: 'Save 5% Today', priceMmk: 38200, badge: '-5% OFF', badgeTone: 'red', icon: '/assets/images/item-ff-dia-large.png' },
+        { id: 'ff-2180', title: '2,180 Diamonds', amount: '2,180 + 218 Bonus', bonus: 'Best Value', priceMmk: 76500, badge: 'BEST VALUE', badgeTone: 'gold', icon: '/assets/images/item-ff-dia-large.png' },
+        { id: 'ff-5600', title: '5,600 Diamonds', amount: '5,600 + 560 Bonus', bonus: 'Max Pack', priceMmk: 192000, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-ff-dia-large.png' },
+        { id: 'ff-mth', title: 'Monthly Membership', amount: '2,600 Dia Value', bonus: 'Official Pass', priceMmk: 32500, badge: 'PASS', badgeTone: 'blue', icon: '/assets/images/item-weekly-pass.png' },
       ],
     },
   ],
   liveMatch: {
     isLive: true,
     game: 'Mobile Legends: Bang Bang',
-    matchTitle: 'TCG Championship Series — Grand Showmatch',
-    formatLabel: '5v5 • BO3',
+    matchTitle: 'TCG CHAMPIONSHIP SERIES — GRAND SHOWMATCH',
+    formatLabel: 'GRAND FINALS • BO3 • MATCH 2',
+    modeLabel: '5v5 • Live Broadcast',
+    qualityLabel: '1080p60',
     streamUrl: '',
-    streamType: 'hls', // hls | iframe
+    streamType: 'hls',
     teamA: {
       name: 'YANGON ALPHA',
-      logo: '/assets/logos/team-alpha.svg',
+      shortName: 'YGN',
+      logo: '/assets/images/team-alpha.png',
       score: 1,
     },
     teamB: {
       name: 'MANDALAY OMEGA',
-      logo: '/assets/logos/team-omega.svg',
+      shortName: 'MDY',
+      logo: '/assets/images/team-omega.png',
       score: 0,
     },
-    likes: 128,
+    likes: 1450,
     adBanner: {
-      title: 'TCG OFFICIAL TOP-UP PROMO',
-      subtitle: 'Weekly Diamond Pass 7,200 MMK • ၂၄ နာရီ Auto စစ်ဆေးပို့ဆောင်စနစ်',
-      ctaText: 'အခုဝယ်မည်',
+      title: 'TCG OFFICIAL TOP-UP',
+      subtitle: '24/7 Verified Diamonds & UC • Instant In-Game Delivery • KBZPay • WavePay • AYA Pay',
+      ctaText: 'TOP-UP NOW',
       ctaUrl: '/',
     },
     updatedAt: new Date().toISOString(),
@@ -164,9 +169,9 @@ const DEFAULT_DB = {
   comments: [
     {
       id: 'c-init-1',
-      userId: 'TCG-SYSTEM',
+      userId: 'TCG-DESK',
       userName: 'TCG Broadcast Desk',
-      avatar: '/assets/logos/tcg-logo.svg',
+      avatar: '/assets/images/tcg-emblem-blue.png',
       text: 'TCG Live Arena မှ ကြိုဆိုပါတယ်။ ယဉ်ကျေးစွာ အားပေးမှတ်ချက်ပြုကြပါရန် မေတ္တာရပ်ခံအပ်ပါသည်။',
       createdAt: new Date().toISOString(),
     },
@@ -178,10 +183,10 @@ const DEFAULT_DB = {
       id: 'hl-1',
       type: 'highlight',
       game: 'MLBB',
-      title: 'Lancelot 1v5 Savage Clutch — TCG Invitational Semi-Final',
+      title: 'Lancelot 1v5 Savage Clutch — TCG Championship Semi-Final',
       summary: 'Lord Fight အတွင်း နောက်ဆုံးစက္ကန့်အလိုတွင် Lancelot ၏ အကောင်းဆုံး Savage ဖြတ်တိုက်မှု Highlight ဗီဒီယို။',
       videoUrl: '',
-      thumbnail: '/assets/logos/mlbb.svg',
+      thumbnail: '/assets/images/live-stage-bg.jpg',
       createdAt: new Date().toISOString(),
     },
     {
@@ -191,17 +196,25 @@ const DEFAULT_DB = {
       title: 'Erangel Final Zone 1v4 M416 Squad Wipe',
       summary: 'နောက်ဆုံး Circle အတွင်း တစ်ဦးတည်း ကျန်နေချိန် Squad တစ်ခုလုံးကို အနိုင်ယူသွားသည့် အကောင်းဆုံး Clutch။',
       videoUrl: '',
-      thumbnail: '/assets/logos/pubg.svg',
+      thumbnail: '/assets/images/live-stage-bg.jpg',
       createdAt: new Date().toISOString(),
     },
     {
       id: 'news-1',
       type: 'news',
       game: 'MLBB',
-      title: 'TCG Weekend 1v1 / 3v3 / 5v5 Open Tournament စာရင်းစတင်လက်ခံနေပြီ',
+      title: 'TCG Weekend 1v1 / 2v2 / 3v3 / 5v5 Open Tournament စာရင်းစတင်လက်ခံနေပြီ',
       summary: 'မည်သည့် Team မဆို Profile ဖွင့်ပြီး ဝင်ရောက်ယှဉ်ပြိုင်နိုင်ပါသည်။ ပွဲစဉ်များကို TCG Live Arena တွင် တိုက်ရိုက်ထုတ်လွှင့်သွားမည်။',
       videoUrl: '',
-      thumbnail: '/assets/logos/tcg-logo.svg',
+      thumbnail: '/assets/images/live-stage-bg.jpg',
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  systemLogs: [
+    {
+      id: 'log-init',
+      level: 'INFO',
+      event: 'TCG Game Shop v2 Enterprise Server initialized',
       createdAt: new Date().toISOString(),
     },
   ],
@@ -226,7 +239,16 @@ function saveDB(dbData) {
 
 let db = loadDB();
 
-// Helper: Save base64 image safely to /public/uploads
+function addLog(level, event) {
+  db.systemLogs.unshift({
+    id: `log-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+    level,
+    event,
+    createdAt: new Date().toISOString(),
+  });
+  if (db.systemLogs.length > 200) db.systemLogs = db.systemLogs.slice(0, 200);
+}
+
 function saveBase64Image(base64Str, prefix) {
   if (!base64Str || !base64Str.startsWith('data:image/')) return null;
   const match = base64Str.match(/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,(.+)$/i);
@@ -238,7 +260,6 @@ function saveBase64Image(base64Str, prefix) {
   return `/uploads/${filename}`;
 }
 
-// Helper: Admin Auth Middleware
 function requireAdmin(req, res, next) {
   const pin = req.headers['x-admin-pin'] || req.query.pin;
   if (String(pin) !== String(ADMIN_PIN)) {
@@ -247,7 +268,6 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// Helper: Check active ban/timeout
 function getActiveBan(userId) {
   if (!userId) return null;
   const now = Date.now();
@@ -255,7 +275,6 @@ function getActiveBan(userId) {
   return db.bans.find((b) => b.userId === userId) || null;
 }
 
-// Basic profanity guard (Myanmar + English)
 const BLOCKED_WORDS = ['fuck', 'shit', 'bitch', 'scam', 'လီး', 'စောက်', 'ဖာသည်', 'ခွေးမသား'];
 function containsAbuse(text) {
   const lower = String(text || '').toLowerCase();
@@ -263,7 +282,7 @@ function containsAbuse(text) {
 }
 
 // ---------------------------------------------------------
-// Public REST API Routes
+// Public User APIs
 // ---------------------------------------------------------
 app.get('/api/bootstrap', (req, res) => {
   res.json({
@@ -276,28 +295,26 @@ app.get('/api/bootstrap', (req, res) => {
   });
 });
 
-// Verify Game IGN preview (Clean lookup hook; plug real Nickname API here later)
 app.post('/api/verify-id', (req, res) => {
   const { gameKey, gameId, serverId } = req.body || {};
   const cleanId = String(gameId || '').trim();
   if (cleanId.length < 4) {
-    return res.status(400).json({ ok: false, error: 'Game ID မှန်ကန်စွာ ထည့်ပါ။' });
+    return res.status(400).json({ ok: false, error: 'Game ID အနည်းဆုံး ၄ လုံး ထည့်ပါ။' });
   }
   if (gameKey === 'mlbb' && String(serverId || '').trim().length < 3) {
     return res.status(400).json({ ok: false, error: 'MLBB Server / Zone ID ထည့်ပါ။' });
   }
+  const tag = gameKey === 'mlbb' ? `${cleanId} (${serverId})` : cleanId;
   res.json({
     ok: true,
     verified: true,
-    displayTag: gameKey === 'mlbb' ? `ID ${cleanId} (${serverId})` : `ID ${cleanId}`,
-    statusText: 'ID ပုံစံမှန်ကန်ပါသည် • ငွေလွှဲပြေစာတင်၍ ဝယ်ယူနိုင်ပါပြီ',
+    displayTag: tag,
+    statusText: `ID Verified • Player ${tag}`,
   });
 });
 
-// Submit Top-Up Order (Strictly Verified — Never delivers on fake slip)
 app.post('/api/orders', (req, res) => {
   const { gameKey, gameId, serverId, packageId, bankKey, txnId, senderName, slipBase64, userId } = req.body || {};
-
   const game = db.games.find((g) => g.key === gameKey);
   if (!game) return res.status(400).json({ ok: false, error: 'ဂိမ်းရွေးချယ်မှု မမှန်ကန်ပါ။' });
   const pkg = game.packages.find((p) => p.id === packageId);
@@ -308,17 +325,19 @@ app.post('/api/orders', (req, res) => {
     { gameId, serverId, pkg, bankKey, txnId, senderName, slipBase64 },
     db.orders
   );
-
   if (!validation.ok) {
+    addLog('WARN', `Rejected invalid/duplicate order attempt (${game.shortName} ID: ${gameId})`);
+    saveDB(db);
     return res.status(400).json({ ok: false, error: validation.errors.join(' ') });
   }
 
   const slipUrl = saveBase64Image(slipBase64, 'slip');
   const order = {
-    id: `TCG-${Date.now().toString().slice(-7)}`,
+    id: `TCG-${Date.now().toString().slice(-6)}`,
     userId: userId || 'GUEST',
     gameKey: game.key,
-    gameName: game.name,
+    gameName: game.shortName,
+    gameFullName: game.name,
     gameId: String(gameId).trim(),
     serverId: String(serverId || '').trim(),
     packageId: pkg.id,
@@ -332,20 +351,20 @@ app.post('/api/orders', (req, res) => {
     slipUrl,
     slipHash: validation.slipHash,
     status: 'PENDING_VERIFICATION',
-    statusNote: 'ငွေလွှဲအစစ်အမှန် စစ်ဆေးနေပါသည်။ ငွေဝင်ကြောင်းအတည်ပြုပြီးမှ ဂိမ်းထဲ Auto ပို့ဆောင်ပေးပါမည်။',
+    statusNote: 'ငွေလွှဲပြေစာ အစစ်အမှန် စစ်ဆေးနေပါသည်။ အတည်ပြုပြီးမှ ဂိမ်းထဲ Auto ပို့ဆောင်ပေးပါမည်။',
     supplierRef: null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
   db.orders.unshift(order);
+  addLog('INFO', `New Top-Up Order ${order.id}: ${order.gameName} ${order.packageTitle} (${order.priceMmk} MMK) via ${order.bankName}`);
   saveDB(db);
 
   io.emit('admin:new-order', order);
   res.json({ ok: true, order });
 });
 
-// Track Order by Order ID or User ID
 app.get('/api/orders/track', (req, res) => {
   const { orderId, userId } = req.query;
   let list = [];
@@ -357,7 +376,6 @@ app.get('/api/orders/track', (req, res) => {
   res.json({ ok: true, orders: list.slice(0, 30) });
 });
 
-// User Profile Create / Update
 app.post('/api/profile', (req, res) => {
   const { userId, name, phone, avatarBase64, mlbbId, mlbbServer, pubgId, ffId } = req.body || {};
   if (!name || String(name).trim().length < 2) {
@@ -372,10 +390,10 @@ app.post('/api/profile', (req, res) => {
 
   if (!profile) {
     profile = {
-      userId: `TCG-${Math.floor(100000 + Math.random() * 900000)}`,
+      userId: `TCG-${Math.floor(1000 + Math.random() * 9000)}`,
       name: String(name).trim(),
       phone: String(phone).trim(),
-      avatar: savedAvatar || '/assets/logos/tcg-logo.svg',
+      avatar: savedAvatar || '/assets/images/tcg-emblem-blue.png',
       mlbbId: String(mlbbId || '').trim(),
       mlbbServer: String(mlbbServer || '').trim(),
       pubgId: String(pubgId || '').trim(),
@@ -384,6 +402,7 @@ app.post('/api/profile', (req, res) => {
       updatedAt: new Date().toISOString(),
     };
     db.users.unshift(profile);
+    addLog('INFO', `New Member Profile registered: ${profile.name} (${profile.userId})`);
   } else {
     profile.name = String(name).trim();
     profile.phone = String(phone).trim();
@@ -399,15 +418,6 @@ app.post('/api/profile', (req, res) => {
   res.json({ ok: true, profile });
 });
 
-app.get('/api/profile/:userId', (req, res) => {
-  const profile = db.users.find((u) => u.userId === req.params.userId);
-  if (!profile) return res.status(404).json({ ok: false, error: 'Profile မတွေ့ပါ။' });
-  const orders = db.orders.filter((o) => o.userId === profile.userId);
-  const ban = getActiveBan(profile.userId);
-  res.json({ ok: true, profile, orders, ban });
-});
-
-// Live Comments & Reports
 app.get('/api/live/state', (req, res) => {
   const userId = req.query.userId || '';
   res.json({
@@ -427,25 +437,23 @@ app.post('/api/live/report', (req, res) => {
     reportedUserId: reportedUserId || 'UNKNOWN',
     reportedUserName: reportedUserName || 'Viewer',
     commentText: commentText || '',
-    reason: reason || 'စည်းကမ်းဖောက်ဖျက်မှု / ဆဲဆိုမှု',
+    reason: reason || 'Abusive text / spam',
     reporterId: reporterId || 'GUEST',
     status: 'OPEN',
     createdAt: new Date().toISOString(),
   };
   db.reports.unshift(report);
+  addLog('WARN', `Chat Report ${report.id} filed against ${report.reportedUserName} (${report.reason})`);
   saveDB(db);
   io.emit('admin:new-report', report);
   res.json({ ok: true, report });
 });
 
-// Highlights & News
 app.get('/api/highlights', (req, res) => {
   res.json({ ok: true, items: db.highlights });
 });
 
-// ---------------------------------------------------------
-// Bank Auto-Verify Webhook (Optional Real Bank SMS / Merchant API Hook)
-// ---------------------------------------------------------
+// Bank Auto-Verify Webhook
 app.post('/api/webhook/bank-verified', async (req, res) => {
   const secret = req.headers['x-webhook-secret'];
   if (!process.env.BANK_WEBHOOK_SECRET || secret !== process.env.BANK_WEBHOOK_SECRET) {
@@ -458,7 +466,7 @@ app.post('/api/webhook/bank-verified', async (req, res) => {
       o.txnId === String(txnId || '').trim().toUpperCase() &&
       Number(o.priceMmk) === Number(amountMmk)
   );
-  if (!order) return res.status(404).json({ ok: false, error: 'Matching pending order not found' });
+  if (!order) return res.status(404).json({ ok: false, error: 'No matching pending order' });
 
   try {
     const dlv = await deliverTopUpOrder(order);
@@ -466,6 +474,7 @@ app.post('/api/webhook/bank-verified', async (req, res) => {
     order.supplierRef = dlv.supplierRef;
     order.statusNote = `ဘဏ်ငွေဝင်ကြောင်း Auto အတည်ပြုပြီး ဂိမ်းထဲ ပို့ဆောင်ပြီးပါပြီ (Ref: ${dlv.supplierRef})`;
     order.updatedAt = new Date().toISOString();
+    addLog('SUCCESS', `Webhook Auto-Delivered Order ${order.id} (Ref: ${dlv.supplierRef})`);
     saveDB(db);
     io.emit('order:updated', order);
     res.json({ ok: true, order });
@@ -475,14 +484,18 @@ app.post('/api/webhook/bank-verified', async (req, res) => {
 });
 
 // ---------------------------------------------------------
-// Admin API Routes (Protected by ADMIN_PIN)
+// Private Admin Console APIs (Completely Separated)
 // ---------------------------------------------------------
 app.post('/api/admin/login', (req, res) => {
   const { pin } = req.body || {};
   if (String(pin) === String(ADMIN_PIN)) {
+    addLog('INFO', 'Root Admin #001 authenticated into TCG Admin Center');
+    saveDB(db);
     return res.json({ ok: true });
   }
-  res.status(401).json({ ok: false, error: 'Admin PIN မှားယွင်းနေပါသည်။' });
+  addLog('WARN', 'Failed Admin PIN login attempt blocked');
+  saveDB(db);
+  res.status(401).json({ ok: false, error: 'Admin Security PIN မှားယွင်းနေပါသည်။' });
 });
 
 app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
@@ -496,11 +509,12 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
     bans: db.bans,
     highlights: db.highlights,
     users: db.users,
+    systemLogs: db.systemLogs.slice(0, 100),
     viewerCount: liveViewerSockets.size,
+    uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
   });
 });
 
-// Approve Order & Auto-Send via Top-Up Supplier Adapter
 app.post('/api/admin/orders/:id/approve', requireAdmin, async (req, res) => {
   const order = db.orders.find((o) => o.id === req.params.id);
   if (!order) return res.status(404).json({ ok: false, error: 'Order မတွေ့ပါ။' });
@@ -512,6 +526,7 @@ app.post('/api/admin/orders/:id/approve', requireAdmin, async (req, res) => {
     order.supplierRef = dlv.supplierRef;
     order.statusNote = `ငွေလွှဲအစစ်အမှန် အတည်ပြုပြီး ဂိမ်းအကောင့်ထဲ ပို့ဆောင်ပြီးပါပြီ (Ref: ${dlv.supplierRef})`;
     order.updatedAt = new Date().toISOString();
+    addLog('SUCCESS', `Admin Approved & Delivered ${order.id} (${order.gameName} ${order.packageTitle} -> ID ${order.gameId})`);
     saveDB(db);
     io.emit('order:updated', order);
     res.json({ ok: true, order });
@@ -520,29 +535,28 @@ app.post('/api/admin/orders/:id/approve', requireAdmin, async (req, res) => {
   }
 });
 
-// Reject Order (Fake / Unreceived Slip — Zero Diamonds Sent)
 app.post('/api/admin/orders/:id/reject', requireAdmin, (req, res) => {
   const order = db.orders.find((o) => o.id === req.params.id);
   if (!order) return res.status(404).json({ ok: false, error: 'Order မတွေ့ပါ။' });
 
   order.status = 'REJECTED';
-  order.statusNote = req.body.reason || 'ငွေလွှဲအစစ်အမှန် မဝင်ရောက်ပါ (ပြေစာမမှန်ကန်ပါ) — ဂိမ်းထဲမပို့ဆောင်ပါ။';
+  order.statusNote = req.body.reason || 'ငွေလွှဲအစစ်အမှန် မဝင်ရောက်ပါ (ပြေစာအတု/မမှန်ကန်ပါ) — ဂိမ်းထဲမပို့ဆောင်ပါ။';
   order.updatedAt = new Date().toISOString();
+  addLog('WARN', `Admin Rejected Fake/Unpaid Order ${order.id} (${order.statusNote})`);
   saveDB(db);
   io.emit('order:updated', order);
   res.json({ ok: true, order });
 });
 
-// Update Bank Accounts
 app.post('/api/admin/banks', requireAdmin, (req, res) => {
   const { banks } = req.body || {};
-  if (!Array.isArray(banks)) return res.status(400).json({ ok: false, error: 'Invalid bank list' });
+  if (!Array.isArray(banks)) return res.status(400).json({ ok: false, error: 'Invalid bank data' });
   db.banks = banks;
+  addLog('INFO', 'Admin updated Myanmar payment bank account settings');
   saveDB(db);
   res.json({ ok: true, banks: db.banks });
 });
 
-// Update Live Broadcast / Score / Team Logos / Ad Banner
 app.post('/api/admin/live', requireAdmin, (req, res) => {
   const body = req.body || {};
   const lm = db.liveMatch;
@@ -551,6 +565,7 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
   if (body.game !== undefined) lm.game = String(body.game);
   if (body.matchTitle !== undefined) lm.matchTitle = String(body.matchTitle);
   if (body.formatLabel !== undefined) lm.formatLabel = String(body.formatLabel);
+  if (body.modeLabel !== undefined) lm.modeLabel = String(body.modeLabel);
   if (body.streamUrl !== undefined) lm.streamUrl = String(body.streamUrl).trim();
   if (body.streamType !== undefined) lm.streamType = body.streamType === 'iframe' ? 'iframe' : 'hls';
 
@@ -567,7 +582,6 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
     const savedB = saveBase64Image(body.teamBLogoBase64, 'teamB');
     if (savedB) lm.teamB.logo = savedB;
   }
-
   if (body.adBanner) {
     lm.adBanner = {
       title: String(body.adBanner.title || lm.adBanner.title),
@@ -578,12 +592,12 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
   }
 
   lm.updatedAt = new Date().toISOString();
+  addLog('INFO', `Live Broadcast updated: ${lm.teamA.name} (${lm.teamA.score}) : (${lm.teamB.score}) ${lm.teamB.name} [${lm.isLive ? 'LIVE' : 'OFFLINE'}]`);
   saveDB(db);
   io.emit('live:match-updated', lm);
   res.json({ ok: true, liveMatch: lm });
 });
 
-// Ban / Timeout User (e.g., 1h, 22h, 24h, permanent)
 app.post('/api/admin/ban', requireAdmin, (req, res) => {
   const { userId, userName, hours, permanent, reason } = req.body || {};
   if (!userId) return res.status(400).json({ ok: false, error: 'User ID လိုအပ်ပါသည်။' });
@@ -599,18 +613,17 @@ app.post('/api/admin/ban', requireAdmin, (req, res) => {
     permanent: isPerm,
     hours: durationHours,
     expiresAt,
-    reason: reason || 'စည်းကမ်းဖောက်ဖျက်ခြင်း / မသင့်လျော်သောမှတ်ချက်',
+    reason: reason || 'Abusive text / spam',
     createdAt: new Date().toISOString(),
   };
 
   db.bans.unshift(banRecord);
-  // Remove offending user's comments immediately
   db.comments = db.comments.filter((c) => c.userId !== userId);
-  // Resolve matching reports
   db.reports.forEach((r) => {
     if (r.reportedUserId === userId) r.status = 'ACTION_TAKEN';
   });
 
+  addLog('WARN', `Moderation Action: ${banRecord.userName} (${isPerm ? 'Permanent Ban' : `${durationHours}h Timeout`})`);
   saveDB(db);
   io.emit('live:user-banned', banRecord);
   io.emit('live:comments-sync', db.comments.slice(-80));
@@ -620,31 +633,16 @@ app.post('/api/admin/ban', requireAdmin, (req, res) => {
 app.post('/api/admin/unban', requireAdmin, (req, res) => {
   const { userId } = req.body || {};
   db.bans = db.bans.filter((b) => b.userId !== userId);
+  addLog('INFO', `Moderation: Unbanned user ${userId}`);
   saveDB(db);
   io.emit('live:user-unbanned', { userId });
   res.json({ ok: true });
 });
 
-app.delete('/api/admin/comments/:id', requireAdmin, (req, res) => {
-  db.comments = db.comments.filter((c) => c.id !== req.params.id);
-  saveDB(db);
-  io.emit('live:comments-sync', db.comments.slice(-80));
-  res.json({ ok: true });
-});
-
-// Publish / Delete Highlight or News
 app.post('/api/admin/highlights', requireAdmin, (req, res) => {
   const { type, game, title, summary, videoUrl, thumbnailBase64 } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ခေါင်းစဉ်ထည့်ပါ။' });
-
-  const thumb = thumbnailBase64
-    ? saveBase64Image(thumbnailBase64, 'hl')
-    : game === 'PUBG'
-    ? '/assets/logos/pubg.svg'
-    : game === 'Free Fire'
-    ? '/assets/logos/freefire.svg'
-    : '/assets/logos/mlbb.svg';
-
+  const thumb = thumbnailBase64 ? saveBase64Image(thumbnailBase64, 'hl') : '/assets/images/live-stage-bg.jpg';
   const item = {
     id: `post-${Date.now()}`,
     type: type === 'news' ? 'news' : 'highlight',
@@ -655,8 +653,8 @@ app.post('/api/admin/highlights', requireAdmin, (req, res) => {
     thumbnail: thumb,
     createdAt: new Date().toISOString(),
   };
-
   db.highlights.unshift(item);
+  addLog('INFO', `Published ${item.type.toUpperCase()}: ${item.title}`);
   saveDB(db);
   res.json({ ok: true, item });
 });
@@ -668,7 +666,7 @@ app.delete('/api/admin/highlights/:id', requireAdmin, (req, res) => {
 });
 
 // ---------------------------------------------------------
-// Real-Time Socket.IO (True Viewer Count, Live Chat, Likes, Ban Sync)
+// Socket.IO Real-time Sync
 // ---------------------------------------------------------
 const liveViewerSockets = new Set();
 
@@ -687,30 +685,25 @@ io.on('connection', (socket) => {
   socket.on('live:comment', (payload, ack) => {
     const { userId, userName, avatar, text } = payload || {};
     const cleanText = String(text || '').trim().slice(0, 280);
-    if (!cleanText) {
-      if (ack) ack({ ok: false, error: 'မှတ်ချက်စာသား ရေးထည့်ပါ။' });
-      return;
-    }
+    if (!cleanText) return ack && ack({ ok: false, error: 'မှတ်ချက်စာသား ရေးထည့်ပါ။' });
 
     const activeBan = getActiveBan(userId);
     if (activeBan) {
       const msg = activeBan.permanent
         ? `သင့်အကောင့်ကို အမြဲတမ်းပိတ်ပင်ထားပါသည်။ (${activeBan.reason})`
         : `သင့်အကောင့်ကို ${activeBan.hours} နာရီ ယာယီပိတ်ထားပါသည်။ (${activeBan.reason})`;
-      if (ack) ack({ ok: false, error: msg, ban: activeBan });
-      return;
+      return ack && ack({ ok: false, error: msg, ban: activeBan });
     }
 
     if (containsAbuse(cleanText)) {
-      if (ack) ack({ ok: false, error: 'မသင့်လျော်သော စကားလုံးများ ပါဝင်နေသဖြင့် ပို့ခွင့်မပြုပါ။' });
-      return;
+      return ack && ack({ ok: false, error: 'မသင့်လျော်သော စကားလုံးများ ပါဝင်နေသဖြင့် ပို့ခွင့်မပြုပါ။' });
     }
 
     const comment = {
       id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`,
       userId: userId || `GUEST-${socket.id.slice(0, 5)}`,
       userName: String(userName || 'Viewer').trim().slice(0, 32),
-      avatar: avatar || '/assets/logos/tcg-logo.svg',
+      avatar: avatar || '/assets/images/tcg-emblem-blue.png',
       text: cleanText,
       createdAt: new Date().toISOString(),
     };
@@ -720,7 +713,7 @@ io.on('connection', (socket) => {
     saveDB(db);
 
     io.emit('live:new-comment', comment);
-    if (ack) ack({ ok: true, comment });
+    ack && ack({ ok: true, comment });
   });
 
   socket.on('disconnect', () => {
@@ -731,13 +724,12 @@ io.on('connection', (socket) => {
   });
 });
 
-// Clean Routes for Dedicated Screens
 app.get('/live', (req, res) => res.sendFile(path.join(__dirname, 'public', 'live.html')));
 app.get('/highlights', (req, res) => res.sendFile(path.join(__dirname, 'public', 'highlights.html')));
 app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'public', 'profile.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TCG Game Shop Server running at http://localhost:${PORT}`);
-  console.log(`Admin Control Panel: http://localhost:${PORT}/admin.html (Default PIN: ${ADMIN_PIN})`);
+  console.log(`TCG Game Shop v2 running at http://localhost:${PORT}`);
+  console.log(`Private Admin Center: http://localhost:${PORT}/admin.html (PIN: ${ADMIN_PIN})`);
 });

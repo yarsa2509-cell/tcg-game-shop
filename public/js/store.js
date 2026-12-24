@@ -1,4 +1,6 @@
 (async function () {
+  window.TCG.initShell();
+
   const state = {
     games: [],
     banks: [],
@@ -6,20 +8,19 @@
     selectedPkg: null,
     selectedBank: null,
     slipBase64: null,
-    myOrderIds: JSON.parse(localStorage.getItem('tcg_my_orders') || '[]'),
   };
 
   const socket = io(window.TCG_API_BASE || undefined);
-
   const gameGrid = document.getElementById('gameGrid');
   const packageGrid = document.getElementById('packageGrid');
   const bankGrid = document.getElementById('bankGrid');
-  const bankSection = document.getElementById('bankSection');
-  const bankDetailBox = document.getElementById('bankDetailBox');
-  const serverIdWrap = document.getElementById('serverIdWrap');
+  const bankTransferBar = document.getElementById('bankTransferBar');
   const gameIdInput = document.getElementById('gameIdInput');
   const serverIdInput = document.getElementById('serverIdInput');
-  const summaryBox = document.getElementById('selectedOrderSummary');
+  const serverIdWrap = document.getElementById('serverIdWrap');
+  const idVerifyPill = document.getElementById('idVerifyPill');
+  const idVerifyText = document.getElementById('idVerifyText');
+  const orderSummaryTag = document.getElementById('orderSummaryTag');
   const storeAlert = document.getElementById('storeAlert');
 
   function showAlert(msg, type = 'info') {
@@ -27,15 +28,13 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Load Games & Banks from Backend
-  const res = await fetch(window.TCG.api('/api/bootstrap'));
-  const data = await res.json();
-  state.games = data.games || [];
-  state.banks = data.banks || [];
+  const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
+  state.games = boot.games || [];
+  state.banks = boot.banks || [];
 
+  if (state.banks.length) state.selectedBank = state.banks[0];
   renderGames();
   if (state.games.length) selectGame(state.games[0].key);
-  if (state.banks.length) state.selectedBank = state.banks[0];
   renderBanks();
   loadRecentOrders();
 
@@ -43,31 +42,28 @@
     gameGrid.innerHTML = state.games
       .map(
         (g) => `
-      <button type="button" class="game-card ${state.selectedGame?.key === g.key ? 'selected' : ''}" data-game="${g.key}">
-        <img src="${g.logo}" alt="${g.name}" />
-        <div class="game-card-title">${g.name}</div>
-        <div class="game-card-sub">${g.currencyName} • Instant Official Top-Up</div>
+      <button type="button" class="game-tile ${state.selectedGame?.key === g.key ? 'active' : ''}" data-game="${g.key}">
+        <img class="game-tile-icon" src="${g.logo}" alt="${g.name}" />
+        <div class="game-tile-title">${g.name}</div>
+        <div class="game-tile-sub">${g.subtitle}</div>
       </button>`
       )
       .join('');
-
-    gameGrid.querySelectorAll('.game-card').forEach((btn) => {
-      btn.addEventListener('click', () => selectGame(btn.dataset.game));
+    gameGrid.querySelectorAll('.game-tile').forEach((btn) => {
+      btn.onclick = () => selectGame(btn.dataset.game);
     });
   }
 
   function selectGame(gameKey) {
     state.selectedGame = state.games.find((g) => g.key === gameKey);
-    state.selectedPkg = null;
+    state.selectedPkg = state.selectedGame?.packages?.[0] || null;
     renderGames();
-
-    gameIdInput.placeholder = `ဥပမာ - ${state.selectedGame.idPlaceholder}`;
-    serverIdInput.placeholder = `ဥပမာ - ${state.selectedGame.serverPlaceholder}`;
+    gameIdInput.placeholder = state.selectedGame.idPlaceholder;
+    serverIdInput.placeholder = state.selectedGame.serverPlaceholder;
     serverIdWrap.style.display = state.selectedGame.requiresServerId ? 'block' : 'none';
-    document.getElementById('pkgSectionLabel').textContent = `${state.selectedGame.name} — ${state.selectedGame.currencyName} ရွေးချယ်ပါ`;
-
+    document.getElementById('pkgSectionLabel').textContent = `SELECT PACKAGE — ${state.selectedGame.shortName}`;
     renderPackages();
-    updatePaymentVisibility();
+    updateSummary();
   }
 
   function renderPackages() {
@@ -75,28 +71,22 @@
     packageGrid.innerHTML = g.packages
       .map(
         (p) => `
-      <div class="pkg-card ${state.selectedPkg?.id === p.id ? 'selected' : ''}" data-pkg="${p.id}">
-        ${p.badge ? `<span class="pkg-badge">${p.badge}</span>` : ''}
-        <div class="pkg-head">
-          <img src="${g.currencyIcon}" alt="${g.currencyName}" />
-          <div>
-            <div class="pkg-title">${p.title}</div>
-            <div class="pkg-sub">${p.amount}</div>
-          </div>
-        </div>
-        <div class="pkg-sub">${p.bonus}</div>
+      <div class="pkg-tile ${state.selectedPkg?.id === p.id ? 'active' : ''}" data-pkg="${p.id}">
+        ${p.badge ? `<span class="pkg-tag ${p.badgeTone || 'blue'}">${p.badge}</span>` : ''}
+        <img class="pkg-icon" src="${p.icon}" alt="${p.title}" />
+        <div class="pkg-name">${p.title}</div>
+        <div class="pkg-bonus">${p.amount}</div>
         <div class="pkg-price">${window.TCG.formatMmk(p.priceMmk)}</div>
       </div>`
       )
       .join('');
 
-    packageGrid.querySelectorAll('.pkg-card').forEach((card) => {
-      card.addEventListener('click', () => {
+    packageGrid.querySelectorAll('.pkg-tile').forEach((card) => {
+      card.onclick = () => {
         state.selectedPkg = g.packages.find((x) => x.id === card.dataset.pkg);
         renderPackages();
-        updatePaymentVisibility();
-        document.getElementById('paymentPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+        updateSummary();
+      };
     });
   }
 
@@ -104,65 +94,72 @@
     bankGrid.innerHTML = state.banks
       .map(
         (b) => `
-      <div class="bank-card ${state.selectedBank?.key === b.key ? 'selected' : ''}" data-bank="${b.key}">
+      <button type="button" class="bank-tile ${state.selectedBank?.key === b.key ? 'active' : ''}" data-bank="${b.key}">
         <img src="${b.logo}" alt="${b.name}" />
-      </div>`
+        <div style="min-width:0;">
+          <div class="bank-name">${b.name}</div>
+          <div class="bank-meta">${window.TCG.escapeHtml(b.accountNumber)}</div>
+        </div>
+      </button>`
       )
       .join('');
 
-    bankGrid.querySelectorAll('.bank-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        state.selectedBank = state.banks.find((x) => x.key === card.dataset.bank);
+    bankGrid.querySelectorAll('.bank-tile').forEach((btn) => {
+      btn.onclick = () => {
+        state.selectedBank = state.banks.find((x) => x.key === btn.dataset.bank);
         renderBanks();
-        renderBankDetails();
-      });
+        renderBankBar();
+      };
     });
-    renderBankDetails();
+    renderBankBar();
   }
 
-  function renderBankDetails() {
+  function renderBankBar() {
     const b = state.selectedBank;
     if (!b) return;
-    bankDetailBox.innerHTML = `
+    bankTransferBar.innerHTML = `
       <div>
-        <div style="font-size:12px;color:var(--text-secondary);font-weight:700;">${b.name} ငွေလွှဲရန် အကောင့်</div>
-        <div class="bank-acc-num">${window.TCG.escapeHtml(b.accountNumber)}</div>
-        <div style="font-size:13.5px;font-weight:700;margin-top:2px;">${window.TCG.escapeHtml(b.accountName)}</div>
-        <div style="font-size:12px;color:#93C5FD;margin-top:4px;">${window.TCG.escapeHtml(b.note)}</div>
+        <div style="font-size:11.5px;color:var(--text-secondary);font-weight:700;">${b.name} ငွေလွှဲလက်ခံမည့် အကောင့်</div>
+        <div style="font-size:18px;font-weight:900;letter-spacing:0.8px;margin-top:2px;">${window.TCG.escapeHtml(b.accountNumber)}</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);">${window.TCG.escapeHtml(b.accountName)} &bull; <span style="color:var(--text-secondary);font-weight:500;">${window.TCG.escapeHtml(b.note)}</span></div>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" id="copyBankBtn">နံပါတ်ကူးမည်</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="copyBankBtn">နံပါတ်ကူးမည်</button>
     `;
     document.getElementById('copyBankBtn').onclick = () => {
       navigator.clipboard?.writeText(b.accountNumber);
-      document.getElementById('copyBankBtn').textContent = 'ကူးပြီးပါပြီ';
+      document.getElementById('copyBankBtn').textContent = 'ကူးပြီးပါပြီ ✓';
     };
   }
 
-  function updatePaymentVisibility() {
-    const gid = gameIdInput.value.trim();
-    const sid = serverIdInput.value.trim();
-    const needServer = state.selectedGame?.requiresServerId;
+  function updateSummary() {
+    if (!state.selectedPkg) return;
+    orderSummaryTag.textContent = `${state.selectedGame.shortName} • ${state.selectedPkg.title} (${window.TCG.formatMmk(state.selectedPkg.priceMmk)})`;
+  }
 
-    if (state.selectedPkg && gid.length >= 4 && (!needServer || sid.length >= 3)) {
-      bankSection.style.display = 'block';
-      summaryBox.className = 'alert alert-success';
-      summaryBox.innerHTML = `
-        <strong>ဝယ်ယူမည့်အချက်အလက်:</strong> ${state.selectedGame.shortName} •
-        <strong>${state.selectedPkg.title}</strong> (${window.TCG.formatMmk(state.selectedPkg.priceMmk)}) •
-        ID: <strong>${window.TCG.escapeHtml(gid)}${needServer ? ` (${window.TCG.escapeHtml(sid)})` : ''}</strong>
-      `;
+  // Verify ID button & auto-status
+  async function verifyId() {
+    const r = await fetch(window.TCG.api('/api/verify-id'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        gameKey: state.selectedGame.key,
+        gameId: gameIdInput.value,
+        serverId: serverIdInput.value,
+      }),
+    });
+    const d = await r.json();
+    if (!d.ok) {
+      idVerifyPill.className = 'verified-pill error';
+      idVerifyText.textContent = d.error;
     } else {
-      bankSection.style.display = 'none';
-      summaryBox.className = 'alert alert-info';
-      summaryBox.textContent = 'Game ID (နှင့် Server ID) ဖြည့်ပြီး အပေါ်မှ Diamond / UC Package တစ်ခု ရွေးချယ်လိုက်သည်နှင့် ဘဏ်ငွေလွှဲနံပါတ်များ ပေါ်လာပါမည်။';
+      idVerifyPill.className = 'verified-pill';
+      idVerifyText.textContent = d.statusText;
     }
   }
 
-  gameIdInput.addEventListener('input', updatePaymentVisibility);
-  serverIdInput.addEventListener('input', updatePaymentVisibility);
+  document.getElementById('verifyIdBtn').onclick = verifyId;
 
-  // Fill saved profile IDs
-  document.getElementById('fillSavedBtn').addEventListener('click', () => {
+  document.getElementById('fillSavedBtn').onclick = () => {
     const u = window.TCG.getUser();
     if (u.isGuest) {
       showAlert('Profile စာမျက်နှာတွင် သင့် Game ID များကို အရင်သိမ်းဆည်းထားနိုင်ပါသည်။', 'warning');
@@ -176,114 +173,87 @@
     } else {
       gameIdInput.value = u.ffId || '';
     }
-    updatePaymentVisibility();
-  });
+    if (gameIdInput.value) verifyId();
+  };
 
-  // Verify Game ID
-  document.getElementById('verifyIdBtn').addEventListener('click', async () => {
-    const statusEl = document.getElementById('idVerifyStatus');
-    const r = await fetch(window.TCG.api('/api/verify-id'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        gameKey: state.selectedGame.key,
-        gameId: gameIdInput.value,
-        serverId: serverIdInput.value,
-      }),
-    });
-    const d = await r.json();
-    if (!d.ok) {
-      statusEl.style.color = '#FCA5A5';
-      statusEl.textContent = d.error;
-    } else {
-      statusEl.style.color = '#6EE7B7';
-      statusEl.textContent = `${d.displayTag} — ${d.statusText}`;
-      updatePaymentVisibility();
-    }
-  });
-
-  // Slip File Preview
+  // Slip upload preview
   document.getElementById('slipFileInput').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     state.slipBase64 = await window.TCG.fileToBase64(file);
-    document.getElementById('slipPreviewImg').src = state.slipBase64;
-    document.getElementById('slipPreviewWrap').style.display = 'block';
+    const thumb = document.getElementById('slipThumb');
+    thumb.src = state.slipBase64;
+    thumb.style.display = 'block';
+    document.getElementById('slipIcon').style.display = 'none';
+    document.getElementById('slipFileName').textContent = file.name;
   });
 
-  // Submit Order
-  document.getElementById('submitOrderBtn').addEventListener('click', async () => {
+  // Confirm Top-Up Submission
+  document.getElementById('submitOrderBtn').onclick = async () => {
     const btn = document.getElementById('submitOrderBtn');
     btn.disabled = true;
-    btn.textContent = 'ပြေစာစစ်ဆေးတင်သွင်းနေပါသည်...';
-
+    btn.textContent = 'VERIFYING SLIP...';
     try {
-      const user = window.TCG.getUser();
+      const u = window.TCG.getUser();
       const resp = await fetch(window.TCG.api('/api/orders'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId: user.userId,
+          userId: u.userId,
           gameKey: state.selectedGame.key,
           gameId: gameIdInput.value,
           serverId: serverIdInput.value,
-          packageId: state.selectedPkg.id,
-          bankKey: state.selectedBank.key,
+          packageId: state.selectedPkg?.id,
+          bankKey: state.selectedBank?.key,
           txnId: document.getElementById('txnIdInput').value,
           senderName: document.getElementById('senderNameInput').value,
           slipBase64: state.slipBase64,
         }),
       });
-      const result = await resp.json();
-      if (!result.ok) {
-        showAlert(result.error, 'danger');
+      const res = await resp.json();
+      if (!res.ok) {
+        showAlert(res.error, 'danger');
       } else {
-        state.myOrderIds.unshift(result.order.id);
-        localStorage.setItem('tcg_my_orders', JSON.stringify(state.myOrderIds.slice(0, 20)));
         showAlert(
-          `အော်ဒါ ${result.order.id} တင်သွင်းပြီးပါပြီ။ ဘဏ်ငွေဝင်ကြောင်း စစ်ဆေးအတည်ပြုပြီးသည်နှင့် ဂိမ်းထဲ Auto ရောက်ရှိပါမည်။`,
+          `အော်ဒါ ${res.order.id} တင်သွင်းပြီးပါပြီ။ ဘဏ်ငွေဝင်ကြောင်း အတည်ပြုပြီးသည်နှင့် ဂိမ်းထဲ Auto ရောက်ရှိပါမည်။`,
           'success'
         );
         document.getElementById('txnIdInput').value = '';
         document.getElementById('slipFileInput').value = '';
-        document.getElementById('slipPreviewWrap').style.display = 'none';
+        document.getElementById('slipThumb').style.display = 'none';
+        document.getElementById('slipIcon').style.display = 'block';
+        document.getElementById('slipFileName').textContent = 'Upload Payment Slip (PNG / JPG)';
         state.slipBase64 = null;
         loadRecentOrders();
       }
-    } catch (err) {
-      showAlert('Server ချိတ်ဆက်မှု အဆင်မပြေပါ။', 'danger');
+    } catch (_) {
+      showAlert('Server ချိတ်ဆက်မှု မအောင်မြင်ပါ။', 'danger');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'ငွေလွှဲပြေစာတင်ပြီး အော်ဒါအတည်ပြုမည်';
+      btn.textContent = 'CONFIRM TOP-UP';
     }
-  });
+  };
 
-  // Order Tracker
-  async function loadRecentOrders(specificOrderId = '') {
-    const user = window.TCG.getUser();
-    const qs = specificOrderId
-      ? `orderId=${encodeURIComponent(specificOrderId)}`
-      : `userId=${encodeURIComponent(user.userId)}`;
-    const r = await fetch(window.TCG.api(`/api/orders/track?${qs}`));
-    const d = await r.json();
+  async function loadRecentOrders(specificId = '') {
+    const u = window.TCG.getUser();
+    const qs = specificId ? `orderId=${encodeURIComponent(specificId)}` : `userId=${encodeURIComponent(u.userId)}`;
+    const d = await (await fetch(window.TCG.api(`/api/orders/track?${qs}`))).json();
     const wrap = document.getElementById('orderHistoryWrap');
-
-    if (!d.orders || !d.orders.length) {
-      wrap.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">လက်ရှိအော်ဒါမှတ်တမ်း မရှိသေးပါ။</div>';
+    if (!d.orders?.length) {
+      wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);">လက်ရှိအော်ဒါမှတ်တမ်း မရှိသေးပါ။</div>';
       return;
     }
-
     wrap.innerHTML = `
-      <div class="table-wrap">
+      <div class="table-scroll">
         <table>
           <thead>
             <tr>
               <th>Order ID</th>
               <th>Game &amp; ID</th>
               <th>Package</th>
-              <th>Txn ID</th>
+              <th>Method / Txn</th>
               <th>Status</th>
-              <th>မှတ်ချက်</th>
+              <th>Note</th>
             </tr>
           </thead>
           <tbody>
@@ -293,9 +263,9 @@
               <tr>
                 <td><strong>${o.id}</strong></td>
                 <td>${o.gameName}<br><span style="color:var(--text-secondary)">${o.gameId}${o.serverId ? ` (${o.serverId})` : ''}</span></td>
-                <td>${o.packageTitle}<br><span style="color:#60A5FA">${window.TCG.formatMmk(o.priceMmk)}</span></td>
-                <td>${window.TCG.escapeHtml(o.txnId)}</td>
-                <td><span class="status-pill status-${o.status}">${o.status}</span></td>
+                <td>${o.packageTitle}<br><strong style="color:var(--price-color)">${window.TCG.formatMmk(o.priceMmk)}</strong></td>
+                <td>${o.bankName}<br><span style="color:var(--text-secondary)">${window.TCG.escapeHtml(o.txnId)}</span></td>
+                <td><span class="status-badge status-${o.status}">${o.status.replace('_', ' ')}</span></td>
                 <td style="font-size:12px;color:var(--text-secondary);">${window.TCG.escapeHtml(o.statusNote)}</td>
               </tr>`
               )
@@ -306,12 +276,9 @@
     `;
   }
 
-  document.getElementById('trackOrderBtn').addEventListener('click', () => {
+  document.getElementById('trackOrderBtn').onclick = () => {
     loadRecentOrders(document.getElementById('trackOrderInput').value.trim());
-  });
+  };
 
-  // Real-time update when Admin verifies/delivers or rejects an order
-  socket.on('order:updated', () => {
-    loadRecentOrders(document.getElementById('trackOrderInput').value.trim());
-  });
+  socket.on('order:updated', () => loadRecentOrders(document.getElementById('trackOrderInput').value.trim()));
 })();
