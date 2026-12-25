@@ -317,7 +317,75 @@ window.TCG = {
     if (chipName) chipName.textContent = u.isLoggedIn ? u.name : window.TCG_I18N ? window.TCG_I18N.t('login_btn') : 'အကောင့်ဝင်ရန်';
     if (chipAvatar && u.avatar) chipAvatar.src = u.avatar;
     if (chipLink) chipLink.href = u.isLoggedIn ? '/profile.html' : '/auth.html';
+
+    // Inject In-App Notification Bell into Topbar (Receives ALL Broadcast & Targeted ID Notifications!)
+    const topRight = document.querySelector('.topbar-right');
+    if (topRight && u.isLoggedIn && !document.getElementById('notifBellBtn')) {
+      const bell = document.createElement('button');
+      bell.type = 'button';
+      bell.id = 'notifBellBtn';
+      bell.className = 'notif-bell-btn';
+      bell.setAttribute('aria-label', 'Notifications');
+      bell.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBellBadge" class="notif-bell-badge" style="display:none;">0</span>`;
+      topRight.insertBefore(bell, topRight.firstChild);
+
+      const loadInbox = async (openModal = false) => {
+        try {
+          const r = await (await fetch(this.api('/api/notifications'), { headers: this.authHeaders() })).json();
+          if (!r.ok) return;
+          const badge = document.getElementById('notifBellBadge');
+          if (badge) {
+            badge.textContent = r.unread > 9 ? '9+' : String(r.unread || 0);
+            badge.style.display = r.unread > 0 ? 'inline-flex' : 'none';
+          }
+          if (openModal) this._openInboxModal(r.items || []);
+        } catch (_) {}
+      };
+      bell.onclick = () => loadInbox(true);
+      loadInbox(false);
+
+      if (window.io && !window.__tivoNotifSocketBound) {
+        window.__tivoNotifSocketBound = true;
+        try {
+          const ns = window.io(window.TCG_API_BASE || undefined);
+          ns.on('notification:new', ({ targetUserId, item }) => {
+            if (!targetUserId || targetUserId === 'ALL' || targetUserId === u.userId) {
+              this.showToast(`🔔 ${item.title}: ${item.body}`);
+              loadInbox(false);
+            }
+          });
+        } catch (_) {}
+      }
+    }
     return u;
+  },
+  _openInboxModal(items) {
+    let m = document.getElementById('tivoInboxModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'tivoInboxModal';
+      m.className = 'modal-overlay';
+      m.innerHTML = `
+        <div class="modal-box" style="max-width:480px;max-height:82dvh;display:flex;flex-direction:column;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <strong style="font-size:15px;">${this.escapeHtml(window.TCG_I18N?.t('inbox_title') || 'သတိပေးချက်များ')}</strong>
+            <button type="button" class="btn btn-ghost btn-sm" id="closeInboxBtn">✕</button>
+          </div>
+          <div id="tivoInboxBody" style="overflow-y:auto;flex:1;"></div>
+        </div>`;
+      document.body.appendChild(m);
+      m.onclick = (e) => { if (e.target === m) m.classList.remove('open'); };
+      document.getElementById('closeInboxBtn').onclick = () => m.classList.remove('open');
+    }
+    const body = document.getElementById('tivoInboxBody');
+    body.innerHTML = items.length
+      ? items.map((x) => `<a href="${this.escapeHtml(x.url || '/')}" class="inbox-item-row ${x.read ? '' : 'unread'}"><div style="font-size:13px;font-weight:800;color:#F8FAFC;">${this.escapeHtml(x.title)}</div><div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">${this.escapeHtml(x.body)}</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">${this.timeAgo(x.createdAt)}</div></a>`).join('')
+      : `<div style="text-align:center;padding:28px 12px;color:var(--text-secondary);font-size:13px;">${this.escapeHtml(window.TCG_I18N?.t('inbox_empty') || 'သတိပေးချက် မရှိသေးပါ။')}</div>`;
+    m.classList.add('open');
+    fetch(this.api('/api/notifications/read'), { method: 'POST', headers: this.authHeaders() }).then(() => {
+      const b = document.getElementById('notifBellBadge');
+      if (b) b.style.display = 'none';
+    }).catch(() => {});
   },
   renderSocialLogos(containerEl, socialUrls) {
     if (!containerEl || !socialUrls) return;

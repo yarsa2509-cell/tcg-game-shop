@@ -4,16 +4,75 @@
   const container = document.getElementById('tournamentsContainer');
   const trnAlert = document.getElementById('trnAlert');
   const rulesSheet = document.getElementById('tgRulesSheet');
+  const detailSheet = document.getElementById('tgDetailSheet');
 
   let tournaments = [], banks = [], selectedTrn = null, step = 1;
   let form = { squadName: '', squadLogoBase64: '', leaderName: '', leaderTelegram: '', leaderPhone: '', players: [{ ign: '', gameId: '', photoBase64: '' }], bankKey: '', txnId: '', slipBase64: '', agreedRules: false };
 
   document.getElementById('closeRulesBtn').onclick = () => rulesSheet.classList.remove('open');
   document.getElementById('acceptRulesFromSheetBtn').onclick = () => { form.agreedRules = true; rulesSheet.classList.remove('open'); renderWizard(); };
+  document.getElementById('closeDetailSheetBtn').onclick = () => detailSheet.classList.remove('open');
 
   function showAlert(msg, type = 'info') {
     trnAlert.innerHTML = `<div class="alert alert-${type}">${window.TCG.escapeHtml(msg)}</div>`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Render Live Tournament Match Card right inside the Tournament section!
+  function renderTrnLiveBanner(lm) {
+    const wrap = document.getElementById('trnLiveBannerWrap');
+    if (!lm || !lm.isLive) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    wrap.innerHTML = `
+      <div class="section-block" style="margin-bottom:0;border-color:rgba(239,68,68,0.55);background:linear-gradient(135deg,rgba(127,29,29,0.25),rgba(13,21,38,0.96));">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <span class="badge-live"><span class="live-wave-bars"><span></span><span></span><span></span></span> ပြိုင်ပွဲ LIVE လွှင့်နေသည်</span>
+          <a href="/live.html#tournament" class="btn btn-primary btn-sm">တိုက်ရိုက် ဝင်ကြည့်မည် →</a>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;"><img src="${lm.teamA?.logo || '/assets/images/team-alpha.svg'}" style="width:36px;height:36px;border-radius:9px;object-fit:cover;" /><strong style="font-size:13.5px;">${window.TCG.escapeHtml(lm.teamA?.name || 'Team A')}</strong></div>
+          <div style="font-size:22px;font-weight:900;color:#FACC15;">${lm.teamA?.score || 0} : ${lm.teamB?.score || 0}</div>
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;"><strong style="font-size:13.5px;">${window.TCG.escapeHtml(lm.teamB?.name || 'Team B')}</strong><img src="${lm.teamB?.logo || '/assets/images/team-omega.svg'}" style="width:36px;height:36px;border-radius:9px;object-fit:cover;" /></div>
+        </div>
+      </div>`;
+  }
+
+  async function loadLiveBanner() {
+    try {
+      const s = await (await fetch(window.TCG.api('/api/live/state'), { headers: window.TCG.authHeaders() })).json();
+      if (s.ok) renderTrnLiveBanner(s.liveMatch);
+    } catch (_) {}
+  }
+
+  function openTournamentDetailSheet(t) {
+    document.getElementById('detailSheetHeadTitle').textContent = t.title;
+    const feeTxt = Number(t.entryFeeMmk || 0) > 0 ? window.TCG.formatMmk(t.entryFeeMmk) : 'အခမဲ့ (Free Entry)';
+    document.getElementById('detailSheetBody').innerHTML = `
+      ${(t.videos || []).map((v) => `<video src="${window.TCG.escapeHtml(v)}" controls playsinline style="width:100%;max-height:340px;border-radius:14px;background:#000;margin-bottom:14px;"></video>`).join('')}
+      ${(t.posters || []).length ? `<div class="trn-gallery" style="border-radius:14px;margin-bottom:14px;">${t.posters.map((u) => `<img src="${u}" alt="" />`).join('')}</div>` : ''}
+      <div class="section-block">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <span class="trn-prize-pill">🏆 ဆုကြေး: ${window.TCG.escapeHtml(t.prizePool || 'Official Prize')}</span>
+          <span class="status-badge status-APPROVED">ဝင်ကြေး: ${feeTxt}</span>
+        </div>
+        <h2 style="font-size:17px;font-weight:900;margin-bottom:8px;">${window.TCG.escapeHtml(t.title)}</h2>
+        <div style="font-size:12.5px;color:var(--accent-light);margin-bottom:10px;">${window.TCG.escapeHtml(t.game)} • ${window.TCG.escapeHtml(t.format || '5v5')} ${t.scheduleText ? `• ${window.TCG.escapeHtml(t.scheduleText)}` : ''}</div>
+        <div style="font-size:13.5px;color:#E2E8F0;white-space:pre-line;line-height:1.65;">${window.TCG.linkifyText(t.detailContent || t.description || '')}</div>
+      </div>
+      <div class="rules-box">
+        <strong style="display:block;color:#FEF08A;margin-bottom:8px;">ပြိုင်ပွဲအဓိကစည်းကမ်းချက်များ</strong>
+        <ul>
+          <li>သတ်မှတ်ချိန်ထက် ၁၀ မိနစ်ကျော် နောက်ကျပါက Auto Lose ဖြစ်ပါမည်။</li>
+          <li>Cheat, Script, Maphack လုံးဝအသုံးမပြုရ။</li>
+          <li>ဖောင်တွင်တင်ထားသော Game ID ဖြင့်သာ ယှဉ်ပြိုင်ရမည်။</li>
+        </ul>
+      </div>
+      <button type="button" class="btn btn-primary" id="sheetGoRegBtn" style="width:100%;min-height:46px;">ပြိုင်ပွဲဖောင်တင် စာရင်းသွင်းမည်</button>`;
+    document.getElementById('sheetGoRegBtn').onclick = () => {
+      detailSheet.classList.remove('open');
+      document.getElementById('trnWizardBox')?.scrollIntoView({ behavior: 'smooth' });
+    };
+    detailSheet.classList.add('open');
   }
 
   async function loadAll() {
@@ -28,12 +87,14 @@
       renderWizard();
     }
     loadMyRegs();
+    loadLiveBanner();
   }
 
   function renderWizard() {
     const t = selectedTrn;
     const fee = Number(t.entryFeeMmk || 0);
-    const posters = (t.posters && t.posters.length) ? t.posters : ['/assets/images/live-stage-bg.jpg'];
+    const posters = (t.posters && t.posters.length) ? t.posters : [];
+    const videos = (t.videos && t.videos.length) ? t.videos : [];
     const activeBank = banks.find((b) => b.key === form.bankKey) || banks[0];
 
     let stepBody = '';
@@ -74,7 +135,7 @@
     } else {
       stepBody = `
         ${fee > 0 ? `
-          <div class="bank-grid">${banks.map((b) => `<button type="button" class="bank-tile ${b.key === form.bankKey ? 'active' : ''} wb-btn" data-k="${b.key}"><div class="logo-frame-bank"><img src="${b.logo}" /></div><div><div class="bank-name">${b.name}</div><div class="bank-meta">${b.accountNumber}</div></div></button>`).join('')}</div>
+          <div class="bank-grid">${banks.map((b) => `<button type="button" class="bank-tile ${b.key === form.bankKey ? 'active' : ''} wb-btn" data-k="${b.key}"><div class="logo-frame-bank"><img src="${b.logo}" onerror="this.src='/assets/images/bank-${b.key}.svg'" /></div><div><div class="bank-name">${b.name}</div><div class="bank-meta">${b.accountNumber}</div></div></button>`).join('')}</div>
           ${activeBank ? `<div class="bank-transfer-bar" style="margin-bottom:12px;"><div><strong>${activeBank.name}: ${activeBank.accountNumber}</strong> (${activeBank.accountName}) — ဝင်ကြေး: ${window.TCG.formatMmk(fee)}</div></div>` : ''}
           <div style="display:grid;gap:10px;margin-bottom:12px;">
             <div><label class="field-label">Transaction ID *</label><input id="wTxn" class="field-input" value="${window.TCG.escapeHtml(form.txnId)}" /></div>
@@ -90,24 +151,33 @@
         <div style="display:flex;gap:8px;"><button type="button" class="btn btn-ghost" id="prevStep4">← နောက်သို့</button><button type="button" class="btn btn-primary" id="submitFinalBtn" style="flex:1;">စာရင်းတရားဝင် တင်သွင်းမည်</button></div>`;
     }
 
+    const trnSwitcher = tournaments.length > 1
+      ? `<div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px;">${tournaments.map((x) => `<button type="button" class="btn ${x.id === t.id ? 'btn-primary' : 'btn-ghost'} btn-sm trn-sw" data-id="${x.id}">${window.TCG.escapeHtml(x.title)}</button>`).join('')}</div>`
+      : '';
+
     container.innerHTML = `
+      ${trnSwitcher}
       <article class="trn-hero-card">
-        <div class="trn-gallery">${posters.map((u) => `<img src="${u}" alt="" />`).join('')}${(t.videos || []).map((v) => `<video src="${v}" controls playsinline style="flex:0 0 88%;max-width:560px;max-height:320px;border-radius:11px;"></video>`).join('')}</div>
+        ${(videos.length || posters.length) ? `<div class="trn-gallery">${videos.map((v) => `<video src="${window.TCG.escapeHtml(v)}" controls playsinline></video>`).join('')}${posters.map((u) => `<img src="${window.TCG.escapeHtml(u)}" alt="" />`).join('')}</div>` : ''}
         <div class="trn-info-bar">
-          <div>
+          <div style="flex:1;min-width:220px;">
             <span class="status-badge status-APPROVED">စာရင်းလက်ခံနေသည်</span>
             <h1 style="font-size:19px;font-weight:900;margin-top:6px;">${window.TCG.escapeHtml(t.title)}</h1>
             <p style="font-size:13px;color:var(--text-secondary);margin-top:6px;white-space:pre-line;">${window.TCG.linkifyText(t.description)}</p>
-            <div style="font-size:12px;margin-top:8px;color:#CBD5E1;">${window.TCG.escapeHtml(t.game)} &bull; ${window.TCG.escapeHtml(t.scheduleText)}</div>
+            <div style="font-size:12px;margin-top:8px;color:#CBD5E1;">${window.TCG.escapeHtml(t.game)} &bull; ${window.TCG.escapeHtml(t.scheduleText || 'Schedule TBA')}</div>
+            <button type="button" class="trn-detail-link-btn" id="openDetailLinkBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span>${window.TCG.escapeHtml(t.detailLinkLabel || 'ပြိုင်ပွဲအသေးစိတ်နှင့် စည်းကမ်းကြည့်ရန် ဒီမှာနှိပ်ပါ')}</span>
+            </button>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
-            <div class="trn-prize-pill">ဆုကြေး: ${window.TCG.escapeHtml(t.prizePool)}</div>
+            <div class="trn-prize-pill">🏆 ဆုကြေး: ${window.TCG.escapeHtml(t.prizePool)}</div>
             <button type="button" class="btn btn-ghost btn-sm" id="topRulesBtn">ပြိုင်ပွဲစည်းကမ်း ဖတ်ရန်</button>
           </div>
         </div>
       </article>
 
-      <section class="section-block">
+      <section class="section-block" id="trnWizardBox">
         <div class="wizard-steps">
           <div class="wiz-pill ${step === 1 ? 'active' : step > 1 ? 'done' : ''}">၁။ အသင်း</div>
           <div class="wiz-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}">၂။ ခေါင်းဆောင်</div>
@@ -117,6 +187,8 @@
         ${stepBody}
       </section>`;
 
+    container.querySelectorAll('.trn-sw').forEach((b) => (b.onclick = () => { selectedTrn = tournaments.find((x) => x.id === b.dataset.id); step = 1; renderWizard(); }));
+    document.getElementById('openDetailLinkBtn').onclick = () => openTournamentDetailSheet(t);
     document.getElementById('topRulesBtn').onclick = () => rulesSheet.classList.add('open');
 
     if (step === 1) {
@@ -173,5 +245,6 @@
   }
 
   socket.on('tournaments:updated', loadAll);
+  socket.on('live:match-updated', renderTrnLiveBanner);
   loadAll();
 })();

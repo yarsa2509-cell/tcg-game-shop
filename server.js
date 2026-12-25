@@ -158,7 +158,21 @@ const DEFAULT_DB = {
       ],
     },
   ],
-  // ZERO fake live data — starts offline & empty until Admin goes live!
+  // SEPARATED Regular Live (YouTube / Facebook / TikTok ONLY — NO tournament scoreboard!)
+  regularLive: {
+    isLive: false,
+    title: '',
+    description: '',
+    activePlatform: 'youtube',
+    youtubeUrl: '',
+    facebookUrl: '',
+    tiktokUrl: '',
+    likes: 0,
+    reactions: { like: 0, love: 0, fire: 0 },
+    updatedAt: new Date().toISOString(),
+  },
+  regularComments: [],
+  // SEPARATED Tournament Match Live (Scoreboard + Record-to-Live + 2-Phone Control)
   liveMatch: {
     isLive: false,
     game: 'Mobile Legends: Bang Bang',
@@ -170,6 +184,8 @@ const DEFAULT_DB = {
     teamA: { name: '', logo: '/assets/images/team-alpha.svg', score: 0 },
     teamB: { name: '', logo: '/assets/images/team-omega.svg', score: 0 },
     likes: 0,
+    reactions: { like: 0, love: 0, fire: 0 },
+    recordLiveActive: false,
     multistream: {
       youtube: { enabled: false, serverUrl: 'rtmp://a.rtmp.youtube.com/live2/', streamKey: '' },
       facebook: { enabled: false, serverUrl: 'rtmps://live-api-s.facebook.com:443/rtmp/', streamKey: '' },
@@ -205,6 +221,8 @@ function loadDB() {
       const raw = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
       const merged = { ...DEFAULT_DB, ...raw };
       merged.socialLinks = { ...DEFAULT_DB.socialLinks, ...(raw.socialLinks || {}) };
+      merged.regularLive = { ...DEFAULT_DB.regularLive, ...(raw.regularLive || {}) };
+      merged.regularComments = Array.isArray(raw.regularComments) ? raw.regularComments : [];
       merged.liveMatch = { ...DEFAULT_DB.liveMatch, ...(raw.liveMatch || {}) };
       merged.exchangeRates = { ...DEFAULT_DB.exchangeRates, ...(raw.exchangeRates || {}) };
       const existingBanks = Array.isArray(merged.banks) ? merged.banks : [];
@@ -301,6 +319,33 @@ function requireAdmin(req, res, next) {
   if (remoteToken && String(remoteToken).toUpperCase() === String(db.remotePairToken).toUpperCase()) return next();
   return res.status(401).json({ ok: false, error: 'စကားဝှက် (PIN) မှားယွင်းနေပါသည်။' });
 }
+
+
+// Direct Binary Video/Image Upload (supports MP4/WebM/MOV/PNG/JPG up to 80MB without base64 bloat)
+app.post('/api/admin/upload-media', requireAdmin, express.raw({ type: '*/*', limit: '80mb' }), (req, res) => {
+  try {
+    if (!req.body || !Buffer.isBuffer(req.body) || req.body.length < 16) {
+      return res.status(400).json({ ok: false, error: 'ဖိုင်မတွေ့ပါ။' });
+    }
+    const rawName = String(req.headers['x-file-name'] || 'media.mp4');
+    const ctype = String(req.headers['content-type'] || '').toLowerCase();
+    let ext = (path.extname(rawName) || '').replace('.', '').toLowerCase();
+    if (!/^(mp4|webm|mov|m4v|png|jpg|jpeg|webp)$/.test(ext)) {
+      if (ctype.includes('webm')) ext = 'webm';
+      else if (ctype.includes('quicktime')) ext = 'mov';
+      else if (ctype.includes('video')) ext = 'mp4';
+      else if (ctype.includes('png')) ext = 'png';
+      else if (ctype.includes('webp')) ext = 'webp';
+      else ext = 'jpg';
+    }
+    const kind = /^(mp4|webm|mov|m4v)$/.test(ext) ? 'video' : 'image';
+    const fname = `up-${kind}-${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
+    fs.writeFileSync(path.join(UPLOAD_DIR, fname), req.body);
+    res.json({ ok: true, kind, url: `/uploads/${fname}`, size: req.body.length });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
 
 function getActiveBan(userId) {
   if (!userId) return null;
@@ -517,6 +562,44 @@ app.post('/api/push/unsubscribe', (req, res) => {
 });
 
 // ---------------------------------------------------------
+
+function pushToUserInbox(targetUserId, { title, body, url = '/', type = 'notice' }) {
+  const item = {
+    id: `nt-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+    title: String(title || 'TIVO Gaming Shop'),
+    body: String(body || ''),
+    url,
+    type,
+    read: false,
+    createdAt: new Date().toISOString(),
+  };
+  let count = 0;
+  db.users.forEach((u) => {
+    if (!targetUserId || u.userId === targetUserId) {
+      u.inbox = Array.isArray(u.inbox) ? u.inbox : [];
+      u.inbox.unshift({ ...item });
+      if (u.inbox.length > 60) u.inbox = u.inbox.slice(0, 60);
+      count += 1;
+    }
+  });
+  saveDB(db);
+  io.emit('notification:new', { targetUserId: targetUserId || 'ALL', item });
+  return count;
+}
+
+app.get('/api/notifications', requireAuth, (req, res) => {
+  const list = Array.isArray(req.authUser.inbox) ? req.authUser.inbox : [];
+  const unread = list.filter((x) => !x.read).length;
+  res.json({ ok: true, items: list, unread });
+});
+
+app.post('/api/notifications/read', requireAuth, (req, res) => {
+  const list = Array.isArray(req.authUser.inbox) ? req.authUser.inbox : [];
+  list.forEach((x) => { x.read = true; });
+  saveDB(db);
+  res.json({ ok: true, unread: 0 });
+});
+
 // PUBLIC STORE, LIVE, TOURNAMENTS, HIGHLIGHTS & SUPPORT
 // ---------------------------------------------------------
 app.get('/api/bootstrap', (req, res) => {
@@ -850,6 +933,7 @@ app.post('/api/admin/deposits/:id/approve', requireAdmin, (req, res) => {
   dep.updatedAt = new Date().toISOString();
   saveDB(db);
   io.emit('wallet:updated', { userId: user.userId, balanceMmk: user.walletBalanceMmk });
+  pushToUserInbox(user.userId, { title: `Wallet ငွေဖြည့် ${dep.id} အောင်မြင်ပါပြီ`, body: `Wallet ထဲ ${dep.amountMmk.toLocaleString()} MMK ဝင်ရောက်ပြီး (လက်ကျန်: ${user.walletBalanceMmk.toLocaleString()} MMK)`, url: '/', type: 'wallet' });
   notifyUsersPush({
     eventType: 'support_reply',
     prefKey: 'orders',
@@ -1065,7 +1149,15 @@ app.get('/api/live/state', (req, res) => {
   const uid = authUser?.userId || req.query.userId || '';
   const safeMatch = { ...db.liveMatch };
   delete safeMatch.multistream;
-  res.json({ ok: true, liveMatch: safeMatch, comments: db.comments.slice(-80), viewerCount: liveViewerSockets.size, ban: getActiveBan(uid) });
+  res.json({
+    ok: true,
+    regularLive: db.regularLive,
+    regularComments: (db.regularComments || []).slice(-100),
+    liveMatch: safeMatch,
+    comments: db.comments.slice(-100),
+    viewerCount: liveViewerSockets.size,
+    ban: getActiveBan(uid),
+  });
 });
 
 app.post('/api/live/report', (req, res) => {
@@ -1144,11 +1236,8 @@ app.post('/api/support/message', requireAuth, async (req, res) => {
   io.emit(`support:thread:${thread.id}`, { thread });
   io.emit('admin:support-update', thread);
 
-  // Auto-re-enable AI if last human reply was over 10 minutes ago
-  const lastStaffMsg = [...thread.messages].reverse().find((m) => m.sender === 'admin');
-  const staffQuiet = !lastStaffMsg || (Date.now() - new Date(lastStaffMsg.createdAt).getTime() > 10 * 60 * 1000);
-  if (thread.aiEnabled !== false || staffQuiet) {
-    thread.aiEnabled = true;
+  // AI runs automatically unless escalated to Admin; stays with Admin until Admin resolves ("ပြီးဆုံးပါပြီ")
+  if (thread.aiEnabled !== false && !thread.escalated) {
     const aiRes = await generateSupportReply({
       message: cleanText || '[Image]',
       history: thread.messages.slice(-12),
@@ -1165,6 +1254,7 @@ app.post('/api/support/message', requireAuth, async (req, res) => {
     thread.messages.push(aiMsg);
     if (aiRes.escalated) {
       thread.escalated = true;
+      thread.aiEnabled = false;
       io.emit('admin:support-escalated', { threadId: thread.id, userName: thread.userName, preview: cleanText });
       notifyAdminsPush({ title: `အရေးကြီး အကူအညီတောင်းဆိုမှု — ${thread.userName}`, body: cleanText.slice(0, 120) });
     }
@@ -1172,7 +1262,7 @@ app.post('/api/support/message', requireAuth, async (req, res) => {
     io.emit(`support:thread:${thread.id}`, { thread });
     io.emit('admin:support-update', thread);
   } else {
-    notifyAdminsPush({ title: `စာအသစ် — ${thread.userName}`, body: cleanText.slice(0, 120) });
+    notifyAdminsPush({ title: `ဝန်ဆောင်မှုစာအသစ် — ${thread.userName}`, body: cleanText.slice(0, 120) });
   }
   res.json({ ok: true, thread });
 });
@@ -1207,9 +1297,10 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
       pendingMmk: pending.reduce((s, o) => s + Number(o.priceMmk || 0), 0),
       pushUsers: db.pushSubscriptions.filter((s) => s.role === 'user').length,
       pushAdmins: db.pushSubscriptions.filter((s) => s.role === 'admin').length,
+      totalUsers: db.users.length,
     },
     games: db.games, orders: db.orders, deposits: db.deposits || [], banks: db.banks,
-    liveMatch: db.liveMatch, relayStatus: multistreamRelay.getRelayStatus(),
+    regularLive: db.regularLive, liveMatch: db.liveMatch, relayStatus: multistreamRelay.getRelayStatus(),
     tournaments: db.tournaments, registrations: db.registrations,
     supportThreads: db.supportThreads, comments: db.comments.slice(-100),
     reports: db.reports, bans: db.bans, highlights: db.highlights,
@@ -1229,6 +1320,7 @@ app.post('/api/admin/orders/:id/approve', requireAdmin, async (req, res) => {
     order.updatedAt = new Date().toISOString();
     saveDB(db);
     io.emit('order:updated', order);
+    pushToUserInbox(order.userId, { title: `အော်ဒါ ${order.id} အောင်မြင်ပါပြီ`, body: `${order.gameName} ${order.packageTitle} (ID: ${order.gameId}) ပို့ဆောင်ပြီးပါပြီ။`, url: '/', type: 'order' });
     notifyUsersPush({ eventType: 'order_delivered', prefKey: 'orders', targetUserId: order.userId, ctx: { orderId: order.id, gameName: order.gameName, packageTitle: order.packageTitle, gameId: order.gameId }, url: '/' });
     res.json({ ok: true, order });
   } catch (err) {
@@ -1353,6 +1445,54 @@ app.post('/api/admin/regen-pair', requireAdmin, (req, res) => {
   res.json({ ok: true, remotePairToken: db.remotePairToken });
 });
 
+
+// SEPARATED REGULAR LIVE API (YouTube / Facebook / TikTok ONLY — No Tournament Scoreboard)
+app.post('/api/admin/regular-live', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const rl = db.regularLive;
+  const wasLive = rl.isLive;
+  if (typeof b.isLive === 'boolean') rl.isLive = b.isLive;
+  if (b.title !== undefined) rl.title = String(b.title).trim();
+  if (b.description !== undefined) rl.description = String(b.description).trim();
+  if (b.activePlatform !== undefined) rl.activePlatform = String(b.activePlatform).trim();
+  if (b.youtubeUrl !== undefined) rl.youtubeUrl = String(b.youtubeUrl).trim();
+  if (b.facebookUrl !== undefined) rl.facebookUrl = String(b.facebookUrl).trim();
+  if (b.tiktokUrl !== undefined) rl.tiktokUrl = String(b.tiktokUrl).trim();
+  rl.updatedAt = new Date().toISOString();
+  saveDB(db);
+  io.emit('regular-live:updated', rl);
+  if (!wasLive && rl.isLive) {
+    pushToUserInbox(null, { title: `တိုက်ရိုက် LIVE စတင်နေပါပြီ`, body: rl.title || 'TIVO Gaming Shop Live ဝင်ကြည့်နိုင်ပါပြီ။', url: '/live.html', type: 'live' });
+    notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: 'TIVO Live', matchTitle: rl.title || 'Live Stream', teamA: 'TIVO', teamB: 'Live' }, url: '/live.html' });
+  }
+  res.json({ ok: true, regularLive: rl });
+});
+
+// DETAILED USER INSPECTOR (Profile, Avatar, Gmail, Dates, Saved IDs, Wallet, Orders, Deposits, Squads)
+app.get('/api/admin/users/:userId/detail', requireAdmin, (req, res) => {
+  const u = db.users.find((x) => x.userId === req.params.userId);
+  if (!u) return res.status(404).json({ ok: false, error: 'အသုံးပြုသူ မတွေ့ပါ။' });
+  const orders = (db.orders || []).filter((o) => o.userId === u.userId).slice(0, 30);
+  const deposits = (db.deposits || []).filter((d) => d.userId === u.userId).slice(0, 30);
+  const registrations = (db.registrations || []).filter((r) => r.userId === u.userId).slice(0, 20);
+  const photos = [];
+  if (u.avatar && !u.avatar.endsWith('tivo-logo.svg')) photos.push({ label: 'Profile Avatar', url: u.avatar });
+  orders.forEach((o) => { if (o.slipUrl) photos.push({ label: `Order Slip (${o.id})`, url: o.slipUrl }); });
+  deposits.forEach((d) => { if (d.slipUrl) photos.push({ label: `Deposit Slip (${d.id})`, url: d.slipUrl }); });
+  registrations.forEach((r) => {
+    if (r.squadLogoUrl) photos.push({ label: `Squad Logo (${r.squadName})`, url: r.squadLogoUrl });
+    (r.players || []).forEach((p) => { if (p.photoUrl) photos.push({ label: `Player ${p.ign}`, url: p.photoUrl }); });
+  });
+  res.json({
+    ok: true,
+    user: sanitizeUser(u),
+    orders,
+    deposits,
+    registrations,
+    photos,
+  });
+});
+
 app.post('/api/admin/live', requireAdmin, (req, res) => {
   const b = req.body || {};
   const lm = db.liveMatch;
@@ -1394,10 +1534,10 @@ app.post('/api/admin/multistream/stop', requireAdmin, (req, res) => { multistrea
 
 // Multi-Photo Tournament Publisher
 app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
-  const { title, game, format, prizePool, entryFeeMmk, scheduleText, description, postersBase64 } = req.body || {};
+  const { title, game, format, prizePool, entryFeeMmk, scheduleText, description, detailLinkLabel, detailContent, videoUrls, posterUrls, postersBase64 } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။' });
-  const posters = [];
-  const videos = [];
+  const posters = Array.isArray(posterUrls) ? posterUrls.filter(Boolean) : [];
+  const videos = Array.isArray(videoUrls) ? videoUrls.filter(Boolean) : [];
   for (const b64 of Array.isArray(postersBase64) ? postersBase64 : []) {
     const media = saveBase64Media(b64, 'trn-media');
     if (media) {
@@ -1411,11 +1551,14 @@ app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
     format: String(format || '5v5'), prizePool: String(prizePool || ''),
     entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0),
     scheduleText: String(scheduleText || ''), description: String(description || ''),
+    detailLinkLabel: String(detailLinkLabel || 'ပြိုင်ပွဲအသေးစိတ်နှင့် စည်းကမ်းကြည့်ရန် ဒီမှာနှိပ်ပါ').trim(),
+    detailContent: String(detailContent || '').trim(),
     posters, videos, active: true, createdAt: new Date().toISOString(),
   };
   db.tournaments.unshift(trn);
   saveDB(db);
   io.emit('tournaments:updated');
+  pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ဆုကြေး ${trn.prizePool} • အခုပဲ စာရင်းသွင်းနိုင်ပါပြီ`, url: '/tournaments.html', type: 'tournament' });
   notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/tournaments.html' });
   res.json({ ok: true, tournament: trn });
 });
@@ -1475,31 +1618,72 @@ app.post('/api/admin/registrations/:id/send-to-live', requireAdmin, (req, res) =
 
 // Send Targeted Direct Notification to a specific User ID (or Broadcast to ALL Users)
 app.post('/api/admin/notify-user', requireAdmin, async (req, res) => {
-  const { targetUserId, title, body } = req.body || {};
+  const { targetUserId, title, body, url } = req.body || {};
   if (!body) return res.status(400).json({ ok: false, error: 'သတိပေးစာသား ရေးပါ။' });
-  const sent = await notifyUsersPush({
+  const cleanTarget = targetUserId ? String(targetUserId).trim() : null;
+  const cleanTitle = String(title || 'TIVO Gaming Shop').trim();
+  const inboxDelivered = pushToUserInbox(cleanTarget, { title: cleanTitle, body: String(body).trim(), url: url || '/', type: 'admin' });
+  const pushSent = await notifyUsersPush({
     eventType: 'support_reply',
     prefKey: 'enabled',
-    targetUserId: targetUserId ? String(targetUserId).trim() : null,
-    ctx: { preview: `${title ? `${title}: ` : ''}${body}` },
-    url: '/',
+    targetUserId: cleanTarget,
+    ctx: { preview: `${cleanTitle}: ${body}` },
+    url: url || '/',
   });
-  res.json({ ok: true, sent });
+  res.json({ ok: true, inboxDelivered, pushSent });
 });
 
 // Admin Support Reply
+const RESOLVE_REGEX = /(ပြီးဆုံးပါပြီ|ပြီးပါပြီ|ပြီးစီးပါပြီ|resolved|completed|case closed)/i;
+
 app.post('/api/admin/support/:threadId/reply', requireAdmin, (req, res) => {
   const thread = db.supportThreads.find((t) => t.id === req.params.threadId);
   if (!thread) return res.status(404).json({ ok: false });
   const cleanText = String(req.body.text || '').trim();
   if (!cleanText) return res.status(400).json({ ok: false });
+  const shouldResolve = Boolean(req.body.resolve) || RESOLVE_REGEX.test(cleanText);
   thread.messages.push({ id: `m-adm-${Date.now()}`, sender: 'admin', senderName: 'TIVO Support Team', text: cleanText, createdAt: new Date().toISOString() });
-  thread.unreadByAdmin = 0; thread.escalated = false; thread.aiEnabled = false;
+  thread.unreadByAdmin = 0;
+  if (shouldResolve) {
+    thread.escalated = false;
+    thread.aiEnabled = true;
+    thread.messages.push({
+      id: `m-sys-${Date.now() + 1}`,
+      sender: 'ai',
+      senderName: 'TIVO AI အကူအညီ',
+      text: '✓ ဝန်ဆောင်မှုကိစ္စ ပြီးဆုံးပါပြီ။ နောက်ထပ် သိလိုသည်များရှိပါက TIVO AI ထံ အချိန်မရွေး ဆက်လက်မေးမြန်းနိုင်ပါသည်။',
+      createdAt: new Date().toISOString(),
+    });
+  } else {
+    thread.escalated = true;
+    thread.aiEnabled = false;
+  }
   thread.updatedAt = new Date().toISOString();
   saveDB(db);
   io.emit(`support:thread:${thread.id}`, { thread });
   io.emit('admin:support-update', thread);
+  pushToUserInbox(thread.userId, { title: 'TIVO ဝန်ဆောင်မှုအဖွဲ့မှ အကြောင်းပြန်ထားပါသည်', body: cleanText.slice(0, 140), url: '/support.html', type: 'support' });
   notifyUsersPush({ eventType: 'support_reply', prefKey: 'enabled', targetUserId: thread.userId, ctx: { preview: cleanText.slice(0, 110) }, url: '/support.html' });
+  res.json({ ok: true, resolved: shouldResolve, thread });
+});
+
+app.post('/api/admin/support/:threadId/resolve', requireAdmin, (req, res) => {
+  const thread = db.supportThreads.find((t) => t.id === req.params.threadId);
+  if (!thread) return res.status(404).json({ ok: false });
+  thread.escalated = false;
+  thread.aiEnabled = true;
+  thread.unreadByAdmin = 0;
+  thread.messages.push({
+    id: `m-sys-${Date.now()}`,
+    sender: 'ai',
+    senderName: 'TIVO AI အကူအညီ',
+    text: '✓ ဝန်ဆောင်မှုအဖွဲ့မှ ကိစ္စပြီးဆုံးကြောင်း အတည်ပြုလိုက်ပါပြီ။ TIVO AI အကူအညီ ပြန်လည်အသင့်ဖြစ်နေပါပြီ။',
+    createdAt: new Date().toISOString(),
+  });
+  thread.updatedAt = new Date().toISOString();
+  saveDB(db);
+  io.emit(`support:thread:${thread.id}`, { thread });
+  io.emit('admin:support-update', thread);
   res.json({ ok: true, thread });
 });
 
@@ -1533,12 +1717,26 @@ app.post('/api/admin/unban', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/highlights', requireAdmin, (req, res) => {
-  const { type, game, title, summary, videoUrl, thumbnailBase64 } = req.body || {};
+  const { type, game, title, summary, videoUrl, uploadedVideoUrl, thumbnailBase64, thumbnailUrl } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ခေါင်းစဉ်ထည့်ပါ။' });
-  const thumb = thumbnailBase64 ? saveBase64Image(thumbnailBase64, 'hl') : '/assets/images/live-stage-bg.jpg';
-  db.highlights.unshift({ id: `hl-${Date.now()}`, type: type === 'news' ? 'news' : 'highlight', game: game || 'MLBB', title: String(title).trim(), summary: String(summary || '').trim(), videoUrl: String(videoUrl || '').trim(), thumbnail: thumb, createdAt: new Date().toISOString() });
+  const thumb = thumbnailUrl || (thumbnailBase64 ? saveBase64Image(thumbnailBase64, 'hl') : '/assets/images/tivo-logo.svg');
+  const finalVideo = String(uploadedVideoUrl || videoUrl || '').trim();
+  const item = {
+    id: `hl-${Date.now()}`,
+    type: type === 'news' ? 'news' : 'highlight',
+    game: game || 'MLBB',
+    title: String(title).trim(),
+    summary: String(summary || '').trim(),
+    videoUrl: finalVideo,
+    isUploadedFile: Boolean(uploadedVideoUrl),
+    thumbnail: thumb,
+    likes: 0,
+    createdAt: new Date().toISOString(),
+  };
+  db.highlights.unshift(item);
   saveDB(db);
-  res.json({ ok: true });
+  io.emit('highlights:updated', item);
+  res.json({ ok: true, item });
 });
 app.delete('/api/admin/highlights/:id', requireAdmin, (req, res) => {
   db.highlights = db.highlights.filter((h) => h.id !== req.params.id);
@@ -1574,24 +1772,132 @@ app.post('/api/admin/assets/override', requireAdmin, async (req, res) => {
 
 // Socket.IO
 const liveViewerSockets = new Set();
+let activeRecordLiveStream = null; // { mimeType, initChunk, startedAt, fileStream, fileUrl }
+
 io.on('connection', (socket) => {
-  socket.on('live:join', () => { liveViewerSockets.add(socket.id); io.emit('live:viewers', liveViewerSockets.size); });
-  socket.on('live:like', () => { db.liveMatch.likes = (db.liveMatch.likes || 0) + 1; saveDB(db); io.emit('live:likes-updated', db.liveMatch.likes); });
+  socket.on('live:join', () => {
+    liveViewerSockets.add(socket.id);
+    io.emit('live:viewers', liveViewerSockets.size);
+    if (activeRecordLiveStream && activeRecordLiveStream.initChunk) {
+      socket.emit('live:record-started', { mimeType: activeRecordLiveStream.mimeType, initChunk: activeRecordLiveStream.initChunk });
+    }
+  });
+
+  // Facebook-style Reactions & Likes for BOTH Regular Live and Tournament Live
+  socket.on('live:react', ({ channel = 'tournament', reaction = 'like' } = {}) => {
+    const target = channel === 'regular' ? db.regularLive : db.liveMatch;
+    target.likes = Number(target.likes || 0) + 1;
+    target.reactions = target.reactions || { like: 0, love: 0, fire: 0 };
+    if (target.reactions[reaction] !== undefined) target.reactions[reaction] += 1;
+    saveDB(db);
+    io.emit('live:reactions-updated', { channel, likes: target.likes, reactions: target.reactions });
+  });
+
+  socket.on('live:like', () => {
+    db.liveMatch.likes = (db.liveMatch.likes || 0) + 1;
+    saveDB(db);
+    io.emit('live:likes-updated', db.liveMatch.likes);
+  });
+
   socket.on('live:comment', (payload, ack) => {
-    const { userId, userName, avatar, text } = payload || {};
+    const { channel = 'tournament', userId, userName, avatar, text } = payload || {};
     const clean = String(text || '').trim().slice(0, 280);
     if (!clean) return ack && ack({ ok: false, error: 'မှတ်ချက်ရေးထည့်ပါ။' });
     const ban = getActiveBan(userId);
     if (ban) return ack && ack({ ok: false, error: ban.permanent ? 'အကောင့်အမြဲတမ်းပိတ်ထားပါသည်။' : `${ban.hours} နာရီ ယာယီပိတ်ထားပါသည်။`, ban });
     if (containsAbuse(clean)) return ack && ack({ ok: false, error: 'မသင့်လျော်သော စကားလုံးများ ပို့ခွင့်မပြုပါ။' });
-    const c = { id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`, userId: userId || `GUEST-${socket.id.slice(0, 5)}`, userName: String(userName || 'Viewer').trim().slice(0, 30), avatar: avatar || '/assets/images/tivo-logo.svg', text: clean, createdAt: new Date().toISOString() };
-    db.comments.push(c);
-    if (db.comments.length > 250) db.comments = db.comments.slice(-250);
+    const c = {
+      id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+      channel,
+      userId: userId || `GUEST-${socket.id.slice(0, 5)}`,
+      userName: String(userName || 'Viewer').trim().slice(0, 30),
+      avatar: avatar || '/assets/images/tivo-logo.svg',
+      text: clean,
+      createdAt: new Date().toISOString(),
+    };
+    if (channel === 'regular') {
+      db.regularComments = db.regularComments || [];
+      db.regularComments.push(c);
+      if (db.regularComments.length > 250) db.regularComments = db.regularComments.slice(-250);
+    } else {
+      db.comments.push(c);
+      if (db.comments.length > 250) db.comments = db.comments.slice(-250);
+    }
     saveDB(db);
     io.emit('live:new-comment', c);
     ack && ack({ ok: true, comment: c });
   });
-  socket.on('disconnect', () => { if (liveViewerSockets.has(socket.id)) { liveViewerSockets.delete(socket.id); io.emit('live:viewers', liveViewerSockets.size); } });
+
+  // REAL-TIME GAME RECORD-TO-LIVE BROADCAST (Admin records match screen/cam -> streams live to app/website!)
+  socket.on('admin:record-live-start', ({ pin, remoteToken, mimeType } = {}, ack) => {
+    const okAuth = String(pin) === String(ADMIN_PIN) || (remoteToken && String(remoteToken).toUpperCase() === String(db.remotePairToken).toUpperCase());
+    if (!okAuth) return ack && ack({ ok: false, error: 'Unauthorized' });
+    const fname = `match-rec-${Date.now()}.webm`;
+    const fpath = path.join(UPLOAD_DIR, fname);
+    activeRecordLiveStream = {
+      socketId: socket.id,
+      mimeType: mimeType || 'video/webm; codecs="vp8, opus"',
+      initChunk: null,
+      fileUrl: `/uploads/${fname}`,
+      fileStream: fs.createWriteStream(fpath),
+      startedAt: new Date().toISOString(),
+    };
+    db.liveMatch.isLive = true;
+    db.liveMatch.recordLiveActive = true;
+    db.liveMatch.updatedAt = new Date().toISOString();
+    saveDB(db);
+    const safe = { ...db.liveMatch }; delete safe.multistream;
+    io.emit('live:match-updated', safe);
+    io.emit('live:record-started', { mimeType: activeRecordLiveStream.mimeType });
+    ack && ack({ ok: true, fileUrl: activeRecordLiveStream.fileUrl });
+  });
+
+  socket.on('admin:record-live-chunk', ({ chunk } = {}) => {
+    if (!activeRecordLiveStream || activeRecordLiveStream.socketId !== socket.id || !chunk) return;
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    if (!activeRecordLiveStream.initChunk) activeRecordLiveStream.initChunk = buf;
+    try { activeRecordLiveStream.fileStream?.write(buf); } catch (_) {}
+    socket.broadcast.emit('live:record-chunk', { chunk: buf, mimeType: activeRecordLiveStream.mimeType });
+  });
+
+  socket.on('admin:record-live-stop', ({ saveAsHighlight, title } = {}, ack) => {
+    if (!activeRecordLiveStream || activeRecordLiveStream.socketId !== socket.id) return ack && ack({ ok: true });
+    const savedUrl = activeRecordLiveStream.fileUrl;
+    try { activeRecordLiveStream.fileStream?.end(); } catch (_) {}
+    activeRecordLiveStream = null;
+    db.liveMatch.recordLiveActive = false;
+    db.liveMatch.updatedAt = new Date().toISOString();
+    if (saveAsHighlight && savedUrl) {
+      db.highlights.unshift({
+        id: `hl-${Date.now()}`, type: 'highlight', game: db.liveMatch.game || 'Esports',
+        title: String(title || db.liveMatch.matchTitle || 'Match Live Replay').trim(),
+        summary: `${db.liveMatch.teamA.name || 'Team A'} (${db.liveMatch.teamA.score}) vs ${db.liveMatch.teamB.name || 'Team B'} (${db.liveMatch.teamB.score})`,
+        videoUrl: savedUrl, isUploadedFile: true, thumbnail: '/assets/images/tivo-logo.svg', likes: 0, createdAt: new Date().toISOString(),
+      });
+      io.emit('highlights:updated');
+    }
+    saveDB(db);
+    const safe = { ...db.liveMatch }; delete safe.multistream;
+    io.emit('live:match-updated', safe);
+    io.emit('live:record-stopped', { savedUrl });
+    ack && ack({ ok: true, savedUrl });
+  });
+
+  socket.on('disconnect', () => {
+    if (liveViewerSockets.has(socket.id)) {
+      liveViewerSockets.delete(socket.id);
+      io.emit('live:viewers', liveViewerSockets.size);
+    }
+    if (activeRecordLiveStream && activeRecordLiveStream.socketId === socket.id) {
+      try { activeRecordLiveStream.fileStream?.end(); } catch (_) {}
+      activeRecordLiveStream = null;
+      db.liveMatch.recordLiveActive = false;
+      saveDB(db);
+      const safe = { ...db.liveMatch }; delete safe.multistream;
+      io.emit('live:match-updated', safe);
+      io.emit('live:record-stopped', {});
+    }
+  });
 });
 
 app.get('/live', (req, res) => res.sendFile(path.join(__dirname, 'public', 'live.html')));
@@ -1604,7 +1910,7 @@ app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TIVO Gaming Shop v9.0 running on port ${PORT}`);
+  console.log(`TIVO Gaming Shop v10.0 running on port ${PORT}`);
   const m = loadManifest();
   if (Object.values(m.items || {}).filter((x) => x.status === 'official' || x.status === 'custom').length < 7) {
     syncAllOfficialAssets({ force: false, silent: false }).catch(() => {});

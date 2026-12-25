@@ -2,16 +2,38 @@
   const urlRemote = new URLSearchParams(location.search).get('remote') || '';
   let adminPin = sessionStorage.getItem('tivo_pin') || '';
   let remoteToken = urlRemote || sessionStorage.getItem('tivo_remote') || '';
-  let dash = null, selThread = null, trnPostersB64 = [];
+  let dash = null, selThread = null, evtPosterB64 = '';
+  let mediaRecorder = null, recStream = null;
 
   const socket = io(window.TCG_API_BASE || undefined);
   const toast = (m) => { const t = document.getElementById('admToast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => (t.style.display = 'none'), 4500); };
 
+  function adminAuthHeaders(extra = {}) {
+    return {
+      ...(adminPin ? { 'x-admin-pin': adminPin } : {}),
+      ...(remoteToken ? { 'x-remote-token': remoteToken } : {}),
+      ...extra,
+    };
+  }
+
   async function api(path, opts = {}) {
     return (await fetch(window.TCG.api(path), {
       ...opts,
-      headers: { 'Content-Type': 'application/json', ...(adminPin ? { 'x-admin-pin': adminPin } : {}), ...(remoteToken ? { 'x-remote-token': remoteToken } : {}), ...(opts.headers || {}) },
+      headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(), ...(opts.headers || {}) },
     })).json();
+  }
+
+  // Binary Direct Media Uploader (Video MP4/WebM/MOV & Images up to 80MB)
+  async function uploadBinaryMedia(file) {
+    const res = await fetch(window.TCG.api('/api/admin/upload-media'), {
+      method: 'POST',
+      headers: adminAuthHeaders({
+        'Content-Type': file.type || 'application/octet-stream',
+        'x-file-name': encodeURIComponent(file.name || 'upload.mp4'),
+      }),
+      body: file,
+    });
+    return res.json();
   }
 
   async function login(pin, rt = '') {
@@ -19,13 +41,33 @@
     if (!d.ok) return (document.getElementById('adminLoginErr').textContent = d.error);
     if (pin) { adminPin = pin; sessionStorage.setItem('tivo_pin', pin); }
     if (rt) { remoteToken = rt; sessionStorage.setItem('tivo_remote', rt); }
+    document.getElementById('adminLoginErr').textContent = '';
     document.getElementById('pinScreen').style.display = 'none';
     document.getElementById('adminShell').style.display = 'grid';
     load();
   }
 
   document.getElementById('adminLoginBtn').onclick = () => login(document.getElementById('adminPinInput').value.trim());
-  document.getElementById('admLogoutBtn').onclick = () => { sessionStorage.clear(); location.href = '/admin.html'; };
+  document.getElementById('adminPinInput').onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('adminLoginBtn').click(); };
+
+  // FIXED ADMIN LOGOUT (Custom Modal + Full Clean Reset!)
+  const logoutModal = document.getElementById('admLogoutModal');
+  document.getElementById('admLogoutBtn').onclick = () => logoutModal.classList.add('open');
+  document.getElementById('cancelAdmLogoutBtn').onclick = () => logoutModal.classList.remove('open');
+  document.getElementById('confirmAdmLogoutBtn').onclick = () => {
+    stopRecordLive(false);
+    adminPin = '';
+    remoteToken = '';
+    sessionStorage.removeItem('tivo_pin');
+    sessionStorage.removeItem('tivo_remote');
+    sessionStorage.clear();
+    logoutModal.classList.remove('open');
+    document.getElementById('adminShell').style.display = 'none';
+    document.getElementById('pinScreen').style.display = 'flex';
+    document.getElementById('adminPinInput').value = '';
+    history.replaceState(null, '', '/admin.html');
+  };
+
   document.getElementById('enableAdminPushBtn').onclick = async () => {
     const r = await window.TCG.enableWebPush({ role: 'admin', adminPin });
     toast(r.ok ? 'Admin နိုတီ ဖွင့်ပြီးပါပြီ!' : r.error);
@@ -47,24 +89,34 @@
     const d = await api('/api/admin/dashboard');
     if (!d.ok) return;
     dash = d;
-    document.getElementById('navPendingCount').textContent = d.orders.filter((o) => o.status === 'PENDING_VERIFICATION').length;
+    const pendOrders = d.orders.filter((o) => o.status === 'PENDING_VERIFICATION').length + (d.deposits || []).filter((x) => x.status === 'PENDING_VERIFICATION').length;
+    document.getElementById('navPendingCount').textContent = pendOrders;
     document.getElementById('navRegCount').textContent = d.registrations.filter((r) => r.status === 'PENDING_REVIEW').length;
     document.getElementById('navEscCount').textContent = d.supportThreads.filter((t) => t.escalated || t.unreadByAdmin > 0).length;
+    const totalU = d.users?.length || 0;
+    document.getElementById('navUserCount').textContent = totalU;
+    document.getElementById('admTopUsers').textContent = totalU;
+    document.getElementById('kpiUsers').textContent = `${totalU} ဦး`;
+    document.getElementById('kpiPush').textContent = d.finance.pushUsers || 0;
+    document.getElementById('usersTotalLabel').textContent = totalU;
     document.getElementById('admViewers').textContent = d.viewerCount || 0;
     document.getElementById('envGroqBadge').textContent = d.envStatus.groqReady ? 'Groq AI: ချိတ်ဆက်ပြီး' : 'Groq AI: Render Env ထည့်ရန်';
     document.getElementById('kpiRev').textContent = window.TCG.formatMmk(d.finance.totalRevenueMmk);
     document.getElementById('kpiPend').textContent = window.TCG.formatMmk(d.finance.pendingMmk);
-    renderDeposits(); renderOrders(); renderPricing(); renderGameEventForm(); renderLive(); renderTrns(); renderSupport(); renderUsers(); renderHls(); renderSettings();
-  }
 
+    const anyLive = d.regularLive?.isLive || d.liveMatch?.isLive;
+    document.getElementById('admStreamPill').textContent = anyLive ? 'Live: ဖွင့်ထား' : 'Live: ပိတ်ထား';
+
+    renderDeposits(); renderOrders(); renderPricing(); renderGameEventForm(); renderRegularLive(); renderLive(); renderTrns(); renderSupport(); renderUsers(document.getElementById('userSearchIn').value.trim()); renderHls(); renderSettings();
+  }
   document.getElementById('refBtn').onclick = load;
 
-
+  // 1. DEPOSITS & ORDERS
   function renderDeposits() {
     const w = document.getElementById('depositsTableWrap');
     const list = dash.deposits || [];
     w.innerHTML = list.length
-      ? `<div class="table-scroll"><table><thead><tr><th>ID</th><th>User</th><th>ပမာဏ</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${list.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${window.TCG.escapeHtml(d.userName)} (${d.userId})</td><td><strong>${window.TCG.escapeHtml(d.paidDisplay || window.TCG.formatMmk(d.amountMmk))}</strong><br><small style='color:#6EE7B7;'>Wallet: ${window.TCG.formatMmk(d.amountMmk)}</small><br><small>${d.bankName} • ${d.txnId}</small></td><td>${d.slipUrl ? `<a href="${d.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${d.status}">${d.status}</span></td><td>${d.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green dap" data-id="${d.id}">အတည်ပြု (Wallet ထည့်)</button> <button class="adm-btn adm-btn-red drj" data-id="${d.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
+      ? `<div class="table-scroll"><table><thead><tr><th>ID</th><th>User</th><th>ပမာဏ</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${list.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${window.TCG.escapeHtml(d.userName)} (${d.userId})</td><td><strong>${window.TCG.escapeHtml(d.paidDisplay || window.TCG.formatMmk(d.amountMmk))}</strong><br><small style="color:#6EE7B7;">Wallet: ${window.TCG.formatMmk(d.amountMmk)}</small><br><small>${window.TCG.escapeHtml(d.bankName)} • ${window.TCG.escapeHtml(d.txnId)}</small></td><td>${d.slipUrl ? `<a href="${d.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${d.status}">${d.status}</span></td><td>${d.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green dap" data-id="${d.id}">အတည်ပြု (Wallet ထည့်)</button> <button class="adm-btn adm-btn-red drj" data-id="${d.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
       : '<div style="color:var(--adm-muted);font-size:12.5px;">Wallet ငွေဖြည့်တောင်းဆိုမှု မရှိသေးပါ။</div>';
     w.querySelectorAll('.dap').forEach((b) => (b.onclick = async () => { await api(`/api/admin/deposits/${b.dataset.id}/approve`, { method: 'POST' }); toast('Wallet ထဲ ငွေထည့်သွင်းပြီးပါပြီ!'); load(); }));
     w.querySelectorAll('.drj').forEach((b) => (b.onclick = async () => { const r = prompt('ပယ်ချရသည့်အကြောင်းအရင်း:', 'ပြေစာအတု သို့မဟုတ် ငွေမဝင်ရောက်ပါ'); if (r) { await api(`/api/admin/deposits/${b.dataset.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }); load(); } }));
@@ -73,12 +125,13 @@
   function renderOrders() {
     const w = document.getElementById('ordersTableWrap');
     w.innerHTML = dash.orders.length
-      ? `<div class="table-scroll"><table><thead><tr><th>Order</th><th>Game/ID</th><th>Package</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${dash.orders.map((o) => `<tr><td><strong>${o.id}</strong></td><td>${o.gameName} (${o.gameId})</td><td>${o.packageTitle}<br>${window.TCG.formatMmk(o.priceMmk)}</td><td>${o.slipUrl ? `<a href="${o.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${o.status}">${o.status}</span></td><td>${o.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green ap" data-id="${o.id}">အတည်ပြု</button> <button class="adm-btn adm-btn-red rj" data-id="${o.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
+      ? `<div class="table-scroll"><table><thead><tr><th>Order</th><th>Game/ID</th><th>Package</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${dash.orders.map((o) => `<tr><td><strong>${o.id}</strong></td><td>${o.gameName} (${o.gameId})</td><td>${window.TCG.escapeHtml(o.packageTitle)}<br>${window.TCG.formatMmk(o.priceMmk)}</td><td>${o.slipUrl ? `<a href="${o.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${o.status}">${o.status}</span></td><td>${o.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green ap" data-id="${o.id}">အတည်ပြု</button> <button class="adm-btn adm-btn-red rj" data-id="${o.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
       : '<div style="color:var(--adm-muted);">အော်ဒါမရှိသေးပါ။</div>';
     w.querySelectorAll('.ap').forEach((b) => (b.onclick = async () => { await api(`/api/admin/orders/${b.dataset.id}/approve`, { method: 'POST' }); load(); }));
     w.querySelectorAll('.rj').forEach((b) => (b.onclick = async () => { const r = prompt('ပယ်ချရသည့်အကြောင်းအရင်း:'); if (r) { await api(`/api/admin/orders/${b.dataset.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }); load(); } }));
   }
 
+  // 2. PRICING & GAME EVENT BANNERS
   document.getElementById('pricingGameSelect').onchange = () => renderPricing();
   function renderPricing() {
     const gKey = document.getElementById('pricingGameSelect').value;
@@ -95,8 +148,6 @@
     toast('လျှော့ဈေး % သတ်မှတ်ပြီးပါပြီ!'); load();
   };
 
-
-  let evtPosterB64 = '';
   function renderGameEventForm() {
     const g = dash.games.find((x) => x.key === document.getElementById('evtGameSel').value);
     if (!g) return;
@@ -113,6 +164,34 @@
     load();
   };
 
+  // 3A. SEPARATED REGULAR LIVE (YouTube / Facebook / TikTok ONLY!)
+  function renderRegularLive() {
+    const rl = dash.regularLive || {};
+    document.getElementById('regLiveTitleIn').value = rl.title || '';
+    document.getElementById('regLiveDescIn').value = rl.description || '';
+    document.getElementById('regLivePlatformIn').value = rl.activePlatform || 'youtube';
+    document.getElementById('regYtIn').value = rl.youtubeUrl || '';
+    document.getElementById('regFbIn').value = rl.facebookUrl || '';
+    document.getElementById('regTtIn').value = rl.tiktokUrl || '';
+    const t = document.getElementById('regLiveToggleBtn');
+    t.classList.toggle('offline', !rl.isLive);
+    document.getElementById('regLiveLabel').textContent = rl.isLive ? 'LIVE ဖွင့်ထားသည်' : 'Live ပိတ်ထားသည်';
+  }
+  const patchRegLive = async (p) => { await api('/api/admin/regular-live', { method: 'POST', body: JSON.stringify(p) }); load(); };
+  document.getElementById('regLiveToggleBtn').onclick = () => patchRegLive({ isLive: !(dash.regularLive?.isLive) });
+  document.getElementById('saveRegLiveBtn').onclick = () => {
+    patchRegLive({
+      title: document.getElementById('regLiveTitleIn').value,
+      description: document.getElementById('regLiveDescIn').value,
+      activePlatform: document.getElementById('regLivePlatformIn').value,
+      youtubeUrl: document.getElementById('regYtIn').value,
+      facebookUrl: document.getElementById('regFbIn').value,
+      tiktokUrl: document.getElementById('regTtIn').value,
+    });
+    toast('ရိုးရိုး Live အချက်အလက် သိမ်းဆည်းပြီးပါပြီ!');
+  };
+
+  // 3B. TOURNAMENT MATCH LIVE + RECORD-TO-LIVE BROADCASTER
   function renderLive() {
     const lm = dash.liveMatch;
     document.getElementById('remotePairLink').value = `${location.origin}/admin.html?remote=${dash.remotePairToken}`;
@@ -129,8 +208,7 @@
     document.getElementById('scB').textContent = lm.teamB.score;
     const t = document.getElementById('goLiveToggleBtn');
     t.classList.toggle('offline', !lm.isLive);
-    document.getElementById('goLiveLabel').textContent = lm.isLive ? 'LIVE ဖွင့်ထားသည်' : 'Live ပိတ်ထားသည်';
-    document.getElementById('admStreamPill').textContent = lm.isLive ? 'Live: ဖွင့်ထား' : 'Live: ပိတ်ထား';
+    document.getElementById('goLiveLabel').textContent = lm.isLive ? 'ပြိုင်ပွဲ LIVE ဖွင့်ထား' : 'ပြိုင်ပွဲ Live ပိတ်ထား';
   }
   const patchLive = async (p) => { await api('/api/admin/live', { method: 'POST', body: JSON.stringify(p) }); load(); };
   document.getElementById('copyPairBtn').onclick = () => { navigator.clipboard?.writeText(document.getElementById('remotePairLink').value); toast('ဒုတိယဖုန်း Link ကူးပြီးပါပြီ!'); };
@@ -149,21 +227,114 @@
     };
     const primaryUrl = sources[stype] || sources.youtube || sources.facebook || sources.tiktok || sources.hls || '';
     patchLive({ streamType: stype, streamUrl: primaryUrl, streamSources: sources, matchTitle: document.getElementById('admMatchTitle').value, teamAName: document.getElementById('admTeamAName').value, teamBName: document.getElementById('admTeamBName').value });
+    toast('ပြိုင်ပွဲ Live အချက်အလက် သိမ်းဆည်းပြီးပါပြီ!');
   };
 
-  document.getElementById('trnPosters').onchange = async (e) => {
-    trnPostersB64 = [];
-    for (const f of Array.from(e.target.files || [])) trnPostersB64.push(await window.TCG.fileToBase64(f));
-  };
+  // Screen/Camera Record-to-Live Broadcaster
+  async function startRecordLive() {
+    try {
+      if (navigator.mediaDevices?.getDisplayMedia) {
+        recStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+      } else if (navigator.mediaDevices?.getUserMedia) {
+        recStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
+      } else {
+        return toast('ဤ Browser တွင် Screen/Camera Record မပံ့ပိုးပါ။ Chrome ဖြင့်ဖွင့်ပါ။');
+      }
+      const mimeType = MediaRecorder.isTypeSupported('video/webm; codecs="vp8, opus"') ? 'video/webm; codecs="vp8, opus"' : 'video/webm';
+      socket.emit('admin:record-live-start', { pin: adminPin, remoteToken, mimeType }, (ack) => {
+        if (!ack?.ok) return toast(ack?.error || 'Record Live စတင်၍မရပါ။');
+        const prev = document.getElementById('admRecPreview');
+        prev.srcObject = recStream;
+        prev.style.display = 'block';
+        mediaRecorder = new MediaRecorder(recStream, { mimeType, videoBitsPerSecond: 1400000 });
+        mediaRecorder.ondataavailable = async (e) => {
+          if (e.data && e.data.size > 0) {
+            const buf = await e.data.arrayBuffer();
+            socket.emit('admin:record-live-chunk', { chunk: buf });
+          }
+        };
+        mediaRecorder.start(1000);
+        document.getElementById('startRecLiveBtn').style.display = 'none';
+        document.getElementById('stopRecLiveBtn').style.display = 'inline-flex';
+        document.getElementById('recLiveStatusText').textContent = '● တိုက်ရိုက် Record ဖမ်းပြီး App/Website ထဲ Live လွှင့်နေပါသည်!';
+        toast('Record-to-Live စတင်လွှင့်နေပါပြီ!');
+      });
+    } catch (err) {
+      toast(`Record ဖမ်းမှု မအောင်မြင်ပါ: ${err.message}`);
+    }
+  }
+
+  function stopRecordLive(saveHighlight = true) {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.stop(); } catch (_) {}
+    }
+    mediaRecorder = null;
+    if (recStream) {
+      recStream.getTracks().forEach((t) => t.stop());
+      recStream = null;
+    }
+    const prev = document.getElementById('admRecPreview');
+    if (prev) { prev.srcObject = null; prev.style.display = 'none'; }
+    document.getElementById('startRecLiveBtn').style.display = 'inline-flex';
+    document.getElementById('stopRecLiveBtn').style.display = 'none';
+    document.getElementById('recLiveStatusText').textContent = 'Record-to-Live ရပ်ဆိုင်းလိုက်ပါပြီ။';
+    socket.emit('admin:record-live-stop', { saveAsHighlight: saveHighlight, title: document.getElementById('admMatchTitle').value }, (ack) => {
+      if (saveHighlight && ack?.savedUrl) toast('Live ရပ်ပြီး Highlight ဗီဒီယိုအဖြစ် သိမ်းဆည်းပြီးပါပြီ!');
+      load();
+    });
+  }
+  document.getElementById('startRecLiveBtn').onclick = startRecordLive;
+  document.getElementById('stopRecLiveBtn').onclick = () => stopRecordLive(true);
+
+  // 4. TOURNAMENTS (Direct Video File + Multi-Photo + Detail Link Sheet)
   document.getElementById('pubTrnBtn').onclick = async () => {
-    const r = await api('/api/admin/tournaments', { method: 'POST', body: JSON.stringify({ title: document.getElementById('trnTitle').value, prizePool: document.getElementById('trnPrize').value, entryFeeMmk: Number(document.getElementById('trnFee').value || 0), description: document.getElementById('trnDesc').value, postersBase64: trnPostersB64 }) });
-    if (!r.ok) return alert(r.error);
-    trnPostersB64 = []; document.getElementById('trnTitle').value = ''; document.getElementById('trnDesc').value = '';
-    toast('ပြိုင်ပွဲတင်ပြီး ဖောင်ဖွင့်ပေးလိုက်ပါပြီ!'); load();
+    const btn = document.getElementById('pubTrnBtn');
+    const stEl = document.getElementById('trnUploadStatus');
+    btn.disabled = true;
+    try {
+      const videoUrls = [];
+      const posterUrls = [];
+      const vFiles = Array.from(document.getElementById('trnVideoFiles').files || []);
+      const pFiles = Array.from(document.getElementById('trnPosters').files || []);
+      for (let i = 0; i < vFiles.length; i++) {
+        stEl.textContent = `ဗီဒီယိုဖိုင် တင်နေသည် (${i + 1}/${vFiles.length})...`;
+        const up = await uploadBinaryMedia(vFiles[i]);
+        if (up.ok && up.url) videoUrls.push(up.url);
+      }
+      for (let i = 0; i < pFiles.length; i++) {
+        stEl.textContent = `ပိုစတာပုံ တင်နေသည် (${i + 1}/${pFiles.length})...`;
+        const up = await uploadBinaryMedia(pFiles[i]);
+        if (up.ok && up.url) posterUrls.push(up.url);
+      }
+      const r = await api('/api/admin/tournaments', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: document.getElementById('trnTitle').value,
+          game: document.getElementById('trnGame').value,
+          prizePool: document.getElementById('trnPrize').value,
+          entryFeeMmk: Number(document.getElementById('trnFee').value || 0),
+          scheduleText: document.getElementById('trnSchedule').value,
+          description: document.getElementById('trnDesc').value,
+          detailLinkLabel: document.getElementById('trnDetailLabel').value,
+          detailContent: document.getElementById('trnDetailContent').value,
+          videoUrls,
+          posterUrls,
+        }),
+      });
+      if (!r.ok) return toast(r.error);
+      document.getElementById('trnTitle').value = '';
+      document.getElementById('trnDesc').value = '';
+      document.getElementById('trnDetailContent').value = '';
+      document.getElementById('trnVideoFiles').value = '';
+      document.getElementById('trnPosters').value = '';
+      stEl.textContent = '';
+      toast('ပြိုင်ပွဲတင်ပြီး ဖောင်ဖွင့်ပေးလိုက်ပါပြီ!');
+      load();
+    } finally { btn.disabled = false; }
   };
 
   function renderTrns() {
-    document.getElementById('admTrnList').innerHTML = dash.tournaments.map((t) => `<div class="mod-item" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${window.TCG.escapeHtml(t.title)}</strong> (${t.prizePool})</div><div><button class="adm-btn adm-btn-amber tg-t" data-id="${t.id}">${t.active ? 'ပိတ်မည်' : 'ဖွင့်မည်'}</button> <button class="adm-btn adm-btn-red dl-t" data-id="${t.id}">ဖျက်မည်</button></div></div>`).join('');
+    document.getElementById('admTrnList').innerHTML = dash.tournaments.map((t) => `<div class="mod-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div><strong>${window.TCG.escapeHtml(t.title)}</strong> (${window.TCG.escapeHtml(t.prizePool)}) • 🎬 ${(t.videos || []).length} • 🖼 ${(t.posters || []).length}</div><div><button class="adm-btn adm-btn-amber tg-t" data-id="${t.id}">${t.active ? 'ပိတ်မည်' : 'ဖွင့်မည်'}</button> <button class="adm-btn adm-btn-red dl-t" data-id="${t.id}">ဖျက်မည်</button></div></div>`).join('');
     document.querySelectorAll('.tg-t').forEach((b) => (b.onclick = async () => { await api(`/api/admin/tournaments/${b.dataset.id}/toggle`, { method: 'POST' }); load(); }));
     document.querySelectorAll('.dl-t').forEach((b) => (b.onclick = async () => { await api(`/api/admin/tournaments/${b.dataset.id}`, { method: 'DELETE' }); load(); }));
 
@@ -189,66 +360,197 @@
       await api(`/api/admin/registrations/${b.dataset.id}/matchup`, { method: 'POST', body: JSON.stringify({ opponent, matchTime }) });
       toast('ပွဲစဉ်အချိန် သီးသန့်ပို့ပြီးပါပြီ!'); load();
     }));
-    document.querySelectorAll('.rg-lv').forEach((b) => (b.onclick = async () => { await api(`/api/admin/registrations/${b.dataset.id}/send-to-live`, { method: 'POST', body: JSON.stringify({ side: b.dataset.s }) }); toast('Live Scoreboard ပေါ် တင်ပြီးပါပြီ!'); }));
+    document.querySelectorAll('.rg-lv').forEach((b) => (b.onclick = async () => { await api(`/api/admin/registrations/${b.dataset.id}/send-to-live`, { method: 'POST', body: JSON.stringify({ side: b.dataset.s }) }); toast('ပြိုင်ပွဲ Live Scoreboard ပေါ် တင်ပြီးပါပြီ!'); }));
   }
 
+  // 5. SUPPORT MESSENGER (AI <-> Admin Handoff & Auto-Resume on "ပြီးဆုံးပါပြီ")
   function renderSupport() {
     const list = dash.supportThreads || [];
     const lEl = document.getElementById('admThreadList');
     if (!list.length) { lEl.innerHTML = '<div style="padding:12px;color:var(--adm-muted);">စကားပြောခန်း မရှိသေးပါ။</div>'; return; }
     if (!selThread || !list.find((t) => t.id === selThread)) selThread = list[0].id;
-    lEl.innerHTML = list.map((t) => `<div class="adm-thread-item ${t.id === selThread ? 'active' : ''} ${t.escalated ? 'escalated' : ''}" data-id="${t.id}"><strong>${window.TCG.escapeHtml(t.userName)}</strong> (${t.userId})</div>`).join('');
+    lEl.innerHTML = list.map((t) => `
+      <div class="adm-thread-item ${t.id === selThread ? 'active' : ''} ${t.escalated ? 'escalated' : ''}" data-id="${t.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong>${window.TCG.escapeHtml(t.userName)}</strong>
+          <span class="status-pill ${t.escalated || t.aiEnabled === false ? 'status-PENDING_REVIEW' : 'status-APPROVED'}">${t.escalated || t.aiEnabled === false ? 'Admin Live' : 'AI Active'}</span>
+        </div>
+        <div style="font-size:11px;color:var(--adm-muted);margin-top:2px;">${t.userId}</div>
+      </div>`).join('');
     lEl.querySelectorAll('.adm-thread-item').forEach((e) => (e.onclick = () => { selThread = e.dataset.id; renderSupport(); }));
     const active = list.find((t) => t.id === selThread);
     const mEl = document.getElementById('admChatMsgs');
-    mEl.innerHTML = active.messages.map((m) => `<div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'};padding:8px 12px;border-radius:10px;background:${m.sender === 'admin' ? '#10B981' : 'var(--adm-panel)'};color:${m.sender === 'admin' ? '#052E16' : '#FFF'};max-width:82%;">${window.TCG.escapeHtml(m.text)}</div>`).join('');
+    mEl.innerHTML = active.messages.map((m) => `
+      <div style="align-self:${m.sender === 'admin' ? 'flex-end' : 'flex-start'};padding:8px 12px;border-radius:10px;background:${m.sender === 'admin' ? '#10B981' : m.sender === 'ai' ? 'rgba(59,130,246,0.18)' : 'var(--adm-panel)'};color:${m.sender === 'admin' ? '#052E16' : '#FFF'};max-width:84%;">
+        <div style="font-size:10px;opacity:0.75;margin-bottom:2px;">${window.TCG.escapeHtml(m.senderName || m.sender)}</div>
+        <div>${window.TCG.escapeHtml(m.text)}</div>
+      </div>`).join('');
     mEl.scrollTop = mEl.scrollHeight;
   }
+
   document.getElementById('admSupForm').onsubmit = async (e) => {
     e.preventDefault();
     const inp = document.getElementById('admSupIn');
     if (!selThread || !inp.value.trim()) return;
-    await api(`/api/admin/support/${selThread}/reply`, { method: 'POST', body: JSON.stringify({ text: inp.value.trim() }) });
-    inp.value = ''; load();
-  };
-
-  function renderUsers(q = '') {
-    const list = (dash.users || []).filter((u) => !q || `${u.userId} ${u.name} ${u.email}`.toLowerCase().includes(q.toLowerCase()));
-    const w = document.getElementById('admUsersWrap');
-    w.innerHTML = list.length ? list.map((u) => `
-      <div class="mod-item" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div><strong>${window.TCG.escapeHtml(u.name)}</strong> • ID: <code>${u.userId}</code></div>
-        <div style="display:flex;gap:6px;">
-          <button class="adm-btn adm-btn-ghost cp-uid" data-id="${u.userId}">ID ကူးမည်</button>
-          <button class="adm-btn adm-btn-blue nt-uid" data-id="${u.userId}">နိုတီပို့မည်</button>
-        </div>
-      </div>`).join('') : '<div style="color:var(--adm-muted);">အသုံးပြုသူ မတွေ့ပါ။</div>';
-    w.querySelectorAll('.cp-uid').forEach((b) => (b.onclick = () => { navigator.clipboard?.writeText(b.dataset.id); toast(`ID ${b.dataset.id} ကူးပြီးပါပြီ!`); }));
-    w.querySelectorAll('.nt-uid').forEach((b) => (b.onclick = async () => {
-      const body = prompt(`User ${b.dataset.id} ထံ သီးသန့်ပို့မည့် သတိပေးစာ:`);
-      if (!body) return;
-      await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: b.dataset.id, title: 'TIVO Gaming Shop', body }) });
-      toast('သီးသန့်သတိပေးချက် ပို့ပြီးပါပြီ!');
-    }));
-  }
-  document.getElementById('userSearchIn').oninput = (e) => renderUsers(e.target.value.trim());
-  document.getElementById('broadcastAllBtn').onclick = async () => {
-    const body = prompt('အသုံးပြုသူအားလုံးထံ ပို့မည့် သတိပေးစာ (Broadcast):');
-    if (!body) return;
-    await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: '', title: 'TIVO Gaming Shop', body }) });
-    toast('အသုံးပြုသူအားလုံးထံ သတိပေးချက် ပို့ပြီးပါပြီ!');
-  };
-
-  document.getElementById('pubHlBtn').onclick = async () => {
-    await api('/api/admin/highlights', { method: 'POST', body: JSON.stringify({ title: document.getElementById('hlTitle').value, videoUrl: document.getElementById('hlUrl').value, summary: document.getElementById('hlSum').value }) });
-    document.getElementById('hlTitle').value = ''; document.getElementById('hlUrl').value = ''; document.getElementById('hlSum').value = '';
+    const r = await api(`/api/admin/support/${selThread}/reply`, { method: 'POST', body: JSON.stringify({ text: inp.value.trim() }) });
+    inp.value = '';
+    if (r.resolved) toast('ကိစ္စပြီးဆုံးပြီး TIVO AI ပြန်လည်ဖွင့်ပေးလိုက်ပါပြီ!');
     load();
   };
+  document.getElementById('resolveThreadBtn').onclick = async () => {
+    if (!selThread) return;
+    await api(`/api/admin/support/${selThread}/resolve`, { method: 'POST' });
+    toast('✓ ပြီးဆုံးပါပြီ — TIVO AI ပြန်လည်အသင့်ဖြစ်ပါပြီ!');
+    load();
+  };
+
+  // 6. DETAILED USERS DIRECTORY + USER INSPECTOR MODAL + NOTIFICATIONS
+  document.getElementById('sendNotifPanelBtn').onclick = async () => {
+    const targetUserId = document.getElementById('ntTargetUid').value.trim();
+    const title = document.getElementById('ntTitleIn').value.trim() || 'TIVO Gaming Shop';
+    const body = document.getElementById('ntBodyIn').value.trim();
+    if (!body) return toast('သတိပေးစာသား ရေးထည့်ပါ။');
+    const r = await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId, title, body }) });
+    if (r.ok) {
+      document.getElementById('ntBodyIn').value = '';
+      toast(targetUserId ? `User ${targetUserId} ထံ နိုတီပို့ပြီးပါပြီ! (Inbox: ${r.inboxDelivered})` : `အသုံးပြုသူအားလုံး (${r.inboxDelivered} ဦး) ထံ နိုတီပို့ပြီးပါပြီ!`);
+    }
+  };
+
+  const userModal = document.getElementById('userDetailModal');
+  document.getElementById('closeUserDetailBtn').onclick = () => userModal.classList.remove('open');
+  userModal.onclick = (e) => { if (e.target === userModal) userModal.classList.remove('open'); };
+
+  async function openUserDetailModal(userId) {
+    const body = document.getElementById('userDetailBody');
+    body.innerHTML = '<div style="padding:20px;text-align:center;color:var(--adm-muted);">အချက်အလက် ဆွဲယူနေပါသည်...</div>';
+    userModal.classList.add('open');
+    const r = await api(`/api/admin/users/${encodeURIComponent(userId)}/detail`);
+    if (!r.ok) { body.innerHTML = `<div style="color:#FCA5A5;">${window.TCG.escapeHtml(r.error || 'Error')}</div>`; return; }
+    const u = r.user;
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--adm-border);">
+        <img src="${window.TCG.escapeHtml(u.avatar || '/assets/images/tivo-logo.svg')}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #38BDF8;" />
+        <div style="flex:1;min-width:180px;">
+          <div style="font-size:17px;font-weight:900;">${window.TCG.escapeHtml(u.name)}</div>
+          <div style="font-size:12.5px;color:#93C5FD;">Gmail: <strong>${window.TCG.escapeHtml(u.email || '-')}</strong></div>
+          <div style="font-size:12px;color:var(--adm-muted);">User ID: <code>${u.userId}</code> • Phone: ${window.TCG.escapeHtml(u.phone || '-')}</div>
+          <div style="font-size:11.5px;color:#6EE7B7;margin-top:3px;">ဖွင့်သည့်ရက်စွဲ: ${fmtDate(u.createdAt)} • Wallet: <strong>${window.TCG.formatMmk(u.walletBalanceMmk || 0)}</strong></div>
+        </div>
+        <button type="button" class="adm-btn adm-btn-blue" id="detNotifyBtn">သီးသန့် နိုတီပို့မည်</button>
+      </div>
+
+      <div class="mod-item">
+        <strong style="font-size:12px;color:#93C5FD;">သိမ်းဆည်းထားသော Game ID များ</strong>
+        <div style="font-size:12.5px;margin-top:5px;">MLBB: <strong>${window.TCG.escapeHtml(u.mlbbId || '-')}</strong> ${u.mlbbServer ? `(${window.TCG.escapeHtml(u.mlbbServer)})` : ''} • PUBG: <strong>${window.TCG.escapeHtml(u.pubgId || '-')}</strong> • Free Fire: <strong>${window.TCG.escapeHtml(u.ffId || '-')}</strong></div>
+      </div>
+
+      ${(r.photos || []).length ? `
+        <div class="mod-item">
+          <strong style="font-size:12px;color:#FDE047;display:block;margin-bottom:8px;">တင်ထားသော ဓာတ်ပုံများ (${r.photos.length})</strong>
+          <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;">
+            ${r.photos.map((p) => `<a href="${window.TCG.escapeHtml(p.url)}" target="_blank" style="text-align:center;flex-shrink:0;"><img src="${window.TCG.escapeHtml(p.url)}" style="width:72px;height:72px;border-radius:9px;object-fit:cover;border:1px solid var(--adm-border);" /><div style="font-size:10px;color:var(--adm-muted);max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${window.TCG.escapeHtml(p.label)}</div></a>`).join('')}
+          </div>
+        </div>` : ''}
+
+      <div class="mod-item">
+        <strong style="font-size:12px;color:#6EE7B7;display:block;margin-bottom:6px;">ဝယ်ယူမှု မှတ်တမ်း (${r.orders.length})</strong>
+        ${r.orders.length ? r.orders.slice(0, 8).map((o) => `<div style="font-size:12px;padding:4px 0;border-bottom:1px solid var(--adm-border);display:flex;justify-content:space-between;gap:8px;"><span><strong>${o.id}</strong> • ${o.gameName} ${window.TCG.escapeHtml(o.packageTitle)} (${o.gameId})</span><span class="status-pill status-${o.status}">${o.status}</span></div>`).join('') : '<div style="font-size:12px;color:var(--adm-muted);">ဝယ်ယူမှု မရှိသေးပါ။</div>'}
+      </div>
+
+      <div class="mod-item">
+        <strong style="font-size:12px;color:#C084FC;display:block;margin-bottom:6px;">ငွေဖြည့်မှတ်တမ်း (${r.deposits.length}) &amp; ပြိုင်ပွဲစာရင်း (${r.registrations.length})</strong>
+        ${r.deposits.slice(0, 6).map((dp) => `<div style="font-size:12px;padding:4px 0;">DEP ${dp.id}: ${window.TCG.escapeHtml(dp.paidDisplay || window.TCG.formatMmk(dp.amountMmk))} (${dp.bankName}) — <strong>${dp.status}</strong></div>`).join('')}
+        ${r.registrations.slice(0, 6).map((rg) => `<div style="font-size:12px;padding:4px 0;">Squad: ${window.TCG.escapeHtml(rg.squadName)} (${rg.tournamentTitle}) — <strong>${rg.status}</strong></div>`).join('')}
+        ${(!r.deposits.length && !r.registrations.length) ? '<div style="font-size:12px;color:var(--adm-muted);">မှတ်တမ်း မရှိသေးပါ။</div>' : ''}
+      </div>`;
+    document.getElementById('detNotifyBtn').onclick = () => {
+      document.getElementById('ntTargetUid').value = u.userId;
+      userModal.classList.remove('open');
+      document.getElementById('ntBodyIn').focus();
+      toast(`User ID ${u.userId} ရွေးပြီးပါပြီ — နိုတီစာသားရေးပြီး ပို့နိုင်ပါသည်။`);
+    };
+  }
+
+  function renderUsers(q = '') {
+    const list = (dash.users || []).filter((u) => !q || `${u.userId} ${u.name} ${u.email} ${u.phone || ''}`.toLowerCase().includes(q.toLowerCase()));
+    const w = document.getElementById('admUsersWrap');
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-';
+    w.innerHTML = list.length ? list.map((u) => `
+      <div class="mod-item" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div style="display:flex;align-items:center;gap:11px;cursor:pointer;flex:1;min-width:210px;" class="open-ud" data-id="${u.userId}">
+          <img src="${window.TCG.escapeHtml(u.avatar || '/assets/images/tivo-logo.svg')}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #38BDF8;flex-shrink:0;" />
+          <div style="min-width:0;">
+            <div><strong>${window.TCG.escapeHtml(u.name)}</strong> • <code>${u.userId}</code></div>
+            <div style="font-size:11.5px;color:#93C5FD;word-break:break-all;">${window.TCG.escapeHtml(u.email || 'No Gmail')}</div>
+            <div style="font-size:11px;color:var(--adm-muted);">ဖွင့်ရက်: ${fmtDate(u.createdAt)} • Wallet: <strong style="color:#6EE7B7;">${window.TCG.formatMmk(u.walletBalanceMmk || 0)}</strong></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="adm-btn adm-btn-green open-ud" data-id="${u.userId}">အသေးစိတ်ကြည့်</button>
+          <button class="adm-btn adm-btn-ghost cp-uid" data-id="${u.userId}">ID ကူး</button>
+          <button class="adm-btn adm-btn-blue nt-uid" data-id="${u.userId}">နိုတီပို့</button>
+        </div>
+      </div>`).join('') : '<div style="color:var(--adm-muted);">အသုံးပြုသူ မတွေ့ပါ။</div>';
+    w.querySelectorAll('.open-ud').forEach((el) => (el.onclick = () => openUserDetailModal(el.dataset.id)));
+    w.querySelectorAll('.cp-uid').forEach((b) => (b.onclick = () => { navigator.clipboard?.writeText(b.dataset.id); toast(`ID ${b.dataset.id} ကူးပြီးပါပြီ!`); }));
+    w.querySelectorAll('.nt-uid').forEach((b) => (b.onclick = () => { document.getElementById('ntTargetUid').value = b.dataset.id; document.getElementById('ntBodyIn').focus(); toast(`User ${b.dataset.id} ရွေးပြီးပါပြီ!`); }));
+  }
+  document.getElementById('userSearchIn').oninput = (e) => renderUsers(e.target.value.trim());
+
+  // 7. DIRECT VIDEO FILE UPLOAD HIGHLIGHTS
+  document.getElementById('pubHlBtn').onclick = async () => {
+    const btn = document.getElementById('pubHlBtn');
+    const stEl = document.getElementById('hlUploadStatus');
+    btn.disabled = true;
+    try {
+      let uploadedVideoUrl = '';
+      let thumbnailUrl = '';
+      const vf = document.getElementById('hlVideoFile').files?.[0];
+      const tf = document.getElementById('hlThumbFile').files?.[0];
+      if (vf) {
+        stEl.textContent = `ဗီဒီယိုဖိုင် (${(vf.size / 1048576).toFixed(1)} MB) တင်နေပါသည်...`;
+        const up = await uploadBinaryMedia(vf);
+        if (!up.ok) { toast(up.error || 'Video upload failed'); return; }
+        uploadedVideoUrl = up.url;
+      }
+      if (tf) {
+        stEl.textContent = 'Thumbnail ပုံတင်နေပါသည်...';
+        const upT = await uploadBinaryMedia(tf);
+        if (upT.ok) thumbnailUrl = upT.url;
+      }
+      const r = await api('/api/admin/highlights', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: document.getElementById('hlTitle').value,
+          game: document.getElementById('hlGame').value,
+          videoUrl: document.getElementById('hlUrl').value,
+          uploadedVideoUrl,
+          thumbnailUrl,
+          summary: document.getElementById('hlSum').value,
+        }),
+      });
+      if (!r.ok) return toast(r.error);
+      document.getElementById('hlTitle').value = '';
+      document.getElementById('hlUrl').value = '';
+      document.getElementById('hlSum').value = '';
+      document.getElementById('hlVideoFile').value = '';
+      document.getElementById('hlThumbFile').value = '';
+      stEl.textContent = '';
+      toast('Highlight ဗီဒီယို တင်ပြီးပါပြီ!');
+      load();
+    } finally { btn.disabled = false; }
+  };
+
   function renderHls() {
-    document.getElementById('admHlList').innerHTML = dash.highlights.map((h) => `<div class="mod-item" style="display:flex;justify-content:space-between;"><span>${window.TCG.escapeHtml(h.title)}</span><button class="adm-btn adm-btn-red dl-hl" data-id="${h.id}">ဖျက်မည်</button></div>`).join('');
+    document.getElementById('admHlList').innerHTML = dash.highlights.length
+      ? dash.highlights.map((h) => `<div class="mod-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><strong>${window.TCG.escapeHtml(h.title)}</strong><div style="font-size:11px;color:var(--adm-muted);">${h.isUploadedFile ? 'Direct Video File' : 'External URL'} • ${window.TCG.escapeHtml(h.game || '')}</div></div><button class="adm-btn adm-btn-red dl-hl" data-id="${h.id}">ဖျက်မည်</button></div>`).join('')
+      : '<div style="color:var(--adm-muted);font-size:12.5px;">Highlight ဗီဒီယို မရှိသေးပါ။</div>';
     document.querySelectorAll('.dl-hl').forEach((b) => (b.onclick = async () => { await api(`/api/admin/highlights/${b.dataset.id}`, { method: 'DELETE' }); load(); }));
   }
 
+  // 8. BANKS, QR CODES & SOCIAL LINKS
   function renderSettings() {
     document.getElementById('socTg').value = dash.socialLinks.telegram || '';
     document.getElementById('socFb').value = dash.socialLinks.facebook || '';

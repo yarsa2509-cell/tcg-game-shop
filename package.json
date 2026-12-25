@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "9.0.0",
-  "description": "TIVO Gaming Shop v9.0 — Real Banking Wallet & QR (MMK/AYA Pay, Krungthai THB 300/500, Visa Card/Stripe), Dynamic Game Event Banners, Direct YouTube/TikTok/Facebook Live, Swipeable Highlights & Groq AI Support",
+  "version": "10.0.0",
+  "description": "TIVO Gaming Shop v10.0 — Separated Regular/Tournament Live + Screen Record-to-Live, Facebook-style Live Engagement, Direct Video Upload Highlights & Tournament Detail Sheets, Auto Phone Region Language, Real Banking QR/AYA/Krungthai/Visa, AI-Admin Handoff & Detailed User Management",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

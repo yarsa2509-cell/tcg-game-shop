@@ -1,6 +1,6 @@
 const CRITICAL_KEYWORDS = [
   'မရောက်', 'မဝင်', 'ငွေလွှဲပြီး', 'ပျောက်', 'လိမ်', 'မှား', 'ပြန်အမ်း', 'တာဝန်ခံ', 'ဝန်ထမ်း',
-  'လူနဲ့ပြော', 'refund', 'missing', 'not received', 'wrong id', 'scam', 'fake slip', 'ban', 'unban',
+  'လူနဲ့ပြော', 'admin', 'အန်မင်', 'အက်ဒမင်', 'ဆက်သွယ်ပေး', 'ဝန်ထမ်းနဲ့', 'refund', 'missing', 'not received', 'wrong id', 'scam', 'fake slip', 'ban', 'unban',
   'appeal', 'dispute', 'human', 'agent', 'ไม่ได้รับ', 'คืนเงิน', 'โอนแล้ว',
 ];
 

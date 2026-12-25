@@ -2,13 +2,25 @@
   window.TCG.setTheme(window.TCG.getTheme());
   window.TCG_I18N?.apply();
 
+  document.querySelectorAll('.theme-btn').forEach((b) => {
+    b.addEventListener('click', () => window.TCG.setTheme(b.dataset.themeBtn));
+  });
+
+  const langSel = document.getElementById('authLangSelect');
+  if (langSel) {
+    langSel.value = localStorage.getItem('tcg_lang') || 'auto';
+    langSel.onchange = () => {
+      window.TCG_I18N.setLang(langSel.value);
+    };
+  }
+
   const justLoggedOut = sessionStorage.getItem('tivo_logged_out') === '1';
   if (justLoggedOut) {
     sessionStorage.removeItem('tivo_logged_out');
   } else {
     await window.TCG.syncAuthSession();
     if (window.TCG.getUser().isLoggedIn) {
-      location.replace('/profile.html');
+      location.replace('/');
       return;
     }
   }
@@ -18,7 +30,7 @@
     (alertEl.innerHTML = `<div class="alert alert-${type}">${window.TCG.escapeHtml(m)}</div>`);
 
   if (justLoggedOut) {
-    showMsg('အကောင့်မှ ထွက်ပြီးပါပြီ။ Google သို့မဟုတ် Gmail အသစ် ပြန်လည်ရွေးချယ်ဝင်ရောက်နိုင်ပါသည်။', 'info');
+    showMsg(window.TCG_I18N.t('auth_logged_out_msg'), 'info');
   }
 
   const loginForm = document.getElementById('loginForm');
@@ -74,7 +86,7 @@
     location.replace('/');
   };
 
-  // Fresh Google Sign-In (NEVER auto-selects old logged-out account!)
+  // Fresh Google Sign-In
   const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
   if (boot.googleClientId) {
     const initGoogle = () => {

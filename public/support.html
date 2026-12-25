@@ -57,6 +57,16 @@
 
       function render(t, showTyping = false) {
         currentThread = t;
+        const subEl = document.getElementById('aiOnlineSub');
+        if (subEl) {
+          if (t.escalated || t.aiEnabled === false) {
+            subEl.textContent = '• TIVO ဝန်ဆောင်မှုအဖွဲ့ (Live) ချိတ်ဆက်ထားသည်';
+            subEl.style.color = '#FDE047';
+          } else {
+            subEl.textContent = '• TIVO AI အကူအညီ အွန်လိုင်း';
+            subEl.style.color = '#6EE7B7';
+          }
+        }
         const html = (t.messages || []).map((m) => `
           <div class="msg-group ${m.sender === 'user' ? 'me' : m.sender === 'admin' ? 'them admin' : 'them'}">
             <div class="msg-sender-tag">${window.TCG.escapeHtml(m.sender === 'user' ? user.name : m.sender === 'admin' ? 'TIVO ဝန်ဆောင်မှုအဖွဲ့' : 'TIVO AI အကူအညီ')}</div>
@@ -98,7 +108,7 @@
         // Instant optimistic user bubble + AI typing indicator
         if (currentThread) {
           const clone = { ...currentThread, messages: [...(currentThread.messages || []), { sender: 'user', text, imageUrl: imgToSend }] };
-          render(clone, true);
+          render(clone, currentThread.aiEnabled !== false && !currentThread.escalated);
         }
 
         try {

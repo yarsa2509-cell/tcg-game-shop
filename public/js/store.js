@@ -305,7 +305,7 @@
               <div class="receipt-row"><span>Wallet ဝင်မည့်ငွေ</span><strong style="color:#6EE7B7;">${window.TCG.formatMmk(r.deposit.amountMmk)}</strong></div>
               <div class="receipt-row"><span>Txn ID</span><strong>${window.TCG.escapeHtml(r.deposit.txnId)}</strong></div>
             </div>
-            <button type="button" class="btn btn-primary" id="doneReceiptBtn" style="width:100%;min-height:44px;">ပြီးစီး (စတိုးသို့ ပြန်မည်)</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-ghost" onclick="window.print()" style="min-height:44px;">ပြေစာသိမ်းမည်</button><button type="button" class="btn btn-primary" id="doneReceiptBtn" style="min-height:44px;">ပြီးစီး ✓</button></div>
           </div>`;
         document.getElementById('doneReceiptBtn').onclick = closeDepModal;
         window.TCG.showToast(`ငွေဖြည့်ဘောက်ချာ ${r.deposit.id} တင်သွင်းပြီးပါပြီ!`);

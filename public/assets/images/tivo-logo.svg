@@ -1,41 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="tvBg" x1="10" y1="8" x2="110" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0E1B3A"/>
-      <stop offset="55%" stop-color="#091126"/>
-      <stop offset="100%" stop-color="#050814"/>
+    <linearGradient id="bgGrad" x1="8" y1="6" x2="112" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#11224D"/>
+      <stop offset="52%" stop-color="#0A142E"/>
+      <stop offset="100%" stop-color="#050916"/>
     </linearGradient>
-    <linearGradient id="tvBorder" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+    <linearGradient id="rimGrad" x1="10" y1="8" x2="110" y2="112" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#3B82F6"/>
       <stop offset="100%" stop-color="#FACC15"/>
     </linearGradient>
-    <linearGradient id="tvTop" x1="60" y1="20" x2="60" y2="62" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bagGrad" x1="60" y1="26" x2="60" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0F1F4B"/>
+    </linearGradient>
+    <linearGradient id="padGrad" x1="28" y1="48" x2="92" y2="88" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#E0F2FE"/>
-      <stop offset="55%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#1D4ED8"/>
+      <stop offset="48%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
     </linearGradient>
-    <linearGradient id="tvLeft" x1="26" y1="45" x2="60" y2="98" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#1E3A8A"/>
-    </linearGradient>
-    <linearGradient id="tvRight" x1="94" y1="45" x2="60" y2="98" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#0284C7"/>
-    </linearGradient>
-    <linearGradient id="tvCore" x1="46" y1="46" x2="74" y2="78" gradientUnits="userSpaceOnUse">
+    <linearGradient id="gemGrad" x1="50" y1="54" x2="70" y2="74" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="100%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
     </linearGradient>
   </defs>
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#tvBg)" stroke="url(#tvBorder)" stroke-width="3.2"/>
-  <!-- Outer Hexagonal Crest -->
-  <polygon points="60,18 95,38 95,82 60,102 25,82 25,38" fill="#0B1630" stroke="url(#tvBorder)" stroke-opacity="0.45" stroke-width="1.8"/>
-  <!-- 3D Faceted Esports Crystal Prism -->
-  <polygon points="60,24 88,46 60,60 32,46" fill="url(#tvTop)"/>
-  <polygon points="32,46 60,60 60,96 34,76" fill="url(#tvLeft)"/>
-  <polygon points="88,46 60,60 60,96 86,76" fill="url(#tvRight)"/>
-  <!-- Glowing Inner Gold Core Diamond -->
-  <polygon points="60,44 73,60 60,76 47,60" fill="url(#tvCore)"/>
-  <polygon points="60,49 68,60 60,71 52,60" fill="#FFFBEB" fill-opacity="0.65"/>
+  <!-- App Store Rounded Squircle -->
+  <rect x="5" y="5" width="110" height="110" rx="28" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="3.2"/>
+  <!-- Shopping Bag Top Handle (Shop Identity) -->
+  <path d="M44 37V31C44 22.7 51.2 16 60 16C68.8 16 76 22.7 76 31V37" stroke="url(#rimGrad)" stroke-width="5.2" stroke-linecap="round"/>
+  <!-- Shopping Bag Body Silhouette -->
+  <path d="M26 39C26 36.2 28.2 34 31 34H89C91.8 34 94 36.2 94 39L97.5 89C97.9 95.2 93 100.5 86.8 100.5H33.2C27 100.5 22.1 95.2 22.5 89L26 39Z" fill="url(#bagGrad)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.8"/>
+  <!-- Esports Gamepad Controller Emblem Centered on Bag (Gaming Identity) -->
+  <path d="M41.5 52H78.5C85.6 52 90.8 58.6 89.2 65.5L86.4 77.2C85.2 82.1 79.4 84.1 75.5 81L69.4 76.2H50.6L44.5 81C40.6 84.1 34.8 82.1 33.6 77.2L30.8 65.5C29.2 58.6 34.4 52 41.5 52Z" fill="url(#padGrad)"/>
+  <!-- D-Pad Left -->
+  <rect x="41.5" y="60.5" width="11" height="3.6" rx="1.8" fill="#0A142E"/>
+  <rect x="45.2" y="56.8" width="3.6" height="11" rx="1.8" fill="#0A142E"/>
+  <!-- Action Buttons Right -->
+  <circle cx="75.5" cy="59.2" r="2.5" fill="#0A142E"/>
+  <circle cx="75.5" cy="67.2" r="2.5" fill="#0A142E"/>
+  <circle cx="71.5" cy="63.2" r="2.5" fill="#0A142E"/>
+  <circle cx="79.5" cy="63.2" r="2.5" fill="#FEF08A"/>
+  <!-- Center Golden Diamond Gem -->
+  <polygon points="60,55.5 67.2,63.2 60,70.9 52.8,63.2" fill="url(#gemGrad)" stroke="#0A142E" stroke-width="1.5"/>
 </svg>
