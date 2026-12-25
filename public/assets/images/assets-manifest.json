@@ -1,0 +1,103 @@
+{
+  "version": 1798225776608,
+  "items": {
+    "game-mlbb": {
+      "key": "game-mlbb",
+      "file": "game-mlbb.svg",
+      "label": "Mobile Legends: Bang Bang",
+      "urlPath": "/assets/images/game-mlbb.svg",
+      "status": "official"
+    },
+    "game-pubg": {
+      "key": "game-pubg",
+      "file": "game-pubg.svg",
+      "label": "PUBG Mobile",
+      "urlPath": "/assets/images/game-pubg.svg",
+      "status": "official"
+    },
+    "game-freefire": {
+      "key": "game-freefire",
+      "file": "game-freefire.svg",
+      "label": "Garena Free Fire",
+      "urlPath": "/assets/images/game-freefire.svg",
+      "status": "official"
+    },
+    "game-hok": {
+      "key": "game-hok",
+      "file": "game-hok.svg",
+      "label": "Honor of Kings",
+      "urlPath": "/assets/images/game-hok.svg",
+      "status": "official"
+    },
+    "game-valorant": {
+      "key": "game-valorant",
+      "file": "game-valorant.svg",
+      "label": "Valorant",
+      "urlPath": "/assets/images/game-valorant.svg",
+      "status": "official"
+    },
+    "game-genshin": {
+      "key": "game-genshin",
+      "file": "game-genshin.svg",
+      "label": "Genshin Impact",
+      "urlPath": "/assets/images/game-genshin.svg",
+      "status": "official"
+    },
+    "game-codm": {
+      "key": "game-codm",
+      "file": "game-codm.svg",
+      "label": "Call of Duty Mobile",
+      "urlPath": "/assets/images/game-codm.svg",
+      "status": "official"
+    },
+    "game-roblox": {
+      "key": "game-roblox",
+      "file": "game-roblox.svg",
+      "label": "Roblox",
+      "urlPath": "/assets/images/game-roblox.svg",
+      "status": "official"
+    },
+    "bank-kbzpay": {
+      "key": "bank-kbzpay",
+      "file": "bank-kbzpay.svg",
+      "label": "KBZPay",
+      "urlPath": "/assets/images/bank-kbzpay.svg",
+      "status": "official"
+    },
+    "bank-wavepay": {
+      "key": "bank-wavepay",
+      "file": "bank-wavepay.svg",
+      "label": "WavePay",
+      "urlPath": "/assets/images/bank-wavepay.svg",
+      "status": "official"
+    },
+    "bank-ayapay": {
+      "key": "bank-ayapay",
+      "file": "bank-ayapay.svg",
+      "label": "AYA Pay",
+      "urlPath": "/assets/images/bank-ayapay.svg",
+      "status": "official"
+    },
+    "bank-cbpay": {
+      "key": "bank-cbpay",
+      "file": "bank-cbpay.svg",
+      "label": "CB Pay",
+      "urlPath": "/assets/images/bank-cbpay.svg",
+      "status": "official"
+    },
+    "bank-krungthai": {
+      "key": "bank-krungthai",
+      "file": "bank-krungthai.svg",
+      "label": "Krungthai Bank",
+      "urlPath": "/assets/images/bank-krungthai.svg",
+      "status": "official"
+    },
+    "bank-visa": {
+      "key": "bank-visa",
+      "file": "bank-visa.svg",
+      "label": "Visa Card",
+      "urlPath": "/assets/images/bank-visa.svg",
+      "status": "official"
+    }
+  }
+}
