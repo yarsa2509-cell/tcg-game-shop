@@ -49,6 +49,7 @@ function getEnvRuntime() {
     groqApiKey: process.env.GROQ_API_KEY || '',
     groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
     googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+    stripeSecretKey: String(process.env.STRIPE_SECRET_KEY || '').trim(),
     supplierMode: process.env.SUPPLIER_MODE || 'manual_verified',
     supplierProvider: process.env.SUPPLIER_PROVIDER || 'custom',
     supplierApiUrl: process.env.SUPPLIER_API_URL || '',
@@ -71,19 +72,22 @@ const DEFAULT_DB = {
     usdToMmk: 4500,
   },
   banks: [
-    { key: 'kbzpay', currency: 'MMK', name: 'KBZPay', logo: '/assets/images/bank-kbzpay.png', accountName: 'TIV4 GAMING SHOP', accountNumber: '09-778899001', note: 'ငွေလွှဲမှတ်ချက်တွင် Game ID ထည့်ပါ' },
-    { key: 'wavepay', currency: 'MMK', name: 'WavePay', logo: '/assets/images/bank-wavepay.png', accountName: 'TIV4 GAMING SHOP', accountNumber: '09-965544332', note: 'WavePay မှတိုက်ရိုက်လွှဲပြီး Transaction ID ထည့်ပါ' },
-    { key: 'ayapay', currency: 'MMK', name: 'AYA Pay', logo: '/assets/images/bank-ayapay.png', accountName: 'TIV4 GAMING SHOP', accountNumber: '09-421100889', note: 'AYA Pay / AYA Banking လက်ခံသည်' },
-    { key: 'cbpay', currency: 'MMK', name: 'CB Pay', logo: '/assets/images/bank-cbpay.png', accountName: 'TIV4 GAMING SHOP', accountNumber: '0018-6005-0009-4421', note: 'CB Pay / CB Bank Transfer' },
-    { key: 'krungthai', currency: 'THB', name: 'Krungthai Bank', logo: '/assets/images/bank-krungthai.svg', accountName: 'TIV4 GAMING SHOP (KTB)', accountNumber: '980-1-23456-7', note: 'ထိုင်းဘတ် (THB) ငွေလွှဲရန် Krungthai Bank တစ်ခုတည်းသာ လက်ခံပါသည်' },
-    { key: 'visa', currency: 'USD', name: 'Visa Card', logo: '/assets/images/bank-visa.svg', accountName: 'TIV4 GAMING SHOP VISA', accountNumber: '4532-XXXX-XXXX-8890', note: 'Visa Card (USD) ငွေပေးချေမှု — ပြေစာ/Reference ID တင်ပါ' },
+    { key: 'kbzpay', currency: 'MMK', name: 'KBZPay', logo: '/assets/images/bank-kbzpay.png', fallbackLogo: '/assets/images/bank-kbzpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-778899001', qrUrl: '', note: 'KBZPay QR Scan သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် လွှဲနိုင်သည်' },
+    { key: 'wavepay', currency: 'MMK', name: 'WavePay', logo: '/assets/images/bank-wavepay.png', fallbackLogo: '/assets/images/bank-wavepay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-965544332', qrUrl: '', note: 'WavePay QR Scan သို့မဟုတ် တိုက်ရိုက်လွှဲနိုင်သည်' },
+    { key: 'ayapay', currency: 'MMK', name: 'AYA Pay / AYA Bank', logo: '/assets/images/bank-ayapay.png', fallbackLogo: '/assets/images/bank-ayapay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-421100889', qrUrl: '', note: 'AYA Pay QR Scan နှင့် AYA Mobile Banking လက်ခံသည်' },
+    { key: 'cbpay', currency: 'MMK', name: 'CB Pay', logo: '/assets/images/bank-cbpay.png', fallbackLogo: '/assets/images/bank-cbpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '0018-6005-0009-4421', qrUrl: '', note: 'CB Pay QR Scan / CB Bank Transfer လက်ခံသည်' },
+    { key: 'krungthai', currency: 'THB', name: 'Krungthai Bank', logo: '/assets/images/bank-krungthai.png', fallbackLogo: '/assets/images/bank-krungthai.svg', accountName: 'TIVO GAMING SHOP (KTB)', accountNumber: '980-1-23456-7', promptPayId: '0812345678', qrUrl: '', note: 'ထိုင်းဘတ် (THB) Krungthai Bank / PromptPay QR ဖြင့် 300B, 500B+ လွှဲနိုင်သည်' },
+    { key: 'visa', currency: 'USD', name: 'Visa Card', logo: '/assets/images/bank-visa.svg', fallbackLogo: '/assets/images/bank-visa.svg', accountName: 'TIVO GAMING SHOP VISA', accountNumber: 'VISA SECURE GATEWAY', qrUrl: '', note: 'Visa Card (USD) — ကတ်အချက်အလက်ဖြင့် တိုက်ရိုက်ငွေချေစနစ်' },
   ],
   games: [
     {
       key: 'mlbb',
       name: 'Mobile Legends: Bang Bang',
       shortName: 'MLBB',
-      eventTag: 'LIVE EVENT • INSTANT',
+      eventTag: 'STARLIGHT & RECHARGE EVENT',
+      eventTitle: 'MLBB Official Diamond Recharge Event',
+      eventSubtitle: 'Weekly Pass + Bonus Diamonds • ၂၄ နာရီ စက္ကန့်ပိုင်းအတွင်း ဝင်ရောက်သည်',
+      eventPosterUrl: '',
       subtitle: 'Official Direct Diamonds',
       logo: '/assets/images/game-mlbb.png',
       heroIcon: '/assets/images/item-dia-single.png',
@@ -109,7 +113,10 @@ const DEFAULT_DB = {
       key: 'pubg',
       name: 'PUBG Mobile',
       shortName: 'PUBG',
-      eventTag: 'ROYALE PASS • UC',
+      eventTag: 'ROYALE PASS A-SERIES EVENT',
+      eventTitle: 'PUBG Mobile Official UC & Royale Pass',
+      eventSubtitle: 'Global Server Instant UC • Extra Bonus Packs ပါဝင်သည်',
+      eventPosterUrl: '',
       subtitle: 'Global Unknown Cash',
       logo: '/assets/images/game-pubg.png',
       heroIcon: '/assets/images/item-uc-small.png',
@@ -130,7 +137,10 @@ const DEFAULT_DB = {
       key: 'freefire',
       name: 'Garena Free Fire',
       shortName: 'Free Fire',
-      eventTag: 'BOOYAH EVENT • DIA',
+      eventTag: 'BOOYAH PASS TOP-UP EVENT',
+      eventTitle: 'Garena Free Fire Diamond Event',
+      eventSubtitle: 'Weekly Membership + Direct Diamonds • ချက်ချင်းဝင်ရောက်သည်',
+      eventPosterUrl: '',
       subtitle: 'Official Direct Diamonds',
       logo: '/assets/images/game-freefire.png',
       heroIcon: '/assets/images/item-ff-dia-small.png',
@@ -156,6 +166,7 @@ const DEFAULT_DB = {
     formatLabel: '',
     streamUrl: '',
     streamType: 'youtube',
+    streamSources: { youtube: '', facebook: '', tiktok: '', hls: '' },
     teamA: { name: '', logo: '/assets/images/team-alpha.svg', score: 0 },
     teamB: { name: '', logo: '/assets/images/team-omega.svg', score: 0 },
     likes: 0,
@@ -165,7 +176,7 @@ const DEFAULT_DB = {
       tiktok: { enabled: false, serverUrl: '', streamKey: '' },
     },
     adBanner: {
-      title: 'TIV4 GAMING SHOP',
+      title: 'TIVO GAMING SHOP',
       subtitle: '၂၄ နာရီ စိန်နှင့် UC တိုက်ရိုက်ဝယ်ယူနိုင်ပါသည်',
       ctaText: 'အခုဝယ်မည်',
       ctaUrl: '/',
@@ -321,7 +332,7 @@ function removeDeadPush(endpoint) {
   saveDB(db);
 }
 
-async function notifyAdminsPush({ title, body, url = '/admin.html', tag = 'tiv4-admin' }) {
+async function notifyAdminsPush({ title, body, url = '/admin.html', tag = 'tivo-admin' }) {
   const subs = db.pushSubscriptions.filter((s) => s.role === 'admin' && s.prefs?.enabled !== false);
   if (!subs.length) return 0;
   return pushService.sendPushToSubscriptions(subs, { title, body, url, tag }, removeDeadPush);
@@ -365,7 +376,7 @@ app.post('/api/auth/register', async (req, res) => {
     phone: String(phone || '').trim(),
     passwordHash: await bcrypt.hash(String(password), 10),
     authProvider: 'email',
-    avatar: '/assets/images/tiv4-logo.svg',
+    avatar: '/assets/images/tivo-logo.svg',
     mlbbId: '', mlbbServer: '', pubgId: '', ffId: '',
     lang: lang || 'my',
     notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
@@ -406,7 +417,7 @@ app.post('/api/auth/google', async (req, res) => {
         userId: `T4-${Math.floor(100000 + Math.random() * 900000)}`,
         name: g.name || email.split('@')[0],
         email, phone: '', passwordHash: '', authProvider: 'google',
-        avatar: g.picture || '/assets/images/tiv4-logo.svg',
+        avatar: g.picture || '/assets/images/tivo-logo.svg',
         mlbbId: '', mlbbServer: '', pubgId: '', ffId: '', lang: 'my',
         notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
         walletBalanceMmk: 0, walletHistory: [], inbox: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -458,7 +469,7 @@ app.post('/api/profile', requireAuth, (req, res) => {
     profile = {
       userId: `T4-${Math.floor(100000 + Math.random() * 900000)}`,
       name: String(name).trim(), email: '', phone: String(phone || '').trim(),
-      avatar: savedAvatar || '/assets/images/tiv4-logo.svg',
+      avatar: savedAvatar || '/assets/images/tivo-logo.svg',
       mlbbId: String(mlbbId || '').trim(), mlbbServer: String(mlbbServer || '').trim(),
       pubgId: String(pubgId || '').trim(), ffId: String(ffId || '').trim(),
       lang: lang || 'my', notifyPrefs: notifyPrefs || { enabled: true, live: true, orders: true, tournaments: true },
@@ -517,13 +528,21 @@ app.get('/api/bootstrap', (req, res) => {
     logo: withAssetVersion(g.logo, v),
     packages: g.packages.map((p) => ({ ...p, icon: withAssetVersion(p.icon, v), finalPriceMmk: calcFinalPrice(p) })),
   }));
-  const ktbPngPath = path.join(__dirname, 'public', 'assets', 'images', 'bank-krungthai.png');
   const banks = db.banks.map((b) => {
-    let logo = b.logo;
-    if (b.key === 'krungthai' && fs.existsSync(ktbPngPath) && fs.statSync(ktbPngPath).size > 1200) {
-      logo = '/assets/images/bank-krungthai.png';
+    const defB = DEFAULT_DB.banks.find((x) => x.key === b.key) || {};
+    let logo = b.logo || defB.logo || `/assets/images/bank-${b.key}.svg`;
+    if (logo.startsWith('/assets/images/') && logo.endsWith('.png')) {
+      const fp = path.join(__dirname, 'public', logo.replace(/^\//, ''));
+      if (!fs.existsSync(fp) || fs.statSync(fp).size < 1200) {
+        logo = defB.fallbackLogo || `/assets/images/bank-${b.key}.svg`;
+      }
     }
-    return { ...b, currency: b.currency || (b.key === 'krungthai' ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'), logo: withAssetVersion(logo, v) };
+    return {
+      ...defB,
+      ...b,
+      currency: b.currency || defB.currency || (b.key === 'krungthai' ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'),
+      logo: withAssetVersion(logo, v),
+    };
   });
   // Social links returned as direct clickable URLs ONLY (never usernames!)
   const socialUrls = {
@@ -535,6 +554,7 @@ app.get('/api/bootstrap', (req, res) => {
   res.json({
     ok: true,
     googleClientId: env.googleClientId,
+    stripeReady: Boolean(env.stripeSecretKey),
     exchangeRates: db.exchangeRates,
     games,
     banks,
@@ -604,6 +624,135 @@ app.post('/api/verify-id', async (req, res) => {
 
 
 // ---------------------------------------------------------
+
+// ---------------------------------------------------------
+// THAI PROMPTPAY EMVCo QR GENERATOR (Real Scannable QR Payload for Krungthai / Thai Banks)
+// ---------------------------------------------------------
+function crc16Ccitt(str) {
+  let crc = 0xffff;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xffff;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+
+function buildPromptPayPayload(target, amountThb) {
+  const digits = String(target || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  let targetField = '';
+  if (digits.length === 13) {
+    targetField = `0213${digits}`;
+  } else {
+    const phone = digits.startsWith('0') ? `0066${digits.slice(1)}` : digits.startsWith('66') ? `00${digits}` : `0066${digits}`;
+    targetField = `01${String(phone.length).padStart(2, '0')}${phone}`;
+  }
+  const aid = '0016A000000677010111';
+  const merch = `${aid}${targetField}`;
+  const f29 = `29${String(merch.length).padStart(2, '0')}${merch}`;
+  const amtNum = Number(amountThb || 0);
+  const f54 = amtNum > 0 ? (() => { const s = amtNum.toFixed(2); return `54${String(s.length).padStart(2, '0')}${s}`; })() : '';
+  const body = `0002010102${amtNum > 0 ? '12' : '11'}${f29}5802TH5303764${f54}6304`;
+  return `${body}${crc16Ccitt(body)}`;
+}
+
+app.get('/api/payments/qr-payload', requireAuth, (req, res) => {
+  const bankKey = String(req.query.bankKey || 'krungthai');
+  const amount = Number(req.query.amount || 0);
+  const bank = db.banks.find((b) => b.key === bankKey);
+  if (!bank) return res.status(404).json({ ok: false, error: 'Bank not found' });
+  let qrData = '';
+  if (bankKey === 'krungthai') {
+    qrData = buildPromptPayPayload(bank.promptPayId || bank.accountNumber, amount);
+  } else {
+    qrData = `${bank.name}|${bank.accountNumber}|${bank.accountName}|${amount > 0 ? amount : ''}`;
+  }
+  res.json({ ok: true, bankKey, qrUrl: bank.qrUrl || '', qrData });
+});
+
+// ---------------------------------------------------------
+// REAL VISA CARD PAYMENT GATEWAY (Stripe Checkout when STRIPE_SECRET_KEY is configured)
+// ---------------------------------------------------------
+app.post('/api/payments/visa-checkout', requireAuth, async (req, res) => {
+  const env = getEnvRuntime();
+  if (!env.stripeSecretKey) {
+    return res.json({ ok: false, mode: 'manual', error: 'Stripe Key not set — using Verified Visa Reference mode.' });
+  }
+  const { kind, amountUsd, amountMmk, description, meta } = req.body || {};
+  const usd = Math.max(1, Number(amountUsd || 0));
+  const cents = Math.round(usd * 100);
+  const origin = req.headers.origin || `${req.protocol}://${req.get('host')}`;
+  try {
+    const params = new URLSearchParams();
+    params.append('mode', 'payment');
+    params.append('payment_method_types[0]', 'card');
+    params.append('line_items[0][price_data][currency]', 'usd');
+    params.append('line_items[0][price_data][product_data][name]', description || 'TIVO Gaming Shop Wallet Top-Up');
+    params.append('line_items[0][price_data][unit_amount]', String(cents));
+    params.append('line_items[0][quantity]', '1');
+    params.append('success_url', `${origin}/?visa_session={CHECKOUT_SESSION_ID}`);
+    params.append('cancel_url', `${origin}/?visa_cancel=1`);
+    params.append('metadata[userId]', req.authUser.userId);
+    params.append('metadata[kind]', kind || 'deposit');
+    params.append('metadata[amountMmk]', String(Math.round(Number(amountMmk) || 0)));
+    if (meta) params.append('metadata[meta]', JSON.stringify(meta).slice(0, 450));
+
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.stripeSecretKey}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: params.toString(),
+    });
+    const j = await r.json();
+    if (!r.ok || !j.url) return res.status(400).json({ ok: false, error: j?.error?.message || 'Stripe Checkout error' });
+    res.json({ ok: true, mode: 'stripe', checkoutUrl: j.url, sessionId: j.id });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+app.get('/api/payments/visa-verify', requireAuth, async (req, res) => {
+  const env = getEnvRuntime();
+  const sid = String(req.query.session_id || '').trim();
+  if (!env.stripeSecretKey || !sid) return res.status(400).json({ ok: false });
+  try {
+    const r = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sid)}`, {
+      headers: { Authorization: `Bearer ${env.stripeSecretKey}` },
+    });
+    const j = await r.json();
+    if (!r.ok || j.payment_status !== 'paid') return res.status(400).json({ ok: false, error: 'Payment not completed yet.' });
+    const already = (db.deposits || []).find((d) => d.txnId === sid);
+    if (already) return res.json({ ok: true, deposit: already, balanceMmk: req.authUser.walletBalanceMmk });
+    const amtMmk = Math.round(Number(j.metadata?.amountMmk || 0));
+    const user = req.authUser;
+    user.walletBalanceMmk = Number(user.walletBalanceMmk || 0) + amtMmk;
+    user.walletHistory = user.walletHistory || [];
+    user.walletHistory.unshift({
+      id: `wh-${Date.now()}`, type: 'CREDIT', amountMmk: amtMmk, balanceAfter: user.walletBalanceMmk,
+      note: `Visa Card Auto Top-Up ($${(j.amount_total / 100).toFixed(2)} USD)`, createdAt: new Date().toISOString(),
+    });
+    const dep = {
+      id: `DEP-${Date.now().toString().slice(-6)}`, userId: user.userId, userName: user.name,
+      amountMmk: amtMmk, currency: 'USD', paidDisplay: `$${(j.amount_total / 100).toFixed(2)} USD`,
+      bankName: 'Visa Card (Stripe)', txnId: sid, senderName: user.name, slipUrl: null,
+      status: 'APPROVED', statusNote: 'Visa Card ငွေချေမှု အောင်မြင်ပြီး Wallet ထဲ အလိုအလျောက် ဝင်ရောက်ပြီးပါပြီ။',
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    db.deposits = db.deposits || [];
+    db.deposits.unshift(dep);
+    saveDB(db);
+    io.emit('wallet:updated', { userId: user.userId, balanceMmk: user.walletBalanceMmk });
+    res.json({ ok: true, deposit: dep, balanceMmk: user.walletBalanceMmk });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
 // WALLET & DEPOSIT APIs (10,000 MMK - 1,000,000 MMK, Persistent Balance)
 // ---------------------------------------------------------
 app.get('/api/wallet/summary', requireAuth, (req, res) => {
@@ -621,7 +770,7 @@ app.get('/api/wallet/summary', requireAuth, (req, res) => {
 
 app.post('/api/wallet/deposit', requireAuth, (req, res) => {
   const authUser = req.authUser;
-  const { amountMmk, currency, paidAmount, bankKey, txnId, senderName, slipBase64 } = req.body || {};
+  const { amountMmk, currency, paidAmount, bankKey, txnId, senderName, slipBase64, cardLast4 } = req.body || {};
   const uid = authUser.userId;
   const cur = String(currency || 'MMK').toUpperCase();
   const rates = db.exchangeRates || { thbToMmk: 130, usdToMmk: 4500 };
@@ -648,7 +797,7 @@ app.post('/api/wallet/deposit', requireAuth, (req, res) => {
 
   const combinedExisting = [...(db.orders || []), ...(db.deposits || [])];
   const validation = validateOrderSubmission(
-    { gameId: uid, serverId: '', pkg: { id: 'deposit', priceMmk: amount }, bankKey, txnId, senderName, slipBase64 },
+    { gameId: uid, serverId: '', pkg: { id: 'deposit', priceMmk: amount }, bankKey, txnId, senderName, slipBase64, isVisaCard: bank.key === 'visa' },
     combinedExisting
   );
   if (!validation.ok) return res.status(400).json({ ok: false, error: validation.errors.join(' ') });
@@ -660,7 +809,7 @@ app.post('/api/wallet/deposit', requireAuth, (req, res) => {
     amountMmk: amount,
     currency: cur,
     paidDisplay,
-    bankName: bank.name,
+    bankName: cardLast4 ? `Visa •••• ${String(cardLast4).slice(-4)}` : bank.name,
     txnId: validation.cleanTxn,
     senderName: String(senderName).trim(),
     slipUrl: saveBase64Image(slipBase64, 'dep-slip'),
@@ -730,7 +879,7 @@ app.post('/api/admin/deposits/:id/reject', requireAdmin, (req, res) => {
 });
 
 app.post('/api/orders', requireAuth, async (req, res) => {
-  const { gameKey, gameId, serverId, packageId, bankKey, currency, txnId, senderName, slipBase64, userId, payMethod, quantity } = req.body || {};
+  const { gameKey, gameId, serverId, packageId, bankKey, currency, txnId, senderName, slipBase64, cardLast4, userId, payMethod, quantity } = req.body || {};
   const authUser = getAuthUser(req);
   const game = db.games.find((g) => g.key === gameKey);
   const pkg = game?.packages.find((p) => p.id === packageId);
@@ -759,7 +908,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
       gameId: cleanGid, serverId: String(serverId || '').trim(),
       packageId: pkg.id, supplierSku: pkg.supplierSku || pkg.id,
       packageTitle: qtyLabel, packageAmount: pkg.amount, quantity: qty,
-      priceMmk: finalPrice, bankName: 'TIV4 Wallet',
+      priceMmk: finalPrice, bankName: 'TIVO Wallet',
       txnId: `WALLET-${Date.now().toString().slice(-6)}`, senderName: authUser.name,
       slipUrl: null, slipHash: null,
       status: 'PENDING_VERIFICATION',
@@ -782,7 +931,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
         order.supplierRef = dlv.supplierRef;
         order.statusNote = `Wallet ဖြင့်ဝယ်ယူပြီး ဂိမ်းထဲတိုက်ရိုက်ပို့ဆောင်ပြီးပါပြီ (${dlv.supplierRef})`;
       } catch (e) {
-        order.statusNote = `Wallet မှ ငွေနှုတ်ပြီးပါပြီ — TIV4 ဝန်ဆောင်မှုအဖွဲ့မှ ဂိမ်းထဲပို့ဆောင်ပေးနေပါသည်။`;
+        order.statusNote = `Wallet မှ ငွေနှုတ်ပြီးပါပြီ — TIVO ဝန်ဆောင်မှုအဖွဲ့မှ ဂိမ်းထဲပို့ဆောင်ပေးနေပါသည်။`;
       }
     }
     db.orders.unshift(order);
@@ -804,7 +953,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
     ? `$${(finalPrice / rates.usdToMmk).toFixed(2)} USD`
     : `${finalPrice.toLocaleString()} MMK`;
 
-  const validation = validateOrderSubmission({ gameId, serverId, pkg, bankKey, txnId, senderName, slipBase64 }, [...db.orders, ...(db.deposits || [])]);
+  const validation = validateOrderSubmission({ gameId, serverId, pkg, bankKey, txnId, senderName, slipBase64, isVisaCard: bank.key === 'visa' }, [...db.orders, ...(db.deposits || [])]);
   if (!validation.ok) return res.status(400).json({ ok: false, error: validation.errors.join(' ') });
 
   const order = {
@@ -814,7 +963,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
     gameId: String(gameId).trim(), serverId: String(serverId || '').trim(),
     packageId: pkg.id, supplierSku: pkg.supplierSku || pkg.id,
     packageTitle: qtyLabel, packageAmount: pkg.amount, quantity: qty,
-    priceMmk: finalPrice, currency: orderCur, paidDisplay, bankName: bank.name,
+    priceMmk: finalPrice, currency: orderCur, paidDisplay, bankName: cardLast4 ? `Visa •••• ${String(cardLast4).slice(-4)}` : bank.name,
     txnId: validation.cleanTxn, senderName: String(senderName).trim(),
     slipUrl: saveBase64Image(slipBase64, 'slip'), slipHash: validation.slipHash,
     status: 'PENDING_VERIFICATION',
@@ -947,12 +1096,12 @@ function getOrCreateSupportThread(userId, userName, userAvatar, lang) {
   if (!thread) {
     thread = {
       id: `SUP-${Date.now().toString().slice(-6)}`,
-      userId, userName: userName || userId, userAvatar: userAvatar || '/assets/images/tiv4-logo.svg',
+      userId, userName: userName || userId, userAvatar: userAvatar || '/assets/images/tivo-logo.svg',
       lang: lang || 'my', aiEnabled: true, escalated: false, unreadByAdmin: 0,
       messages: [
         {
-          id: `m-init-${Date.now()}`, sender: 'ai', senderName: 'TIV4 အကူအညီ',
-          text: 'မင်္ဂလာပါ! TIV4 Gaming Shop အကူအညီစင်တာမှ ကြိုဆိုပါတယ်။ ဝယ်ယူမှု၊ ပြိုင်ပွဲနှင့် အခြားသိလိုသည်များကို မေးမြန်းနိုင်ပါသည်။',
+          id: `m-init-${Date.now()}`, sender: 'ai', senderName: 'TIVO အကူအညီ',
+          text: 'မင်္ဂလာပါ! TIVO Gaming Shop အကူအညီစင်တာမှ ကြိုဆိုပါတယ်။ ဝယ်ယူမှု၊ ပြိုင်ပွဲနှင့် အခြားသိလိုသည်များကို မေးမြန်းနိုင်ပါသည်။',
           createdAt: new Date().toISOString(),
         },
       ],
@@ -1010,7 +1159,7 @@ app.post('/api/support/message', requireAuth, async (req, res) => {
     });
     if (aiRes.error) addLog('WARN', `Groq AI: ${aiRes.error}`);
     const aiMsg = {
-      id: `m-ai-${Date.now()}`, sender: 'ai', senderName: 'TIV4 AI အကူအညီ',
+      id: `m-ai-${Date.now()}`, sender: 'ai', senderName: 'TIVO AI အကူအညီ',
       engine: aiRes.engine, text: aiRes.reply, escalated: aiRes.escalated, createdAt: new Date().toISOString(),
     };
     thread.messages.push(aiMsg);
@@ -1048,6 +1197,7 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
       groqReady: Boolean(env.groqApiKey),
       googleReady: Boolean(env.googleClientId),
       supplierLive: env.supplierMode === 'live_api' && Boolean(env.supplierApiKey),
+      stripeReady: Boolean(env.stripeSecretKey),
     },
     remotePairToken: db.remotePairToken,
     socialLinks: db.socialLinks,
@@ -1152,6 +1302,34 @@ app.get('/api/admin/test-groq', requireAdmin, async (req, res) => {
   res.json(result);
 });
 
+
+app.post('/api/admin/banks/qr', requireAdmin, (req, res) => {
+  const { bankKey, qrBase64 } = req.body || {};
+  const b = db.banks.find((x) => x.key === bankKey);
+  if (!b || !qrBase64) return res.status(400).json({ ok: false, error: 'QR ဓာတ်ပုံ ရွေးချယ်ပါ။' });
+  const saved = saveBase64Image(qrBase64, `qr-${bankKey}`);
+  if (!saved) return res.status(400).json({ ok: false, error: 'ဓာတ်ပုံဖိုင် မမှန်ကန်ပါ။' });
+  b.qrUrl = saved;
+  saveDB(db);
+  res.json({ ok: true, qrUrl: saved });
+});
+
+app.post('/api/admin/game-event', requireAdmin, (req, res) => {
+  const { gameKey, eventTag, eventTitle, eventSubtitle, eventPosterBase64 } = req.body || {};
+  const g = db.games.find((x) => x.key === gameKey);
+  if (!g) return res.status(404).json({ ok: false, error: 'Game not found' });
+  if (eventTag !== undefined) g.eventTag = String(eventTag).trim();
+  if (eventTitle !== undefined) g.eventTitle = String(eventTitle).trim();
+  if (eventSubtitle !== undefined) g.eventSubtitle = String(eventSubtitle).trim();
+  if (eventPosterBase64) {
+    const saved = saveBase64Image(eventPosterBase64, `evt-${gameKey}`);
+    if (saved) g.eventPosterUrl = saved;
+  }
+  saveDB(db);
+  io.emit('events:updated');
+  res.json({ ok: true, game: g });
+});
+
 app.post('/api/admin/banks', requireAdmin, (req, res) => {
   if (Array.isArray(req.body.banks)) { db.banks = req.body.banks; saveDB(db); }
   res.json({ ok: true });
@@ -1185,6 +1363,12 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
   if (b.formatLabel !== undefined) lm.formatLabel = String(b.formatLabel);
   if (b.streamUrl !== undefined) lm.streamUrl = String(b.streamUrl).trim();
   if (b.streamType !== undefined) lm.streamType = String(b.streamType).trim();
+  if (b.streamSources && typeof b.streamSources === 'object') {
+    lm.streamSources = { ...(lm.streamSources || {}), ...b.streamSources };
+    if (!lm.streamUrl) {
+      lm.streamUrl = lm.streamSources.youtube || lm.streamSources.facebook || lm.streamSources.tiktok || lm.streamSources.hls || '';
+    }
+  }
   if (b.teamAName !== undefined) lm.teamA.name = String(b.teamAName);
   if (b.teamBName !== undefined) lm.teamB.name = String(b.teamBName);
   if (b.teamAScore !== undefined) lm.teamA.score = Math.max(0, Number(b.teamAScore) || 0);
@@ -1309,7 +1493,7 @@ app.post('/api/admin/support/:threadId/reply', requireAdmin, (req, res) => {
   if (!thread) return res.status(404).json({ ok: false });
   const cleanText = String(req.body.text || '').trim();
   if (!cleanText) return res.status(400).json({ ok: false });
-  thread.messages.push({ id: `m-adm-${Date.now()}`, sender: 'admin', senderName: 'TIV4 Support Team', text: cleanText, createdAt: new Date().toISOString() });
+  thread.messages.push({ id: `m-adm-${Date.now()}`, sender: 'admin', senderName: 'TIVO Support Team', text: cleanText, createdAt: new Date().toISOString() });
   thread.unreadByAdmin = 0; thread.escalated = false; thread.aiEnabled = false;
   thread.updatedAt = new Date().toISOString();
   saveDB(db);
@@ -1400,7 +1584,7 @@ io.on('connection', (socket) => {
     const ban = getActiveBan(userId);
     if (ban) return ack && ack({ ok: false, error: ban.permanent ? 'အကောင့်အမြဲတမ်းပိတ်ထားပါသည်။' : `${ban.hours} နာရီ ယာယီပိတ်ထားပါသည်။`, ban });
     if (containsAbuse(clean)) return ack && ack({ ok: false, error: 'မသင့်လျော်သော စကားလုံးများ ပို့ခွင့်မပြုပါ။' });
-    const c = { id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`, userId: userId || `GUEST-${socket.id.slice(0, 5)}`, userName: String(userName || 'Viewer').trim().slice(0, 30), avatar: avatar || '/assets/images/tiv4-logo.svg', text: clean, createdAt: new Date().toISOString() };
+    const c = { id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`, userId: userId || `GUEST-${socket.id.slice(0, 5)}`, userName: String(userName || 'Viewer').trim().slice(0, 30), avatar: avatar || '/assets/images/tivo-logo.svg', text: clean, createdAt: new Date().toISOString() };
     db.comments.push(c);
     if (db.comments.length > 250) db.comments = db.comments.slice(-250);
     saveDB(db);
@@ -1420,7 +1604,7 @@ app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TIV4 Gaming Shop v8.0 running on port ${PORT}`);
+  console.log(`TIVO Gaming Shop v9.0 running on port ${PORT}`);
   const m = loadManifest();
   if (Object.values(m.items || {}).filter((x) => x.status === 'official' || x.status === 'custom').length < 7) {
     syncAllOfficialAssets({ force: false, silent: false }).catch(() => {});

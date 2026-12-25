@@ -1320,3 +1320,295 @@ th { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-trans
   .vip-card-actions { grid-template-columns: 1fr; }
   .cur-tab-btn { font-size: 10.5px; padding: 8px 4px; }
 }
+
+
+/* ---------------------------------------------------------
+   v9.0 UPGRADES: Balanced All-Device UI, Single-Line Search Bar,
+   Game-Specific Dynamic Event Showcase, Real Banking QR & Visa Card UI
+--------------------------------------------------------- */
+.page-container {
+  max-width: 1280px;
+  padding: clamp(12px, 2vw, 20px) clamp(12px, 2vw, 18px) 84px;
+}
+
+/* Single-Line Search Bar (Strictly 1 Row, flex-wrap: nowrap) */
+.search-row-single {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 5px 10px 5px 13px;
+  margin-bottom: 14px;
+  min-height: 46px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-row-single:focus-within {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.14);
+}
+.search-row-single input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  padding: 6px 2px;
+}
+.search-clear-btn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Compact Balanced Game Selector Pills + Dynamic Living Game Event Stage */
+.game-pill-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.game-pill-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  min-height: 58px;
+  border-radius: 13px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+.game-pill-btn:hover { border-color: rgba(148, 163, 184, 0.45); transform: translateY(-1px); }
+.game-pill-btn.active {
+  border-color: var(--border-strong);
+  box-shadow: var(--accent-glow);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18) 0%, var(--bg-card) 100%);
+}
+[data-theme="gold"] .game-pill-btn.active {
+  background: linear-gradient(135deg, rgba(234, 179, 8, 0.18) 0%, var(--bg-card) 100%);
+}
+.game-pill-btn img {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.game-pill-name { font-size: clamp(11.5px, 2.8vw, 13.5px); font-weight: 800; line-height: 1.2; }
+.game-pill-sub { font-size: 10.5px; color: var(--text-secondary); }
+
+/* Dynamic Game-Specific Event Stage (Appears per selected game — NO TV frame!) */
+.game-event-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: clamp(16px, 2.8vw, 22px);
+  border: 1.5px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  isolation: isolate;
+  animation: fadeSlideUp 0.28s ease;
+}
+.game-event-stage.theme-mlbb {
+  background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.34), transparent 52%),
+              radial-gradient(circle at 12% 85%, rgba(99, 102, 241, 0.30), transparent 55%),
+              linear-gradient(125deg, #0A183B 0%, #162E69 52%, #09132B 100%);
+}
+.game-event-stage.theme-pubg {
+  background: radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.32), transparent 52%),
+              radial-gradient(circle at 12% 85%, rgba(234, 88, 12, 0.25), transparent 55%),
+              linear-gradient(125deg, #1E180B 0%, #34270F 52%, #110E08 100%);
+  border-color: rgba(250, 204, 21, 0.55);
+}
+.game-event-stage.theme-freefire {
+  background: radial-gradient(circle at 85% 20%, rgba(249, 115, 22, 0.34), transparent 52%),
+              radial-gradient(circle at 12% 85%, rgba(239, 68, 68, 0.28), transparent 55%),
+              linear-gradient(125deg, #271012 0%, #431817 52%, #13090A 100%);
+  border-color: rgba(249, 115, 22, 0.55);
+}
+.game-event-stage .evt-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.26;
+  z-index: 0;
+  pointer-events: none;
+}
+.game-event-stage .evt-particles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 18% 30%, rgba(255,255,255,0.85), transparent),
+    radial-gradient(2.5px 2.5px at 72% 24%, rgba(254,240,138,0.85), transparent),
+    radial-gradient(2px 2px at 84% 72%, rgba(56,189,248,0.9), transparent),
+    radial-gradient(2px 2px at 42% 80%, rgba(255,255,255,0.7), transparent);
+  animation: evtFloatParticles 6s ease-in-out infinite alternate;
+}
+@keyframes evtFloatParticles {
+  0% { transform: translateY(0px) translateX(0px); opacity: 0.7; }
+  100% { transform: translateY(-10px) translateX(8px); opacity: 1; }
+}
+.game-event-stage::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -120%;
+  width: 55%; height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.12) 50%, transparent 80%);
+  animation: eventShimmer 4.8s ease-in-out infinite;
+  z-index: 1;
+  pointer-events: none;
+}
+.evt-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+.evt-logo-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+  flex-shrink: 0;
+  animation: iconFloat 3.4s ease-in-out infinite;
+}
+.evt-title {
+  font-size: clamp(14.5px, 3.6vw, 17.5px);
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+.evt-sub {
+  font-size: clamp(11.5px, 2.8vw, 12.8px);
+  color: #E2E8F0;
+  margin-top: 3px;
+}
+
+/* Real Banking QR Box & Interactive Visa Card UI */
+.banking-qr-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(22, 35, 62, 0.92));
+  border: 1px solid var(--border-strong);
+  margin-bottom: 12px;
+}
+.banking-qr-img-box {
+  width: 132px;
+  height: 132px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.banking-qr-img-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* Live Interactive 3D Visa Card Preview */
+.visa-live-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #102A83 0%, #1B45C4 52%, #0B194D 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.55);
+  color: #FFFFFF;
+}
+.visa-live-card::before {
+  content: '';
+  position: absolute;
+  right: -30px; top: -40px;
+  width: 150px; height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.25), transparent 70%);
+}
+.visa-num-preview {
+  font-family: 'Courier New', monospace;
+  font-size: clamp(16px, 4.2vw, 19px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin: 14px 0 12px;
+}
+.visa-meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #DBEAFE;
+}
+
+/* Digital Banking Receipt Confirmation Box */
+.banking-receipt-box {
+  text-align: center;
+  padding: 18px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.14), rgba(13, 21, 38, 0.95));
+  border: 1.5px solid rgba(16, 185, 129, 0.5);
+}
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+  font-size: 12.5px;
+}
+.receipt-row:last-child { border-bottom: none; }
+
+/* Live Multi-Source Switcher Pills */
+.live-source-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  .game-pill-row { gap: 7px; }
+  .game-pill-btn { flex-direction: column; text-align: center; padding: 9px 6px; gap: 5px; }
+  .game-pill-btn img { width: 36px; height: 36px; }
+  .game-pill-sub { display: none; }
+  .banking-qr-card { justify-content: center; text-align: center; }
+}

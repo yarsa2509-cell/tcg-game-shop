@@ -2,14 +2,14 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'TIV4 Gaming Shop', body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်', url: '/', tag: 'tiv4' };
+  let data = { title: 'TIVO Gaming Shop', body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်', url: '/', tag: 'tivo' };
   try { if (event.data) data = { ...data, ...event.data.json() }; } catch (_) {}
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
-      icon: '/assets/images/tiv4-logo.svg',
-      badge: '/assets/images/tiv4-logo.svg',
-      tag: data.tag || 'tiv4',
+      icon: '/assets/images/tivo-logo.svg',
+      badge: '/assets/images/tivo-logo.svg',
+      tag: data.tag || 'tivo',
       renotify: true,
       vibrate: [160, 70, 160],
       data: { url: data.url || '/' },

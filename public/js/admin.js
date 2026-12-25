@@ -1,7 +1,7 @@
 (function () {
   const urlRemote = new URLSearchParams(location.search).get('remote') || '';
-  let adminPin = sessionStorage.getItem('tiv4_pin') || '';
-  let remoteToken = urlRemote || sessionStorage.getItem('tiv4_remote') || '';
+  let adminPin = sessionStorage.getItem('tivo_pin') || '';
+  let remoteToken = urlRemote || sessionStorage.getItem('tivo_remote') || '';
   let dash = null, selThread = null, trnPostersB64 = [];
 
   const socket = io(window.TCG_API_BASE || undefined);
@@ -17,8 +17,8 @@
   async function login(pin, rt = '') {
     const d = await (await fetch(window.TCG.api('/api/admin/login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin, remoteToken: rt }) })).json();
     if (!d.ok) return (document.getElementById('adminLoginErr').textContent = d.error);
-    if (pin) { adminPin = pin; sessionStorage.setItem('tiv4_pin', pin); }
-    if (rt) { remoteToken = rt; sessionStorage.setItem('tiv4_remote', rt); }
+    if (pin) { adminPin = pin; sessionStorage.setItem('tivo_pin', pin); }
+    if (rt) { remoteToken = rt; sessionStorage.setItem('tivo_remote', rt); }
     document.getElementById('pinScreen').style.display = 'none';
     document.getElementById('adminShell').style.display = 'grid';
     load();
@@ -54,7 +54,7 @@
     document.getElementById('envGroqBadge').textContent = d.envStatus.groqReady ? 'Groq AI: ချိတ်ဆက်ပြီး' : 'Groq AI: Render Env ထည့်ရန်';
     document.getElementById('kpiRev').textContent = window.TCG.formatMmk(d.finance.totalRevenueMmk);
     document.getElementById('kpiPend').textContent = window.TCG.formatMmk(d.finance.pendingMmk);
-    renderDeposits(); renderOrders(); renderPricing(); renderLive(); renderTrns(); renderSupport(); renderUsers(); renderHls(); renderSettings();
+    renderDeposits(); renderOrders(); renderPricing(); renderGameEventForm(); renderLive(); renderTrns(); renderSupport(); renderUsers(); renderHls(); renderSettings();
   }
 
   document.getElementById('refBtn').onclick = load;
@@ -95,11 +95,33 @@
     toast('လျှော့ဈေး % သတ်မှတ်ပြီးပါပြီ!'); load();
   };
 
+
+  let evtPosterB64 = '';
+  function renderGameEventForm() {
+    const g = dash.games.find((x) => x.key === document.getElementById('evtGameSel').value);
+    if (!g) return;
+    document.getElementById('evtTagIn').value = g.eventTag || '';
+    document.getElementById('evtTitleIn').value = g.eventTitle || '';
+    document.getElementById('evtSubIn').value = g.eventSubtitle || '';
+  }
+  document.getElementById('evtGameSel').onchange = renderGameEventForm;
+  document.getElementById('evtPosterIn').onchange = async (e) => { if (e.target.files?.[0]) evtPosterB64 = await window.TCG.fileToBase64(e.target.files[0]); };
+  document.getElementById('saveEvtBtn').onclick = async () => {
+    await api('/api/admin/game-event', { method: 'POST', body: JSON.stringify({ gameKey: document.getElementById('evtGameSel').value, eventTag: document.getElementById('evtTagIn').value, eventTitle: document.getElementById('evtTitleIn').value, eventSubtitle: document.getElementById('evtSubIn').value, eventPosterBase64: evtPosterB64 }) });
+    evtPosterB64 = '';
+    toast('Game Event Banner သိမ်းဆည်းပြီးပါပြီ!');
+    load();
+  };
+
   function renderLive() {
     const lm = dash.liveMatch;
     document.getElementById('remotePairLink').value = `${location.origin}/admin.html?remote=${dash.remotePairToken}`;
     document.getElementById('admStreamType').value = lm.streamType || 'youtube';
-    document.getElementById('admStreamUrl').value = lm.streamUrl || '';
+    const ss = lm.streamSources || {};
+    document.getElementById('admYtUrl').value = ss.youtube || (lm.streamType === 'youtube' ? lm.streamUrl || '' : '');
+    document.getElementById('admFbUrl').value = ss.facebook || (lm.streamType === 'facebook' ? lm.streamUrl || '' : '');
+    document.getElementById('admTtUrl').value = ss.tiktok || (lm.streamType === 'tiktok' ? lm.streamUrl || '' : '');
+    document.getElementById('admStreamUrl').value = ss.hls || (lm.streamType === 'hls' ? lm.streamUrl || '' : '');
     document.getElementById('admMatchTitle').value = lm.matchTitle || '';
     document.getElementById('admTeamAName').value = lm.teamA.name || '';
     document.getElementById('admTeamBName').value = lm.teamB.name || '';
@@ -117,7 +139,17 @@
   document.getElementById('aMin').onclick = () => patchLive({ teamAScore: Math.max(0, dash.liveMatch.teamA.score - 1) });
   document.getElementById('bPlus').onclick = () => patchLive({ teamBScore: dash.liveMatch.teamB.score + 1 });
   document.getElementById('bMin').onclick = () => patchLive({ teamBScore: Math.max(0, dash.liveMatch.teamB.score - 1) });
-  document.getElementById('saveLiveBtn').onclick = () => patchLive({ streamType: document.getElementById('admStreamType').value, streamUrl: document.getElementById('admStreamUrl').value, matchTitle: document.getElementById('admMatchTitle').value, teamAName: document.getElementById('admTeamAName').value, teamBName: document.getElementById('admTeamBName').value });
+  document.getElementById('saveLiveBtn').onclick = () => {
+    const stype = document.getElementById('admStreamType').value;
+    const sources = {
+      youtube: document.getElementById('admYtUrl').value.trim(),
+      facebook: document.getElementById('admFbUrl').value.trim(),
+      tiktok: document.getElementById('admTtUrl').value.trim(),
+      hls: document.getElementById('admStreamUrl').value.trim(),
+    };
+    const primaryUrl = sources[stype] || sources.youtube || sources.facebook || sources.tiktok || sources.hls || '';
+    patchLive({ streamType: stype, streamUrl: primaryUrl, streamSources: sources, matchTitle: document.getElementById('admMatchTitle').value, teamAName: document.getElementById('admTeamAName').value, teamBName: document.getElementById('admTeamBName').value });
+  };
 
   document.getElementById('trnPosters').onchange = async (e) => {
     trnPostersB64 = [];
@@ -195,7 +227,7 @@
     w.querySelectorAll('.nt-uid').forEach((b) => (b.onclick = async () => {
       const body = prompt(`User ${b.dataset.id} ထံ သီးသန့်ပို့မည့် သတိပေးစာ:`);
       if (!body) return;
-      await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: b.dataset.id, title: 'TIV4 Gaming Shop', body }) });
+      await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: b.dataset.id, title: 'TIVO Gaming Shop', body }) });
       toast('သီးသန့်သတိပေးချက် ပို့ပြီးပါပြီ!');
     }));
   }
@@ -203,7 +235,7 @@
   document.getElementById('broadcastAllBtn').onclick = async () => {
     const body = prompt('အသုံးပြုသူအားလုံးထံ ပို့မည့် သတိပေးစာ (Broadcast):');
     if (!body) return;
-    await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: '', title: 'TIV4 Gaming Shop', body }) });
+    await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: '', title: 'TIVO Gaming Shop', body }) });
     toast('အသုံးပြုသူအားလုံးထံ သတိပေးချက် ပို့ပြီးပါပြီ!');
   };
 
@@ -223,8 +255,28 @@
     document.getElementById('socTt').value = dash.socialLinks.tiktok || '';
     document.getElementById('socVb').value = dash.socialLinks.viber || '';
     if (dash.exchangeRates) { document.getElementById('rateThbIn').value = dash.exchangeRates.thbToMmk || 130; document.getElementById('rateUsdIn').value = dash.exchangeRates.usdToMmk || 4500; }
-    document.getElementById('admBanksWrap').innerHTML = dash.banks.map((b, i) => `<div class="mod-item"><strong>${b.name} (${b.currency || 'MMK'})</strong><div class="adm-form-row" style="margin-top:6px;margin-bottom:0;"><input class="adm-input bn" data-i="${i}" value="${window.TCG.escapeHtml(b.accountName)}" /><input class="adm-input bnum" data-i="${i}" value="${window.TCG.escapeHtml(b.accountNumber)}" /></div></div>`).join('');
-    document.getElementById('envStatusText').innerHTML = `Groq AI Key: <strong>${dash.envStatus.groqReady ? 'ချိတ်ဆက်ပြီး ✓' : 'Render Env (GROQ_API_KEY) တွင်ထည့်ပါ'}</strong><br>Google Login ID: <strong>${dash.envStatus.googleReady ? 'ချိတ်ဆက်ပြီး ✓' : 'Render Env (GOOGLE_CLIENT_ID) တွင်ထည့်ပါ'}</strong><br>Auto Top-Up API: <strong>${dash.envStatus.supplierLive ? 'Live API ချိတ်ဆက်ပြီး ✓' : 'Manual Verified Mode'}</strong>`;
+    document.getElementById('admBanksWrap').innerHTML = dash.banks.map((b, i) => `
+      <div class="mod-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong>${window.TCG.escapeHtml(b.name)} (${b.currency || 'MMK'})</strong>
+          ${b.qrUrl ? `<a href="${b.qrUrl}" target="_blank" style="font-size:11.5px;color:#6EE7B7;">QR ပုံတင်ပြီး ✓ (ကြည့်မည်)</a>` : '<span style="font-size:11px;color:var(--adm-muted);">QR ပုံမတင်ရသေး (Auto QR သုံးနေ)</span>'}
+        </div>
+        <div class="adm-form-row" style="margin-bottom:8px;">
+          <input class="adm-input bn" data-i="${i}" value="${window.TCG.escapeHtml(b.accountName)}" placeholder="Account Name" />
+          <input class="adm-input bnum" data-i="${i}" value="${window.TCG.escapeHtml(b.accountNumber)}" placeholder="Account Number" />
+        </div>
+        ${b.key === 'krungthai' ? `<div style="margin-bottom:8px;"><input class="adm-input bpp" data-i="${i}" value="${window.TCG.escapeHtml(b.promptPayId || '')}" placeholder="Thai PromptPay Phone/ID (QR Auto-Generate အတွက်)" /></div>` : ''}
+        ${b.key !== 'visa' ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><label class="adm-label" style="margin:0;">QR Code ဓာတ်ပုံတင်ရန်:</label><input type="file" accept="image/*" class="adm-input bqr-in" data-key="${b.key}" style="max-width:240px;padding:6px;" /></div>` : ''}
+      </div>`).join('');
+    document.querySelectorAll('.bqr-in').forEach((inp) => {
+      inp.onchange = async (e) => {
+        if (!e.target.files?.[0]) return;
+        const b64 = await window.TCG.fileToBase64(e.target.files[0]);
+        const r = await api('/api/admin/banks/qr', { method: 'POST', body: JSON.stringify({ bankKey: inp.dataset.key, qrBase64: b64 }) });
+        if (r.ok) { toast(`${inp.dataset.key} QR Code တင်ပြီးပါပြီ!`); load(); }
+      };
+    });
+    document.getElementById('envStatusText').innerHTML = `Groq AI Key: <strong>${dash.envStatus.groqReady ? 'ချိတ်ဆက်ပြီး ✓' : 'Render Env (GROQ_API_KEY) တွင်ထည့်ပါ'}</strong><br>Google Login ID: <strong>${dash.envStatus.googleReady ? 'ချိတ်ဆက်ပြီး ✓' : 'Render Env (GOOGLE_CLIENT_ID) တွင်ထည့်ပါ'}</strong><br>Auto Top-Up API: <strong>${dash.envStatus.supplierLive ? 'Live API ချိတ်ဆက်ပြီး ✓' : 'Manual Verified Mode'}</strong><br>Stripe Visa Gateway: <strong>${dash.envStatus.stripeReady ? 'Live Stripe Visa ချိတ်ဆက်ပြီး ✓' : 'Render Env (STRIPE_SECRET_KEY) ထည့်လျှင် Auto Visa ရမည်'}</strong>`;
   }
   document.getElementById('saveSocBtn').onclick = async () => {
     await api('/api/admin/social-links', { method: 'POST', body: JSON.stringify({ telegram: document.getElementById('socTg').value, facebook: document.getElementById('socFb').value, tiktok: document.getElementById('socTt').value, viber: document.getElementById('socVb').value }) });
@@ -243,7 +295,7 @@
       : `<span style="color:#FCA5A5;">✕ Groq AI မရသေးပါ: ${window.TCG.escapeHtml(r.error)}</span>`;
   };
   document.getElementById('saveBanksBtn').onclick = async () => {
-    const banks = dash.banks.map((b, i) => ({ ...b, accountName: document.querySelector(`.bn[data-i="${i}"]`).value, accountNumber: document.querySelector(`.bnum[data-i="${i}"]`).value }));
+    const banks = dash.banks.map((b, i) => ({ ...b, accountName: document.querySelector(`.bn[data-i="${i}"]`).value, accountNumber: document.querySelector(`.bnum[data-i="${i}"]`).value, ...(document.querySelector(`.bpp[data-i="${i}"]`) ? { promptPayId: document.querySelector(`.bpp[data-i="${i}"]`).value.trim() } : {}) }));
     await api('/api/admin/banks', { method: 'POST', body: JSON.stringify({ banks }) });
     toast('ဘဏ်အချက်အလက် သိမ်းဆည်းပြီးပါပြီ!');
   };

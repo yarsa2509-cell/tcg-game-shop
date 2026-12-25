@@ -92,7 +92,7 @@ const OFFICIAL_APPS = [
   { key: 'game-freefire', file: 'game-freefire.png', label: 'Garena Free Fire (Official)', category: 'Game', appleId: '1300146617', playId: 'com.dts.freefireth', fallbackPlayId: 'com.dts.freefiremax', countries: ['sg', 'th', 'mm', 'us'] },
   { key: 'bank-kbzpay', file: 'bank-kbzpay.png', label: 'KBZPay (Official)', category: 'Bank', appleId: '1398852297', playId: 'com.kbzbank.kpaycustomer', countries: ['mm', 'sg', 'th', 'us'] },
   { key: 'bank-wavepay', file: 'bank-wavepay.png', label: 'WavePay (Official)', category: 'Bank', appleId: '1439175549', playId: 'mm.com.wavemoney.wavepay', countries: ['mm', 'sg', 'th', 'us'] },
-  { key: 'bank-ayapay', file: 'bank-ayapay.png', label: 'AYA Pay (Official)', category: 'Bank', appleId: '1485836756', playId: 'com.ayaplus.subscriber', countries: ['mm', 'sg', 'th', 'us'] },
+  { key: 'bank-ayapay', file: 'bank-ayapay.png', label: 'AYA Pay / AYA Bank (Official)', category: 'Bank', appleId: '1485836756', playId: 'com.ayaplus.subscriber', fallbackPlayId: 'com.ayabank.mbanking', countries: ['mm', 'sg', 'th', 'us'] },
   { key: 'bank-cbpay', file: 'bank-cbpay.png', label: 'CB Pay (Official)', category: 'Bank', appleId: '1333054033', playId: 'com.cbbank.cbmbanking', countries: ['mm', 'sg', 'th', 'us'] },
   { key: 'bank-krungthai', file: 'bank-krungthai.png', label: 'Krungthai Bank NEXT (Official)', category: 'Bank', appleId: '436753378', playId: 'ktbcs.netbank', countries: ['th', 'sg', 'us'] },
 ];

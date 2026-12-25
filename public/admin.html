@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TIV4 စီမံခန့်ခွဲမှု စင်တာ</title>
+  <title>TIVO စီမံခန့်ခွဲမှု စင်တာ</title>
   <link rel="stylesheet" href="/css/admin.css" />
 </head>
 <body>
   <div id="pinScreen" class="pin-screen">
     <div class="pin-card">
-      <img src="/assets/images/tiv4-logo.svg" alt="TIV4" style="height:40px;margin-bottom:16px;" />
+      <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="height:40px;margin-bottom:16px;" />
       <label class="adm-label">စီမံခန့်ခွဲသူ စကားဝှက် (PIN)</label>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Render ADMIN_PIN ထည့်ပါ" style="margin-bottom:14px;" />
       <button type="button" class="adm-btn adm-btn-green" id="adminLoginBtn" style="width:100%;padding:12px;">ဝင်ရောက်မည်</button>
@@ -21,7 +21,7 @@
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
     <aside id="admSidebar" class="adm-sidebar">
       <div>
-        <div class="adm-brand"><img src="/assets/images/tiv4-logo.svg" style="height:30px;width:auto;" /></div>
+        <div class="adm-brand"><img src="/assets/images/tivo-logo.svg" style="height:30px;width:auto;" /></div>
         <nav class="adm-nav">
           <button class="adm-nav-btn active" data-view="orders"><span>အော်ဒါနှင့် ပြေစာများ</span><span id="navPendingCount" class="count-pill green">0</span></button>
           <button class="adm-nav-btn" data-view="pricing"><span>ဈေးနှုန်းနှင့် လျှော့ဈေး %</span></button>
@@ -75,6 +75,20 @@
             </div>
             <div id="pricingTableWrap"></div>
           </section>
+          <section class="adm-panel">
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ဂိမ်းအလိုက် တရားဝင် Event Banner ပြင်ဆင်ရန် (MLBB / PUBG / Free Fire)</h2></div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">ဂိမ်းရွေးပါ</label><select id="evtGameSel" class="adm-select"><option value="mlbb">Mobile Legends (MLBB)</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select></div>
+              <div><label class="adm-label">Event Badge Tag</label><input id="evtTagIn" class="adm-input" placeholder="ဥပမာ - STARLIGHT EVENT" /></div>
+            </div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">Event ခေါင်းစဉ်</label><input id="evtTitleIn" class="adm-input" placeholder="MLBB Official Diamond Recharge Event" /></div>
+              <div><label class="adm-label">Event ပိုစတာဓာတ်ပုံ (ရွေးတင်နိုင်)</label><input type="file" id="evtPosterIn" accept="image/*" class="adm-input" /></div>
+            </div>
+            <div style="margin-bottom:12px;"><label class="adm-label">Event အသေးစိတ်</label><input id="evtSubIn" class="adm-input" /></div>
+            <button type="button" class="adm-btn adm-btn-green" id="saveEvtBtn">Game Event သိမ်းဆည်းမည်</button>
+          </section>
+
         </div>
 
         <!-- 3. LIVE & 2-PHONE -->
@@ -90,9 +104,14 @@
               <button type="button" class="go-live-toggle offline" id="goLiveToggleBtn"><span id="goLiveLabel">Live စတင်မည်</span><span class="toggle-track"><span class="toggle-knob"></span></span></button>
             </div>
             <div class="adm-form-row">
-              <div><label class="adm-label">Live အမျိုးအစား</label><select id="admStreamType" class="adm-select"><option value="youtube">YouTube Live</option><option value="tiktok">TikTok Live</option><option value="facebook">Facebook Live</option><option value="hls">HLS (.m3u8)</option></select></div>
-              <div><label class="adm-label">Live Link ထည့်ပါ</label><input id="admStreamUrl" class="adm-input" placeholder="YouTube / TikTok / Facebook Live URL" /></div>
+              <div><label class="adm-label">အဓိက Live Platform</label><select id="admStreamType" class="adm-select"><option value="youtube">YouTube Live</option><option value="tiktok">TikTok Live</option><option value="facebook">Facebook Live</option><option value="hls">HLS (.m3u8)</option></select></div>
+              <div><label class="adm-label">YouTube Live URL</label><input id="admYtUrl" class="adm-input" placeholder="https://youtube.com/live/..." /></div>
             </div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">Facebook Live URL</label><input id="admFbUrl" class="adm-input" placeholder="https://facebook.com/.../videos/..." /></div>
+              <div><label class="adm-label">TikTok Live / Video URL</label><input id="admTtUrl" class="adm-input" placeholder="https://www.tiktok.com/@.../live" /></div>
+            </div>
+            <div style="margin-bottom:12px;"><label class="adm-label">Direct HLS Stream URL (.m3u8 - ရှိပါက)</label><input id="admStreamUrl" class="adm-input" placeholder="https://.../stream.m3u8" /></div>
             <div class="adm-form-row">
               <div><label class="adm-label">ပြိုင်ပွဲခေါင်းစဉ်</label><input id="admMatchTitle" class="adm-input" /></div>
               <div><label class="adm-label">အသင်း A / B နာမည်</label><div style="display:flex;gap:6px;"><input id="admTeamAName" class="adm-input" placeholder="Team A" /><input id="admTeamBName" class="adm-input" placeholder="Team B" /></div></div>

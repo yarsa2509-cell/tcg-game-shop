@@ -1,37 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
   <defs>
-    <linearGradient id="t4Bg" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0F1D3D"/>
-      <stop offset="55%" stop-color="#0A1228"/>
-      <stop offset="100%" stop-color="#060A16"/>
+    <linearGradient id="tvBg" x1="10" y1="8" x2="110" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E1B3A"/>
+      <stop offset="55%" stop-color="#091126"/>
+      <stop offset="100%" stop-color="#050814"/>
     </linearGradient>
-    <linearGradient id="t4Ring" x1="14" y1="10" x2="106" y2="110" gradientUnits="userSpaceOnUse">
+    <linearGradient id="tvBorder" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#38BDF8"/>
       <stop offset="50%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#FACC15"/>
     </linearGradient>
-    <linearGradient id="t4Prism" x1="30" y1="24" x2="90" y2="96" gradientUnits="userSpaceOnUse">
+    <linearGradient id="tvTop" x1="60" y1="20" x2="60" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#E0F2FE"/>
-      <stop offset="45%" stop-color="#38BDF8"/>
-      <stop offset="100%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
     </linearGradient>
-    <linearGradient id="t4Gold" x1="48" y1="54" x2="88" y2="96" gradientUnits="userSpaceOnUse">
+    <linearGradient id="tvLeft" x1="26" y1="45" x2="60" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="tvRight" x1="94" y1="45" x2="60" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="tvCore" x1="46" y1="46" x2="74" y2="78" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FEF08A"/>
-      <stop offset="100%" stop-color="#EAB308"/>
+      <stop offset="100%" stop-color="#D97706"/>
     </linearGradient>
-    <filter id="t4Glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
-  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#t4Bg)" stroke="url(#t4Ring)" stroke-width="3.5"/>
-  <path d="M60 18L94 31V62C94 82.5 79.4 97.4 60 103C40.6 97.4 26 82.5 26 62V31L60 18Z" fill="#0D1936" stroke="url(#t4Ring)" stroke-width="2.2" stroke-opacity="0.75"/>
-  <g filter="url(#t4Glow)">
-    <!-- Geometric Crown/V-Bolt Diamond Prism Emblem -->
-    <path d="M35 39H85L79 49H64.5V86L55.5 92V49H41L35 39Z" fill="url(#t4Prism)"/>
-    <path d="M69 54L84 54L71 76H81L65 93L69 78H61L69 54Z" fill="url(#t4Gold)"/>
-  </g>
+  <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#tvBg)" stroke="url(#tvBorder)" stroke-width="3.2"/>
+  <!-- Outer Hexagonal Crest -->
+  <polygon points="60,18 95,38 95,82 60,102 25,82 25,38" fill="#0B1630" stroke="url(#tvBorder)" stroke-opacity="0.45" stroke-width="1.8"/>
+  <!-- 3D Faceted Esports Crystal Prism -->
+  <polygon points="60,24 88,46 60,60 32,46" fill="url(#tvTop)"/>
+  <polygon points="32,46 60,60 60,96 34,76" fill="url(#tvLeft)"/>
+  <polygon points="88,46 60,60 60,96 86,76" fill="url(#tvRight)"/>
+  <!-- Glowing Inner Gold Core Diamond -->
+  <polygon points="60,44 73,60 60,76 47,60" fill="url(#tvCore)"/>
+  <polygon points="60,49 68,60 60,71 52,60" fill="#FFFBEB" fill-opacity="0.65"/>
 </svg>

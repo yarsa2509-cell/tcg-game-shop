@@ -6,55 +6,55 @@
   <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-  <title>TIV4 Gaming Shop — အကောင့်ဝင်ရန်</title>
+  <title>TIVO Gaming Shop — အကောင့်ဝင်ရန်</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     .auth-screen-wrap {
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px 40px;
+      padding: 18px 14px;
     }
     .auth-pro-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 400px;
       background: linear-gradient(180deg, rgba(16, 26, 48, 0.96) 0%, rgba(9, 14, 28, 0.98) 100%);
       border: 1.5px solid rgba(59, 130, 246, 0.35);
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+      border-radius: 20px;
+      padding: clamp(20px, 4vw, 26px);
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.65);
     }
     .auth-brand-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
     }
     .auth-brand-hero img {
-      width: 68px;
-      height: 68px;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.35));
+      width: 58px;
+      height: 58px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.32));
     }
     .auth-brand-name {
-      font-size: 20px;
+      font-size: clamp(18px, 4.5vw, 20px);
       font-weight: 900;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       color: #F8FAFC;
     }
     .auth-brand-sub {
       font-size: 12px;
       color: var(--text-secondary);
-      margin-top: 4px;
+      margin-top: 3px;
     }
     .auth-divider {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 20px 0 16px;
+      margin: 16px 0 14px;
       color: var(--text-muted);
       font-size: 11px;
       font-weight: 800;
@@ -72,55 +72,55 @@
   <main class="auth-screen-wrap">
     <div class="auth-pro-card">
       <div class="auth-brand-hero">
-        <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" />
-        <h1 class="auth-brand-name">TIV4 Gaming Shop</h1>
-        <p class="auth-brand-sub">၂၄ နာရီ စိန်/UC စတိုး၊ TIV4 Wallet နှင့် တိုက်ရိုက်ပြိုင်ပွဲ</p>
+        <img src="/assets/images/tivo-logo.svg" alt="TIVO Gaming Shop" />
+        <h1 class="auth-brand-name">TIVO Gaming Shop</h1>
+        <p class="auth-brand-sub">၂၄ နာရီ စိန်/UC စတိုး၊ TIVO Wallet နှင့် တိုက်ရိုက်ပြိုင်ပွဲ</p>
       </div>
 
       <div id="authAlert"></div>
 
-      <div class="auth-tabs">
-        <button type="button" class="btn btn-primary" id="tabLoginBtn">အကောင့်ဝင်မည်</button>
-        <button type="button" class="btn btn-ghost" id="tabSignupBtn">အကောင့်သစ်ဖွင့်မည်</button>
+      <div class="auth-tabs" style="margin-bottom:14px;">
+        <button type="button" class="btn btn-primary" id="tabLoginBtn" style="min-height:42px;">အကောင့်ဝင်မည်</button>
+        <button type="button" class="btn btn-ghost" id="tabSignupBtn" style="min-height:42px;">အကောင့်သစ်ဖွင့်မည်</button>
       </div>
 
       <form id="loginForm">
-        <div style="margin-bottom:12px;">
+        <div style="margin-bottom:11px;">
           <label class="field-label">Gmail လိပ်စာ</label>
           <input id="loginEmail" type="email" class="field-input" placeholder="example@gmail.com" autocomplete="email" required />
         </div>
-        <div style="margin-bottom:16px;">
+        <div style="margin-bottom:14px;">
           <label class="field-label">စကားဝှက် (Password)</label>
           <input id="loginPass" type="password" class="field-input" placeholder="သင့် Password ထည့်ပါ" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">အကောင့်ဝင်မည်</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">အကောင့်ဝင်မည်</button>
       </form>
 
       <form id="signupForm" style="display:none;">
-        <div style="margin-bottom:12px;">
+        <div style="margin-bottom:10px;">
           <label class="field-label">အမည် *</label>
           <input id="regName" class="field-input" placeholder="ဥပမာ - Kyaw Zin" required />
         </div>
-        <div style="margin-bottom:12px;">
+        <div style="margin-bottom:10px;">
           <label class="field-label">Gmail လိပ်စာ *</label>
           <input id="regEmail" type="email" class="field-input" placeholder="yourname@gmail.com" required />
         </div>
-        <div style="margin-bottom:12px;">
+        <div style="margin-bottom:10px;">
           <label class="field-label">ဖုန်းနံပါတ်</label>
           <input id="regPhone" class="field-input" placeholder="09-xxxxxxxxx" />
         </div>
-        <div style="margin-bottom:16px;">
+        <div style="margin-bottom:14px;">
           <label class="field-label">စကားဝှက် (အနည်းဆုံး ၆ လုံး) *</label>
           <input id="regPass" type="password" class="field-input" placeholder="ကိုယ်ပိုင် Password သတ်မှတ်ပါ" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">အကောင့်သစ်ဖွင့်မည်</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;min-height:44px;">အကောင့်သစ်ဖွင့်မည်</button>
       </form>
 
       <div class="auth-divider">GOOGLE ဖြင့် ဝင်ရောက်ရန်</div>
       <div id="googleBtnSlot" style="display:flex;justify-content:center;min-height:44px;"></div>
       <div id="googleFallbackNote" style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:8px;"></div>
 
-      <div style="margin-top:16px;text-align:center;font-size:11.5px;color:var(--text-muted);">TIV4 Gaming Shop ကို အသုံးပြုရန် အကောင့်ဝင်ရောက်ရန် လိုအပ်ပါသည်။</div>
+      <div style="margin-top:14px;text-align:center;font-size:11.5px;color:var(--text-muted);">TIVO Gaming Shop ကို အသုံးပြုရန် အကောင့်ဝင်ရောက်ရန် လိုအပ်ပါသည်။</div>
     </div>
   </main>
 

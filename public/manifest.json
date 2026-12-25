@@ -1,11 +1,11 @@
 {
-  "name": "TIV4 Gaming Shop",
-  "short_name": "TIV4 Shop",
+  "name": "TIVO Gaming Shop",
+  "short_name": "TIVO Shop",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#060A14",
   "theme_color": "#2563EB",
   "icons": [
-    { "src": "/assets/images/tiv4-logo.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/assets/images/tivo-logo.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

@@ -87,11 +87,36 @@
     document.getElementById('matchSub').textContent = lm.game || '';
     document.getElementById('likeCount').textContent = Number(lm.likes || 0).toLocaleString();
 
-    if (lm.streamUrl === curUrl) return;
-    curUrl = lm.streamUrl;
+    const srcs = lm.streamSources || {};
+    const avail = [
+      { key: 'youtube', label: 'YouTube Live', url: srcs.youtube || (lm.streamType === 'youtube' ? lm.streamUrl : '') },
+      { key: 'facebook', label: 'Facebook Live', url: srcs.facebook || (lm.streamType === 'facebook' ? lm.streamUrl : '') },
+      { key: 'tiktok', label: 'TikTok Live', url: srcs.tiktok || (lm.streamType === 'tiktok' ? lm.streamUrl : '') },
+      { key: 'hls', label: 'Direct Stream', url: srcs.hls || (lm.streamType === 'hls' ? lm.streamUrl : '') },
+    ].filter((x) => x.url && x.url.trim());
+
+    const pillBox = document.getElementById('liveSourcePills');
+    if (avail.length > 1) {
+      pillBox.style.display = 'flex';
+      const activeSrc = avail.find((x) => x.url === curUrl) || avail[0];
+      pillBox.innerHTML = avail.map((s) => `<button type="button" class="btn ${s.url === activeSrc.url ? 'btn-primary' : 'btn-ghost'} btn-sm lv-src-btn" data-url="${window.TCG.escapeHtml(s.url)}" data-type="${s.key}">${s.label}</button>`).join('');
+      pillBox.querySelectorAll('.lv-src-btn').forEach((b) => {
+        b.onclick = () => { curUrl = null; mountStreamPlayer(b.dataset.url, b.dataset.type); pillBox.querySelectorAll('.lv-src-btn').forEach((x) => (x.className = x === b ? 'btn btn-primary btn-sm lv-src-btn' : 'btn btn-ghost btn-sm lv-src-btn')); };
+      });
+    } else {
+      pillBox.style.display = 'none';
+    }
+
+    const chosen = avail[0] || { url: lm.streamUrl, key: lm.streamType };
+    if (chosen.url === curUrl) return;
+    mountStreamPlayer(chosen.url, chosen.key);
+  }
+
+  function mountStreamPlayer(url, type) {
+    curUrl = url;
     if (hls) { hls.destroy(); hls = null; }
     const box = document.getElementById('playerContainer');
-    const res = embedFromUrl(lm.streamUrl, lm.streamType);
+    const res = embedFromUrl(url, type);
     if (!res) {
       box.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);">Live Stream ချိတ်ဆက်နေပါသည်...</div>';
     } else if (res.kind === 'iframe') {
@@ -111,7 +136,7 @@
     document.getElementById('hlPlayerTitle').textContent = item.title;
     document.getElementById('hlPlayerSummary').textContent = item.summary || '';
     document.getElementById('hlPlayerShareBtn').onclick = () =>
-      window.TCG.openShareSheet({ title: item.title, text: 'TIV4 Highlight Replay', url: item.videoUrl || location.href });
+      window.TCG.openShareSheet({ title: item.title, text: 'TIVO Highlight Replay', url: item.videoUrl || location.href });
     const stage = document.getElementById('hlPlayerStage');
     const emb = embedFromUrl(item.videoUrl);
     if (!emb) {
@@ -138,7 +163,7 @@
       ? allHighlights.map((item) => `
         <article class="yt-video-card" data-hid="${item.id}">
           <div class="yt-thumb-wrap">
-            <img src="${item.thumbnail || '/assets/images/tiv4-logo.svg'}" alt="" />
+            <img src="${item.thumbnail || '/assets/images/tivo-logo.svg'}" alt="" />
             <div class="yt-play-badge"><div class="yt-play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div></div>
           </div>
           <div style="padding:12px;">
@@ -158,7 +183,7 @@
     chatMessages.innerHTML = list.map((c) => `
       <div class="chat-row">
         <div class="chat-row-left">
-          <img class="chat-avatar" src="${c.avatar || '/assets/images/tiv4-logo.svg'}" alt="" />
+          <img class="chat-avatar" src="${c.avatar || '/assets/images/tivo-logo.svg'}" alt="" />
           <div><div class="chat-author">${window.TCG.escapeHtml(c.userName)}<span class="chat-time">${window.TCG.timeAgo(c.createdAt)}</span></div><div class="chat-body">${window.TCG.escapeHtml(c.text)}</div></div>
         </div>
         <button type="button" class="chat-report-btn" data-cid="${c.id}" data-uid="${window.TCG.escapeHtml(c.userId)}" data-uname="${window.TCG.escapeHtml(c.userName)}" data-text="${window.TCG.escapeHtml(c.text)}">တိုင်မည်</button>
@@ -207,7 +232,7 @@
     });
   };
   document.getElementById('likeBtn').onclick = () => socket.emit('live:like');
-  document.getElementById('shareLiveBtn').onclick = () => window.TCG.openShareSheet({ title: curMatch?.matchTitle || 'TIV4 Live Arena', text: 'တိုက်ရိုက်ပွဲစဉ် ဝင်ကြည့်ပါ!', url: location.href });
+  document.getElementById('shareLiveBtn').onclick = () => window.TCG.openShareSheet({ title: curMatch?.matchTitle || 'TIVO Live Arena', text: 'တိုက်ရိုက်ပွဲစဉ် ဝင်ကြည့်ပါ!', url: location.href });
 
   socket.on('live:viewers', (n) => { const v = Math.max(1, n); document.getElementById('viewerCount').textContent = v; document.getElementById('chatWatching').textContent = v; });
   socket.on('live:match-updated', renderMatch);

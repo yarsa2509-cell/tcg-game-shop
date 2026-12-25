@@ -47,9 +47,9 @@ function buildShopKnowledgePrompt(db, userOrders = []) {
         .join('\n')
     : 'No recent orders for this user.';
 
-  return `You are TIV4 AI Assistant for "TIV4 Gaming Shop" (Official 24/7 Game Top-Up Store, Persistent Wallet & Esports Platform).
+  return `You are TIVO AI Assistant for "TIVO Gaming Shop" (Official 24/7 Game Top-Up Store, Persistent Wallet & Esports Platform).
 Answer warmly, naturally, accurately, and concisely in the SAME language the user writes in (Burmese / English / Thai).
-STRICT RULE: NEVER say "Admin" or "အက်ဒမင်". Always refer to human staff as "TIV4 ဝန်ဆောင်မှုအဖွဲ့" (Burmese) or "TIV4 Support Team" (English).
+STRICT RULE: NEVER say "Admin" or "အက်ဒမင်". Always refer to human staff as "TIVO ဝန်ဆောင်မှုအဖွဲ့" (Burmese) or "TIVO Support Team" (English).
 
 LIVE STORE DATA:
 Games & Current Prices:
@@ -62,8 +62,8 @@ Supported Currencies & Official Payment Accounts:
 - USD: Visa Card
 ${banksSummary}
 
-TIV4 Wallet System:
-- Users can deposit 10,000 MMK to 1,000,000 MMK (or THB via Krungthai Bank / USD via Visa Card) into their TIV4 Wallet.
+TIVO Wallet System:
+- Users can deposit 10,000 MMK to 1,000,000 MMK (or THB via Krungthai Bank / USD via Visa Card) into their TIVO Wallet.
 - Remaining balance stays permanently safe and can be used for future Diamond/UC purchases anytime.
 
 Active Tournaments:
@@ -73,7 +73,7 @@ Current User's Recent Orders:
 ${ordersSummary}
 
 ESCALATION RULE:
-Only if the user has a real payment dispute, missing diamonds/UC, wrong Game ID, refund request, or asks to speak to a human staff member, append [[ESCALATE_STAFF]] at the very end of your reply and assure them that TIV4 Support Team has been notified.`;
+Only if the user has a real payment dispute, missing diamonds/UC, wrong Game ID, refund request, or asks to speak to a human staff member, append [[ESCALATE_STAFF]] at the very end of your reply and assure them that TIVO Support Team has been notified.`;
 }
 
 async function fetchGroqWithTimeout(url, options, timeoutMs = 18000) {
@@ -216,10 +216,10 @@ async function generateSupportReply({ message, history = [], lang = 'my', db, us
   if (keywordEscalate) {
     return {
       reply: isEn
-        ? 'I have notified the TIV4 Support Team directly. Please share your Order ID or Payment Slip details here and our team will reply shortly.'
-        : 'ဒီကိစ္စကို TIV4 ဝန်ဆောင်မှုအဖွဲ့ထံ တိုက်ရိုက်အကြောင်းကြားပေးလိုက်ပါပြီ။ သင့် Order ID နဲ့ ငွေလွှဲပြေစာအချက်အလက်ကို ဒီမှာပဲ ပို့ထားပေးပါ — ဝန်ဆောင်မှုအဖွဲ့မှ မကြာမီ တိုက်ရိုက်ပြန်ဖြေပေးပါမည်။',
+        ? 'I have notified the TIVO Support Team directly. Please share your Order ID or Payment Slip details here and our team will reply shortly.'
+        : 'ဒီကိစ္စကို TIVO ဝန်ဆောင်မှုအဖွဲ့ထံ တိုက်ရိုက်အကြောင်းကြားပေးလိုက်ပါပြီ။ သင့် Order ID နဲ့ ငွေလွှဲပြေစာအချက်အလက်ကို ဒီမှာပဲ ပို့ထားပေးပါ — ဝန်ဆောင်မှုအဖွဲ့မှ မကြာမီ တိုက်ရိုက်ပြန်ဖြေပေးပါမည်။',
       escalated: true,
-      engine: 'TIV4 Assistant (Fallback)',
+      engine: 'TIVO Assistant (Fallback)',
       error: lastError,
     };
   }
@@ -227,20 +227,20 @@ async function generateSupportReply({ message, history = [], lang = 'my', db, us
   if (/wallet|ငွေဖြည့်|လက်ကျန်|ဘဏ်|krungthai|visa|ဘတ်|thb/i.test(lower)) {
     return {
       reply: isEn
-        ? 'You can top up your TIV4 Wallet or pay directly using MMK (KBZPay, WavePay, AYA Pay, CB Pay), Thai Baht via Krungthai Bank, or USD via Visa Card.'
-        : 'TIV4 Wallet ငွေဖြည့်ခြင်းနှင့် တိုက်ရိုက်ဝယ်ယူခြင်းတို့ကို မြန်မာကျပ် (KBZPay, WavePay, AYA Pay, CB Pay)၊ ထိုင်းဘတ် (Krungthai Bank) နှင့် Visa Card (USD) တို့ဖြင့် ပေးချေနိုင်ပါတယ်။',
+        ? 'You can top up your TIVO Wallet or pay directly using MMK (KBZPay, WavePay, AYA Pay, CB Pay), Thai Baht via Krungthai Bank, or USD via Visa Card.'
+        : 'TIVO Wallet ငွေဖြည့်ခြင်းနှင့် တိုက်ရိုက်ဝယ်ယူခြင်းတို့ကို မြန်မာကျပ် (KBZPay, WavePay, AYA Pay, CB Pay)၊ ထိုင်းဘတ် (Krungthai Bank) နှင့် Visa Card (USD) တို့ဖြင့် ပေးချေနိုင်ပါတယ်။',
       escalated: false,
-      engine: 'TIV4 Assistant (Fallback)',
+      engine: 'TIVO Assistant (Fallback)',
       error: lastError,
     };
   }
 
   return {
     reply: isEn
-      ? 'Welcome to TIV4 Gaming Shop Support! Ask me about MLBB/PUBG/Free Fire prices, TIV4 Wallet, Krungthai Bank THB, Visa payments, or tournaments.'
-      : 'TIV4 Gaming Shop အကူအညီစင်တာမှ ကြိုဆိုပါတယ်။ MLBB / PUBG / Free Fire စိန်နှင့် UC ဈေးနှုန်းများ၊ Wallet ငွေဖြည့်နည်း၊ ထိုင်းဘတ် (Krungthai Bank)၊ Visa Card နှင့် ပြိုင်ပွဲများအကြောင်း မေးမြန်းနိုင်ပါတယ်။',
+      ? 'Welcome to TIVO Gaming Shop Support! Ask me about MLBB/PUBG/Free Fire prices, TIVO Wallet, Krungthai Bank THB, Visa payments, or tournaments.'
+      : 'TIVO Gaming Shop အကူအညီစင်တာမှ ကြိုဆိုပါတယ်။ MLBB / PUBG / Free Fire စိန်နှင့် UC ဈေးနှုန်းများ၊ Wallet ငွေဖြည့်နည်း၊ ထိုင်းဘတ် (Krungthai Bank)၊ Visa Card နှင့် ပြိုင်ပွဲများအကြောင်း မေးမြန်းနိုင်ပါတယ်။',
     escalated: false,
-    engine: 'TIV4 Assistant (Fallback)',
+    engine: 'TIVO Assistant (Fallback)',
     error: lastError,
   };
 }

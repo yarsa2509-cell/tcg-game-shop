@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-  <title>TIV4 Gaming Shop</title>
+  <title>TIVO Gaming Shop</title>
   <style>
     .vip-wallet-card {
       position: relative;
       overflow: hidden;
-      border-radius: 20px;
-      padding: 20px 22px;
-      margin-bottom: 16px;
+      border-radius: 18px;
+      padding: clamp(16px, 3vw, 21px);
+      margin-bottom: 14px;
       background: linear-gradient(135deg, #0D1B3B 0%, #162B5C 52%, #0A1328 100%);
-      border: 1.5px solid rgba(96, 165, 250, 0.48);
-      box-shadow: 0 16px 38px rgba(2, 6, 23, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     [data-theme="gold"] .vip-wallet-card {
       background: linear-gradient(135deg, #1A160B 0%, #2D230E 52%, #110F0A 100%);
@@ -26,17 +26,17 @@
       content: '';
       position: absolute;
       top: -65px; right: -35px;
-      width: 230px; height: 230px;
+      width: 210px; height: 210px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, transparent 70%);
       pointer-events: none;
     }
     [data-theme="gold"] .vip-wallet-card::before {
       background: radial-gradient(circle, rgba(250, 204, 21, 0.22) 0%, transparent 70%);
     }
-    .vip-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; position: relative; z-index: 2; }
-    .vip-chip { width: 40px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #FEF08A 0%, #CA8A04 100%); border: 1px solid rgba(255,255,255,0.38); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.14); }
-    .vip-card-mid { position: relative; z-index: 2; margin-bottom: 16px; }
+    .vip-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; position: relative; z-index: 2; }
+    .vip-chip { width: 38px; height: 26px; border-radius: 6px; background: linear-gradient(135deg, #FEF08A 0%, #CA8A04 100%); border: 1px solid rgba(255,255,255,0.38); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.14); }
+    .vip-card-mid { position: relative; z-index: 2; margin-bottom: 14px; }
     .vip-card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; z-index: 2; }
     .dep-stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
     .dep-step-pill { padding: 7px 6px; border-radius: 8px; text-align: center; font-size: 11px; font-weight: 800; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-muted); }
@@ -49,9 +49,9 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="/" class="brand-wrap">
-        <img class="brand-shield" src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" />
+        <img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO Gaming Shop" />
         <div>
-          <div class="brand-text-main">TIV4</div>
+          <div class="brand-text-main">TIVO</div>
           <div class="brand-text-sub">GAMING SHOP</div>
         </div>
       </a>
@@ -67,7 +67,7 @@
           <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
         </div>
         <a id="headerUserChip" href="/profile.html" class="user-chip">
-          <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+          <img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" />
           <span id="headerUserName">Member</span>
         </a>
       </div>
@@ -77,50 +77,52 @@
   <main class="page-container">
     <div id="storeAlert"></div>
 
-    <!-- VIP TIV4 WALLET CARD -->
+    <!-- VIP TIVO BANKING WALLET CARD -->
     <section class="vip-wallet-card">
       <div class="vip-card-top">
-        <div style="display:flex;align-items:center;gap:11px;">
+        <div style="display:flex;align-items:center;gap:10px;">
           <div class="vip-chip"></div>
           <div>
-            <div style="font-size:12.5px;font-weight:900;letter-spacing:1.2px;color:#F8FAFC;">TIV4 WALLET CARD</div>
-            <div style="font-size:10.5px;color:var(--accent-light);">MMK • ထိုင်းဘတ် (Krungthai) • Visa Card</div>
+            <div style="font-size:12px;font-weight:900;letter-spacing:1.1px;color:#F8FAFC;">TIVO WALLET ACCOUNT</div>
+            <div style="font-size:10.5px;color:var(--accent-light);">မြန်မာကျပ် • ထိုင်းဘတ် (Krungthai QR) • Visa Card</div>
           </div>
         </div>
-        <div id="walletCardId" style="font-size:11px;font-weight:800;color:#CBD5E1;background:rgba(15,23,42,0.55);padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.22);">T4-MEMBER</div>
+        <div id="walletCardId" style="font-size:11px;font-weight:800;color:#CBD5E1;background:rgba(15,23,42,0.55);padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.22);">TV-MEMBER</div>
       </div>
 
       <div class="vip-card-mid">
-        <div style="font-size:11px;color:#94A3B8;font-weight:700;">လက်ရှိ အသုံးပြုနိုင်သော လက်ကျန်ငွေ</div>
-        <div id="walletBalanceDisplay" style="font-size:29px;font-weight:900;letter-spacing:0.4px;color:#FFFFFF;margin-top:2px;">0 MMK</div>
+        <div style="font-size:11px;color:#94A3B8;font-weight:700;">အသုံးပြုနိုင်သော လက်ကျန်ငွေ</div>
+        <div id="walletBalanceDisplay" style="font-size:clamp(24px, 6vw, 29px);font-weight:900;letter-spacing:0.3px;color:#FFFFFF;margin-top:2px;">0 MMK</div>
         <div id="walletSubRates" style="font-size:11.5px;color:var(--accent-light);margin-top:2px;">≈ 0.00 THB • $0.00 USD</div>
       </div>
 
       <div class="vip-card-actions">
-        <button type="button" class="btn btn-primary" id="openDepositModalBtn">+ ငွေဖြည့်မည်</button>
-        <button type="button" class="btn btn-ghost" id="openWalletHistoryBtn">ငွေစာရင်း &amp; လွှဲမှတ်တမ်း</button>
+        <button type="button" class="btn btn-primary" id="openDepositModalBtn" style="min-height:44px;">+ ငွေဖြည့်မည်</button>
+        <button type="button" class="btn btn-ghost" id="openWalletHistoryBtn" style="min-height:44px;">ငွေစာရင်း &amp; မှတ်တမ်း</button>
       </div>
     </section>
 
-    <!-- GAME & PACKAGE GLOBAL SEARCH BAR -->
-    <div class="store-search-wrap">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input id="storeSearchInput" type="search" class="store-search-input" placeholder="ဂိမ်း သို့မဟုတ် Package ရှာဖွေရန် (MLBB, PUBG, Free Fire, Weekly Pass, UC...)" autocomplete="off" />
+    <!-- SINGLE-LINE SEARCH BAR (flex-wrap: nowrap) -->
+    <div class="search-row-single">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--text-secondary);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="storeSearchInput" type="search" placeholder="ဂိမ်း သို့မဟုတ် Package ရှာရန် (MLBB, PUBG, Free Fire, UC, Weekly Pass...)" autocomplete="off" />
+      <button type="button" class="search-clear-btn" id="clearSearchBtn" aria-label="Clear">✕</button>
     </div>
 
-    <!-- 01. LIVING ANIMATED GAME EVENT CARDS -->
+    <!-- 01. GAME SELECTOR + DYNAMIC LIVING EVENT SHOWCASE (NO TV-BOX LOOK) -->
     <section class="section-block">
-      <div class="section-head">
-        <h2 class="section-label"><span class="step-num">01.</span> <span data-i18n="step_1">ဂိမ်းရွေးချယ်ပါ</span></h2>
+      <div class="section-head" style="margin-bottom:10px;">
+        <h2 class="section-label"><span class="step-num">01.</span> <span data-i18n="step_1">ဂိမ်းနှင့် တရားဝင် Event ရွေးချယ်ပါ</span></h2>
       </div>
-      <div id="gameGrid" class="game-select-grid"></div>
+      <div id="gamePillRow" class="game-pill-row"></div>
+      <div id="gameEventStage"></div>
     </section>
 
-    <!-- 02. SELECT PACKAGE (Tapping any item opens the Dedicated Full-Screen Buy Checkout!) -->
+    <!-- 02. PACKAGES (Tap opens Dedicated Full-Screen Buy Checkout!) -->
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">02.</span> <span>စိန် / UC ဝယ်ယူရန် ရွေးချယ်ပါ</span></h2>
-        <span style="font-size:11.5px;color:var(--accent-light);font-weight:700;">နှိပ်လိုက်တာနဲ့ ဝယ်ယူမှုစာမျက်နှာ ပွင့်မည် →</span>
+        <h2 class="section-label"><span class="step-num">02.</span> <span id="pkgSectionLabel">စိန် / UC ဝယ်ယူရန် ရွေးချယ်ပါ</span></h2>
+        <span style="font-size:11.5px;color:var(--accent-light);font-weight:700;">နှိပ်ပြီး တိုက်ရိုက်ဝယ်ယူနိုင် →</span>
       </div>
       <div id="packageGrid" class="package-shelf-wrap"></div>
     </section>
@@ -129,8 +131,8 @@
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label" data-i18n="order_tracker">အော်ဒါအခြေအနေ စစ်ဆေးရန်</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input id="trackOrderInput" class="field-input" style="width:185px;padding:7px 11px;font-size:12.5px;" placeholder="Order ID (T4-xxxxxx)" />
+        <div style="display:flex;gap:8px;flex-wrap:nowrap;">
+          <input id="trackOrderInput" class="field-input" style="width:175px;padding:7px 11px;font-size:12.5px;" placeholder="Order ID" />
           <button type="button" class="btn btn-ghost btn-sm" id="trackOrderBtn">စစ်မည်</button>
         </div>
       </div>
@@ -141,16 +143,119 @@
   </main>
 
   <!-- =========================================================
+       REAL BANKING-STYLE WALLET DEPOSIT SHEET (MMK / Krungthai THB + QR / Visa Card)
+  ========================================================= -->
+  <div id="depositModal" class="checkout-overlay">
+    <div class="checkout-sheet" style="max-width:540px;">
+      <div class="checkout-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:32px;height:32px;" />
+          <div>
+            <div style="font-size:14.5px;font-weight:900;">TIVO Banking ငွေဖြည့်သွင်းခြင်း</div>
+            <div id="depHeadBal" style="font-size:11px;color:var(--accent-light);">လက်ကျန်: 0 MMK</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeDepositModalBtn">✕ ပိတ်မည်</button>
+      </div>
+
+      <div class="checkout-body">
+        <div class="dep-stepper">
+          <div class="dep-step-pill active" id="depPill1">၁။ ငွေကြေး &amp; ပမာဏ</div>
+          <div class="dep-step-pill" id="depPill2">၂။ ဘဏ် / QR / Visa</div>
+          <div class="dep-step-pill" id="depPill3">၃။ အတည်ပြု / ဘောက်ချာ</div>
+        </div>
+        <div id="depositAlert"></div>
+
+        <!-- Step 1: Currency & Amount -->
+        <div id="depStep1">
+          <label class="field-label">ငွေကြေးနှင့် ပေးချေမှုအမျိုးအစား ရွေးချယ်ပါ</label>
+          <div class="currency-tabs">
+            <button type="button" class="cur-tab-btn active" data-depcur="MMK">မြန်မာကျပ် (MMK)</button>
+            <button type="button" class="cur-tab-btn" data-depcur="THB">ထိုင်းဘတ် (Krungthai)</button>
+            <button type="button" class="cur-tab-btn" data-depcur="USD">Visa Card (USD)</button>
+          </div>
+          <label id="depAmountLabel" class="field-label">ငွေဖြည့်ပမာဏ (MMK)</label>
+          <input id="depAmountInput" type="number" step="any" class="field-input" placeholder="ဥပမာ - 50000" style="font-size:16px;font-weight:800;" />
+          <div id="depConvertedPreview" style="font-size:12.5px;color:var(--accent-light);font-weight:700;margin-top:6px;"></div>
+          <div id="depQuickRow" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;"></div>
+          <button type="button" class="btn btn-primary" id="depNext1Btn" style="width:100%;min-height:44px;">ဆက်လုပ်မည် (ဘဏ် / QR / Visa) →</button>
+        </div>
+
+        <!-- Step 2: Bank + QR OR Interactive Visa Card -->
+        <div id="depStep2" style="display:none;">
+          <div id="depSummaryAmount" class="alert alert-info" style="margin-bottom:10px;"></div>
+
+          <!-- Bank + QR Block (MMK incl. AYA Pay, or THB Krungthai) -->
+          <div id="depBankModeWrap">
+            <label class="field-label">ဘဏ်ရွေးချယ်ပြီး QR Scan သို့မဟုတ် အကောင့်နံပါတ်သို့ ငွေလွှဲပါ</label>
+            <div id="depBankGrid" class="bank-grid" style="grid-template-columns:repeat(auto-fit,minmax(138px,1fr));margin-bottom:10px;"></div>
+            <div id="depQrCardWrap"></div>
+          </div>
+
+          <!-- Real Interactive Visa Card Block (USD) -->
+          <div id="depVisaModeWrap" style="display:none;">
+            <div class="visa-live-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="vip-chip" style="width:34px;height:24px;"></div>
+                <strong style="font-size:17px;font-style:italic;letter-spacing:1.2px;color:#FDE047;">VISA</strong>
+              </div>
+              <div id="depVisaNumPrev" class="visa-num-preview">•••• •••• •••• ••••</div>
+              <div class="visa-meta-row">
+                <div><div style="font-size:9px;opacity:0.75;">CARD HOLDER</div><strong id="depVisaNamePrev">YOUR NAME</strong></div>
+                <div style="text-align:right;"><div style="font-size:9px;opacity:0.75;">EXPIRES</div><strong id="depVisaExpPrev">MM/YY</strong></div>
+              </div>
+            </div>
+            <div id="depStripeBtnWrap" style="display:none;margin-bottom:12px;">
+              <button type="button" class="btn btn-primary" id="depStripePayBtn" style="width:100%;min-height:46px;">Visa Card ဖြင့် တိုက်ရိုက်ငွေချေမည် (Secure Stripe)</button>
+              <div style="text-align:center;font-size:11px;color:var(--text-muted);margin:8px 0;">သို့မဟုတ် အောက်တွင် ကတ်အချက်အလက်ဖြည့်၍ အတည်ပြုပါ</div>
+            </div>
+            <div style="display:grid;gap:10px;margin-bottom:12px;">
+              <div><label class="field-label">Cardholder Name (ကတ်ပိုင်ရှင်အမည်) *</label><input id="depVisaName" class="field-input" placeholder="e.g. AUNG KYAW" /></div>
+              <div><label class="field-label">Visa Card Number (16 Digits) *</label><input id="depVisaNumber" class="field-input" inputmode="numeric" maxlength="19" placeholder="4532 1234 5678 9012" /></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div><label class="field-label">Expiry (MM/YY) *</label><input id="depVisaExp" class="field-input" maxlength="5" placeholder="08/28" /></div>
+                <div><label class="field-label">CVV / CVC *</label><input id="depVisaCvv" type="password" inputmode="numeric" maxlength="4" class="field-input" placeholder="•••" /></div>
+              </div>
+              <div><label class="field-label">Authorization / Bank Ref ID (ရှိပါက ထည့်ပါ)</label><input id="depVisaRef" class="field-input" placeholder="ဥပမာ - VISA-AUTH-8821" /></div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="btn btn-ghost" id="depBack2Btn" style="min-height:44px;">← နောက်သို့</button>
+            <button type="button" class="btn btn-primary" id="depNext2Btn" style="flex:1;min-height:44px;">ငွေလွှဲပြီးပြီ (အတည်ပြုမည်) →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Slip & Submit OR Digital Banking Receipt -->
+        <div id="depStep3" style="display:none;">
+          <div id="depSlipFormWrap">
+            <div style="display:grid;gap:10px;margin-bottom:14px;">
+              <div><label class="field-label">Transaction / Reference ID *</label><input id="depTxnInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
+              <div><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း *</label><input id="depSenderInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်းနံပါတ်" /></div>
+              <div id="depSlipFileWrap"><label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ *</label><input id="depSlipInput" type="file" accept="image/*" class="field-input" /></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-ghost" id="depBack3Btn" style="min-height:44px;">← နောက်သို့</button>
+              <button type="button" class="btn btn-primary" id="submitDepositBtn" style="flex:1;min-height:44px;">ဘဏ်ငွေဖြည့် အတည်ပြုမည်</button>
+            </div>
+          </div>
+          <div id="depReceiptWrap" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
        DEDICATED FULL-SCREEN CHECKOUT SCREEN (Opens on Package Tap!)
   ========================================================= -->
   <div id="checkoutOverlay" class="checkout-overlay">
     <div class="checkout-sheet">
       <div class="checkout-head">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <img id="ckPkgIcon" src="/assets/images/tiv4-logo.svg" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:contain;background:var(--bg-card);padding:3px;" />
+          <img id="ckPkgIcon" src="/assets/images/tivo-logo.svg" alt="" style="width:36px;height:36px;border-radius:10px;object-fit:contain;background:var(--bg-card);padding:3px;" />
           <div style="min-width:0;">
-            <div id="ckTitle" style="font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Top-Up Checkout</div>
-            <div id="ckSub" style="font-size:11.5px;color:var(--accent-light);"></div>
+            <div id="ckTitle" style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Top-Up Checkout</div>
+            <div id="ckSub" style="font-size:11px;color:var(--accent-light);"></div>
           </div>
         </div>
         <button type="button" class="btn btn-ghost btn-sm" id="closeCheckoutBtn">✕ ပိတ်မည်</button>
@@ -159,16 +264,16 @@
       <div class="checkout-body">
         <div id="ckAlert"></div>
 
-        <!-- Step A: Game ID + Server ID -> Live Account Name & Profile Preview -->
-        <div class="section-block" style="padding:14px;margin-bottom:14px;">
+        <!-- Step A: Game ID + Server ID -> Live Account Preview -->
+        <div class="section-block" style="padding:14px;margin-bottom:12px;">
           <div class="section-head" style="margin-bottom:10px;">
-            <strong style="font-size:12.5px;color:var(--accent-light);">၁။ Game ID နှင့် Server ID ထည့်သွင်းပါ</strong>
+            <strong style="font-size:12.5px;color:var(--accent-light);">၁။ Game ID နှင့် Server ID ထည့်ပါ</strong>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-ghost btn-sm" id="fillSavedBtn">သိမ်းထား ID</button>
               <button type="button" class="btn btn-primary btn-sm" id="verifyIdBtn">စစ်ဆေးမည်</button>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;">
             <div><label class="field-label">Player ID *</label><input id="gameIdInput" class="field-input" placeholder="123456789" inputmode="numeric" /></div>
             <div id="serverIdWrap"><label class="field-label">Server ID *</label><input id="serverIdInput" class="field-input" placeholder="1234" inputmode="numeric" /></div>
           </div>
@@ -180,11 +285,11 @@
         </div>
 
         <!-- Step B: Quantity Multiplier -->
-        <div class="section-block" style="padding:14px;margin-bottom:14px;">
+        <div class="section-block" style="padding:14px;margin-bottom:12px;">
           <div style="font-size:12.5px;font-weight:800;color:var(--accent-light);margin-bottom:8px;">၂။ အရေအတွက် ရွေးချယ်ပါ (Multiplier)</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
-              <div id="qtyTotalSummary" style="font-size:15px;font-weight:900;color:var(--price-color);">-</div>
+              <div id="qtyTotalSummary" style="font-size:14.5px;font-weight:900;color:var(--price-color);">-</div>
               <div id="qtyMultiCurSub" style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">-</div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -201,12 +306,12 @@
           </div>
         </div>
 
-        <!-- Step C: Payment Method (Website Wallet vs Direct Bank MMK / Krungthai THB / Visa USD) -->
+        <!-- Step C: Payment Method (TIVO Wallet vs Direct Bank MMK/AYA/Krungthai QR/Visa) -->
         <div class="section-block" style="padding:14px;margin-bottom:0;">
           <div style="font-size:12.5px;font-weight:800;color:var(--accent-light);margin-bottom:10px;">၃။ ငွေပေးချေမည့် နည်းလမ်း ရွေးချယ်ပါ</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-            <button type="button" class="btn btn-primary" id="payModeWalletBtn">Wallet လက်ကျန်ဖြင့် ရှင်းမည်</button>
-            <button type="button" class="btn btn-ghost" id="payModeBankBtn">ဘဏ် / Visa တိုက်ရိုက်ရှင်းမည်</button>
+            <button type="button" class="btn btn-primary" id="payModeWalletBtn" style="min-height:42px;">TIVO Wallet ဖြင့်ရှင်းမည်</button>
+            <button type="button" class="btn btn-ghost" id="payModeBankBtn" style="min-height:42px;">ဘဏ် / QR / Visa ရှင်းမည်</button>
           </div>
 
           <div id="walletPayBox" style="padding:12px 14px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border-strong);">
@@ -221,10 +326,21 @@
               <button type="button" class="cur-tab-btn" data-ckcur="THB">ထိုင်းဘတ် (Krungthai)</button>
               <button type="button" class="cur-tab-btn" data-ckcur="USD">Visa Card (USD)</button>
             </div>
-            <div id="ckBankGrid" class="bank-grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-bottom:10px;"></div>
-            <div id="ckBankTransferBar" class="bank-transfer-bar" style="margin-bottom:12px;"></div>
+            <div id="ckBankGrid" class="bank-grid" style="grid-template-columns:repeat(auto-fit,minmax(138px,1fr));margin-bottom:10px;"></div>
+            <div id="ckQrCardWrap"></div>
+
+            <div id="ckVisaFields" style="display:none;margin-bottom:10px;">
+              <div style="display:grid;gap:8px;">
+                <div><label class="field-label">Visa Card Number (16 Digits) *</label><input id="ckVisaNumber" class="field-input" inputmode="numeric" maxlength="19" placeholder="4532 1234 5678 9012" /></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div><label class="field-label">Expiry (MM/YY) *</label><input id="ckVisaExp" class="field-input" maxlength="5" placeholder="08/28" /></div>
+                  <div><label class="field-label">CVV *</label><input id="ckVisaCvv" type="password" inputmode="numeric" maxlength="4" class="field-input" placeholder="•••" /></div>
+                </div>
+              </div>
+            </div>
+
             <div style="display:grid;gap:10px;">
-              <div>
+              <div id="ckSlipRow">
                 <label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ *</label>
                 <label class="slip-dropzone" for="slipFileInput">
                   <input type="file" id="slipFileInput" accept="image/*" />
@@ -233,9 +349,9 @@
                   <div id="slipFileName" style="font-size:12px;font-weight:700;">ပြေစာဓာတ်ပုံ ရွေးတင်ပါ</div>
                 </label>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
-                <div><label class="field-label">Transaction ID *</label><input id="txnIdInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
-                <div><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း *</label><input id="senderNameInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်း" /></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+                <div><label class="field-label">Transaction / Ref ID *</label><input id="txnIdInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
+                <div><label class="field-label">ငွေလွှဲသူ / ကတ်ပိုင်ရှင် *</label><input id="senderNameInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်း" /></div>
               </div>
             </div>
           </div>
@@ -243,60 +359,7 @@
       </div>
 
       <div class="checkout-foot">
-        <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;padding:13px;font-size:14px;">ဝယ်ယူမှု အတည်ပြုမည်</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- STEP-BY-STEP WALLET DEPOSIT MODAL (MMK / THB Krungthai / USD Visa) -->
-  <div id="depositModal" class="modal-overlay">
-    <div class="modal-box" style="max-width:500px;max-height:92dvh;overflow-y:auto;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <strong style="font-size:15px;">TIV4 Wallet ငွေဖြည့်သွင်းခြင်း</strong>
-        <button type="button" class="btn btn-ghost btn-sm" id="closeDepositModalBtn">ပိတ်မည်</button>
-      </div>
-      <div class="dep-stepper">
-        <div class="dep-step-pill active" id="depPill1">၁။ ငွေကြေး &amp; ပမာဏ</div>
-        <div class="dep-step-pill" id="depPill2">၂။ ဘဏ် / Visa</div>
-        <div class="dep-step-pill" id="depPill3">၃။ ပြေစာတင်</div>
-      </div>
-      <div id="depositAlert"></div>
-
-      <div id="depStep1">
-        <label class="field-label">ငွေကြေးအမျိုးအစား ရွေးပါ</label>
-        <div class="currency-tabs">
-          <button type="button" class="cur-tab-btn active" data-depcur="MMK">မြန်မာကျပ် (MMK)</button>
-          <button type="button" class="cur-tab-btn" data-depcur="THB">ထိုင်းဘတ် (Krungthai)</button>
-          <button type="button" class="cur-tab-btn" data-depcur="USD">Visa Card (USD)</button>
-        </div>
-        <label id="depAmountLabel" class="field-label">ငွေဖြည့်ပမာဏ (MMK) — 10,000 မှ 1,000,000</label>
-        <input id="depAmountInput" type="number" step="any" class="field-input" placeholder="ဥပမာ - 50000" />
-        <div id="depConvertedPreview" style="font-size:12px;color:var(--accent-light);font-weight:700;margin-top:6px;"></div>
-        <div id="depQuickRow" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;"></div>
-        <button type="button" class="btn btn-primary" id="depNext1Btn" style="width:100%;">နောက်တစ်ဆင့် (ဘဏ် / Visa ရွေးမည်) →</button>
-      </div>
-
-      <div id="depStep2" style="display:none;">
-        <div id="depSummaryAmount" class="alert alert-info" style="margin-bottom:10px;"></div>
-        <label class="field-label">ငွေလွှဲမည့် ဘဏ် / Visa Card</label>
-        <div id="depBankGrid" class="bank-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:10px;"></div>
-        <div id="depBankInfo" class="bank-transfer-bar" style="margin-bottom:14px;"></div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-ghost" id="depBack2Btn">← နောက်သို့</button>
-          <button type="button" class="btn btn-primary" id="depNext2Btn" style="flex:1;">ငွေလွှဲပြီးပြီ (ပြေစာတင်မည်) →</button>
-        </div>
-      </div>
-
-      <div id="depStep3" style="display:none;">
-        <div style="display:grid;gap:10px;margin-bottom:14px;">
-          <div><label class="field-label">Transaction / Reference ID *</label><input id="depTxnInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
-          <div><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း *</label><input id="depSenderInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်းနံပါတ်" /></div>
-          <div><label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ *</label><input id="depSlipInput" type="file" accept="image/*" class="field-input" /></div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn btn-ghost" id="depBack3Btn">← နောက်သို့</button>
-          <button type="button" class="btn btn-primary" id="submitDepositBtn" style="flex:1;">အတည်ပြု တင်သွင်းမည်</button>
-        </div>
+        <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;min-height:46px;font-size:14px;">ဝယ်ယူမှု အတည်ပြုမည်</button>
       </div>
     </div>
   </div>
@@ -305,7 +368,7 @@
   <div id="walletHistoryModal" class="modal-overlay">
     <div class="modal-box" style="max-width:540px;max-height:86dvh;overflow-y:auto;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <strong style="font-size:15px;">TIV4 Wallet ငွေစာရင်းနှင့် လွှဲမှတ်တမ်း</strong>
+        <strong style="font-size:15px;">TIVO Wallet ငွေစာရင်းနှင့် လွှဲမှတ်တမ်း</strong>
         <button type="button" class="btn btn-ghost btn-sm" id="closeHistoryModalBtn">ပိတ်မည်</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">

@@ -43,15 +43,15 @@ const LOCALIZED_COPY = {
   live_started: {
     my: (ctx) => ({
       title: `LIVE စတင်နေပါပြီ — ${ctx.teamA} vs ${ctx.teamB}`,
-      body: `${ctx.game} (${ctx.matchTitle}) ကို TIV4 Live Arena တွင် တိုက်ရိုက်ဝင်ကြည့်နိုင်ပါပြီ။`,
+      body: `${ctx.game} (${ctx.matchTitle}) ကို TIVO Live Arena တွင် တိုက်ရိုက်ဝင်ကြည့်နိုင်ပါပြီ။`,
     }),
     th: (ctx) => ({
       title: `ถ่ายทอดสดเริ่มแล้ว — ${ctx.teamA} vs ${ctx.teamB}`,
-      body: `รับชม ${ctx.game} (${ctx.matchTitle}) แบบสดๆ ได้ที่ TIV4 Live Arena`,
+      body: `รับชม ${ctx.game} (${ctx.matchTitle}) แบบสดๆ ได้ที่ TIVO Live Arena`,
     }),
     en: (ctx) => ({
       title: `LIVE NOW — ${ctx.teamA} vs ${ctx.teamB}`,
-      body: `Watch ${ctx.game} (${ctx.matchTitle}) live on TIV4 Live Arena.`,
+      body: `Watch ${ctx.game} (${ctx.matchTitle}) live on TIVO Live Arena.`,
     }),
   },
   order_delivered: {
@@ -98,15 +98,15 @@ const LOCALIZED_COPY = {
   },
   support_reply: {
     my: (ctx) => ({
-      title: `TIV4 ဝန်ဆောင်မှုအဖွဲ့မှ အကြောင်းပြန်ထားပါသည်`,
+      title: `TIVO ဝန်ဆောင်မှုအဖွဲ့မှ အကြောင်းပြန်ထားပါသည်`,
       body: `${ctx.preview}`,
     }),
     th: (ctx) => ({
-      title: `แอดมิน TCG ตอบกลับข้อความของคุณแล้ว`,
+      title: `ทีมงาน TIVO ตอบกลับข้อความของคุณแล้ว`,
       body: `${ctx.preview}`,
     }),
     en: (ctx) => ({
-      title: `New Reply from TIV4 Support Team`,
+      title: `New Reply from TIVO Support Team`,
       body: `${ctx.preview}`,
     }),
   },
@@ -115,12 +115,12 @@ const LOCALIZED_COPY = {
 function buildLocalizedPayload(eventType, lang, ctx, url, tag) {
   const normLang = lang === 'th' ? 'th' : lang === 'en' ? 'en' : 'my';
   const builder = LOCALIZED_COPY[eventType]?.[normLang] || LOCALIZED_COPY[eventType]?.en;
-  const msg = builder ? builder(ctx) : { title: ctx.title || 'TIV4 Gaming Shop', body: ctx.body || '' };
+  const msg = builder ? builder(ctx) : { title: ctx.title || 'TIVO Gaming Shop', body: ctx.body || '' };
   return JSON.stringify({
     title: msg.title,
     body: msg.body,
-    icon: '/assets/images/tiv4-logo.svg',
-    badge: '/assets/images/tiv4-logo.svg',
+    icon: '/assets/images/tivo-logo.svg',
+    badge: '/assets/images/tivo-logo.svg',
     url: url || '/',
     tag: tag || eventType,
   });

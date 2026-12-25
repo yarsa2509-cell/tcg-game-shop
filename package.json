@@ -1,7 +1,7 @@
 {
-  "name": "tiv4-gaming-shop",
-  "version": "8.0.0",
-  "description": "TIV4 Gaming Shop v8.0 — Mandatory Auth Gate, Dedicated Checkout Screen, MMK + Krungthai THB + Visa USD, Living Animated Event Cards, Swipeable Live/Highlights Tabs, Fixed Groq AI & Custom Dark/Gold Modals",
+  "name": "tivo-gaming-shop",
+  "version": "9.0.0",
+  "description": "TIVO Gaming Shop v9.0 — Real Banking Wallet & QR (MMK/AYA Pay, Krungthai THB 300/500, Visa Card/Stripe), Dynamic Game Event Banners, Direct YouTube/TikTok/Facebook Live, Swipeable Highlights & Groq AI Support",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

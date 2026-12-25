@@ -7,16 +7,16 @@
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <title>TIV4 ပရိုဖိုင်</title>
+  <title>TIVO ပရိုဖိုင်</title>
 </head>
 <body>
   
   <header class="topbar">
     <div class="topbar-inner">
       <a href="/" class="brand-wrap">
-        <img class="brand-shield" src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" />
+        <img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO Gaming Shop" />
         <div>
-          <div class="brand-text-main">TIV4</div>
+          <div class="brand-text-main">TIVO</div>
           <div class="brand-text-sub">PROFILE</div>
         </div>
       </a>
@@ -32,7 +32,7 @@
           <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
         </div>
         <a id="headerUserChip" href="/profile.html" class="user-chip">
-          <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+          <img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" />
           <span id="headerUserName">Member</span>
         </a>
       </div>
@@ -45,7 +45,7 @@
     <section class="section-block">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
         <label class="avatar-camera-wrap" title="ဓာတ်ပုံပြောင်းရန်">
-          <img id="avatarPreview" src="/assets/images/tiv4-logo.svg" alt="Avatar" />
+          <img id="avatarPreview" src="/assets/images/tivo-logo.svg" alt="Avatar" />
           <span class="avatar-camera-badge">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           </span>
@@ -132,7 +132,7 @@
       if (!u) return;
       let avatarBase64 = null;
       document.getElementById('memberIdBadge').textContent = u.userId;
-      document.getElementById('avatarPreview').src = u.avatar || '/assets/images/tiv4-logo.svg';
+      document.getElementById('avatarPreview').src = u.avatar || '/assets/images/tivo-logo.svg';
       document.getElementById('authStatusText').textContent = u.name;
       document.getElementById('pName').value = u.name || '';
       document.getElementById('pPhone').value = u.phone || '';

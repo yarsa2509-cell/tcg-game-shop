@@ -28,7 +28,7 @@ window.TCG = {
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch (_) {}
     localStorage.removeItem('tcg_auth_token');
     localStorage.removeItem('tcg_user_profile');
-    sessionStorage.setItem('tiv4_logged_out', '1');
+    sessionStorage.setItem('tivo_logged_out', '1');
   },
   async syncAuthSession() {
     const tok = this.getToken();
@@ -58,7 +58,7 @@ window.TCG = {
     return {
       userId: '',
       name: '',
-      avatar: '/assets/images/tiv4-logo.svg',
+      avatar: '/assets/images/tivo-logo.svg',
       isGuest: true,
       isLoggedIn: false,
       notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
@@ -101,8 +101,8 @@ window.TCG = {
       ov.innerHTML = `
         <div class="t4-dialog-box">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-            <img src="/assets/images/tiv4-logo.svg" alt="TIV4" style="width:28px;height:28px;" />
-            <strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIV4 Gaming Shop</strong>
+            <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:28px;height:28px;" />
+            <strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIVO Gaming Shop</strong>
           </div>
           <p id="t4DlgMsg" style="font-size:13.5px;color:var(--text-secondary);line-height:1.55;margin-bottom:14px;"></p>
           <input id="t4DlgInput" class="field-input" style="display:none;margin-bottom:14px;" />
@@ -115,7 +115,7 @@ window.TCG = {
     }
     return ov;
   },
-  confirmDialog({ title = 'TIV4 Gaming Shop', message = '', confirmText = 'အတည်ပြုမည်', cancelText = 'မလုပ်တော့ပါ', danger = false } = {}) {
+  confirmDialog({ title = 'TIVO Gaming Shop', message = '', confirmText = 'အတည်ပြုမည်', cancelText = 'မလုပ်တော့ပါ', danger = false } = {}) {
     return new Promise((resolve) => {
       const ov = this._ensureDialogModal();
       document.getElementById('t4DlgTitle').textContent = title;
@@ -135,7 +135,7 @@ window.TCG = {
       ov.classList.add('open');
     });
   },
-  alertDialog({ title = 'TIV4 Gaming Shop', message = '', okText = 'သဘောပေါက်ပြီ' } = {}) {
+  alertDialog({ title = 'TIVO Gaming Shop', message = '', okText = 'သဘောပေါက်ပြီ' } = {}) {
     return new Promise((resolve) => {
       const ov = this._ensureDialogModal();
       document.getElementById('t4DlgTitle').textContent = title;
@@ -151,7 +151,7 @@ window.TCG = {
       ov.classList.add('open');
     });
   },
-  promptDialog({ title = 'TIV4 Gaming Shop', message = '', defaultValue = '', placeholder = '', confirmText = 'ပို့မည်', cancelText = 'မလုပ်တော့ပါ' } = {}) {
+  promptDialog({ title = 'TIVO Gaming Shop', message = '', defaultValue = '', placeholder = '', confirmText = 'ပို့မည်', cancelText = 'မလုပ်တော့ပါ' } = {}) {
     return new Promise((resolve) => {
       const ov = this._ensureDialogModal();
       document.getElementById('t4DlgTitle').textContent = title;
@@ -234,8 +234,8 @@ window.TCG = {
   },
   openShareSheet({ title, text, url }) {
     const shareUrl = url || location.href;
-    const shareTitle = title || 'TIV4 Gaming Shop';
-    const shareText = text || 'Watch live & top up on TIV4 Gaming Shop!';
+    const shareTitle = title || 'TIVO Gaming Shop';
+    const shareText = text || 'Watch live & top up on TIVO Gaming Shop!';
     let modal = document.getElementById('tcgShareModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -343,6 +343,21 @@ window.TCG = {
   },
   formatThb(mmk, rate = 130) {
     return `${(Number(mmk || 0) / Number(rate || 130)).toFixed(2)} THB`;
+  },
+  qrImageUrl(data, size = 210) {
+    return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&data=${encodeURIComponent(String(data || ''))}`;
+  },
+  luhnCheck(cardNum) {
+    const digits = String(cardNum || '').replace(/\D/g, '');
+    if (digits.length < 13 || digits.length > 19) return false;
+    let sum = 0, dbl = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let n = parseInt(digits[i], 10);
+      if (dbl) { n *= 2; if (n > 9) n -= 9; }
+      sum += n;
+      dbl = !dbl;
+    }
+    return sum % 10 === 0;
   },
   formatUsd(mmk, rate = 4500) {
     return `$${(Number(mmk || 0) / Number(rate || 4500)).toFixed(2)} USD`;

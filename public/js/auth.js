@@ -2,9 +2,9 @@
   window.TCG.setTheme(window.TCG.getTheme());
   window.TCG_I18N?.apply();
 
-  const justLoggedOut = sessionStorage.getItem('tiv4_logged_out') === '1';
+  const justLoggedOut = sessionStorage.getItem('tivo_logged_out') === '1';
   if (justLoggedOut) {
-    sessionStorage.removeItem('tiv4_logged_out');
+    sessionStorage.removeItem('tivo_logged_out');
   } else {
     await window.TCG.syncAuthSession();
     if (window.TCG.getUser().isLoggedIn) {
@@ -102,7 +102,7 @@
         theme: 'filled_blue',
         size: 'large',
         shape: 'pill',
-        width: 300,
+        width: 280,
         text: 'signin_with',
       });
     };
