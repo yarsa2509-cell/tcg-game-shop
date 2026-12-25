@@ -12,3 +12,5 @@ services:
         value: "25092026"
       - key: SUPPLIER_MODE
         value: manual_verified
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile

@@ -1,15 +1,7 @@
 (async function () {
-  window.TCG.initShell();
+  await window.TCG.initShell();
 
-  const state = {
-    games: [],
-    banks: [],
-    selectedGame: null,
-    selectedPkg: null,
-    selectedBank: null,
-    slipBase64: null,
-  };
-
+  const state = { games: [], banks: [], selectedGame: null, selectedPkg: null, selectedBank: null, slipBase64: null };
   const socket = io(window.TCG_API_BASE || undefined);
   const gameGrid = document.getElementById('gameGrid');
   const packageGrid = document.getElementById('packageGrid');
@@ -31,8 +23,8 @@
   const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
   state.games = boot.games || [];
   state.banks = boot.banks || [];
-
   if (state.banks.length) state.selectedBank = state.banks[0];
+
   renderGames();
   if (state.games.length) selectGame(state.games[0].key);
   renderBanks();
@@ -43,15 +35,13 @@
       .map(
         (g) => `
       <button type="button" class="game-tile ${state.selectedGame?.key === g.key ? 'active' : ''}" data-game="${g.key}">
-        <img class="game-tile-icon" src="${g.logo}" alt="${g.name}" />
+        <div class="logo-frame-game"><img src="${g.logo}" alt="${g.name}" /></div>
         <div class="game-tile-title">${g.name}</div>
         <div class="game-tile-sub">${g.subtitle}</div>
       </button>`
       )
       .join('');
-    gameGrid.querySelectorAll('.game-tile').forEach((btn) => {
-      btn.onclick = () => selectGame(btn.dataset.game);
-    });
+    gameGrid.querySelectorAll('.game-tile').forEach((btn) => (btn.onclick = () => selectGame(btn.dataset.game)));
   }
 
   function selectGame(gameKey) {
@@ -69,16 +59,19 @@
   function renderPackages() {
     const g = state.selectedGame;
     packageGrid.innerHTML = g.packages
-      .map(
-        (p) => `
+      .map((p) => {
+        const disc = Number(p.discountPct || 0);
+        const finalMmk = p.finalPriceMmk || p.priceMmk;
+        return `
       <div class="pkg-tile ${state.selectedPkg?.id === p.id ? 'active' : ''}" data-pkg="${p.id}">
-        ${p.badge ? `<span class="pkg-tag ${p.badgeTone || 'blue'}">${p.badge}</span>` : ''}
-        <img class="pkg-icon" src="${p.icon}" alt="${p.title}" />
-        <div class="pkg-name">${p.title}</div>
-        <div class="pkg-bonus">${p.amount}</div>
-        <div class="pkg-price">${window.TCG.formatMmk(p.priceMmk)}</div>
-      </div>`
-      )
+        ${p.badge ? `<span class="pkg-tag ${p.badgeTone || 'blue'}">${window.TCG.escapeHtml(p.badge)}</span>` : ''}
+        <div class="logo-frame-item"><img src="${p.icon}" alt="${p.title}" /></div>
+        <div class="pkg-name">${window.TCG.escapeHtml(p.title)}</div>
+        <div class="pkg-bonus">${window.TCG.escapeHtml(p.amount)}</div>
+        ${disc > 0 ? `<div class="pkg-old-price">${window.TCG.formatMmk(p.priceMmk)}</div>` : ''}
+        <div class="pkg-price">${window.TCG.formatMmk(finalMmk)}</div>
+      </div>`;
+      })
       .join('');
 
     packageGrid.querySelectorAll('.pkg-tile').forEach((card) => {
@@ -95,15 +88,14 @@
       .map(
         (b) => `
       <button type="button" class="bank-tile ${state.selectedBank?.key === b.key ? 'active' : ''}" data-bank="${b.key}">
-        <img src="${b.logo}" alt="${b.name}" />
+        <div class="logo-frame-bank"><img src="${b.logo}" alt="${b.name}" /></div>
         <div style="min-width:0;">
-          <div class="bank-name">${b.name}</div>
+          <div class="bank-name">${window.TCG.escapeHtml(b.name)}</div>
           <div class="bank-meta">${window.TCG.escapeHtml(b.accountNumber)}</div>
         </div>
       </button>`
       )
       .join('');
-
     bankGrid.querySelectorAll('.bank-tile').forEach((btn) => {
       btn.onclick = () => {
         state.selectedBank = state.banks.find((x) => x.key === btn.dataset.bank);
@@ -119,9 +111,9 @@
     if (!b) return;
     bankTransferBar.innerHTML = `
       <div>
-        <div style="font-size:11.5px;color:var(--text-secondary);font-weight:700;">${b.name} ငွေလွှဲလက်ခံမည့် အကောင့်</div>
+        <div style="font-size:11px;color:var(--text-secondary);font-weight:700;">${window.TCG.escapeHtml(b.name)} ငွေလွှဲလက်ခံမည့် အကောင့်</div>
         <div style="font-size:18px;font-weight:900;letter-spacing:0.8px;margin-top:2px;">${window.TCG.escapeHtml(b.accountNumber)}</div>
-        <div style="font-size:12.5px;font-weight:700;color:var(--accent-light);">${window.TCG.escapeHtml(b.accountName)} &bull; <span style="color:var(--text-secondary);font-weight:500;">${window.TCG.escapeHtml(b.note)}</span></div>
+        <div style="font-size:12px;font-weight:700;color:var(--accent-light);">${window.TCG.escapeHtml(b.accountName)} &bull; <span style="color:var(--text-secondary);font-weight:500;">${window.TCG.escapeHtml(b.note)}</span></div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" id="copyBankBtn">နံပါတ်ကူးမည်</button>
     `;
@@ -133,35 +125,24 @@
 
   function updateSummary() {
     if (!state.selectedPkg) return;
-    orderSummaryTag.textContent = `${state.selectedGame.shortName} • ${state.selectedPkg.title} (${window.TCG.formatMmk(state.selectedPkg.priceMmk)})`;
+    const finalMmk = state.selectedPkg.finalPriceMmk || state.selectedPkg.priceMmk;
+    orderSummaryTag.textContent = `${state.selectedGame.shortName} • ${state.selectedPkg.title} (${window.TCG.formatMmk(finalMmk)})`;
   }
 
-  // Verify ID button & auto-status
   async function verifyId() {
-    const r = await fetch(window.TCG.api('/api/verify-id'), {
+    const d = await (await fetch(window.TCG.api('/api/verify-id'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        gameKey: state.selectedGame.key,
-        gameId: gameIdInput.value,
-        serverId: serverIdInput.value,
-      }),
-    });
-    const d = await r.json();
-    if (!d.ok) {
-      idVerifyPill.className = 'verified-pill error';
-      idVerifyText.textContent = d.error;
-    } else {
-      idVerifyPill.className = 'verified-pill';
-      idVerifyText.textContent = d.statusText;
-    }
+      body: JSON.stringify({ gameKey: state.selectedGame.key, gameId: gameIdInput.value, serverId: serverIdInput.value }),
+    })).json();
+    idVerifyPill.className = d.ok ? 'verified-pill' : 'verified-pill error';
+    idVerifyText.textContent = d.ok ? d.statusText : d.error;
   }
-
   document.getElementById('verifyIdBtn').onclick = verifyId;
 
   document.getElementById('fillSavedBtn').onclick = () => {
     const u = window.TCG.getUser();
-    if (u.isGuest) {
+    if (!u.mlbbId && !u.pubgId && !u.ffId) {
       showAlert('Profile စာမျက်နှာတွင် သင့် Game ID များကို အရင်သိမ်းဆည်းထားနိုင်ပါသည်။', 'warning');
       return;
     }
@@ -176,7 +157,6 @@
     if (gameIdInput.value) verifyId();
   };
 
-  // Slip upload preview
   document.getElementById('slipFileInput').addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -188,16 +168,15 @@
     document.getElementById('slipFileName').textContent = file.name;
   });
 
-  // Confirm Top-Up Submission
   document.getElementById('submitOrderBtn').onclick = async () => {
     const btn = document.getElementById('submitOrderBtn');
     btn.disabled = true;
     btn.textContent = 'VERIFYING SLIP...';
     try {
       const u = window.TCG.getUser();
-      const resp = await fetch(window.TCG.api('/api/orders'), {
+      const res = await (await fetch(window.TCG.api('/api/orders'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: window.TCG.authHeaders(),
         body: JSON.stringify({
           userId: u.userId,
           gameKey: state.selectedGame.key,
@@ -209,15 +188,11 @@
           senderName: document.getElementById('senderNameInput').value,
           slipBase64: state.slipBase64,
         }),
-      });
-      const res = await resp.json();
+      })).json();
       if (!res.ok) {
         showAlert(res.error, 'danger');
       } else {
-        showAlert(
-          `အော်ဒါ ${res.order.id} တင်သွင်းပြီးပါပြီ။ ဘဏ်ငွေဝင်ကြောင်း အတည်ပြုပြီးသည်နှင့် ဂိမ်းထဲ Auto ရောက်ရှိပါမည်။`,
-          'success'
-        );
+        showAlert(`အော်ဒါ ${res.order.id} တင်သွင်းပြီးပါပြီ။ ဘဏ်ငွေဝင်ကြောင်း အတည်ပြုပြီးသည်နှင့် ဂိမ်းထဲ Auto ရောက်ရှိပါမည်။`, 'success');
         document.getElementById('txnIdInput').value = '';
         document.getElementById('slipFileInput').value = '';
         document.getElementById('slipThumb').style.display = 'none';
@@ -230,55 +205,37 @@
       showAlert('Server ချိတ်ဆက်မှု မအောင်မြင်ပါ။', 'danger');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'CONFIRM TOP-UP';
+      btn.textContent = window.TCG_I18N.t('confirm_topup');
     }
   };
 
   async function loadRecentOrders(specificId = '') {
     const u = window.TCG.getUser();
     const qs = specificId ? `orderId=${encodeURIComponent(specificId)}` : `userId=${encodeURIComponent(u.userId)}`;
-    const d = await (await fetch(window.TCG.api(`/api/orders/track?${qs}`))).json();
+    const d = await (await fetch(window.TCG.api(`/api/orders/track?${qs}`), { headers: window.TCG.authHeaders() })).json();
     const wrap = document.getElementById('orderHistoryWrap');
     if (!d.orders?.length) {
       wrap.innerHTML = '<div style="font-size:12.5px;color:var(--text-muted);">လက်ရှိအော်ဒါမှတ်တမ်း မရှိသေးပါ။</div>';
       return;
     }
     wrap.innerHTML = `
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Game &amp; ID</th>
-              <th>Package</th>
-              <th>Method / Txn</th>
-              <th>Status</th>
-              <th>Note</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${d.orders
-              .map(
-                (o) => `
-              <tr>
-                <td><strong>${o.id}</strong></td>
-                <td>${o.gameName}<br><span style="color:var(--text-secondary)">${o.gameId}${o.serverId ? ` (${o.serverId})` : ''}</span></td>
-                <td>${o.packageTitle}<br><strong style="color:var(--price-color)">${window.TCG.formatMmk(o.priceMmk)}</strong></td>
-                <td>${o.bankName}<br><span style="color:var(--text-secondary)">${window.TCG.escapeHtml(o.txnId)}</span></td>
-                <td><span class="status-badge status-${o.status}">${o.status.replace('_', ' ')}</span></td>
-                <td style="font-size:12px;color:var(--text-secondary);">${window.TCG.escapeHtml(o.statusNote)}</td>
-              </tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
+      <div class="table-scroll"><table>
+        <thead><tr><th>Order ID</th><th>Game &amp; ID</th><th>Package</th><th>Method / Txn</th><th>Status</th><th>Note</th></tr></thead>
+        <tbody>${d.orders
+          .map(
+            (o) => `<tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.gameName}<br><span style="color:var(--text-secondary)">${o.gameId}${o.serverId ? ` (${o.serverId})` : ''}</span></td>
+            <td>${o.packageTitle}<br><strong style="color:var(--price-color)">${window.TCG.formatMmk(o.priceMmk)}</strong></td>
+            <td>${o.bankName}<br><span style="color:var(--text-secondary)">${window.TCG.escapeHtml(o.txnId)}</span></td>
+            <td><span class="status-badge status-${o.status}">${o.status.replace('_', ' ')}</span></td>
+            <td style="font-size:12px;color:var(--text-secondary);">${window.TCG.escapeHtml(o.statusNote)}</td>
+          </tr>`
+          )
+          .join('')}</tbody>
+      </table></div>`;
   }
 
-  document.getElementById('trackOrderBtn').onclick = () => {
-    loadRecentOrders(document.getElementById('trackOrderInput').value.trim());
-  };
-
+  document.getElementById('trackOrderBtn').onclick = () => loadRecentOrders(document.getElementById('trackOrderInput').value.trim());
   socket.on('order:updated', () => loadRecentOrders(document.getElementById('trackOrderInput').value.trim()));
 })();

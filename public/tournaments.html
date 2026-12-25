@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="blue">
+<head>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070C17" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/css/user.css" />
+
+  <title>TCG Esports Tournaments — Official Registration</title>
+</head>
+<body>
+  
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="/" class="brand-wrap">
+      <img id="brandShieldImg" class="brand-shield" src="/assets/images/tcg-emblem-blue.png" alt="TCG Game Shop" />
+      <div>
+        <div class="brand-text-main">TCG</div>
+        <div class="brand-text-sub">TOURNAMENTS</div>
+      </div>
+    </a>
+
+    <nav class="nav-desktop" aria-label="User Navigation">
+      <a href="/" class="nav-link " data-i18n="nav_store">Store</a>
+      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">Live Arena</span></a>
+      <a href="/tournaments.html" class="nav-link active" data-i18n="nav_tournaments">Tournaments</a>
+      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">Highlights</a>
+      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">Profile</a>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="theme-switch" title="Theme">
+        <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
+        <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
+      </div>
+      <a id="headerUserChip" href="/auth.html" class="user-chip">
+        <img id="headerUserAvatar" src="/assets/images/tcg-emblem-blue.png" alt="Member" />
+        <span id="headerUserName">Login / Sign Up</span>
+      </a>
+      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="verified-strip" data-i18n="strip_verified">OFFICIAL 24/7 AUTO DIRECT TOP-UP &bull; STRICT PAYMENT VERIFIED &bull; LIVE ESPORTS</div>
+
+<div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
+<aside class="mobile-drawer" id="mobileDrawer">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
+    <strong style="font-size:14px;letter-spacing:1px;">TCG GAME SHOP</strong>
+    <button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">Close</button>
+  </div>
+  <a href="/" class="nav-link ">Top-Up Store</a>
+  <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span>Live Arena</a>
+  <a href="/tournaments.html" class="nav-link active">Tournaments</a>
+  <a href="/highlights.html" class="nav-link ">Highlights &amp; News</a>
+  <a href="/profile.html" class="nav-link ">Profile &amp; Settings</a>
+  <a href="/support.html" class="nav-link ">Help &amp; AI Support</a>
+  <a href="/auth.html" class="nav-link ">Login / Sign Up</a>
+</aside>
+
+
+  <main class="page-container" style="max-width:980px;">
+    <div id="trnAlert"></div>
+    <div id="tournamentsContainer"></div>
+
+    <!-- User's Submitted Registrations Status -->
+    <section class="section-block" id="myRegsSection" style="display:none;">
+      <div class="section-head">
+        <h2 class="section-label">MY SQUAD REGISTRATIONS</h2>
+      </div>
+      <div id="myRegsWrap"></div>
+    </section>
+  </main>
+
+  
+<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+  <div class="mobile-bottom-nav-inner">
+    <a href="/" class="mbn-item ">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+      Store
+    </a>
+    <a href="/live.html" class="mbn-item ">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+      Live
+    </a>
+    <a href="/tournaments.html" class="mbn-item active">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      Cup
+    </a>
+    <a href="/highlights.html" class="mbn-item ">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Clips
+    </a>
+    <a href="/profile.html" class="mbn-item ">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+  </div>
+</nav>
+
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/config.js"></script>
+  <script src="/js/tournaments.js"></script>
+</body>
+</html>

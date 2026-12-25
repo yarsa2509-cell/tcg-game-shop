@@ -1,0 +1,17 @@
+{
+  "name": "TCG Game Shop — Official Top-Up & Live Esports",
+  "short_name": "TCG Game Shop",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070C17",
+  "theme_color": "#2563EB",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/assets/images/tcg-emblem-blue.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

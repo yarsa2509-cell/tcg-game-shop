@@ -1,10 +1,14 @@
 <!DOCTYPE html>
 <html lang="my" data-theme="blue">
 <head>
+  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TCG Live Arena — Esports Live Broadcast</title>
+  <meta name="theme-color" content="#070C17" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
+
+  <title>TCG Live Arena — Official Esports Broadcast</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 </head>
 <body>
@@ -19,24 +23,22 @@
       </div>
     </a>
 
-    <nav class="nav-desktop" aria-label="Primary Navigation">
-      <a href="/" class="nav-link ">Store</a>
-      <a href="/live.html" class="nav-link active">
-        <span class="live-pulse-dot"></span>Live Arena
-      </a>
-      <a href="/highlights.html" class="nav-link ">Highlights &amp; News</a>
-      <a href="/profile.html" class="nav-link ">Profile</a>
+    <nav class="nav-desktop" aria-label="User Navigation">
+      <a href="/" class="nav-link " data-i18n="nav_store">Store</a>
+      <a href="/live.html" class="nav-link active"><span class="live-pulse-dot"></span><span data-i18n="nav_live">Live Arena</span></a>
+      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">Tournaments</a>
+      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">Highlights</a>
+      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">Profile</a>
     </nav>
 
     <div class="topbar-right">
-      <div class="theme-switch" title="Theme Style">
+      <div class="theme-switch" title="Theme">
         <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
         <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
       </div>
-      <span class="currency-pill">MMK • MY/EN</span>
-      <a href="/profile.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tcg-emblem-blue.png" alt="Profile" />
-        <span id="headerUserName">Member</span>
+      <a id="headerUserChip" href="/auth.html" class="user-chip">
+        <img id="headerUserAvatar" src="/assets/images/tcg-emblem-blue.png" alt="Member" />
+        <span id="headerUserName">Login / Sign Up</span>
       </a>
       <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -45,7 +47,7 @@
   </div>
 </header>
 
-<div class="verified-strip">OFFICIAL 24/7 AUTO DIRECT TOP-UP &bull; STRICT PAYMENT VERIFIED &bull; LIVE ESPORTS</div>
+<div class="verified-strip" data-i18n="strip_verified">OFFICIAL 24/7 AUTO DIRECT TOP-UP &bull; STRICT PAYMENT VERIFIED &bull; LIVE ESPORTS</div>
 
 <div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
 <aside class="mobile-drawer" id="mobileDrawer">
@@ -55,19 +57,21 @@
   </div>
   <a href="/" class="nav-link ">Top-Up Store</a>
   <a href="/live.html" class="nav-link active"><span class="live-pulse-dot"></span>Live Arena</a>
+  <a href="/tournaments.html" class="nav-link ">Tournaments</a>
   <a href="/highlights.html" class="nav-link ">Highlights &amp; News</a>
-  <a href="/profile.html" class="nav-link ">Member Profile</a>
+  <a href="/profile.html" class="nav-link ">Profile &amp; Settings</a>
+  <a href="/support.html" class="nav-link ">Help &amp; AI Support</a>
+  <a href="/auth.html" class="nav-link ">Login / Sign Up</a>
 </aside>
 
 
   <main class="page-container">
     <div class="arena-grid">
-      <!-- Left Main Broadcast Column -->
       <div>
         <div class="broadcast-stage">
           <div class="stage-hud">
             <div class="hud-left">
-              <span id="livePill" class="badge-live"><span class="live-pulse-dot" style="background:#FFF;box-shadow:none;"></span>LIVE</span>
+              <span id="livePill" class="badge-live offline">OFFLINE</span>
               <span class="badge-hud">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                 <span id="viewerCount">1</span> VIEWERS
@@ -75,63 +79,54 @@
             </div>
             <span id="qualityBadge" class="badge-hud">1080p60</span>
           </div>
-
-          <div id="playerContainer" style="width:100%;height:100%;position:relative;display:flex;align-items:center;justify-content:center;background:url('/assets/images/live-stage-bg.jpg') center/cover no-repeat;">
-            <div style="text-align:center;padding:24px;max-width:480px;background:rgba(7,11,20,0.72);border:1px solid var(--border);border-radius:12px;">
-              <div style="font-size:11.5px;font-weight:800;letter-spacing:1.6px;color:#60A5FA;margin-bottom:6px;">TCG ESPORTS BROADCAST FEED</div>
-              <div id="standbyTeams" style="font-size:18px;font-weight:900;">YANGON ALPHA vs MANDALAY OMEGA</div>
-              <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">Broadcast Stream ချိတ်ဆက်နေပါသည်...</div>
-            </div>
-          </div>
+          <div id="playerContainer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:url('/assets/images/live-stage-bg.jpg') center/cover no-repeat;"></div>
         </div>
 
-        <!-- Clean Minimal Scoreboard (NO kills, NO cartoon clutter) -->
         <div class="arena-scoreboard">
           <div class="arena-team">
             <img id="teamALogo" src="/assets/images/team-alpha.png" alt="Team A" />
             <div id="teamAName" class="arena-team-name">YANGON ALPHA</div>
           </div>
-
           <div class="arena-score-center">
             <div class="arena-score-digits">
-              <span id="teamAScore">1</span>
+              <span id="teamAScore">0</span>
               <span class="arena-score-sep">:</span>
               <span id="teamBScore">0</span>
             </div>
-            <div id="matchFormatLabel" class="arena-score-sub">GRAND FINALS • BO3 • MATCH 2</div>
+            <div id="matchFormatLabel" class="arena-score-sub">5v5 • BO3</div>
           </div>
-
           <div class="arena-team right">
             <img id="teamBLogo" src="/assets/images/team-omega.png" alt="Team B" />
             <div id="teamBName" class="arena-team-name">MANDALAY OMEGA</div>
           </div>
         </div>
 
-        <!-- Match Title + Like / Share Bar -->
         <div class="match-meta-row">
           <div>
-            <h1 id="matchTitle" style="font-size:15.5px;font-weight:900;letter-spacing:0.3px;">TCG CHAMPIONSHIP SERIES — GRAND SHOWMATCH</h1>
-            <div id="matchSub" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Mobile Legends: Bang Bang • 5v5 • Live Broadcast</div>
+            <h1 id="matchTitle" style="font-size:15.5px;font-weight:900;">TCG CHAMPIONSHIP SERIES</h1>
+            <div id="matchSub" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Mobile Legends: Bang Bang • Live Broadcast</div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-ghost btn-sm" id="likeBtn">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/></svg>
-              <span id="likeCount">1,450</span>
+              <span id="likeCount">0</span>
             </button>
-            <button type="button" class="btn btn-ghost btn-sm" id="shareBtn">Share</button>
+            <button type="button" class="btn btn-primary btn-sm" id="shareLiveBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share (TikTok / TG / Messenger)
+            </button>
           </div>
         </div>
 
-        <!-- TCG Official Top-Up Sponsor Strip -->
         <div class="sponsor-strip">
-          <div class="sponsor-left">
-            <img src="/assets/images/item-dia-single.png" alt="Diamonds" style="width:36px;height:36px;object-fit:contain;" />
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="logo-frame-item" style="width:40px;height:40px;"><img src="/assets/images/item-dia-single.png" alt="Diamonds" /></div>
             <div>
               <div id="adTitle" style="font-size:13.5px;font-weight:900;">TCG OFFICIAL TOP-UP</div>
               <div id="adSubtitle" style="font-size:11.5px;color:#BFDBFE;">24/7 Verified Diamonds &amp; UC • Instant In-Game Delivery</div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <div class="sponsor-banks">
               <img src="/assets/images/bank-kbzpay.png" alt="KBZPay" />
               <img src="/assets/images/bank-wavepay.png" alt="WavePay" />
@@ -142,18 +137,15 @@
         </div>
       </div>
 
-      <!-- Right Sidebar: Live Chat -->
       <aside class="chat-card">
         <div class="chat-top">
           <strong style="font-size:13px;letter-spacing:0.8px;">LIVE CHAT</strong>
           <span style="font-size:11.5px;color:var(--text-secondary);font-weight:700;"><span id="chatWatching">1</span> Watching</span>
         </div>
-
         <div id="banNotice" style="padding:10px 12px;display:none;"></div>
         <div id="chatMessages" class="chat-feed"></div>
-
         <form id="chatForm" class="chat-composer">
-          <input id="chatInput" class="field-input" style="padding:9px 12px;font-size:13px;" placeholder="မှတ်ချက်ရေးရန် (Myanmar / EN)..." autocomplete="off" />
+          <input id="chatInput" class="field-input" style="padding:9px 11px;font-size:13px;" placeholder="မှတ်ချက်ရေးရန် (Myanmar / EN)..." autocomplete="off" />
           <button type="submit" class="btn btn-primary btn-sm" id="chatSendBtn">Send</button>
         </form>
       </aside>
@@ -164,19 +156,23 @@
 <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
   <div class="mobile-bottom-nav-inner">
     <a href="/" class="mbn-item ">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
       Store
     </a>
     <a href="/live.html" class="mbn-item active">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
       Live
     </a>
+    <a href="/tournaments.html" class="mbn-item ">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      Cup
+    </a>
     <a href="/highlights.html" class="mbn-item ">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Highlights
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Clips
     </a>
     <a href="/profile.html" class="mbn-item ">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       Profile
     </a>
   </div>
@@ -184,6 +180,7 @@
 
 
   <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
   <script src="/js/live.js"></script>
 </body>
