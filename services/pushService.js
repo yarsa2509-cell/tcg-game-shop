@@ -43,15 +43,15 @@ const LOCALIZED_COPY = {
   live_started: {
     my: (ctx) => ({
       title: `LIVE စတင်နေပါပြီ — ${ctx.teamA} vs ${ctx.teamB}`,
-      body: `${ctx.game} (${ctx.matchTitle}) ကို TCG Live Arena တွင် တိုက်ရိုက်ဝင်ကြည့်နိုင်ပါပြီ။`,
+      body: `${ctx.game} (${ctx.matchTitle}) ကို TIV4 Live Arena တွင် တိုက်ရိုက်ဝင်ကြည့်နိုင်ပါပြီ။`,
     }),
     th: (ctx) => ({
       title: `ถ่ายทอดสดเริ่มแล้ว — ${ctx.teamA} vs ${ctx.teamB}`,
-      body: `รับชม ${ctx.game} (${ctx.matchTitle}) แบบสดๆ ได้ที่ TCG Live Arena`,
+      body: `รับชม ${ctx.game} (${ctx.matchTitle}) แบบสดๆ ได้ที่ TIV4 Live Arena`,
     }),
     en: (ctx) => ({
       title: `LIVE NOW — ${ctx.teamA} vs ${ctx.teamB}`,
-      body: `Watch ${ctx.game} (${ctx.matchTitle}) live on TCG Live Arena.`,
+      body: `Watch ${ctx.game} (${ctx.matchTitle}) live on TIV4 Live Arena.`,
     }),
   },
   order_delivered: {
@@ -98,7 +98,7 @@ const LOCALIZED_COPY = {
   },
   support_reply: {
     my: (ctx) => ({
-      title: `TCG Admin မှ အကြောင်းပြန်ထားပါသည်`,
+      title: `TIV4 ဝန်ဆောင်မှုအဖွဲ့မှ အကြောင်းပြန်ထားပါသည်`,
       body: `${ctx.preview}`,
     }),
     th: (ctx) => ({
@@ -106,7 +106,7 @@ const LOCALIZED_COPY = {
       body: `${ctx.preview}`,
     }),
     en: (ctx) => ({
-      title: `New Reply from TCG Support Admin`,
+      title: `New Reply from TIV4 Support Team`,
       body: `${ctx.preview}`,
     }),
   },
@@ -115,12 +115,12 @@ const LOCALIZED_COPY = {
 function buildLocalizedPayload(eventType, lang, ctx, url, tag) {
   const normLang = lang === 'th' ? 'th' : lang === 'en' ? 'en' : 'my';
   const builder = LOCALIZED_COPY[eventType]?.[normLang] || LOCALIZED_COPY[eventType]?.en;
-  const msg = builder ? builder(ctx) : { title: ctx.title || 'TCG Game Shop', body: ctx.body || '' };
+  const msg = builder ? builder(ctx) : { title: ctx.title || 'TIV4 Gaming Shop', body: ctx.body || '' };
   return JSON.stringify({
     title: msg.title,
     body: msg.body,
-    icon: '/assets/images/tcg-emblem-blue.png',
-    badge: '/assets/images/tcg-emblem-blue.png',
+    icon: '/assets/images/tiv4-logo.svg',
+    badge: '/assets/images/tiv4-logo.svg',
     url: url || '/',
     tag: tag || eventType,
   });

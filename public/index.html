@@ -1,91 +1,198 @@
 <!DOCTYPE html>
 <html lang="my" data-theme="blue">
 <head>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-
   <title>TIV4 Gaming Shop</title>
+  <style>
+    .vip-wallet-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #0F1D3D 0%, #172B59 48%, #0B1328 100%);
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .vip-wallet-card::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -40px;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .vip-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+    .vip-chip {
+      width: 38px; height: 28px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #FDE047 0%, #CA8A04 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12);
+    }
+    .vip-card-mid {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 18px;
+    }
+    .vip-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .dep-stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .dep-step-pill {
+      padding: 7px 6px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .dep-step-pill.active { background: var(--accent-grad); color: var(--btn-text); border-color: transparent; }
+    .dep-step-pill.done { background: var(--success-bg); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.45); }
+  </style>
 </head>
 <body>
-  
-<header class="topbar">
-  <div class="topbar-inner">
-    <a href="/" class="brand-wrap">
-      <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" style="height:36px;width:auto;" />
-    </a>
-    <nav class="nav-desktop" aria-label="Navigation">
-      <a href="/" class="nav-link active" data-i18n="nav_store">စတိုး</a>
-      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
-      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
-      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">ဗီဒီယို</a>
-      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a>
-    </nav>
-    <div class="topbar-right">
-      <div class="theme-switch">
-        <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
-        <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
-      </div>
-      <a id="headerUserChip" href="/auth.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
-        <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-wrap">
+        <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" style="height:36px;width:auto;" />
       </a>
+      <nav class="nav-desktop" aria-label="Navigation">
+        <a href="/" class="nav-link active" data-i18n="nav_store">စတိုး</a>
+        <a href="/live.html" class="nav-link"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+        <a href="/tournaments.html" class="nav-link" data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
+        <a href="/highlights.html" class="nav-link" data-i18n="nav_highlights">ဗီဒီယို</a>
+        <a href="/profile.html" class="nav-link" data-i18n="nav_profile">ပရိုဖိုင်</a>
+      </nav>
+      <div class="topbar-right">
+        <div class="theme-switch">
+          <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
+          <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
+        </div>
+        <a id="headerUserChip" href="/auth.html" class="user-chip">
+          <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+          <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
+        </a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main class="page-container">
-
     <div id="storeAlert"></div>
 
-    <!-- TIV4 Persistent Wallet Bar -->
-    <section class="section-block" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:linear-gradient(135deg,rgba(37,99,235,0.18),rgba(13,21,38,0.95));border-color:var(--border-strong);">
-      <div>
-        <div style="font-size:11px;font-weight:800;color:var(--accent-light);letter-spacing:0.8px;">TIV4 WALLET လက်ကျန်ငွေ (မပျောက်မပျက် အမြဲသိမ်းဆည်းပေးသည်)</div>
-        <div id="walletBalanceDisplay" style="font-size:22px;font-weight:900;margin-top:2px;">0 MMK</div>
+    <!-- PREMIUM TIV4 WALLET CARD (Clean, High-End, ZERO Help Button Clutter) -->
+    <section class="vip-wallet-card">
+      <div class="vip-card-top">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="vip-chip"></div>
+          <div>
+            <div style="font-size:12px;font-weight:900;letter-spacing:1.2px;color:#F8FAFC;">TIV4 WALLET CARD</div>
+            <div style="font-size:10.5px;color:#93C5FD;">လုံခြုံစိတ်ချရသော ကိုယ်ပိုင်ငွေစာရင်း</div>
+          </div>
+        </div>
+        <div id="walletCardId" style="font-size:11px;font-weight:800;color:#CBD5E1;background:rgba(15,23,42,0.55);padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.22);">T4-MEMBER</div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary btn-sm" id="openDepositModalBtn">+ ငွေဖြည့်မည် (၁ သောင်း - ၁၀ သိန်း)</button>
-        <a href="/support.html" class="btn btn-ghost btn-sm">အကူအညီတောင်းရန်</a>
+
+      <div class="vip-card-mid">
+        <div style="font-size:11px;color:#94A3B8;font-weight:700;">လက်ရှိ အသုံးပြုနိုင်သော လက်ကျန်ငွေ</div>
+        <div id="walletBalanceDisplay" style="font-size:28px;font-weight:900;letter-spacing:0.4px;color:#FFFFFF;margin-top:2px;">0 MMK</div>
+      </div>
+
+      <div class="vip-card-actions">
+        <button type="button" class="btn btn-primary" id="openDepositModalBtn">+ ငွေဖြည့်မည်</button>
+        <button type="button" class="btn btn-ghost" id="openWalletHistoryBtn">ငွေစာရင်းမှတ်တမ်း</button>
       </div>
     </section>
 
-    <!-- Wallet Deposit Modal -->
+    <!-- STEP-BY-STEP WALLET DEPOSIT MODAL (10,000 - 1,000,000 MMK) -->
     <div id="depositModal" class="modal-overlay">
       <div class="modal-box" style="max-width:480px;max-height:92vh;overflow-y:auto;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <strong style="font-size:15px;">TIV4 Wallet ထဲ ငွေဖြည့်ရန်</strong>
+          <strong style="font-size:15px;">TIV4 Wallet ငွေဖြည့်သွင်းခြင်း</strong>
           <button type="button" class="btn btn-ghost btn-sm" id="closeDepositModalBtn">ပိတ်မည်</button>
         </div>
+        <div class="dep-stepper">
+          <div class="dep-step-pill active" id="depPill1">၁။ ပမာဏ</div>
+          <div class="dep-step-pill" id="depPill2">၂။ ဘဏ်ရွေး</div>
+          <div class="dep-step-pill" id="depPill3">၃။ ပြေစာတင်</div>
+        </div>
         <div id="depositAlert"></div>
-        <div style="margin-bottom:12px;">
-          <label class="field-label">ထည့်သွင်းမည့် ပမာဏ (MMK) — အနည်းဆုံး 10,000 မှ အများဆုံး 1,000,000</label>
+
+        <!-- Step 1: Amount -->
+        <div id="depStep1">
+          <label class="field-label">ငွေဖြည့်ပမာဏ (MMK) — အနည်းဆုံး 10,000 မှ အများဆုံး 1,000,000</label>
           <input id="depAmountInput" type="number" min="10000" max="1000000" step="1000" class="field-input" placeholder="ဥပမာ - 50000 သို့မဟုတ် 300000" />
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;">
             <button type="button" class="btn btn-ghost btn-sm dep-quick" data-amt="10000">10,000</button>
             <button type="button" class="btn btn-ghost btn-sm dep-quick" data-amt="50000">50,000</button>
             <button type="button" class="btn btn-ghost btn-sm dep-quick" data-amt="100000">100,000</button>
             <button type="button" class="btn btn-ghost btn-sm dep-quick" data-amt="300000">300,000</button>
+            <button type="button" class="btn btn-ghost btn-sm dep-quick" data-amt="500000">500,000</button>
             <button type="button" class="btn btn-ghost btn-sm dep-quick" data-amt="1000000">1,000,000</button>
           </div>
+          <button type="button" class="btn btn-primary" id="depNext1Btn" style="width:100%;">နောက်တစ်ဆင့် (ဘဏ်ရွေးမည်) →</button>
         </div>
-        <div id="depBanksSection" style="display:none;">
-          <label class="field-label">ငွေလွှဲမည့် ဘဏ်ရွေးပါ</label>
+
+        <!-- Step 2: Bank -->
+        <div id="depStep2" style="display:none;">
+          <div id="depSummaryAmount" class="alert alert-info" style="margin-bottom:10px;"></div>
+          <label class="field-label">ငွေလွှဲမည့် ဘဏ်ရွေးချယ်ပါ</label>
           <div id="depBankGrid" class="bank-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:10px;"></div>
-          <div id="depBankInfo" class="bank-transfer-bar" style="margin-bottom:12px;"></div>
-          <div style="display:grid;gap:10px;margin-bottom:12px;">
+          <div id="depBankInfo" class="bank-transfer-bar" style="margin-bottom:14px;"></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" id="depBack2Btn">← နောက်သို့</button>
+            <button type="button" class="btn btn-primary" id="depNext2Btn" style="flex:1;">ငွေလွှဲပြီးပြီ (ပြေစာတင်မည်) →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Slip -->
+        <div id="depStep3" style="display:none;">
+          <div style="display:grid;gap:10px;margin-bottom:14px;">
             <div><label class="field-label">Transaction ID (ပြေစာနံပါတ်) *</label><input id="depTxnInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
             <div><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း *</label><input id="depSenderInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်းနံပါတ်" /></div>
             <div><label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ *</label><input id="depSlipInput" type="file" accept="image/*" class="field-input" /></div>
           </div>
-          <button type="button" class="btn btn-primary" id="submitDepositBtn" style="width:100%;padding:12px;">Wallet ငွေဖြည့်အတည်ပြုမည်</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-ghost" id="depBack3Btn">← နောက်သို့</button>
+            <button type="button" class="btn btn-primary" id="submitDepositBtn" style="flex:1;">အတည်ပြု တင်သွင်းမည်</button>
+          </div>
         </div>
       </div>
     </div>
 
+    <!-- WALLET HISTORY MODAL -->
+    <div id="walletHistoryModal" class="modal-overlay">
+      <div class="modal-box" style="max-width:520px;max-height:85vh;overflow-y:auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <strong style="font-size:15px;">TIV4 Wallet ငွေစာရင်းမှတ်တမ်း</strong>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeHistoryModalBtn">ပိတ်မည်</button>
+        </div>
+        <div id="walletHistoryBody"></div>
+      </div>
+    </div>
 
     <section class="section-block">
       <div class="section-head">
@@ -118,7 +225,7 @@
 
     <section class="section-block" id="paymentPanel">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">04.</span> <span data-i18n="step_4">ငွေလွှဲမည့် ဘဏ်ရွေးပါ</span></h2>
+        <h2 class="section-label"><span class="step-num">04.</span> <span data-i18n="step_4">ငွေပေးချေမှုနည်းလမ်း ရွေးပါ</span></h2>
         <span id="orderSummaryTag" style="font-size:12px;font-weight:800;color:var(--accent-light);"></span>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
@@ -127,17 +234,17 @@
       </div>
       <div id="walletPayNote" class="alert alert-info" style="margin-bottom:12px;">Wallet လက်ကျန်ငွေမှ ချက်ချင်းနှုတ်ယူပြီး ကျန်ငွေကို သင့် Wallet ထဲတွင် လုံခြုံစွာ ဆက်လက်သိမ်းဆည်းထားပေးပါမည်။</div>
       <div id="bankPayWrap" style="display:none;">
-      <div id="bankGrid" class="bank-grid"></div>
-      <div id="bankTransferBar" class="bank-transfer-bar"></div>
+        <div id="bankGrid" class="bank-grid"></div>
+        <div id="bankTransferBar" class="bank-transfer-bar"></div>
       </div>
     </section>
 
     <section class="section-block" id="step5SlipSection">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">05.</span> <span data-i18n="step_5">ငွေလွှဲပြေစာ တင်ပါ</span></h2>
+        <h2 class="section-label"><span class="step-num">05.</span> <span data-i18n="step_5">အော်ဒါအတည်ပြုမည်</span></h2>
       </div>
       <div class="slip-submit-grid">
-        <div>
+        <div class="bank-only-field">
           <label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ</label>
           <label class="slip-dropzone" for="slipFileInput">
             <input type="file" id="slipFileInput" accept="image/*" />
@@ -146,8 +253,8 @@
             <div id="slipFileName" style="font-size:12px;font-weight:700;">ပြေစာဓာတ်ပုံ ရွေးတင်ပါ</div>
           </label>
         </div>
-        <div><label class="field-label">Transaction ID</label><input id="txnIdInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
-        <div><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း</label><input id="senderNameInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်းနံပါတ်" /></div>
+        <div class="bank-only-field"><label class="field-label">Transaction ID</label><input id="txnIdInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
+        <div class="bank-only-field"><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း</label><input id="senderNameInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်းနံပါတ်" /></div>
         <div><button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;min-height:46px;" data-i18n="confirm_topup">အော်ဒါအတည်ပြုမည်</button></div>
       </div>
     </section>
@@ -165,31 +272,16 @@
 
     <div id="storeSocialWrap" style="display:flex;justify-content:center;padding:6px 0;"></div>
   </main>
-  
-<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-  <div class="mobile-bottom-nav-inner">
-    <a href="/" class="mbn-item active">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-      <span data-i18n="nav_store">စတိုး</span>
-    </a>
-    <a href="/live.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
-      <span data-i18n="nav_live">တိုက်ရိုက်</span>
-    </a>
-    <a href="/tournaments.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      <span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span>
-    </a>
-    <a href="/highlights.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      <span data-i18n="nav_highlights">ဗီဒီယို</span>
-    </a>
-    <a href="/profile.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span data-i18n="nav_profile">ပရိုဖိုင်</span>
-    </a>
-  </div>
-</nav>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <div class="mobile-bottom-nav-inner">
+      <a href="/" class="mbn-item active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a>
+      <a href="/live.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+      <a href="/tournaments.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a>
+      <a href="/highlights.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span data-i18n="nav_highlights">ဗီဒီယို</span></a>
+      <a href="/profile.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a>
+    </div>
+  </nav>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/i18n.js"></script>

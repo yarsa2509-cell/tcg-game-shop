@@ -683,7 +683,7 @@ app.post('/api/orders', async (req, res) => {
         order.supplierRef = dlv.supplierRef;
         order.statusNote = `Wallet ဖြင့်ဝယ်ယူပြီး ဂိမ်းထဲတိုက်ရိုက်ပို့ဆောင်ပြီးပါပြီ (${dlv.supplierRef})`;
       } catch (e) {
-        order.statusNote = `Wallet မှ ငွေနှုတ်ပြီးပါပြီ — Admin မှ ဂိမ်းထဲပို့ဆောင်ပေးနေပါသည်။`;
+        order.statusNote = `Wallet မှ ငွေနှုတ်ပြီးပါပြီ — TIV4 ဝန်ဆောင်မှုအဖွဲ့မှ ဂိမ်းထဲပို့ဆောင်ပေးနေပါသည်။`;
       }
     }
     db.orders.unshift(order);
@@ -1292,7 +1292,7 @@ app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TIV4 Gaming Shop v5.0 running on port ${PORT}`);
+  console.log(`TIV4 Gaming Shop v6.1 running on port ${PORT}`);
   const m = loadManifest();
   if (Object.values(m.items || {}).filter((x) => x.status === 'official' || x.status === 'custom').length < 7) {
     syncAllOfficialAssets({ force: false, silent: false }).catch(() => {});

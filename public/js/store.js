@@ -1,13 +1,20 @@
 (async function () {
   await window.TCG.initShell();
-  const state = { games: [], banks: [], selectedGame: null, selectedPkg: null, selectedBank: null, slipBase64: null, payMethod: 'wallet', walletBalance: 0, depBankKey: null, depSlipBase64: null };
+  const state = {
+    games: [], banks: [], selectedGame: null, selectedPkg: null, selectedBank: null,
+    slipBase64: null, payMethod: 'wallet', walletBalance: 0, walletHistory: [], deposits: [],
+    depStep: 1, depBankKey: null, depSlipBase64: null,
+  };
   const socket = io(window.TCG_API_BASE || undefined);
 
   const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
   state.games = boot.games || [];
   state.banks = boot.banks || [];
-  if (state.banks.length) state.selectedBank = state.banks[0];
+  if (state.banks.length) { state.selectedBank = state.banks[0]; state.depBankKey = state.banks[0].key; }
   window.TCG.renderSocialLogos(document.getElementById('storeSocialWrap'), boot.socialUrls);
+
+  const u0 = window.TCG.getUser();
+  document.getElementById('walletCardId').textContent = u0.userId || 'T4-MEMBER';
 
   const gameGrid = document.getElementById('gameGrid');
   const packageGrid = document.getElementById('packageGrid');
@@ -22,61 +29,70 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function renderGames() {
-    gameGrid.innerHTML = state.games
-      .map(
-        (g) => `
-      <button type="button" class="game-event-card ${state.selectedGame?.key === g.key ? 'active' : ''}" data-game="${g.key}">
-        <div class="logo-frame-game" style="position:relative;z-index:2;"><img src="${g.logo}" alt="${g.name}" /></div>
-        <div style="position:relative;z-index:2;min-width:0;">
-          <div class="game-event-badge"><span class="live-pulse-dot" style="width:6px;height:6px;"></span>${window.TCG.escapeHtml(g.eventTag || 'LIVE EVENT')}</div>
-          <div class="game-tile-title">${window.TCG.escapeHtml(g.name)}</div>
-          <div class="game-tile-sub">${window.TCG.escapeHtml(g.subtitle)}</div>
-        </div>
-      </button>`
-      )
-      .join('');
-    gameGrid.querySelectorAll('.game-event-card').forEach((b) => (b.onclick = () => selectGame(b.dataset.game)));
-  }
-
-  function selectGame(k) {
-    state.selectedGame = state.games.find((g) => g.key === k);
-    state.selectedPkg = state.selectedGame?.packages?.[0] || null;
-  
+  // WALLET & 3-STEP DEPOSIT WIZARD
   async function loadWallet() {
     const u = window.TCG.getUser();
     const d = await (await fetch(window.TCG.api(`/api/wallet/summary?userId=${encodeURIComponent(u.userId)}`), { headers: window.TCG.authHeaders() })).json();
     if (d.ok) {
       state.walletBalance = Number(d.balanceMmk || 0);
+      state.walletHistory = d.history || [];
+      state.deposits = d.deposits || [];
       document.getElementById('walletBalanceDisplay').textContent = window.TCG.formatMmk(state.walletBalance);
     }
   }
   socket.on('wallet:updated', (p) => { if (!p || p.userId === window.TCG.getUser().userId) loadWallet(); });
 
   const depModal = document.getElementById('depositModal');
+  const depAlert = document.getElementById('depositAlert');
   const depAmountInput = document.getElementById('depAmountInput');
-  const depBanksSection = document.getElementById('depBanksSection');
+
+  function setDepStep(s) {
+    state.depStep = s;
+    depAlert.innerHTML = '';
+    [1, 2, 3].forEach((n) => {
+      document.getElementById(`depStep${n}`).style.display = n === s ? 'block' : 'none';
+      const pill = document.getElementById(`depPill${n}`);
+      pill.className = `dep-step-pill ${n === s ? 'active' : n < s ? 'done' : ''}`;
+    });
+    if (s === 2) {
+      document.getElementById('depSummaryAmount').textContent = `ငွေဖြည့်မည့် ပမာဏ: ${window.TCG.formatMmk(depAmountInput.value)}`;
+      renderDepBanks();
+    }
+  }
+
   document.getElementById('openDepositModalBtn').onclick = () => {
-    if (!window.TCG.getUser().isLoggedIn) { alert('Wallet ငွေဖြည့်ရန် အကောင့်အရင်ဝင်ထားပေးပါ။'); location.href = '/auth.html'; return; }
+    if (!window.TCG.getUser().isLoggedIn) {
+      alert('Wallet ငွေဖြည့်ရန် အကောင့်အရင်ဝင်ထားပေးပါ။');
+      location.href = '/auth.html';
+      return;
+    }
     depModal.classList.add('open');
-    renderDepBanks();
+    setDepStep(1);
   };
   document.getElementById('closeDepositModalBtn').onclick = () => depModal.classList.remove('open');
-  document.querySelectorAll('.dep-quick').forEach((b) => {
-    b.onclick = () => { depAmountInput.value = b.dataset.amt; depAmountInput.dispatchEvent(new Event('input')); };
-  });
-  depAmountInput.oninput = () => {
+  document.querySelectorAll('.dep-quick').forEach((b) => (b.onclick = () => (depAmountInput.value = b.dataset.amt)));
+
+  document.getElementById('depNext1Btn').onclick = () => {
     const v = Number(depAmountInput.value || 0);
-    depBanksSection.style.display = (v >= 10000 && v <= 1000000) ? 'block' : 'none';
+    if (v < 10000 || v > 1000000) {
+      depAlert.innerHTML = '<div class="alert alert-danger">အနည်းဆုံး 10,000 MMK မှ အများဆုံး 1,000,000 MMK (၁၀ သိန်း) အတွင်း ထည့်ပါ။</div>';
+      return;
+    }
+    setDepStep(2);
   };
+  document.getElementById('depBack2Btn').onclick = () => setDepStep(1);
+  document.getElementById('depNext2Btn').onclick = () => setDepStep(3);
+  document.getElementById('depBack3Btn').onclick = () => setDepStep(2);
 
   function renderDepBanks() {
-    if (!state.depBankKey && state.banks.length) state.depBankKey = state.banks[0].key;
     const g = document.getElementById('depBankGrid');
     g.innerHTML = state.banks.map((b) => `<button type="button" class="bank-tile ${b.key === state.depBankKey ? 'active' : ''}" data-bk="${b.key}"><div class="logo-frame-bank"><img src="${b.logo}" /></div><div><div class="bank-name">${b.name}</div></div></button>`).join('');
     g.querySelectorAll('.bank-tile').forEach((btn) => (btn.onclick = () => { state.depBankKey = btn.dataset.bk; renderDepBanks(); }));
     const active = state.banks.find((b) => b.key === state.depBankKey);
-    if (active) document.getElementById('depBankInfo').innerHTML = `<div><strong>${active.name}: ${active.accountNumber}</strong><div style="font-size:12px;color:var(--accent-light);">${active.accountName}</div></div>`;
+    if (active) {
+      document.getElementById('depBankInfo').innerHTML = `<div><strong>${active.name}: ${active.accountNumber}</strong><div style="font-size:12px;color:var(--accent-light);">${active.accountName}</div></div><button type="button" class="btn btn-ghost btn-sm" id="cpDepBank">ကူးမည်</button>`;
+      document.getElementById('cpDepBank').onclick = () => { navigator.clipboard?.writeText(active.accountNumber); document.getElementById('cpDepBank').textContent = 'ကူးပြီး ✓'; };
+    }
   }
 
   document.getElementById('depSlipInput').onchange = async (e) => {
@@ -91,32 +107,59 @@
         method: 'POST', headers: window.TCG.authHeaders(),
         body: JSON.stringify({ amountMmk: Number(depAmountInput.value || 0), bankKey: state.depBankKey, txnId: document.getElementById('depTxnInput').value, senderName: document.getElementById('depSenderInput').value, slipBase64: state.depSlipBase64 }),
       })).json();
-      if (!r.ok) document.getElementById('depositAlert').innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(r.error)}</div>`;
+      if (!r.ok) depAlert.innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(r.error)}</div>`;
       else {
         depModal.classList.remove('open');
-        showAlert(`Wallet ငွေဖြည့် (${r.deposit.id}) တင်သွင်းပြီးပါပြီ! Admin စစ်ဆေးအတည်ပြုပြီးသည်နှင့် သင့် Wallet ထဲ အလိုအလျောက် ဝင်ရောက်ပါမည်။`, 'success');
+        showAlert(`Wallet ငွေဖြည့် (${r.deposit.id}) တင်သွင်းပြီးပါပြီ! စစ်ဆေးအတည်ပြုပြီးသည်နှင့် သင့် Wallet ထဲ အလိုအလျောက် ဝင်ရောက်ပါမည်။`, 'success');
         depAmountInput.value = ''; document.getElementById('depTxnInput').value = ''; state.depSlipBase64 = null;
+        loadWallet();
       }
     } finally { btn.disabled = false; }
   };
 
+  // WALLET HISTORY MODAL
+  const histModal = document.getElementById('walletHistoryModal');
+  document.getElementById('openWalletHistoryBtn').onclick = async () => {
+    await loadWallet();
+    const h = state.walletHistory || [];
+    document.getElementById('walletHistoryBody').innerHTML = h.length
+      ? h.map((x) => `<div class="setting-row"><div><div style="font-size:13px;font-weight:800;">${window.TCG.escapeHtml(x.note)}</div><div style="font-size:11px;color:var(--text-secondary);">လက်ကျန်: ${window.TCG.formatMmk(x.balanceAfter)}</div></div><strong style="color:${x.type === 'CREDIT' ? '#6EE7B7' : '#FCA5A5'};">${x.type === 'CREDIT' ? '+' : '-'}${window.TCG.formatMmk(x.amountMmk)}</strong></div>`).join('')
+      : '<div style="font-size:13px;color:var(--text-secondary);padding:16px 0;text-align:center;">ငွေစာရင်းမှတ်တမ်း မရှိသေးပါ။</div>';
+    histModal.classList.add('open');
+  };
+  document.getElementById('closeHistoryModalBtn').onclick = () => histModal.classList.remove('open');
+
+  // PAY MODE SWITCH
   function setPayMode(mode) {
     state.payMethod = mode;
     document.getElementById('payModeWalletBtn').className = mode === 'wallet' ? 'btn btn-primary' : 'btn btn-ghost';
     document.getElementById('payModeBankBtn').className = mode === 'bank' ? 'btn btn-primary' : 'btn btn-ghost';
     document.getElementById('walletPayNote').style.display = mode === 'wallet' ? 'block' : 'none';
     document.getElementById('bankPayWrap').style.display = mode === 'bank' ? 'block' : 'none';
-    document.getElementById('step5SlipSection').querySelectorAll('.slip-dropzone, #txnIdInput, #senderNameInput').forEach((el) => {
-      const box = el.closest('div');
-      if (box) box.style.display = mode === 'bank' ? 'block' : 'none';
-    });
+    document.querySelectorAll('.bank-only-field').forEach((el) => (el.style.display = mode === 'bank' ? 'block' : 'none'));
   }
   document.getElementById('payModeWalletBtn').onclick = () => setPayMode('wallet');
   document.getElementById('payModeBankBtn').onclick = () => setPayMode('bank');
-  setPayMode('wallet');
-  loadWallet();
 
-  renderGames();
+  function renderGames() {
+    gameGrid.innerHTML = state.games
+      .map((g) => `
+      <button type="button" class="game-event-card ${state.selectedGame?.key === g.key ? 'active' : ''}" data-game="${g.key}">
+        <div class="logo-frame-game" style="position:relative;z-index:2;"><img src="${g.logo}" alt="${g.name}" /></div>
+        <div style="position:relative;z-index:2;min-width:0;">
+          <div class="game-event-badge"><span class="live-pulse-dot" style="width:6px;height:6px;"></span>${window.TCG.escapeHtml(g.eventTag || 'LIVE EVENT')}</div>
+          <div class="game-tile-title">${window.TCG.escapeHtml(g.name)}</div>
+          <div class="game-tile-sub">${window.TCG.escapeHtml(g.subtitle)}</div>
+        </div>
+      </button>`)
+      .join('');
+    gameGrid.querySelectorAll('.game-event-card').forEach((b) => (b.onclick = () => selectGame(b.dataset.game)));
+  }
+
+  function selectGame(k) {
+    state.selectedGame = state.games.find((g) => g.key === k);
+    state.selectedPkg = state.selectedGame?.packages?.[0] || null;
+    renderGames();
     document.getElementById('serverIdWrap').style.display = state.selectedGame.requiresServerId ? 'block' : 'none';
     renderPackages();
     updateSummary();
@@ -146,13 +189,11 @@
 
   function renderBanks() {
     bankGrid.innerHTML = state.banks
-      .map(
-        (b) => `
+      .map((b) => `
       <button type="button" class="bank-tile ${state.selectedBank?.key === b.key ? 'active' : ''}" data-bank="${b.key}">
         <div class="logo-frame-bank"><img src="${b.logo}" alt="${b.name}" /></div>
         <div style="min-width:0;"><div class="bank-name">${window.TCG.escapeHtml(b.name)}</div><div class="bank-meta">${window.TCG.escapeHtml(b.accountNumber)}</div></div>
-      </button>`
-      )
+      </button>`)
       .join('');
     bankGrid.querySelectorAll('.bank-tile').forEach((b) => (b.onclick = () => { state.selectedBank = state.banks.find((x) => x.key === b.dataset.bank); renderBanks(); renderBankBar(); }));
     renderBankBar();
@@ -161,13 +202,7 @@
   function renderBankBar() {
     const b = state.selectedBank;
     if (!b) return;
-    bankTransferBar.innerHTML = `
-      <div>
-        <div style="font-size:11px;color:var(--text-secondary);">${window.TCG.escapeHtml(b.name)}</div>
-        <div style="font-size:18px;font-weight:900;">${window.TCG.escapeHtml(b.accountNumber)}</div>
-        <div style="font-size:12px;color:var(--accent-light);">${window.TCG.escapeHtml(b.accountName)}</div>
-      </div>
-      <button type="button" class="btn btn-ghost btn-sm" id="copyBankBtn">နံပါတ်ကူးမည်</button>`;
+    bankTransferBar.innerHTML = `<div><div style="font-size:11px;color:var(--text-secondary);">${window.TCG.escapeHtml(b.name)}</div><div style="font-size:18px;font-weight:900;">${window.TCG.escapeHtml(b.accountNumber)}</div><div style="font-size:12px;color:var(--accent-light);">${window.TCG.escapeHtml(b.accountName)}</div></div><button type="button" class="btn btn-ghost btn-sm" id="copyBankBtn">နံပါတ်ကူးမည်</button>`;
     document.getElementById('copyBankBtn').onclick = () => { navigator.clipboard?.writeText(b.accountNumber); document.getElementById('copyBankBtn').textContent = 'ကူးပြီး ✓'; };
   }
 
@@ -225,80 +260,8 @@
   document.getElementById('trackOrderBtn').onclick = () => loadOrders(document.getElementById('trackOrderInput').value.trim());
   socket.on('order:updated', () => loadOrders());
 
-
-  async function loadWallet() {
-    const u = window.TCG.getUser();
-    const d = await (await fetch(window.TCG.api(`/api/wallet/summary?userId=${encodeURIComponent(u.userId)}`), { headers: window.TCG.authHeaders() })).json();
-    if (d.ok) {
-      state.walletBalance = Number(d.balanceMmk || 0);
-      document.getElementById('walletBalanceDisplay').textContent = window.TCG.formatMmk(state.walletBalance);
-    }
-  }
-  socket.on('wallet:updated', (p) => { if (!p || p.userId === window.TCG.getUser().userId) loadWallet(); });
-
-  const depModal = document.getElementById('depositModal');
-  const depAmountInput = document.getElementById('depAmountInput');
-  const depBanksSection = document.getElementById('depBanksSection');
-  document.getElementById('openDepositModalBtn').onclick = () => {
-    if (!window.TCG.getUser().isLoggedIn) { alert('Wallet ငွေဖြည့်ရန် အကောင့်အရင်ဝင်ထားပေးပါ။'); location.href = '/auth.html'; return; }
-    depModal.classList.add('open');
-    renderDepBanks();
-  };
-  document.getElementById('closeDepositModalBtn').onclick = () => depModal.classList.remove('open');
-  document.querySelectorAll('.dep-quick').forEach((b) => {
-    b.onclick = () => { depAmountInput.value = b.dataset.amt; depAmountInput.dispatchEvent(new Event('input')); };
-  });
-  depAmountInput.oninput = () => {
-    const v = Number(depAmountInput.value || 0);
-    depBanksSection.style.display = (v >= 10000 && v <= 1000000) ? 'block' : 'none';
-  };
-
-  function renderDepBanks() {
-    if (!state.depBankKey && state.banks.length) state.depBankKey = state.banks[0].key;
-    const g = document.getElementById('depBankGrid');
-    g.innerHTML = state.banks.map((b) => `<button type="button" class="bank-tile ${b.key === state.depBankKey ? 'active' : ''}" data-bk="${b.key}"><div class="logo-frame-bank"><img src="${b.logo}" /></div><div><div class="bank-name">${b.name}</div></div></button>`).join('');
-    g.querySelectorAll('.bank-tile').forEach((btn) => (btn.onclick = () => { state.depBankKey = btn.dataset.bk; renderDepBanks(); }));
-    const active = state.banks.find((b) => b.key === state.depBankKey);
-    if (active) document.getElementById('depBankInfo').innerHTML = `<div><strong>${active.name}: ${active.accountNumber}</strong><div style="font-size:12px;color:var(--accent-light);">${active.accountName}</div></div>`;
-  }
-
-  document.getElementById('depSlipInput').onchange = async (e) => {
-    if (e.target.files?.[0]) state.depSlipBase64 = await window.TCG.fileToBase64(e.target.files[0]);
-  };
-
-  document.getElementById('submitDepositBtn').onclick = async () => {
-    const btn = document.getElementById('submitDepositBtn');
-    btn.disabled = true;
-    try {
-      const r = await (await fetch(window.TCG.api('/api/wallet/deposit'), {
-        method: 'POST', headers: window.TCG.authHeaders(),
-        body: JSON.stringify({ amountMmk: Number(depAmountInput.value || 0), bankKey: state.depBankKey, txnId: document.getElementById('depTxnInput').value, senderName: document.getElementById('depSenderInput').value, slipBase64: state.depSlipBase64 }),
-      })).json();
-      if (!r.ok) document.getElementById('depositAlert').innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(r.error)}</div>`;
-      else {
-        depModal.classList.remove('open');
-        showAlert(`Wallet ငွေဖြည့် (${r.deposit.id}) တင်သွင်းပြီးပါပြီ! Admin စစ်ဆေးအတည်ပြုပြီးသည်နှင့် သင့် Wallet ထဲ အလိုအလျောက် ဝင်ရောက်ပါမည်။`, 'success');
-        depAmountInput.value = ''; document.getElementById('depTxnInput').value = ''; state.depSlipBase64 = null;
-      }
-    } finally { btn.disabled = false; }
-  };
-
-  function setPayMode(mode) {
-    state.payMethod = mode;
-    document.getElementById('payModeWalletBtn').className = mode === 'wallet' ? 'btn btn-primary' : 'btn btn-ghost';
-    document.getElementById('payModeBankBtn').className = mode === 'bank' ? 'btn btn-primary' : 'btn btn-ghost';
-    document.getElementById('walletPayNote').style.display = mode === 'wallet' ? 'block' : 'none';
-    document.getElementById('bankPayWrap').style.display = mode === 'bank' ? 'block' : 'none';
-    document.getElementById('step5SlipSection').querySelectorAll('.slip-dropzone, #txnIdInput, #senderNameInput').forEach((el) => {
-      const box = el.closest('div');
-      if (box) box.style.display = mode === 'bank' ? 'block' : 'none';
-    });
-  }
-  document.getElementById('payModeWalletBtn').onclick = () => setPayMode('wallet');
-  document.getElementById('payModeBankBtn').onclick = () => setPayMode('bank');
   setPayMode('wallet');
   loadWallet();
-
   renderGames();
   if (state.games.length) selectGame(state.games[0].key);
   renderBanks();
