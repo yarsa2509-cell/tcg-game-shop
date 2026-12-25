@@ -57,8 +57,8 @@
             <div class="kpi-card"><div class="kpi-label">စစ်ဆေးရန်ကျန်</div><div id="kpiPend" class="kpi-val" style="color:#FCD34D;">0 MMK</div></div>
           </div>
           <section class="adm-panel">
-            <div class="adm-panel-head"><h2 class="adm-panel-title">ငွေလွှဲပြေစာ စစ်ဆေးရန်</h2><button type="button" class="adm-btn adm-btn-ghost" id="refBtn">ပြန်ဖတ်မည်</button></div>
-            <div id="ordersTableWrap"></div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">Wallet ငွေဖြည့်ပြေစာများ နှင့် ဂိမ်းအော်ဒါများ</h2><button type="button" class="adm-btn adm-btn-ghost" id="refBtn">ပြန်ဖတ်မည်</button></div>
+            <h3 style="font-size:13px;color:#6EE7B7;margin-bottom:8px;">Wallet ငွေဖြည့်တောင်းဆိုမှုများ (၁ သောင်း - ၁၀ သိန်း)</h3><div id="depositsTableWrap" style="margin-bottom:20px;"></div><h3 style="font-size:13px;color:#93C5FD;margin-bottom:8px;">ဂိမ်း Top-Up အော်ဒါများ</h3><div id="ordersTableWrap"></div>
           </section>
         </div>
 
@@ -115,7 +115,7 @@
             </div>
             <div class="adm-form-row">
               <div><label class="adm-label">ဝင်ကြေး (MMK, 0 = အခမဲ့)</label><input id="trnFee" type="number" value="0" class="adm-input" /></div>
-              <div><label class="adm-label">ပိုစတာဓာတ်ပုံများ (အများကြီးရွေးနိုင်)</label><input type="file" id="trnPosters" accept="image/*" multiple class="adm-input" /></div>
+              <div><label class="adm-label">ပိုစတာဓာတ်ပုံများ (အများကြီးရွေးနိုင်)</label><input type="file" id="trnPosters" accept="image/*,video/*" multiple class="adm-input" /></div>
             </div>
             <div style="margin-bottom:12px;"><label class="adm-label">ပြိုင်ပွဲအကြောင်း စာရေးရန်</label><textarea id="trnDesc" class="adm-textarea" rows="3"></textarea></div>
             <button type="button" class="adm-btn adm-btn-green" id="pubTrnBtn">ပြိုင်ပွဲတင်ပြီး ဖောင်ဖွင့်မည်</button>
@@ -149,7 +149,7 @@
         <div class="adm-view" id="view-users" style="display:none;">
           <section class="adm-panel">
             <div class="adm-panel-head"><h2 class="adm-panel-title">အသုံးပြုသူ ID ဖြင့် ရှာဖွေရန် နှင့် သတိပေးစာပို့ရန်</h2></div>
-            <input id="userSearchIn" class="adm-input" placeholder="User ID (ဥပမာ T4-123456) သို့မဟုတ် အမည် ရှာပါ..." style="margin-bottom:14px;" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"><input id="userSearchIn" class="adm-input" style="flex:1;min-width:200px;" placeholder="User ID (ဥပမာ T4-123456) သို့မဟုတ် အမည် ရှာပါ..." /><button type="button" class="adm-btn adm-btn-green" id="broadcastAllBtn">အသုံးပြုသူအားလုံးထံ နိုတီပို့မည်</button></div>
             <div id="admUsersWrap"></div>
           </section>
         </div>

@@ -54,10 +54,21 @@
     document.getElementById('envGroqBadge').textContent = d.envStatus.groqReady ? 'Groq AI: ချိတ်ဆက်ပြီး' : 'Groq AI: Render Env ထည့်ရန်';
     document.getElementById('kpiRev').textContent = window.TCG.formatMmk(d.finance.totalRevenueMmk);
     document.getElementById('kpiPend').textContent = window.TCG.formatMmk(d.finance.pendingMmk);
-    renderOrders(); renderPricing(); renderLive(); renderTrns(); renderSupport(); renderUsers(); renderHls(); renderSettings();
+    renderDeposits(); renderOrders(); renderPricing(); renderLive(); renderTrns(); renderSupport(); renderUsers(); renderHls(); renderSettings();
   }
 
   document.getElementById('refBtn').onclick = load;
+
+
+  function renderDeposits() {
+    const w = document.getElementById('depositsTableWrap');
+    const list = dash.deposits || [];
+    w.innerHTML = list.length
+      ? `<div class="table-scroll"><table><thead><tr><th>ID</th><th>User</th><th>ပမာဏ</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${list.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${window.TCG.escapeHtml(d.userName)} (${d.userId})</td><td><strong>${window.TCG.formatMmk(d.amountMmk)}</strong><br><small>${d.bankName} • ${d.txnId}</small></td><td>${d.slipUrl ? `<a href="${d.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${d.status}">${d.status}</span></td><td>${d.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green dap" data-id="${d.id}">အတည်ပြု (Wallet ထည့်)</button> <button class="adm-btn adm-btn-red drj" data-id="${d.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
+      : '<div style="color:var(--adm-muted);font-size:12.5px;">Wallet ငွေဖြည့်တောင်းဆိုမှု မရှိသေးပါ။</div>';
+    w.querySelectorAll('.dap').forEach((b) => (b.onclick = async () => { await api(`/api/admin/deposits/${b.dataset.id}/approve`, { method: 'POST' }); toast('Wallet ထဲ ငွေထည့်သွင်းပြီးပါပြီ!'); load(); }));
+    w.querySelectorAll('.drj').forEach((b) => (b.onclick = async () => { const r = prompt('ပယ်ချရသည့်အကြောင်းအရင်း:', 'ပြေစာအတု သို့မဟုတ် ငွေမဝင်ရောက်ပါ'); if (r) { await api(`/api/admin/deposits/${b.dataset.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }); load(); } }));
+  }
 
   function renderOrders() {
     const w = document.getElementById('ordersTableWrap');
@@ -189,6 +200,12 @@
     }));
   }
   document.getElementById('userSearchIn').oninput = (e) => renderUsers(e.target.value.trim());
+  document.getElementById('broadcastAllBtn').onclick = async () => {
+    const body = prompt('အသုံးပြုသူအားလုံးထံ ပို့မည့် သတိပေးစာ (Broadcast):');
+    if (!body) return;
+    await api('/api/admin/notify-user', { method: 'POST', body: JSON.stringify({ targetUserId: '', title: 'TIV4 Gaming Shop', body }) });
+    toast('အသုံးပြုသူအားလုံးထံ သတိပေးချက် ပို့ပြီးပါပြီ!');
+  };
 
   document.getElementById('pubHlBtn').onclick = async () => {
     await api('/api/admin/highlights', { method: 'POST', body: JSON.stringify({ title: document.getElementById('hlTitle').value, videoUrl: document.getElementById('hlUrl').value, summary: document.getElementById('hlSum').value }) });
@@ -219,6 +236,7 @@
   };
 
   socket.on('admin:new-order', () => { if (adminPin || remoteToken) { toast('အော်ဒါအသစ် ဝင်လာပါသည်!'); load(); } });
+  socket.on('admin:new-deposit', () => { if (adminPin || remoteToken) { toast('Wallet ငွေဖြည့်ပြေစာအသစ် ဝင်လာပါသည်!'); load(); } });
   socket.on('admin:new-registration', () => { if (adminPin || remoteToken) { toast('ပြိုင်ပွဲစာရင်းအသစ် ဝင်လာပါသည်!'); load(); } });
   socket.on('admin:support-escalated', (e) => { if (adminPin || remoteToken) { toast(`အရေးကြီး အကူအညီ: ${e.userName}`); load(); } });
   socket.on('live:viewers', (n) => { const el = document.getElementById('admViewers'); if (el) el.textContent = n; });

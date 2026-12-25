@@ -92,12 +92,12 @@
 
     container.innerHTML = `
       <article class="trn-hero-card">
-        <div class="trn-gallery">${posters.map((u) => `<img src="${u}" alt="" />`).join('')}</div>
+        <div class="trn-gallery">${posters.map((u) => `<img src="${u}" alt="" />`).join('')}${(t.videos || []).map((v) => `<video src="${v}" controls playsinline style="flex:0 0 88%;max-width:560px;max-height:320px;border-radius:11px;"></video>`).join('')}</div>
         <div class="trn-info-bar">
           <div>
             <span class="status-badge status-APPROVED">စာရင်းလက်ခံနေသည်</span>
             <h1 style="font-size:19px;font-weight:900;margin-top:6px;">${window.TCG.escapeHtml(t.title)}</h1>
-            <p style="font-size:13px;color:var(--text-secondary);margin-top:6px;white-space:pre-line;">${window.TCG.escapeHtml(t.description)}</p>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:6px;white-space:pre-line;">${window.TCG.linkifyText(t.description)}</p>
             <div style="font-size:12px;margin-top:8px;color:#CBD5E1;">${window.TCG.escapeHtml(t.game)} &bull; ${window.TCG.escapeHtml(t.scheduleText)}</div>
           </div>
           <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">

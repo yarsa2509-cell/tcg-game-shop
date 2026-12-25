@@ -170,6 +170,7 @@ const DEFAULT_DB = {
   tournaments: [],
   registrations: [],
   orders: [],
+  deposits: [],
   users: [],
   sessions: [],
   pushSubscriptions: [],
@@ -206,6 +207,19 @@ let db = loadDB();
 function addLog(level, event) {
   db.systemLogs.unshift({ id: `log-${Date.now()}-${Math.floor(Math.random() * 999)}`, level, event, createdAt: new Date().toISOString() });
   if (db.systemLogs.length > 200) db.systemLogs = db.systemLogs.slice(0, 200);
+}
+
+function saveBase64Media(base64Str, prefix) {
+  if (!base64Str || !base64Str.startsWith('data:')) return null;
+  const match = base64Str.match(/^data:(image|video)\/(png|jpeg|jpg|webp|mp4|webm|quicktime);base64,(.+)$/i);
+  if (!match) return null;
+  const kind = match[1].toLowerCase();
+  let ext = match[2].toLowerCase();
+  if (ext === 'jpeg') ext = 'jpg';
+  if (ext === 'quicktime') ext = 'mov';
+  const filename = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
+  fs.writeFileSync(path.join(UPLOAD_DIR, filename), Buffer.from(match[3], 'base64'));
+  return { kind, url: `/uploads/${filename}` };
 }
 
 function saveBase64Image(base64Str, prefix) {
@@ -333,6 +347,8 @@ app.post('/api/auth/register', async (req, res) => {
     mlbbId: '', mlbbServer: '', pubgId: '', ffId: '',
     lang: lang || 'my',
     notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
+    walletBalanceMmk: 0,
+    walletHistory: [],
     inbox: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -371,7 +387,7 @@ app.post('/api/auth/google', async (req, res) => {
         avatar: g.picture || '/assets/images/tiv4-logo.svg',
         mlbbId: '', mlbbServer: '', pubgId: '', ffId: '', lang: 'my',
         notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
-        inbox: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        walletBalanceMmk: 0, walletHistory: [], inbox: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
       };
       db.users.unshift(user);
     }
@@ -424,7 +440,7 @@ app.post('/api/profile', (req, res) => {
       mlbbId: String(mlbbId || '').trim(), mlbbServer: String(mlbbServer || '').trim(),
       pubgId: String(pubgId || '').trim(), ffId: String(ffId || '').trim(),
       lang: lang || 'my', notifyPrefs: notifyPrefs || { enabled: true, live: true, orders: true, tournaments: true },
-      inbox: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+      walletBalanceMmk: 0, walletHistory: [], inbox: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
     };
     db.users.unshift(profile);
   } else {
@@ -505,15 +521,183 @@ app.post('/api/verify-id', (req, res) => {
   res.json({ ok: true, statusText: gameKey === 'mlbb' ? `ID ${cleanId} (${serverId}) မှန်ကန်ပါသည်` : `ID ${cleanId} မှန်ကန်ပါသည်` });
 });
 
+
+// ---------------------------------------------------------
+// WALLET & DEPOSIT APIs (10,000 MMK - 1,000,000 MMK, Persistent Balance)
+// ---------------------------------------------------------
+app.get('/api/wallet/summary', (req, res) => {
+  const authUser = getAuthUser(req);
+  const uid = authUser?.userId || req.query.userId;
+  const user = db.users.find((u) => u.userId === uid);
+  const deposits = uid ? (db.deposits || []).filter((d) => d.userId === uid).slice(0, 30) : [];
+  res.json({
+    ok: true,
+    balanceMmk: Number(user?.walletBalanceMmk || 0),
+    history: (user?.walletHistory || []).slice(0, 30),
+    deposits,
+  });
+});
+
+app.post('/api/wallet/deposit', (req, res) => {
+  const authUser = getAuthUser(req);
+  const { userId, amountMmk, bankKey, txnId, senderName, slipBase64 } = req.body || {};
+  const uid = authUser?.userId || userId;
+  const amount = Math.round(Number(amountMmk) || 0);
+  if (!uid || uid.startsWith('GUEST-')) {
+    return res.status(401).json({ ok: false, error: 'Wallet ငွေဖြည့်ရန် အကောင့်အရင်ဝင်ထားရန် လိုအပ်ပါသည်။' });
+  }
+  if (amount < 10000 || amount > 1000000) {
+    return res.status(400).json({ ok: false, error: 'ငွေဖြည့်ပမာဏသည် အနည်းဆုံး 10,000 MMK မှ အများဆုံး 1,000,000 MMK (၁၀ သိန်း) အတွင်း ဖြစ်ရပါမည်။' });
+  }
+  const bank = db.banks.find((b) => b.key === bankKey);
+  if (!bank) return res.status(400).json({ ok: false, error: 'ငွေလွှဲဘဏ် ရွေးချယ်ပါ။' });
+
+  const combinedExisting = [...(db.orders || []), ...(db.deposits || [])];
+  const validation = validateOrderSubmission(
+    { gameId: uid, serverId: '', pkg: { id: 'deposit', priceMmk: amount }, bankKey, txnId, senderName, slipBase64 },
+    combinedExisting
+  );
+  if (!validation.ok) return res.status(400).json({ ok: false, error: validation.errors.join(' ') });
+
+  const dep = {
+    id: `DEP-${Date.now().toString().slice(-6)}`,
+    userId: uid,
+    userName: authUser?.name || senderName || uid,
+    amountMmk: amount,
+    bankName: bank.name,
+    txnId: validation.cleanTxn,
+    senderName: String(senderName).trim(),
+    slipUrl: saveBase64Image(slipBase64, 'dep-slip'),
+    slipHash: validation.slipHash,
+    status: 'PENDING_VERIFICATION',
+    statusNote: 'ငွေလွှဲပြေစာ စစ်ဆေးနေပါသည်။ အတည်ပြုပြီးသည်နှင့် Wallet ထဲ အလိုအလျောက် ဝင်ရောက်ပါမည်။',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  db.deposits = db.deposits || [];
+  db.deposits.unshift(dep);
+  addLog('INFO', `Wallet ငွေဖြည့် ${dep.id}: ${dep.userName} (${amount.toLocaleString()} MMK)`);
+  saveDB(db);
+  io.emit('admin:new-deposit', dep);
+  notifyAdminsPush({ title: `Wallet ငွေဖြည့်အသစ် ${dep.id}`, body: `${dep.userName} • ${amount.toLocaleString()} MMK (${bank.name})` });
+  res.json({ ok: true, deposit: dep });
+});
+
+app.post('/api/admin/deposits/:id/approve', requireAdmin, (req, res) => {
+  const dep = (db.deposits || []).find((d) => d.id === req.params.id);
+  if (!dep) return res.status(404).json({ ok: false });
+  if (dep.status === 'APPROVED') return res.json({ ok: true, deposit: dep });
+  const user = db.users.find((u) => u.userId === dep.userId);
+  if (!user) return res.status(404).json({ ok: false, error: 'User account not found' });
+
+  user.walletBalanceMmk = Number(user.walletBalanceMmk || 0) + Number(dep.amountMmk || 0);
+  user.walletHistory = user.walletHistory || [];
+  user.walletHistory.unshift({
+    id: `wh-${Date.now()}`,
+    type: 'CREDIT',
+    amountMmk: dep.amountMmk,
+    balanceAfter: user.walletBalanceMmk,
+    note: `Wallet ငွေဖြည့် (${dep.bankName} • ${dep.id})`,
+    createdAt: new Date().toISOString(),
+  });
+  dep.status = 'APPROVED';
+  dep.statusNote = `အတည်ပြုပြီး — Wallet ထဲ ${dep.amountMmk.toLocaleString()} MMK ထည့်သွင်းပြီးပါပြီ။`;
+  dep.updatedAt = new Date().toISOString();
+  saveDB(db);
+  io.emit('wallet:updated', { userId: user.userId, balanceMmk: user.walletBalanceMmk });
+  notifyUsersPush({
+    eventType: 'support_reply',
+    prefKey: 'orders',
+    targetUserId: user.userId,
+    ctx: { preview: `Wallet ငွေဖြည့် ${dep.amountMmk.toLocaleString()} MMK အောင်မြင်ပါပြီ! လက်ကျန်ငွေ: ${user.walletBalanceMmk.toLocaleString()} MMK` },
+    url: '/',
+  });
+  res.json({ ok: true, deposit: dep, balanceMmk: user.walletBalanceMmk });
+});
+
+app.post('/api/admin/deposits/:id/reject', requireAdmin, (req, res) => {
+  const dep = (db.deposits || []).find((d) => d.id === req.params.id);
+  if (!dep) return res.status(404).json({ ok: false });
+  dep.status = 'REJECTED';
+  dep.statusNote = req.body.reason || 'ငွေလွှဲပြေစာ အတု သို့မဟုတ် ငွေမဝင်ရောက်ပါ။';
+  dep.updatedAt = new Date().toISOString();
+  saveDB(db);
+  io.emit('wallet:updated', { userId: dep.userId });
+  notifyUsersPush({
+    eventType: 'order_rejected',
+    prefKey: 'orders',
+    targetUserId: dep.userId,
+    ctx: { orderId: dep.id, reason: dep.statusNote },
+    url: '/',
+  });
+  res.json({ ok: true, deposit: dep });
+});
+
 app.post('/api/orders', async (req, res) => {
-  const { gameKey, gameId, serverId, packageId, bankKey, txnId, senderName, slipBase64, userId } = req.body || {};
+  const { gameKey, gameId, serverId, packageId, bankKey, txnId, senderName, slipBase64, userId, payMethod } = req.body || {};
   const authUser = getAuthUser(req);
   const game = db.games.find((g) => g.key === gameKey);
   const pkg = game?.packages.find((p) => p.id === packageId);
-  const bank = db.banks.find((b) => b.key === bankKey);
-  if (!game || !pkg || !bank) return res.status(400).json({ ok: false, error: 'အချက်အလက် မပြည့်စုံပါ။' });
+  if (!game || !pkg) return res.status(400).json({ ok: false, error: 'ဂိမ်းနှင့် Package ရွေးချယ်ပါ။' });
 
-  const validation = validateOrderSubmission({ gameId, serverId, pkg, bankKey, txnId, senderName, slipBase64 }, db.orders);
+  const finalPrice = calcFinalPrice(pkg);
+
+  // WALLET PAYMENT (Instant deduction, remaining balance kept permanently!)
+  if (payMethod === 'wallet') {
+    if (!authUser) return res.status(401).json({ ok: false, error: 'Wallet ဖြင့်ဝယ်ယူရန် အကောင့်အရင်ဝင်ထားရန် လိုအပ်ပါသည်။' });
+    const cleanGid = String(gameId || '').trim();
+    if (cleanGid.length < 4) return res.status(400).json({ ok: false, error: 'Game ID မှန်ကန်စွာ ထည့်ပါ။' });
+    const bal = Number(authUser.walletBalanceMmk || 0);
+    if (bal < finalPrice) {
+      return res.status(400).json({ ok: false, error: `Wallet လက်ကျန်ငွေ (${bal.toLocaleString()} MMK) မလုံလောက်ပါ။ ကျေးဇူးပြု၍ ငွေထပ်ဖြည့်ပါ။` });
+    }
+    authUser.walletBalanceMmk = bal - finalPrice;
+    authUser.walletHistory = authUser.walletHistory || [];
+    const order = {
+      id: `T4-${Date.now().toString().slice(-6)}`,
+      userId: authUser.userId,
+      gameKey: game.key, gameName: game.shortName,
+      gameId: cleanGid, serverId: String(serverId || '').trim(),
+      packageId: pkg.id, supplierSku: pkg.supplierSku || pkg.id,
+      packageTitle: pkg.title, packageAmount: pkg.amount,
+      priceMmk: finalPrice, bankName: 'TIV4 Wallet',
+      txnId: `WALLET-${Date.now().toString().slice(-6)}`, senderName: authUser.name,
+      slipUrl: null, slipHash: null,
+      status: 'PENDING_VERIFICATION',
+      statusNote: `Wallet မှ ${finalPrice.toLocaleString()} MMK နှုတ်ယူပြီးပါပြီ (လက်ကျန်: ${authUser.walletBalanceMmk.toLocaleString()} MMK)။ ဂိမ်းထဲပို့ဆောင်နေပါသည်။`,
+      supplierRef: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    authUser.walletHistory.unshift({
+      id: `wh-${Date.now()}`,
+      type: 'DEBIT',
+      amountMmk: finalPrice,
+      balanceAfter: authUser.walletBalanceMmk,
+      note: `${game.shortName} ${pkg.title} (ID: ${cleanGid})`,
+      createdAt: new Date().toISOString(),
+    });
+    const env = getEnvRuntime();
+    if (env.supplierMode === 'live_api' && env.supplierApiKey) {
+      try {
+        const dlv = await deliverTopUpOrder(order, env);
+        order.status = 'DELIVERED';
+        order.supplierRef = dlv.supplierRef;
+        order.statusNote = `Wallet ဖြင့်ဝယ်ယူပြီး ဂိမ်းထဲတိုက်ရိုက်ပို့ဆောင်ပြီးပါပြီ (${dlv.supplierRef})`;
+      } catch (e) {
+        order.statusNote = `Wallet မှ ငွေနှုတ်ပြီးပါပြီ — Admin မှ ဂိမ်းထဲပို့ဆောင်ပေးနေပါသည်။`;
+      }
+    }
+    db.orders.unshift(order);
+    saveDB(db);
+    io.emit('admin:new-order', order);
+    io.emit('wallet:updated', { userId: authUser.userId, balanceMmk: authUser.walletBalanceMmk });
+    notifyAdminsPush({ title: `Wallet အော်ဒါအသစ် ${order.id}`, body: `${order.gameName} ${order.packageTitle} (ID: ${order.gameId})` });
+    return res.json({ ok: true, order, balanceMmk: authUser.walletBalanceMmk });
+  }
+
+  const bank = db.banks.find((b) => b.key === bankKey);
+  if (!bank) return res.status(400).json({ ok: false, error: 'ငွေလွှဲဘဏ် ရွေးချယ်ပါ။' });
+
+  const validation = validateOrderSubmission({ gameId, serverId, pkg, bankKey, txnId, senderName, slipBase64 }, [...db.orders, ...(db.deposits || [])]);
   if (!validation.ok) return res.status(400).json({ ok: false, error: validation.errors.join(' ') });
 
   const order = {
@@ -761,7 +945,7 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
       pushUsers: db.pushSubscriptions.filter((s) => s.role === 'user').length,
       pushAdmins: db.pushSubscriptions.filter((s) => s.role === 'admin').length,
     },
-    games: db.games, orders: db.orders, banks: db.banks,
+    games: db.games, orders: db.orders, deposits: db.deposits || [], banks: db.banks,
     liveMatch: db.liveMatch, relayStatus: multistreamRelay.getRelayStatus(),
     tournaments: db.tournaments, registrations: db.registrations,
     supportThreads: db.supportThreads, comments: db.comments.slice(-100),
@@ -902,9 +1086,13 @@ app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
   const { title, game, format, prizePool, entryFeeMmk, scheduleText, description, postersBase64 } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။' });
   const posters = [];
+  const videos = [];
   for (const b64 of Array.isArray(postersBase64) ? postersBase64 : []) {
-    const saved = saveBase64Image(b64, 'trn-img');
-    if (saved) posters.push(saved);
+    const media = saveBase64Media(b64, 'trn-media');
+    if (media) {
+      if (media.kind === 'video') videos.push(media.url);
+      else posters.push(media.url);
+    }
   }
   const trn = {
     id: `TRN-${Date.now().toString().slice(-5)}`,
@@ -912,7 +1100,7 @@ app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
     format: String(format || '5v5'), prizePool: String(prizePool || ''),
     entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0),
     scheduleText: String(scheduleText || ''), description: String(description || ''),
-    posters, active: true, createdAt: new Date().toISOString(),
+    posters, videos, active: true, createdAt: new Date().toISOString(),
   };
   db.tournaments.unshift(trn);
   saveDB(db);
