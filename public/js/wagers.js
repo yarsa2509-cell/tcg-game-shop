@@ -5,6 +5,19 @@
   const socket = io(window.TCG_API_BASE || undefined);
   const CAT = window.TIVO_CATALOG;
   const esc = (s) => window.TCG.escapeHtml(s);
+  await CAT.hydrateOfficialAssets();
+  function applyOfficialGameLogos() {
+    const m = CAT.officialMap || {};
+    const setSrc = (id, key, fb) => { const el = document.getElementById(id); if (el) el.src = m[key] || fb; };
+    setSrc('arenaLogoMlbb', 'game-mlbb', '/assets/images/game-mlbb.svg');
+    setSrc('arenaLogoPubg', 'game-pubg', '/assets/images/game-pubg.svg');
+    setSrc('arenaLogoFf', 'game-freefire', '/assets/images/game-freefire.svg');
+    setSrc('tabLogoMlbb', 'game-mlbb', '/assets/images/game-mlbb.svg');
+    setSrc('tabLogoPubg', 'game-pubg', '/assets/images/game-pubg.svg');
+    setSrc('tabLogoFf', 'game-freefire', '/assets/images/game-freefire.svg');
+  }
+  applyOfficialGameLogos();
+
 
   let allWagers = [];
   let pwSelectedHero = null;
@@ -28,7 +41,7 @@
     const title = document.getElementById('seasonTitleText');
     const mTag = document.getElementById('seasonMlbbTag');
     const pTag = document.getElementById('seasonPubgTag');
-    if (img) img.src = def.badge;
+    /* real game logo stack active */
     if (title) title.textContent = sc.name || def.name;
     if (mTag) mTag.textContent = sc.mlbbTag || def.mlbbTag;
     if (pTag) pTag.textContent = sc.pubgTag || def.pubgTag;
@@ -37,8 +50,8 @@
 
   function renderVsStrip(w) {
     const ch = (w.challengers || [])[0] || null;
-    const heroAImg = w.heroA?.image || w.creatorAvatar || '/assets/images/team-alpha.svg';
-    const heroBImg = (ch?.hero?.image || w.heroB?.image || ch?.avatar || '/assets/images/team-omega.svg');
+    const heroAImg = CAT.resolveImg(w.heroA?.image) || w.creatorAvatar || '/assets/images/team-alpha.svg';
+    const heroBImg = CAT.resolveImg(ch?.hero?.image || w.heroB?.image) || ch?.avatar || '/assets/images/team-omega.svg';
     const heroALbl = w.heroA?.name ? `${w.heroA.name}` : (w.gameName || 'Player A');
     const heroBLbl = ch ? (ch.hero?.name || w.heroB?.name || 'Challenger') : (w.heroB?.name || (w.autoJoin ? 'Open Auto-Join' : 'Waiting'));
     return `
@@ -72,20 +85,20 @@
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="status-pill pill-blue">${esc(w.gameName)}</span>
             <span class="vs-badge-live">${esc(w.mode)}</span>
-            ${w.isOfficial ? '<span class="status-pill pill-amber">👑 ADMIN OFFICIAL</span>' : ''}
-            ${w.autoJoin && w.status === 'OPEN' ? '<span class="status-pill pill-green">⚡ AUTO-JOIN</span>' : ''}
+            ${w.isOfficial ? '<span class="status-pill pill-amber">ADMIN OFFICIAL</span>' : ''}
+            ${w.autoJoin && w.status === 'OPEN' ? '<span class="status-pill pill-green">AUTO-JOIN</span>' : ''}
           </div>
           <span class="status-pill ${w.status === 'OPEN' ? 'pill-green' : w.status === 'MATCHED' ? 'pill-amber' : 'pill-blue'}">${esc(w.status)}</span>
         </div>
 
         <div>
           <div style="font-size:15.5px;font-weight:900;line-height:1.3;">${esc(w.title)}</div>
-          ${w.scheduleTime ? `<div style="font-size:11.5px;color:var(--warning);font-weight:800;margin-top:2px;">🕒 ${esc(w.scheduleTime)}</div>` : ''}
+          ${w.scheduleTime ? `<div style="font-size:11.5px;color:var(--warning);font-weight:800;margin-top:2px;">${esc(w.scheduleTime)}</div>` : ''}
         </div>
 
         <div style="display:flex;align-items:baseline;justify-content:space-between;">
           <div style="font-size:22px;font-weight:900;color:var(--price-color);">${Number(w.stakeMmk || 0).toLocaleString()} <span style="font-size:12px;">MMK</span></div>
-          <span style="font-size:11px;color:var(--text-muted);">💬 ${(w.messages || []).length} • ${window.TCG.timeAgo(w.createdAt)}</span>
+          <span style="font-size:11px;color:var(--text-muted);">${(w.messages || []).length} • ${window.TCG.timeAgo(w.createdAt)}</span>
         </div>
 
         ${renderVsStrip(w)}
@@ -99,13 +112,13 @@
           <div style="margin-top:3px;color:var(--text-muted);">${linkify(w.rulesNote || '')}</div>
         </div>
 
-        ${linkUrl ? `<a href="${esc(linkUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">🔗 တိုက်ရိုက်လင့်ခ် ဖွင့်မည် ↗</a>` : ''}
-        ${w.winner ? `<div class="alert alert-success" style="margin:0;padding:8px 10px;font-size:12px;">🏆 Winner: ${esc(w.winner)}</div>` : ''}
+        ${linkUrl ? `<a href="${esc(linkUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">တိုက်ရိုက်လင့်ခ် ဖွင့်မည် ↗</a>` : ''}
+        ${w.winner ? `<div class="alert alert-success" style="margin:0;padding:8px 10px;font-size:12px;">Winner: ${esc(w.winner)}</div>` : ''}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
-          ${w.status === 'OPEN' && !isMine ? `<button type="button" class="btn btn-primary btn-sm wgr-join-btn" style="flex:1;" data-wid="${w.id}">⚡ Auto-Join &amp; ဆော့မည်</button>` : ''}
-          <button type="button" class="btn ${isParticipant ? 'btn-gold' : 'btn-ghost'} btn-sm wgr-room-btn" style="flex:1;" data-wid="${w.id}">💬 Match Room (${(w.messages || []).length})</button>
-          ${isMine && w.status === 'OPEN' ? `<button type="button" class="btn btn-danger btn-sm wgr-cancel-btn" data-wid="${w.id}">✕</button>` : ''}
+          ${w.status === 'OPEN' && !isMine ? `<button type="button" class="btn btn-primary btn-sm wgr-join-btn" style="flex:1;" data-wid="${w.id}">Auto-Join &amp; ဆော့မည်</button>` : ''}
+          <button type="button" class="btn ${isParticipant ? 'btn-gold' : 'btn-ghost'} btn-sm wgr-room-btn" style="flex:1;" data-wid="${w.id}">Match Room (${(w.messages || []).length})</button>
+          ${isMine && w.status === 'OPEN' ? `<button type="button" class="btn btn-danger btn-sm wgr-cancel-btn" data-wid="${w.id}"></button>` : ''}
         </div>
       </article>`;
   }
@@ -128,7 +141,7 @@
     const admGrid = document.getElementById('adminWagersGrid');
     admGrid.innerHTML = officialList.length
       ? officialList.map(renderWagerCard).join('')
-      : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">လက်ရှိ Admin သီးသန့်ကြေးပွဲ မတင်ရသေးပါ — "👑 Admin ထံ ကြေးပွဲတောင်းဆိုမည်" ကိုနှိပ်ပြီး တောင်းဆိုနိုင်ပါသည်။</div>`;
+      : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">လက်ရှိ Admin သီးသန့်ကြေးပွဲ မတင်ရသေးပါ — "Admin ထံ ကြေးပွဲတောင်းဆိုမည်" ကိုနှိပ်ပြီး တောင်းဆိုနိုင်ပါသည်။</div>`;
 
     const usrGrid = document.getElementById('userWagersGrid');
     usrGrid.innerHTML = communityList.length
@@ -246,9 +259,9 @@
       if (!activeRoomWager) return;
       const amt = Number(document.getElementById('mrPayAmt').value) || Number(activeRoomWager.stakeMmk) || 0;
       const ok = await window.TCG.confirmDialog({
-        title: '🔒 TIVO Wallet Escrow',
+        title: 'TIVO Wallet Escrow',
         message: `သင့် TIVO Wallet မှ ${amt.toLocaleString()} MMK ကို ဤကြေးပွဲ (${activeRoomWager.gameName} ${activeRoomWager.mode}) အတွက် Admin Escrow ထဲ ထည့်သွင်းမည်လား?`,
-        confirmText: '🔒 ထည့်သွင်းမည်',
+        confirmText: 'ထည့်သွင်းမည်',
       });
       if (!ok) return;
       const d = await (await fetch(window.TCG.api(`/api/wagers/${activeRoomWager.id}/wallet-escrow`), {
@@ -257,7 +270,7 @@
       })).json();
       if (!d.ok) { window.TCG.alertDialog({ title: 'TIVO Wallet', message: d.error }); return; }
       if (window.TIVO_MOTION) window.TIVO_MOTION.clashBurst();
-      window.TCG.showToast('🔒 Wallet ကြေးငွေ Escrow ထဲ ထည့်သွင်းပြီးပါပြီ!');
+      window.TCG.showToast('Wallet ကြေးငွေ Escrow ထဲ ထည့်သွင်းပြီးပါပြီ!');
       openMatchRoom(activeRoomWager.id);
     };
   }
@@ -309,7 +322,7 @@
       } else {
         document.getElementById('postWagerModal').classList.remove('open');
         if (window.TIVO_MOTION) window.TIVO_MOTION.clashBurst();
-        window.TCG.showToast('⚔ ကြေးပွဲ အောင်မြင်စွာ တင်ပြီးပါပြီ!');
+        window.TCG.showToast('ကြေးပွဲ အောင်မြင်စွာ တင်ပြီးပါပြီ!');
         loadWagers();
       }
     } finally { btn.disabled = false; }
@@ -320,7 +333,7 @@
     if (!w) return;
     activeJoinWager = w;
     jwSelectedHero = null;
-    document.getElementById('jwTitle').textContent = `⚡ Auto-Join: ${w.gameName} ${w.mode} (${Number(w.stakeMmk).toLocaleString()} MMK)`;
+    document.getElementById('jwTitle').textContent = `Auto-Join: ${w.gameName} ${w.mode} (${Number(w.stakeMmk).toLocaleString()} MMK)`;
     document.getElementById('jwSummaryBox').innerHTML = renderVsStrip(w);
     document.getElementById('jwIgn').value = user.name || '';
     document.getElementById('jwPhone').value = user.phone || '';
@@ -343,7 +356,7 @@
     if (!d.ok) { window.TCG.alertDialog({ title: 'TIVO Wager', message: d.error }); return; }
     document.getElementById('joinWagerModal').classList.remove('open');
     if (window.TIVO_MOTION) window.TIVO_MOTION.clashBurst();
-    window.TCG.showToast('⚡ Auto-Join အောင်မြင်ပါပြီ! Match Room ဖွင့်ပေးနေပါသည်...');
+    window.TCG.showToast('Auto-Join အောင်မြင်ပါပြီ! Match Room ဖွင့်ပေးနေပါသည်...');
     const usp = new URLSearchParams(location.search);
   const urlGame = usp.get('game');
   const urlMode = usp.get('mode');
@@ -368,7 +381,7 @@
           <div style="min-width:0;flex:1;">
             <div class="chat-author">
               ${esc(m.senderName)}
-              ${m.isAdmin ? '<span class="chat-official-badge">✓ OFFICIAL REFEREE</span>' : ''}
+              ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}
               <span class="chat-time">${window.TCG.timeAgo(m.createdAt)}</span>
             </div>
             ${m.text ? `<div class="chat-body">${linkify(m.text)}</div>` : ''}
@@ -382,7 +395,7 @@
     pfEl.innerHTML = (w.paymentProofs || []).map((p) => `
       <div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);font-size:12px;">
         <strong>${esc(p.userName)}</strong> • ${Number(p.amountMmk).toLocaleString()} MMK (${esc(p.bankName)}) ${p.txnId ? `• Ref: ${esc(p.txnId)}` : ''}
-        ${p.slipUrl ? `<div style="margin-top:6px;"><a href="${esc(p.slipUrl)}" target="_blank" style="color:var(--accent-light);font-weight:800;">🖼 ပြေစာပုံကြည့်ရန် ↗</a></div>` : ''}
+        ${p.slipUrl ? `<div style="margin-top:6px;"><a href="${esc(p.slipUrl)}" target="_blank" style="color:var(--accent-light);font-weight:800;">ပြေစာပုံကြည့်ရန် ↗</a></div>` : ''}
       </div>`).join('');
   }
 
@@ -391,14 +404,14 @@
     if (!d.ok) return;
     activeRoomWager = d.wager;
     roomChatImgB64 = ''; roomPaySlipB64 = '';
-    document.getElementById('mrTitle').textContent = `⚔ ${activeRoomWager.gameName} ${activeRoomWager.mode} • ${Number(activeRoomWager.stakeMmk).toLocaleString()} MMK`;
+    document.getElementById('mrTitle').textContent = `${activeRoomWager.gameName} ${activeRoomWager.mode} • ${Number(activeRoomWager.stakeMmk).toLocaleString()} MMK`;
     document.getElementById('mrSub').textContent = `${activeRoomWager.title} (${activeRoomWager.status})`;
     document.getElementById('mrVsHeader').innerHTML = renderVsStrip(activeRoomWager);
     document.getElementById('mrPayAmt').value = activeRoomWager.stakeMmk || '';
     const escInfo = document.getElementById('mrEscrowInfo'); if (escInfo) escInfo.textContent = `လက်ရှိ Escrow ထိန်းသိမ်းငွေ: ${Number(activeRoomWager.escrowLockedMmk || 0).toLocaleString()} MMK`;
 
     const links = [];
-    if (activeRoomWager.directLink) links.push(`<a href="${esc(activeRoomWager.directLink)}" target="_blank" rel="noopener" class="clickable-link-chip">🔗 Match Link ↗</a>`);
+    if (activeRoomWager.directLink) links.push(`<a href="${esc(activeRoomWager.directLink)}" target="_blank" rel="noopener" class="clickable-link-chip">Match Link ↗</a>`);
     if (activeRoomWager.roomInfo) links.push(`<span class="status-pill pill-green">Room: ${esc(activeRoomWager.roomInfo)}</span>`);
     document.getElementById('mrLinksBox').innerHTML = links.join('');
 
@@ -429,7 +442,7 @@
   document.getElementById('mrChatImg').onchange = async (e) => {
     if (e.target.files?.[0]) {
       roomChatImgB64 = await window.TCG.fileToBase64(e.target.files[0]);
-      window.TCG.showToast('📷 ပုံရွေးပြီးပါပြီ — ပို့မည်ကို နှိပ်ပါ');
+      window.TCG.showToast('ပုံရွေးပြီးပါပြီ — ပို့မည်ကို နှိပ်ပါ');
     }
   };
   document.getElementById('mrChatForm').onsubmit = async (e) => {
@@ -460,7 +473,7 @@
     })).json();
     if (!d.ok) { window.TCG.alertDialog({ title: 'TIVO', message: d.error }); return; }
     roomPaySlipB64 = ''; document.getElementById('mrPaySlip').value = ''; document.getElementById('mrPayTxn').value = '';
-    window.TCG.showToast('✓ ငွေလွှဲအထောက်အထား ပေးပို့ပြီးပါပြီ!');
+    window.TCG.showToast('ငွေလွှဲအထောက်အထား ပေးပို့ပြီးပါပြီ!');
     openMatchRoom(activeRoomWager.id);
   };
 
@@ -488,11 +501,24 @@
     })).json();
     if (!d.ok) { window.TCG.alertDialog({ title: 'TIVO', message: d.error }); return; }
     document.getElementById('reqAdminWagerModal').classList.remove('open');
-    window.TCG.showToast('✓ Admin ထံ ကြေးပွဲတောင်းဆိုချက် ပို့ပြီးပါပြီ!');
+    window.TCG.showToast('Admin ထံ ကြေးပွဲတောင်းဆိုချက် ပို့ပြီးပါပြီ!');
   };
 
   socket.on('wagers:updated', loadWagers);
   socket.on('season:updated', applySeasonUI);
+  socket.on('assets:updated', async () => { await CAT.hydrateOfficialAssets();
+  function applyOfficialGameLogos() {
+    const m = CAT.officialMap || {};
+    const setSrc = (id, key, fb) => { const el = document.getElementById(id); if (el) el.src = m[key] || fb; };
+    setSrc('arenaLogoMlbb', 'game-mlbb', '/assets/images/game-mlbb.svg');
+    setSrc('arenaLogoPubg', 'game-pubg', '/assets/images/game-pubg.svg');
+    setSrc('arenaLogoFf', 'game-freefire', '/assets/images/game-freefire.svg');
+    setSrc('tabLogoMlbb', 'game-mlbb', '/assets/images/game-mlbb.svg');
+    setSrc('tabLogoPubg', 'game-pubg', '/assets/images/game-pubg.svg');
+    setSrc('tabLogoFf', 'game-freefire', '/assets/images/game-freefire.svg');
+  }
+  applyOfficialGameLogos();
+ renderHeroShowcase(showcaseGame); loadWagers(); });
   const usp = new URLSearchParams(location.search);
   const urlGame = usp.get('game');
   const urlMode = usp.get('mode');

@@ -454,3 +454,227 @@ button, input, select, textarea { font-family: inherit; }
   .mbn-item { font-size: 9.5px; padding: 8px 2px; }
   .vs-hero-img { width: 38px; height: 38px; }
 }
+
+
+/* v14.5 Real Official App Logos & Hero Portrait Framing */
+.game-logo-img {
+  border-radius: 14px !important;
+  object-fit: cover !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.bank-logo-img {
+  border-radius: 10px !important;
+  object-fit: cover !important;
+}
+.hero-pick-card img {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  object-position: top center !important;
+  background: #0B1224;
+  border: 1.5px solid rgba(255,255,255,0.14);
+}
+.vs-hero-img {
+  object-position: top center !important;
+}
+
+.game-card img { border-radius: 14px !important; object-fit: cover !important; box-shadow: 0 6px 18px rgba(0,0,0,0.38); }
+
+
+/* =========================================================================
+   v15.0 WORLD-CLASS MULTI-DEVICE RESPONSIVE UI & CRISP VECTOR ICONS
+========================================================================= */
+.ui-ico {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.nav-link { display: inline-flex; align-items: center; gap: 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.mode-chip { display: inline-flex; align-items: center; gap: 6px; }
+.lh-tab-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+
+.chip-brand-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.selected-game-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  flex-shrink: 0;
+}
+
+.search-box-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+}
+.search-box-wrap .ui-ico {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-with-ico { padding-left: 36px !important; }
+
+/* Verified Official Payment Methods Showcase */
+.banks-showcase-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.bank-brand-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.bank-brand-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+.bank-brand-pill img {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #FFF;
+}
+.bbp-name { font-size: 12.5px; font-weight: 800; line-height: 1.2; color: var(--text-primary); }
+.bbp-cur { font-size: 10.5px; font-weight: 800; color: var(--accent-light); margin-top: 2px; }
+
+/* Wager Arena Command Header */
+.arena-command-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(15, 23, 42, 0.85));
+  border: 1px solid var(--border-strong);
+  margin-bottom: 16px;
+}
+[data-theme="light"] .arena-command-header {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), #FFFFFF);
+}
+.arena-command-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.arena-logo-stack {
+  display: flex;
+  align-items: center;
+}
+.arena-logo-stack img {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.arena-logo-stack img + img { margin-left: -10px; }
+.arena-command-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.section-ico-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.section-ico-badge.gold { background: rgba(245, 158, 11, 0.16); color: #F59E0B; border: 1px solid rgba(245, 158, 11, 0.4); }
+.section-ico-badge.blue { background: rgba(59, 130, 246, 0.16); color: #38BDF8; border: 1px solid rgba(59, 130, 246, 0.4); }
+
+.hero-showcase-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+.wager-filter-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+/* Fluid Multi-Device Breakpoints: Compact Mobile -> Phone -> Tablet -> Laptop -> Desktop/4K */
+@media (min-width: 1440px) {
+  .page-container, .topbar-inner { max-width: 1420px; }
+  .games-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .packages-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wager-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .games-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .packages-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .wager-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .packages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wager-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .page-container { padding: 12px 12px calc(86px + env(safe-area-inset-bottom, 0px)); }
+  .games-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .packages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .wager-grid { grid-template-columns: 1fr; }
+  .form-grid-2 { grid-template-columns: 1fr; }
+  .banks-showcase-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .arena-command-header { padding: 14px; }
+  .arena-command-actions { width: 100%; }
+  .arena-command-actions .btn { flex: 1; }
+  .search-box-wrap { max-width: 100%; }
+}
+@media (max-width: 380px) {
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .packages-grid { grid-template-columns: 1fr; }
+  .banks-showcase-row { grid-template-columns: 1fr; }
+}

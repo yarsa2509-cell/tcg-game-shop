@@ -21,7 +21,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '14.0.0';
+const APP_VERSION = '15.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -70,7 +70,7 @@ const POPULAR_GAME_PRESETS = [
 ];
 
 const DEFAULT_DB = {
-  schemaVersion: 14,
+  schemaVersion: 15,
   seasonConfig: { id: 'winter', name: 'Winter Frost Season', particle: 'snow', mlbbTag: 'MLBB FROST STARLIGHT', pubgTag: 'PUBG WINTER ROYALE', ffTag: 'FF WINTERLANDS', updatedAt: new Date().toISOString() },
   appVersion: APP_VERSION,
   remotePairToken: crypto.randomBytes(6).toString('hex').toUpperCase(),
@@ -82,6 +82,8 @@ const DEFAULT_DB = {
     { key: 'ayapay', currency: 'MMK', name: 'AYA Pay / AYA Bank', logo: '/assets/images/bank-ayapay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-421100889', qrUrl: '', note: 'AYA Pay QR Scan နှင့် AYA Mobile Banking လက်ခံသည်' },
     { key: 'cbpay', currency: 'MMK', name: 'CB Pay', logo: '/assets/images/bank-cbpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '0018-6005-0009-4421', qrUrl: '', note: 'CB Pay QR Scan / CB Bank Transfer လက်ခံသည်' },
     { key: 'krungthai', currency: 'THB', name: 'Krungthai Bank', logo: '/assets/images/bank-krungthai.svg', accountName: 'TIVO GAMING SHOP (KTB)', accountNumber: '980-1-23456-7', promptPayId: '0812345678', qrUrl: '', note: 'ထိုင်းဘတ် (THB) Krungthai Bank / PromptPay QR ဖြင့် လွှဲနိုင်သည်' },
+    { key: 'uabpay', currency: 'MMK', name: 'uabpay / uab Bank', logo: '/assets/images/bank-uabpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-880011223', qrUrl: '', note: 'uabpay QR Scan နှင့် uab Bank Transfer လက်ခံသည်' },
+    { key: 'truemoney', currency: 'THB', name: 'TrueMoney Wallet', logo: '/assets/images/bank-truemoney.svg', accountName: 'TIVO GAMING SHOP (TH)', accountNumber: '089-123-4567', qrUrl: '', note: 'ထိုင်းဘတ် (THB) TrueMoney Wallet တိုက်ရိုက်လွှဲနိုင်သည်' },
     { key: 'visa', currency: 'USD', name: 'Visa Card', logo: '/assets/images/bank-visa.svg', accountName: 'TIVO GAMING SHOP VISA', accountNumber: 'VISA SECURE GATEWAY', qrUrl: '', note: 'Visa Card (USD) — ကတ်အချက်အလက်ဖြင့် တိုက်ရိုက်ငွေချေစနစ်' },
   ],
   gameEvents: [
@@ -132,6 +134,94 @@ const DEFAULT_DB = {
         { id: 'ff-520', supplierSku: 'ff_520', title: '520 Diamonds', amount: '520 + 52 Bonus', bonus: 'Popular', priceMmk: 19200, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-dia.svg' },
         { id: 'ff-1060', supplierSku: 'ff_1060', title: '1,060 Diamonds', amount: '1,060 + 106 Bonus', bonus: 'Promo', priceMmk: 40200, discountPct: 5, badge: '-5% OFF', badgeTone: 'red', icon: '/assets/images/item-dia.svg' },
         { id: 'ff-2180', supplierSku: 'ff_2180', title: '2,180 Diamonds', amount: '2,180 + 218 Bonus', bonus: 'Best Value', priceMmk: 76500, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-dia.svg' },
+      ],
+    },
+    {
+      key: 'hok', name: 'Honor of Kings', shortName: 'Honor of Kings', category: 'mobile', active: true,
+      eventTag: 'GLOBAL TOKENS', eventTitle: 'Honor of Kings Official Tokens', eventSubtitle: 'Global UID Direct Tokens • စက္ကန့်ပိုင်းအတွင်း ဝင်ရောက်သည်',
+      logo: '/assets/images/game-hok.svg', heroIcon: '/assets/images/item-hok-token.svg', currencyName: 'Tokens', requiresServerId: false, idPlaceholder: '1002345678', serverPlaceholder: '',
+      packages: [
+        { id: 'hok-wk', supplierSku: 'hok_weekly', title: 'Weekly Card', amount: 'Daily Tokens', bonus: 'Pass', priceMmk: 4800, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-hok-token.svg' },
+        { id: 'hok-80', supplierSku: 'hok_80', title: '80 Tokens', amount: '80 + 8 Bonus', bonus: 'Instant', priceMmk: 4200, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-hok-token.svg' },
+        { id: 'hok-240', supplierSku: 'hok_240', title: '240 Tokens', amount: '240 + 17 Bonus', bonus: 'Popular', priceMmk: 12500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-hok-token.svg' },
+        { id: 'hok-800', supplierSku: 'hok_800', title: '800 Tokens', amount: '800 + 80 Bonus', bonus: 'Instant', priceMmk: 41000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-hok-token.svg' },
+        { id: 'hok-2400', supplierSku: 'hok_2400', title: '2,400 Tokens', amount: '2,400 + 360 Bonus', bonus: 'Best Value', priceMmk: 122000, discountPct: 5, badge: '-5% OFF', badgeTone: 'gold', icon: '/assets/images/item-hok-token.svg' },
+      ],
+    },
+    {
+      key: 'genshin', name: 'Genshin Impact', shortName: 'Genshin Impact', category: 'mobile', active: true,
+      eventTag: 'GENESIS CRYSTALS', eventTitle: 'Genshin Impact Official Top-Up', eventSubtitle: 'Asia / Global UID • Blessing of the Welkin Moon & Crystals',
+      logo: '/assets/images/game-genshin.svg', heroIcon: '/assets/images/item-genshin-crystal.svg', currencyName: 'Crystals', requiresServerId: true, idPlaceholder: '800123456', serverPlaceholder: 'Asia',
+      packages: [
+        { id: 'gi-welkin', supplierSku: 'gi_welkin', title: 'Blessing of the Welkin Moon', amount: '3,000 Primogems', bonus: '30 Days', priceMmk: 18500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-genshin-crystal.svg' },
+        { id: 'gi-300', supplierSku: 'gi_300', title: '300 + 30 Genesis Crystals', amount: '330 Crystals', bonus: 'Instant', priceMmk: 18800, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-genshin-crystal.svg' },
+        { id: 'gi-980', supplierSku: 'gi_980', title: '980 + 110 Genesis Crystals', amount: '1,090 Crystals', bonus: 'Popular', priceMmk: 56000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-genshin-crystal.svg' },
+        { id: 'gi-1980', supplierSku: 'gi_1980', title: '1,980 + 260 Genesis Crystals', amount: '2,240 Crystals', bonus: 'Fast', priceMmk: 112000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-genshin-crystal.svg' },
+        { id: 'gi-6480', supplierSku: 'gi_6480', title: '6,480 + 1,600 Genesis Crystals', amount: '8,080 Crystals', bonus: 'Max Pack', priceMmk: 345000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-genshin-crystal.svg' },
+      ],
+    },
+    {
+      key: 'codm', name: 'Call of Duty: Mobile', shortName: 'COD Mobile', category: 'mobile', active: true,
+      eventTag: 'BATTLE PASS CP', eventTitle: 'Call of Duty: Mobile CP Recharge', eventSubtitle: 'Garena / Global Direct CP • Instant Delivery',
+      logo: '/assets/images/game-codm.svg', heroIcon: '/assets/images/item-codm-cp.svg', currencyName: 'CP', requiresServerId: false, idPlaceholder: '6812345678901', serverPlaceholder: '',
+      packages: [
+        { id: 'cod-80', supplierSku: 'codm_80', title: '80 CP', amount: '80 COD Points', bonus: 'Instant', priceMmk: 4500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-codm-cp.svg' },
+        { id: 'cod-420', supplierSku: 'codm_420', title: '420 CP', amount: '400 + 20 Bonus', bonus: 'Battle Pass', priceMmk: 21500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-codm-cp.svg' },
+        { id: 'cod-880', supplierSku: 'codm_880', title: '880 CP', amount: '800 + 80 Bonus', bonus: 'Instant', priceMmk: 42500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-codm-cp.svg' },
+        { id: 'cod-2400', supplierSku: 'codm_2400', title: '2,400 CP', amount: '2,000 + 400 Bonus', bonus: 'Best Value', priceMmk: 108000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-codm-cp.svg' },
+      ],
+    },
+    {
+      key: 'valorant', name: 'Valorant', shortName: 'Valorant', category: 'pc', active: true,
+      eventTag: 'RIOT ID DIRECT', eventTitle: 'Valorant Points (VP) Direct Top-Up', eventSubtitle: 'SEA / Global Riot ID (Name#TAG) Instant VP',
+      logo: '/assets/images/game-valorant.svg', heroIcon: '/assets/images/item-valorant-vp.svg', currencyName: 'VP', requiresServerId: true, idPlaceholder: 'RiotName', serverPlaceholder: 'TAG',
+      packages: [
+        { id: 'val-475', supplierSku: 'val_475', title: '475 VP', amount: 'SEA / Global', bonus: 'Instant', priceMmk: 19500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-valorant-vp.svg' },
+        { id: 'val-1000', supplierSku: 'val_1000', title: '1,000 VP', amount: 'Battle Pass Pack', bonus: 'Popular', priceMmk: 39500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-valorant-vp.svg' },
+        { id: 'val-2050', supplierSku: 'val_2050', title: '2,050 VP', amount: 'Bundle Ready', bonus: 'Fast', priceMmk: 78000, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-valorant-vp.svg' },
+        { id: 'val-5350', supplierSku: 'val_5350', title: '5,350 VP', amount: 'Pro Collection', bonus: 'Best Value', priceMmk: 196000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-valorant-vp.svg' },
+      ],
+    },
+    {
+      key: 'roblox', name: 'Roblox', shortName: 'Roblox', category: 'mobile', active: true,
+      eventTag: 'ROBUX DIGITAL', eventTitle: 'Roblox Official Robux Packages', eventSubtitle: 'Global Robux Top-Up • Fast & Verified Delivery',
+      logo: '/assets/images/game-roblox.svg', heroIcon: '/assets/images/item-robux.svg', currencyName: 'Robux', requiresServerId: false, idPlaceholder: 'RobloxUsername', serverPlaceholder: '',
+      packages: [
+        { id: 'rbx-400', supplierSku: 'rbx_400', title: '400 Robux', amount: '400 R$', bonus: 'Instant', priceMmk: 22000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-robux.svg' },
+        { id: 'rbx-800', supplierSku: 'rbx_800', title: '800 Robux', amount: '800 R$', bonus: 'Popular', priceMmk: 43000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-robux.svg' },
+        { id: 'rbx-1700', supplierSku: 'rbx_1700', title: '1,700 Robux', amount: '1,700 R$', bonus: 'Best Value', priceMmk: 86000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-robux.svg' },
+      ],
+    },
+    {
+      key: 'steam', name: 'Steam Wallet Code', shortName: 'Steam Wallet', category: 'voucher', active: true,
+      eventTag: 'GLOBAL DIGITAL CODE', eventTitle: 'Steam Wallet Gift Codes (USD / THB)', eventSubtitle: 'Official Digital Redeem Code • PC Games & Dota 2 / CS2',
+      logo: '/assets/images/game-steam.svg', heroIcon: '/assets/images/item-steam.svg', currencyName: 'Wallet Code', requiresServerId: false, idPlaceholder: 'Email / Delivery Contact', serverPlaceholder: '',
+      packages: [
+        { id: 'stm-5', supplierSku: 'steam_5usd', title: 'Steam $5 USD Code', amount: 'Global / US', bonus: 'Digital Code', priceMmk: 23500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-steam.svg' },
+        { id: 'stm-10', supplierSku: 'steam_10usd', title: 'Steam $10 USD Code', amount: 'Global / US', bonus: 'Popular', priceMmk: 46500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-steam.svg' },
+        { id: 'stm-20', supplierSku: 'steam_20usd', title: 'Steam $20 USD Code', amount: 'Global / US', bonus: 'Fast', priceMmk: 92000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-steam.svg' },
+        { id: 'stm-50', supplierSku: 'steam_50usd', title: 'Steam $50 USD Code', amount: 'Global / US', bonus: 'VIP Rate', priceMmk: 228000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-steam.svg' },
+      ],
+    },
+    {
+      key: 'telegram', name: 'Telegram Stars & Premium', shortName: 'Telegram', category: 'voucher', active: true,
+      eventTag: 'OFFICIAL SUBSCRIPTION', eventTitle: 'Telegram Stars & Premium Gift', eventSubtitle: '@username တိုက်ရိုက်ပို့ပေးသည် • No Password Needed',
+      logo: '/assets/images/game-telegram.svg', heroIcon: '/assets/images/item-tg-stars.svg', currencyName: 'Stars / Premium', requiresServerId: false, idPlaceholder: '@username', serverPlaceholder: '',
+      packages: [
+        { id: 'tg-100s', supplierSku: 'tg_stars_100', title: '100 Telegram Stars', amount: 'Direct Gift', bonus: 'Instant', priceMmk: 9500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-tg-stars.svg' },
+        { id: 'tg-500s', supplierSku: 'tg_stars_500', title: '500 Telegram Stars', amount: 'Direct Gift', bonus: 'Popular', priceMmk: 44000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-tg-stars.svg' },
+        { id: 'tg-p3m', supplierSku: 'tg_prem_3m', title: 'Telegram Premium (3 Months)', amount: 'Official Gift', bonus: 'Verified', priceMmk: 56000, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-tg-stars.svg' },
+        { id: 'tg-p12m', supplierSku: 'tg_prem_12m', title: 'Telegram Premium (12 Months)', amount: '1 Year Gift', bonus: 'Best Value', priceMmk: 165000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-tg-stars.svg' },
+      ],
+    },
+    {
+      key: 'gplay', name: 'Google Play Gift Card', shortName: 'Google Play', category: 'voucher', active: true,
+      eventTag: 'DIGITAL VOUCHER', eventTitle: 'Google Play Gift Cards (US Region)', eventSubtitle: 'Apps, Games & Subscriptions Redeem Code',
+      logo: '/assets/images/game-gplay.svg', heroIcon: '/assets/images/item-gplay.svg', currencyName: 'Gift Code', requiresServerId: false, idPlaceholder: 'Email / Delivery Contact', serverPlaceholder: '',
+      packages: [
+        { id: 'gp-5', supplierSku: 'gplay_5', title: 'Google Play $5 USD', amount: 'US Region Code', bonus: 'Instant', priceMmk: 24000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-gplay.svg' },
+        { id: 'gp-10', supplierSku: 'gplay_10', title: 'Google Play $10 USD', amount: 'US Region Code', bonus: 'Popular', priceMmk: 47500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-gplay.svg' },
+        { id: 'gp-25', supplierSku: 'gplay_25', title: 'Google Play $25 USD', amount: 'US Region Code', bonus: 'Best Value', priceMmk: 118000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-gplay.svg' },
       ],
     },
   ],
@@ -200,9 +290,28 @@ function calcFinalPrice(pkg) {
   const disc = Math.min(80, Math.max(0, Number(pkg.discountPct) || 0));
   return Math.round(base * (1 - disc / 100));
 }
-function withAssetVersion(url, v) {
+let cachedManifest = null;
+let cachedManifestAt = 0;
+function getFreshManifest() {
+  const now = Date.now();
+  if (!cachedManifest || now - cachedManifestAt > 15000) {
+    cachedManifest = loadManifest();
+    cachedManifestAt = now;
+  }
+  return cachedManifest;
+}
+
+function withAssetVersion(url, v, overrideKey = '') {
   if (!url || !url.startsWith('/assets/')) return url;
-  return `${url}${url.includes('?') ? '&' : '?'}v=${v}`;
+  const manifest = getFreshManifest();
+  const cleanPath = url.split('?')[0];
+  const baseKey = overrideKey || path.basename(cleanPath, path.extname(cleanPath));
+  const officialEntry = manifest?.items?.[baseKey];
+  const resolved = (officialEntry && officialEntry.status === 'official_real' && officialEntry.urlPath)
+    ? officialEntry.urlPath
+    : cleanPath;
+  const ver = v || manifest?.version || '145';
+  return `${resolved}${resolved.includes('?') ? '&' : '?'}v=${ver}`;
 }
 function sanitizeUser(u) {
   if (!u) return null;
@@ -354,6 +463,31 @@ app.post('/api/admin/season', requireAdmin, (req, res) => {
   res.json({ ok: true, season: db.seasonConfig });
 });
 
+
+app.get('/api/assets/manifest', (req, res) => {
+  const m = getFreshManifest();
+  const map = {};
+  Object.entries(m.items || {}).forEach(([k, val]) => {
+    if (val && val.urlPath) {
+      map[k] = `${val.urlPath}${val.urlPath.includes('?') ? '&' : '?'}v=${m.version || 145}`;
+    }
+  });
+  res.json({ ok: true, version: m.version || 145, syncedCount: m.syncedCount || 0, totalCount: m.totalCount || OFFICIAL_ITEMS.length, map, items: m.items || {} });
+});
+
+app.post('/api/admin/sync-official-assets', requireAdmin, async (req, res) => {
+  try {
+    const out = await syncAllOfficialAssets();
+    cachedManifest = loadManifest();
+    cachedManifestAt = Date.now();
+    addLog('INFO', `Official assets synced: ${out.syncedCount}/${out.totalCount}`);
+    io.emit('assets:updated', out);
+    res.json({ ok: true, ...out });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
 app.get('/api/about', (req, res) => {
   res.json({
     ok: true, appName: 'TIVO Gaming Shop', version: APP_VERSION,
@@ -483,12 +617,13 @@ app.get('/api/bootstrap', (req, res) => {
     gameEvents: (db.gameEvents || []).filter((e) => e.active !== false),
     games: (db.games || []).filter((g) => g.active !== false).map((g) => ({
       ...g, logo: withAssetVersion(g.logo, v), heroIcon: withAssetVersion(g.heroIcon, v),
-      packages: (g.packages || []).map((p) => ({ ...p, icon: withAssetVersion(p.icon, v), finalPriceMmk: calcFinalPrice(p) })),
+      packages: (g.packages || []).map((p) => ({ ...p, icon: withAssetVersion(p.icon, v, g.key === 'freefire' && String(p.icon || '').includes('item-dia') ? 'item-ff-dia' : ''), finalPriceMmk: calcFinalPrice(p) })),
     })),
     banks: (db.banks || []).map((b) => ({ ...b, logo: withAssetVersion(b.logo, v) })),
     wagerModes: WAGER_MODES_BY_GAME,
     seasonConfig: db.seasonConfig || DEFAULT_DB.seasonConfig,
-    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8),
+    officialAssets: Object.fromEntries(Object.entries(getFreshManifest().items || {}).filter(([, val]) => val?.urlPath).map(([k, val]) => [k, `${val.urlPath}?v=${v}`])),
+    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8).map((w) => ({ ...w, heroA: w.heroA ? { ...w.heroA, image: withAssetVersion(w.heroA.image, v) } : w.heroA, heroB: w.heroB ? { ...w.heroB, image: withAssetVersion(w.heroB.image, v) } : w.heroB })),
     wagerStats: {
       totalOpen: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
       officialCount: (db.wagers || []).filter((w) => w.isOfficial && w.status !== 'CANCELLED').length,
@@ -543,7 +678,7 @@ app.post('/api/wallet/deposit', requireAuth, (req, res) => {
     db.suspiciousQueue.unshift(susItem);
     addLog('WARN', `Suspicious deposit ${susItem.id} (${dep.id})`);
     io.emit('admin:suspicious-slip', susItem);
-    notifyAdminsPush({ title: `⚠ မသင်္ကာစလစ် (${dep.id})`, body: `${dep.userName} • ${dep.paidDisplay}` });
+    notifyAdminsPush({ title: `မသင်္ကာစလစ် (${dep.id})`, body: `${dep.userName} • ${dep.paidDisplay}` });
   } else {
     notifyAdminsPush({ title: `Wallet ငွေဖြည့် ${dep.id}`, body: `${dep.userName} • ${dep.paidDisplay}` });
   }
@@ -616,7 +751,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
     db.suspiciousQueue.unshift(susItem);
     addLog('WARN', `Suspicious order ${susItem.id} (${order.id})`);
     io.emit('admin:suspicious-slip', susItem);
-    notifyAdminsPush({ title: `⚠ မသင်္ကာစလစ် (${order.id})`, body: `${order.userName} • ${order.gameName} ${order.packageTitle}` });
+    notifyAdminsPush({ title: `မသင်္ကာစလစ် (${order.id})`, body: `${order.userName} • ${order.gameName} ${order.packageTitle}` });
   } else {
     notifyAdminsPush({ title: `အော်ဒါအသစ် ${order.id}`, body: `${order.gameName} ${order.packageTitle} (${order.paidDisplay})` });
   }
@@ -715,7 +850,8 @@ app.get('/api/wagers', (req, res) => {
     wagers: list.slice(0, 100),
     modesByGame: WAGER_MODES_BY_GAME,
     seasonConfig: db.seasonConfig || DEFAULT_DB.seasonConfig,
-    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8),
+    officialAssets: Object.fromEntries(Object.entries(getFreshManifest().items || {}).filter(([, val]) => val?.urlPath).map(([k, val]) => [k, `${val.urlPath}?v=${v}`])),
+    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8).map((w) => ({ ...w, heroA: w.heroA ? { ...w.heroA, image: withAssetVersion(w.heroA.image, v) } : w.heroA, heroB: w.heroB ? { ...w.heroB, image: withAssetVersion(w.heroB.image, v) } : w.heroB })),
     wagerStats: {
       totalOpen: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
       officialCount: (db.wagers || []).filter((w) => w.isOfficial && w.status !== 'CANCELLED').length,
@@ -782,7 +918,7 @@ app.post('/api/wagers', requireAuth, (req, res) => {
         senderId: 'SYSTEM',
         senderName: 'TIVO Wager Arena',
         isAdmin: true,
-        text: `⚔ ${u.name} (${String(ign).trim()}) မှ ${cleanMode} • ${stake.toLocaleString()} MMK ကြေးပွဲ ဖွင့်လှစ်လိုက်ပါပြီ။${normHeroA.name ? ` Hero/Loadout: ${normHeroA.name}` : ''}`,
+        text: `${u.name} (${String(ign).trim()}) မှ ${cleanMode} • ${stake.toLocaleString()} MMK ကြေးပွဲ ဖွင့်လှစ်လိုက်ပါပြီ။${normHeroA.name ? ` Hero/Loadout: ${normHeroA.name}` : ''}`,
         createdAt: new Date().toISOString(),
       },
     ],
@@ -797,7 +933,7 @@ app.post('/api/wagers', requireAuth, (req, res) => {
   addLog('INFO', `Wager posted ${wager.id}: ${wager.gameName} ${wager.mode} • ${stake.toLocaleString()} MMK (${u.name})`);
   saveDB();
   io.emit('wagers:updated');
-  notifyAdminsPush({ title: `⚔ ကြေးပွဲအသစ် ${wager.id}`, body: `${wager.gameName} ${wager.mode} • ${stake.toLocaleString()} MMK (${u.name})` });
+  notifyAdminsPush({ title: `ကြေးပွဲအသစ် ${wager.id}`, body: `${wager.gameName} ${wager.mode} • ${stake.toLocaleString()} MMK (${u.name})` });
   res.json({ ok: true, wager });
 });
 
@@ -842,7 +978,7 @@ function handleWagerJoin(req, res) {
     senderId: 'SYSTEM',
     senderName: 'TIVO Wager Arena',
     isAdmin: true,
-    text: `⚡ ${u.name} (IGN: ${ch.ign}${normHeroB.name ? ` • ${normHeroB.name}` : ''}) မှ Auto-Join ဝင်ရောက်စိန်ခေါ်လိုက်ပါပြီ! ဤ Match Room ထဲတွင် တိုက်ရိုက်စာပို့ပြီး ငွေလွှဲ/Room ညှိနှိုင်းနိုင်ပါသည်။`,
+    text: `${u.name} (IGN: ${ch.ign}${normHeroB.name ? ` • ${normHeroB.name}` : ''}) မှ Auto-Join ဝင်ရောက်စိန်ခေါ်လိုက်ပါပြီ! ဤ Match Room ထဲတွင် တိုက်ရိုက်စာပို့ပြီး ငွေလွှဲ/Room ညှိနှိုင်းနိုင်ပါသည်။`,
     createdAt: new Date().toISOString(),
   });
   saveDB();
@@ -851,7 +987,7 @@ function handleWagerJoin(req, res) {
 
   if (w.creatorUserId && w.creatorUserId !== 'ADMIN') {
     pushToUserInbox(w.creatorUserId, {
-      title: `⚔ သင့်ကြေးပွဲ (${w.gameName} ${w.mode}) တွင် ပြိုင်ဘက်ဝင်လာပါပြီ!`,
+      title: `သင့်ကြေးပွဲ (${w.gameName} ${w.mode}) တွင် ပြိုင်ဘက်ဝင်လာပါပြီ!`,
       body: `${u.name} (${ch.ign}${normHeroB.name ? ` • ${normHeroB.name}` : ''}) — Match Room ဖွင့်ပြီး စကားပြောနိုင်ပါပြီ`,
       url: '/wagers.html',
       type: 'wager',
@@ -864,7 +1000,7 @@ function handleWagerJoin(req, res) {
       url: '/wagers.html',
     });
   }
-  notifyAdminsPush({ title: `⚔ ကြေးပွဲ Match (${w.id})`, body: `${w.creatorName} vs ${u.name} • ${w.gameName} ${w.mode} (${w.stakeMmk.toLocaleString()} MMK)` });
+  notifyAdminsPush({ title: `ကြေးပွဲ Match (${w.id})`, body: `${w.creatorName} vs ${u.name} • ${w.gameName} ${w.mode} (${w.stakeMmk.toLocaleString()} MMK)` });
   res.json({ ok: true, wager: w });
 }
 
@@ -931,7 +1067,7 @@ app.post('/api/wagers/:id/payment-proof', requireAuth, (req, res) => {
     avatar: u.avatar || '/assets/images/tivo-logo.svg',
     isAdmin: false,
     isProof: true,
-    text: `💳 ငွေလွှဲအထောက်အထား တင်လိုက်ပါသည် — ${proof.amountMmk.toLocaleString()} MMK (${proof.bankName}${proof.txnId ? ` • Ref: ${proof.txnId}` : ''}) ${proof.note}`,
+    text: `ငွေလွှဲအထောက်အထား တင်လိုက်ပါသည် — ${proof.amountMmk.toLocaleString()} MMK (${proof.bankName}${proof.txnId ? ` • Ref: ${proof.txnId}` : ''}) ${proof.note}`,
     imageUrl: slipUrl,
     createdAt: new Date().toISOString(),
   };
@@ -940,7 +1076,7 @@ app.post('/api/wagers/:id/payment-proof', requireAuth, (req, res) => {
   saveDB();
   io.emit(`wager:chat:${w.id}`, sysMsg);
   io.emit(`wager:room:${w.id}`, { wager: w });
-  notifyAdminsPush({ title: `💳 Wager Proof (${w.id})`, body: `${u.name} • ${proof.amountMmk.toLocaleString()} MMK` });
+  notifyAdminsPush({ title: `Wager Proof (${w.id})`, body: `${u.name} • ${proof.amountMmk.toLocaleString()} MMK` });
   res.json({ ok: true, proof });
 });
 
@@ -988,7 +1124,7 @@ app.post('/api/wagers/:id/wallet-escrow', requireAuth, (req, res) => {
     avatar: u.avatar || '/assets/images/tivo-logo.svg',
     isAdmin: false,
     isProof: true,
-    text: `🔒 TIVO Wallet မှ ကြေးငွေ ${amount.toLocaleString()} MMK ကို Admin Escrow ထဲ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ! (စုစုပေါင်း Escrow: ${w.escrowLockedMmk.toLocaleString()} MMK)`,
+    text: `TIVO Wallet မှ ကြေးငွေ ${amount.toLocaleString()} MMK ကို Admin Escrow ထဲ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ! (စုစုပေါင်း Escrow: ${w.escrowLockedMmk.toLocaleString()} MMK)`,
     imageUrl: '',
     createdAt: new Date().toISOString(),
   };
@@ -1000,7 +1136,7 @@ app.post('/api/wagers/:id/wallet-escrow', requireAuth, (req, res) => {
   io.emit(`wager:chat:${w.id}`, sysMsg);
   io.emit(`wager:room:${w.id}`, { wager: w });
   io.emit('wagers:updated');
-  notifyAdminsPush({ title: `🔒 Wager Escrow (${w.id})`, body: `${u.name} locked ${amount.toLocaleString()} MMK from Wallet` });
+  notifyAdminsPush({ title: `Wager Escrow (${w.id})`, body: `${u.name} locked ${amount.toLocaleString()} MMK from Wallet` });
   res.json({ ok: true, wager: w, balanceMmk: u.walletBalanceMmk });
 });
 
@@ -1036,7 +1172,7 @@ app.post('/api/wager-requests', requireAuth, (req, res) => {
   db.wagerRequests.unshift(reqItem);
   saveDB();
   io.emit('admin:new-wager-request', reqItem);
-  notifyAdminsPush({ title: `📩 Admin ကြေးပွဲတောင်းဆိုမှု (${reqItem.gameKey.toUpperCase()} ${reqItem.mode})`, body: `${u.name} (${reqItem.ign}) • ${stake.toLocaleString()} MMK` });
+  notifyAdminsPush({ title: `Admin ကြေးပွဲတောင်းဆိုမှု (${reqItem.gameKey.toUpperCase()} ${reqItem.mode})`, body: `${u.name} (${reqItem.ign}) • ${stake.toLocaleString()} MMK` });
   res.json({ ok: true, request: reqItem });
 });
 
@@ -1131,7 +1267,8 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
     exchangeRates: db.exchangeRates, socialLinks: db.socialLinks, regularLive: db.regularLive, regularComments: (db.regularComments || []).slice(-100),
     liveMatch: db.liveMatch, comments: (db.comments || []).slice(-100), tournaments: db.tournaments || [], registrations: (db.registrations || []).slice(0, 100),
     seasonConfig: db.seasonConfig || DEFAULT_DB.seasonConfig,
-    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8),
+    officialAssets: Object.fromEntries(Object.entries(getFreshManifest().items || {}).filter(([, val]) => val?.urlPath).map(([k, val]) => [k, `${val.urlPath}?v=${v}`])),
+    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8).map((w) => ({ ...w, heroA: w.heroA ? { ...w.heroA, image: withAssetVersion(w.heroA.image, v) } : w.heroA, heroB: w.heroB ? { ...w.heroB, image: withAssetVersion(w.heroB.image, v) } : w.heroB })),
     wagerStats: {
       totalOpen: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
       officialCount: (db.wagers || []).filter((w) => w.isOfficial && w.status !== 'CANCELLED').length,
@@ -1169,7 +1306,7 @@ app.post('/api/admin/suspicious/:id/resolve', requireAdmin, async (req, res) => 
         user.walletHistory.unshift({ id: `wh-${Date.now()}`, type: 'CREDIT', amountMmk: dep.amountMmk, balanceAfter: user.walletBalanceMmk, note: `Admin Approved (${dep.id})`, createdAt: new Date().toISOString() });
         dep.status = 'APPROVED'; dep.statusNote = `Admin ကိုယ်တိုင်စစ်ဆေးအတည်ပြုပြီး (${dep.amountMmk.toLocaleString()} MMK)`;
         io.emit('wallet:updated', { userId: user.userId, balanceMmk: user.walletBalanceMmk });
-        pushToUserInbox(user.userId, { title: `✓ ငွေဖြည့်အောင်မြင် (${dep.id})`, body: `Wallet ထဲ ${dep.amountMmk.toLocaleString()} MMK ဝင်ရောက်ပြီး`, url: '/', type: 'wallet' });
+        pushToUserInbox(user.userId, { title: `ငွေဖြည့်အောင်မြင် (${dep.id})`, body: `Wallet ထဲ ${dep.amountMmk.toLocaleString()} MMK ဝင်ရောက်ပြီး`, url: '/', type: 'wallet' });
         notifyUsersPush({ eventType: 'deposit_approved', prefKey: 'orders', targetUserId: user.userId, ctx: { id: dep.id, amount: dep.amountMmk, balance: user.walletBalanceMmk }, url: '/' });
       }
     } else if (sus.kind === 'order') {
@@ -1177,7 +1314,7 @@ app.post('/api/admin/suspicious/:id/resolve', requireAdmin, async (req, res) => 
       if (ord && ord.status !== 'DELIVERED') {
         const dlv = await deliverTopUpOrder(ord, getEnvRuntime()).catch(() => ({ supplierRef: `MAN-${Date.now().toString().slice(-6)}` }));
         ord.status = 'DELIVERED'; ord.supplierRef = dlv.supplierRef; ord.statusNote = `Admin စစ်ဆေးအတည်ပြုပြီး (${dlv.supplierRef})`;
-        pushToUserInbox(ord.userId, { title: `✓ အော်ဒါ ${ord.id} အောင်မြင်`, body: `${ord.gameName} ${ord.packageTitle} ပို့ဆောင်ပြီး`, url: '/', type: 'order' });
+        pushToUserInbox(ord.userId, { title: `အော်ဒါ ${ord.id} အောင်မြင်`, body: `${ord.gameName} ${ord.packageTitle} ပို့ဆောင်ပြီး`, url: '/', type: 'order' });
         notifyUsersPush({ eventType: 'order_delivered', prefKey: 'orders', targetUserId: ord.userId, ctx: { orderId: ord.id, gameName: ord.gameName, packageTitle: ord.packageTitle, gameId: ord.gameId }, url: '/' });
       }
     }
@@ -1186,10 +1323,10 @@ app.post('/api/admin/suspicious/:id/resolve', requireAdmin, async (req, res) => 
     const rej = reason || 'မသင်္ကာဖွယ်/ထပ်နေသော ပြေစာဖြစ်၍ Admin မှ ပယ်ချလိုက်ပါသည်။';
     if (sus.kind === 'deposit') {
       const dep = (db.deposits || []).find((d) => d.id === sus.refId);
-      if (dep) { dep.status = 'REJECTED'; dep.statusNote = rej; pushToUserInbox(dep.userId, { title: `✕ ငွေဖြည့်မအောင်မြင် (${dep.id})`, body: rej, url: '/', type: 'wallet' }); notifyUsersPush({ eventType: 'deposit_rejected', prefKey: 'orders', targetUserId: dep.userId, ctx: { id: dep.id, reason: rej }, url: '/' }); }
+      if (dep) { dep.status = 'REJECTED'; dep.statusNote = rej; pushToUserInbox(dep.userId, { title: `ငွေဖြည့်မအောင်မြင် (${dep.id})`, body: rej, url: '/', type: 'wallet' }); notifyUsersPush({ eventType: 'deposit_rejected', prefKey: 'orders', targetUserId: dep.userId, ctx: { id: dep.id, reason: rej }, url: '/' }); }
     } else {
       const ord = (db.orders || []).find((o) => o.id === sus.refId);
-      if (ord) { ord.status = 'REJECTED'; ord.statusNote = rej; pushToUserInbox(ord.userId, { title: `✕ အော်ဒါပယ်ချ (${ord.id})`, body: rej, url: '/', type: 'order' }); notifyUsersPush({ eventType: 'order_rejected', prefKey: 'orders', targetUserId: ord.userId, ctx: { orderId: ord.id, reason: rej }, url: '/' }); }
+      if (ord) { ord.status = 'REJECTED'; ord.statusNote = rej; pushToUserInbox(ord.userId, { title: `အော်ဒါပယ်ချ (${ord.id})`, body: rej, url: '/', type: 'order' }); notifyUsersPush({ eventType: 'order_rejected', prefKey: 'orders', targetUserId: ord.userId, ctx: { orderId: ord.id, reason: rej }, url: '/' }); }
     }
     if (action === 'ban' && sus.userId) {
       db.bans = (db.bans || []).filter((b) => b.userId !== sus.userId);
@@ -1214,7 +1351,7 @@ app.post('/api/admin/users/:userId/wallet-adjust', requireAdmin, (req, res) => {
   addLog('INFO', `Admin Wallet ${type}: ${user.name} ${type === 'CREDIT' ? '+' : '-'}${amount.toLocaleString()} MMK`);
   saveDB();
   io.emit('wallet:updated', { userId: user.userId, balanceMmk: user.walletBalanceMmk });
-  pushToUserInbox(user.userId, { title: type === 'CREDIT' ? '✓ Admin မှ ငွေထည့်ပေးလိုက်ပါပြီ' : 'Admin မှ ငွေနှုတ်ယူထားပါသည်', body: `${type === 'CREDIT' ? '+' : '-'}${amount.toLocaleString()} MMK • ${note}`, url: '/', type: 'wallet' });
+  pushToUserInbox(user.userId, { title: type === 'CREDIT' ? 'Admin မှ ငွေထည့်ပေးလိုက်ပါပြီ' : 'Admin မှ ငွေနှုတ်ယူထားပါသည်', body: `${type === 'CREDIT' ? '+' : '-'}${amount.toLocaleString()} MMK • ${note}`, url: '/', type: 'wallet' });
   notifyUsersPush({ eventType: 'wallet_adjusted', prefKey: 'orders', targetUserId: user.userId, ctx: { type, amount, note, balance: user.walletBalanceMmk }, url: '/' });
   res.json({ ok: true, user: sanitizeUser(user) });
 });
@@ -1231,7 +1368,7 @@ app.post('/api/admin/deposits/:id/approve', requireAdmin, (req, res) => {
   dep.status = 'APPROVED'; dep.statusNote = `အတည်ပြုပြီး — ${dep.amountMmk.toLocaleString()} MMK ဝင်ရောက်ပြီး`;
   saveDB();
   io.emit('wallet:updated', { userId: user.userId, balanceMmk: user.walletBalanceMmk });
-  pushToUserInbox(user.userId, { title: `✓ ငွေဖြည့် ${dep.id} အောင်မြင်`, body: `Wallet ထဲ ${dep.amountMmk.toLocaleString()} MMK ဝင်ရောက်ပြီး`, url: '/', type: 'wallet' });
+  pushToUserInbox(user.userId, { title: `ငွေဖြည့် ${dep.id} အောင်မြင်`, body: `Wallet ထဲ ${dep.amountMmk.toLocaleString()} MMK ဝင်ရောက်ပြီး`, url: '/', type: 'wallet' });
   notifyUsersPush({ eventType: 'deposit_approved', prefKey: 'orders', targetUserId: user.userId, ctx: { id: dep.id, amount: dep.amountMmk, balance: user.walletBalanceMmk }, url: '/' });
   res.json({ ok: true, deposit: dep });
 });
@@ -1241,7 +1378,7 @@ app.post('/api/admin/deposits/:id/reject', requireAdmin, (req, res) => {
   if (!dep) return res.status(404).json({ ok: false });
   dep.status = 'REJECTED'; dep.statusNote = req.body.reason || 'ပြေစာမမှန်ကန်ပါ။';
   saveDB();
-  pushToUserInbox(dep.userId, { title: `✕ ငွေဖြည့် ${dep.id} မအောင်မြင်`, body: dep.statusNote, url: '/', type: 'wallet' });
+  pushToUserInbox(dep.userId, { title: `ငွေဖြည့် ${dep.id} မအောင်မြင်`, body: dep.statusNote, url: '/', type: 'wallet' });
   notifyUsersPush({ eventType: 'deposit_rejected', prefKey: 'orders', targetUserId: dep.userId, ctx: { id: dep.id, reason: dep.statusNote }, url: '/' });
   res.json({ ok: true, deposit: dep });
 });
@@ -1254,7 +1391,7 @@ app.post('/api/admin/orders/:id/approve', requireAdmin, async (req, res) => {
     const dlv = await deliverTopUpOrder(ord, getEnvRuntime());
     ord.status = 'DELIVERED'; ord.supplierRef = dlv.supplierRef; ord.statusNote = `ဂိမ်းထဲပို့ဆောင်ပြီး (${dlv.supplierRef})`;
     saveDB();
-    pushToUserInbox(ord.userId, { title: `✓ ဝယ်ယူမှု ${ord.id} အောင်မြင်`, body: `${ord.gameName} ${ord.packageTitle} ပို့ဆောင်ပြီး`, url: '/', type: 'order' });
+    pushToUserInbox(ord.userId, { title: `ဝယ်ယူမှု ${ord.id} အောင်မြင်`, body: `${ord.gameName} ${ord.packageTitle} ပို့ဆောင်ပြီး`, url: '/', type: 'order' });
     notifyUsersPush({ eventType: 'order_delivered', prefKey: 'orders', targetUserId: ord.userId, ctx: { orderId: ord.id, gameName: ord.gameName, packageTitle: ord.packageTitle, gameId: ord.gameId }, url: '/' });
     res.json({ ok: true, order: ord });
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
@@ -1265,7 +1402,7 @@ app.post('/api/admin/orders/:id/reject', requireAdmin, (req, res) => {
   if (!ord) return res.status(404).json({ ok: false });
   ord.status = 'REJECTED'; ord.statusNote = req.body.reason || 'ပြေစာမမှန်ကန်၍ ပယ်ချပါသည်။';
   saveDB();
-  pushToUserInbox(ord.userId, { title: `✕ အော်ဒါ ${ord.id} မအောင်မြင်`, body: ord.statusNote, url: '/', type: 'order' });
+  pushToUserInbox(ord.userId, { title: `အော်ဒါ ${ord.id} မအောင်မြင်`, body: ord.statusNote, url: '/', type: 'order' });
   notifyUsersPush({ eventType: 'order_rejected', prefKey: 'orders', targetUserId: ord.userId, ctx: { orderId: ord.id, reason: ord.statusNote }, url: '/' });
   res.json({ ok: true, order: ord });
 });
@@ -1355,7 +1492,7 @@ app.post('/api/admin/regular-live', requireAdmin, (req, res) => {
   computeReactionSummary(rl); const safeRl = { ...rl }; delete safeRl.userReactions;
   io.emit('regular-live:updated', safeRl);
   if (!wasLive && rl.isLive) {
-    pushToUserInbox(null, { title: '🔴 တိုက်ရိုက် LIVE စတင်နေပါပြီ', body: rl.title || 'TIVO Live', url: '/live.html', type: 'live' });
+    pushToUserInbox(null, { title: 'တိုက်ရိုက် LIVE စတင်နေပါပြီ', body: rl.title || 'TIVO Live', url: '/live.html', type: 'live' });
     notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: rl.activePlatform.toUpperCase(), title: rl.title || 'TIVO Live' }, url: '/live.html' });
   }
   res.json({ ok: true, regularLive: rl });
@@ -1379,7 +1516,7 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
   const safe = { ...lm }; delete safe.multistream; delete safe.userReactions;
   io.emit('live:match-updated', safe);
   if (!wasLive && lm.isLive) {
-    pushToUserInbox(null, { title: `🔴 ပြိုင်ပွဲ LIVE — ${lm.teamA.name || 'Team A'} vs ${lm.teamB.name || 'Team B'}`, body: `${lm.game} • ${lm.matchTitle}`, url: '/live.html#tournament', type: 'live' });
+    pushToUserInbox(null, { title: `ပြိုင်ပွဲ LIVE — ${lm.teamA.name || 'Team A'} vs ${lm.teamB.name || 'Team B'}`, body: `${lm.game} • ${lm.matchTitle}`, url: '/live.html#tournament', type: 'live' });
     notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: lm.game, matchTitle: lm.matchTitle || 'Tournament Live' }, url: '/live.html#tournament' });
   }
   res.json({ ok: true, liveMatch: lm });
@@ -1399,7 +1536,7 @@ app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
   const gObj = db.games.find((x) => x.key === gameKey);
   const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey, game: gObj?.name || gameKey.toUpperCase(), format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), description: String(description).trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
   db.tournaments.unshift(trn); saveDB(); io.emit('tournaments:updated');
-  pushToUserInbox(null, { title: `🏆 ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/tournaments.html', type: 'tournament' });
+  pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/tournaments.html', type: 'tournament' });
   notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/tournaments.html' });
   res.json({ ok: true, tournament: trn });
 });
@@ -1419,12 +1556,12 @@ app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
     if (trn?.officialGroupUrl && !links.some((l) => l.url === trn.officialGroupUrl)) links.push({ label: 'Official Tournament Channel', url: trn.officialGroupUrl, external: true });
     links.push({ label: 'သက်ဆိုင်ရာ ပြိုင်ပွဲ Live စခရင်သို့ တန်းသွားမည်', url: String(screenPath || '/live.html#tournament').trim(), external: false });
     reg.officialLinks = links;
-    reg.note = note || '✓ ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ။ တရားဝင်လင့်ခ်များကို နှိပ်ပြီး ဝင်ရောက်နိုင်ပါသည်။';
-    pushToUserInbox(reg.userId, { title: `✓ ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး (${reg.squadName})`, body: `${reg.tournamentTitle} • Official Match Pass အဆင်သင့်ဖြစ်ပါပြီ`, url: '/tournaments.html', externalUrl: officialLink || '', type: 'tournament' });
+    reg.note = note || 'ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ။ တရားဝင်လင့်ခ်များကို နှိပ်ပြီး ဝင်ရောက်နိုင်ပါသည်။';
+    pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး (${reg.squadName})`, body: `${reg.tournamentTitle} • Official Match Pass အဆင်သင့်ဖြစ်ပါပြီ`, url: '/tournaments.html', externalUrl: officialLink || '', type: 'tournament' });
     notifyUsersPush({ eventType: 'tournament_approved', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, tournamentTitle: reg.tournamentTitle }, url: '/tournaments.html', externalUrl: officialLink || '' });
   } else {
     reg.note = note || 'ပြိုင်ပွဲစာရင်းသွင်းမှု ပယ်ချခံရပါသည်။';
-    pushToUserInbox(reg.userId, { title: '✕ ပြိုင်ပွဲစာရင်း ပယ်ချခံရပါသည်', body: `${reg.squadName}: ${reg.note}`, url: '/tournaments.html', type: 'tournament' });
+    pushToUserInbox(reg.userId, { title: 'ပြိုင်ပွဲစာရင်း ပယ်ချခံရပါသည်', body: `${reg.squadName}: ${reg.note}`, url: '/tournaments.html', type: 'tournament' });
     notifyUsersPush({ eventType: 'tournament_rejected', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, reason: reg.note }, url: '/tournaments.html' });
   }
   saveDB(); io.emit('tournaments:updated'); res.json({ ok: true, registration: reg });
@@ -1457,7 +1594,7 @@ app.post('/api/admin/wagers', requireAdmin, (req, res) => {
     mode: cleanMode,
     stakeMmk: stake,
     currency: 'MMK',
-    title: String(title || `👑 Admin ${stake.toLocaleString()} MMK ကြေးပွဲ — ${gObj?.shortName || gameKey.toUpperCase()} ${cleanMode}`).trim(),
+    title: String(title || `Admin ${stake.toLocaleString()} MMK ကြေးပွဲ — ${gObj?.shortName || gameKey.toUpperCase()} ${cleanMode}`).trim(),
     ign: String(playerAName || 'TIVO Official Host').trim(),
     gameId: 'OFFICIAL',
     heroA: normA,
@@ -1488,7 +1625,7 @@ app.post('/api/admin/wagers', requireAdmin, (req, res) => {
       senderId: 'ADMIN',
       senderName: 'TIVO Official Referee',
       isAdmin: true,
-      text: `👑 Admin သီးသန့်ကြေးပွဲ ကြေညာလိုက်ပါပြီ! ${gObj?.shortName || gameKey.toUpperCase()} ${cleanMode} • ${stake.toLocaleString()} MMK${scheduleTime ? ` • အချိန်: ${scheduleTime}` : ''}`,
+      text: `Admin သီးသန့်ကြေးပွဲ ကြေညာလိုက်ပါပြီ! ${gObj?.shortName || gameKey.toUpperCase()} ${cleanMode} • ${stake.toLocaleString()} MMK${scheduleTime ? ` • အချိန်: ${scheduleTime}` : ''}`,
       createdAt: new Date().toISOString(),
     }],
     paymentProofs: [],
@@ -1499,7 +1636,7 @@ app.post('/api/admin/wagers', requireAdmin, (req, res) => {
   db.wagers.unshift(wager);
   saveDB();
   io.emit('wagers:updated');
-  pushToUserInbox(null, { title: `👑 Admin ကြေးပွဲအသစ် — ${wager.gameName} ${wager.mode}`, body: `${stake.toLocaleString()} MMK • ${wager.title}`, url: '/wagers.html', type: 'wager' });
+  pushToUserInbox(null, { title: `Admin ကြေးပွဲအသစ် — ${wager.gameName} ${wager.mode}`, body: `${stake.toLocaleString()} MMK • ${wager.title}`, url: '/wagers.html', type: 'wager' });
   notifyUsersPush({ eventType: 'wager_update', prefKey: 'tournaments', ctx: { game: wager.gameName, mode: wager.mode, preview: `${wager.title} (${stake.toLocaleString()} MMK)` }, url: '/wagers.html' });
   res.json({ ok: true, wager });
 });
@@ -1547,7 +1684,7 @@ app.post('/api/admin/wager-requests/:id/publish', requireAdmin, (req, res) => {
     mode: r.mode,
     stakeMmk: r.stakeMmk,
     currency: 'MMK',
-    title: `👑 ${r.stakeMmk.toLocaleString()} MMK ကြေးပွဲ — ${r.ign}${r.heroName ? ` (${r.heroName})` : ''}`,
+    title: `${r.stakeMmk.toLocaleString()} MMK ကြေးပွဲ — ${r.ign}${r.heroName ? ` (${r.heroName})` : ''}`,
     ign: r.ign,
     gameId: 'HOSTED',
     heroA: { key: '', name: r.heroName || '', role: 'Featured', image: '' },
@@ -1563,7 +1700,7 @@ app.post('/api/admin/wager-requests/:id/publish', requireAdmin, (req, res) => {
     rulesNote: r.note || 'Admin မှ အတည်ပြုတင်ပေးထားသော သီးသန့်ကြေးပွဲ',
     status: 'OPEN',
     challengers: [],
-    messages: [{ id: `wm-pub-${Date.now()}`, senderId: 'ADMIN', senderName: 'TIVO Official Referee', isAdmin: true, text: `👑 Admin မှ ${r.ign} ၏ ${r.stakeMmk.toLocaleString()} MMK (${r.mode}) ကြေးပွဲကို တရားဝင်တင်ပေးလိုက်ပါပြီ!`, createdAt: new Date().toISOString() }],
+    messages: [{ id: `wm-pub-${Date.now()}`, senderId: 'ADMIN', senderName: 'TIVO Official Referee', isAdmin: true, text: `Admin မှ ${r.ign} ၏ ${r.stakeMmk.toLocaleString()} MMK (${r.mode}) ကြေးပွဲကို တရားဝင်တင်ပေးလိုက်ပါပြီ!`, createdAt: new Date().toISOString() }],
     paymentProofs: [],
     roomInfo: '',
     winner: '',
@@ -1572,7 +1709,7 @@ app.post('/api/admin/wager-requests/:id/publish', requireAdmin, (req, res) => {
   db.wagers.unshift(wager);
   saveDB();
   io.emit('wagers:updated');
-  pushToUserInbox(r.userId, { title: '✓ သင့်ကြေးပွဲတောင်းဆိုမှုကို Admin တင်ပေးလိုက်ပါပြီ!', body: wager.title, url: '/wagers.html', type: 'wager' });
+  pushToUserInbox(r.userId, { title: 'သင့်ကြေးပွဲတောင်းဆိုမှုကို Admin တင်ပေးလိုက်ပါပြီ!', body: wager.title, url: '/wagers.html', type: 'wager' });
   res.json({ ok: true, wager });
 });
 
@@ -1723,4 +1860,14 @@ app.get('/support', (req, res) => res.sendFile(path.join(__dirname, 'public', 's
 app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
-server.listen(PORT, () => console.log(`TIVO Gaming Shop v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`));
+server.listen(PORT, () => {
+  console.log(`TIVO Gaming Shop v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
+  const m = loadManifest();
+  if ((m.syncedCount || 0) < 12) {
+    syncAllOfficialAssets().then(() => {
+      cachedManifest = loadManifest();
+      cachedManifestAt = Date.now();
+      io.emit('assets:updated', cachedManifest);
+    }).catch(() => {});
+  }
+});

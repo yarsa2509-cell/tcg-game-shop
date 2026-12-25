@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "14.0.0",
-  "description": "TIVO Gaming Shop v14.0 — Full Homepage + Dedicated Wager Arena (/wagers), MLBB 1v1-5v5+ & PUBG 1v1-4v4+ Flexible Formats, Visual Hero/Weapon Picker, Auto-Join, Live Match Room Chat & Wallet/Slip Stake Escrow, Admin Hosted Wagers & Requests, Strict Separation from Official Tournaments, Seasonal Motion Engine & Zero-Data-Loss Supabase Sync",
+  "version": "15.0.0",
+  "description": "TIVO Gaming Shop v15.0 \u2014 World-Class Multi-Device Top-Up Store & Dedicated Wager Arena with 65+ Authentic Official Game, Bank, Currency & Hero Logos, Zero-Emoji Crisp Vector UI, and Zero-Data-Loss Supabase PostgreSQL Sync",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -245,7 +245,7 @@
     const el = document.getElementById(ch === 'regular' ? 'regReplyBanner' : 'trnReplyBanner');
     if (!name) { el.style.display = 'none'; return; }
     el.style.display = 'flex';
-    el.innerHTML = `<span>@${window.TCG.escapeHtml(name)}</span><button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;">✕</button>`;
+    el.innerHTML = `<span>@${window.TCG.escapeHtml(name)}</span><button type="button" class="btn btn-ghost btn-sm" style="padding:2px 7px;"></button>`;
     el.querySelector('button').onclick = () => setReplyBanner(ch, '');
   }
   function renderComments(ch, list) {
@@ -257,7 +257,7 @@
         <div class="chat-row-left">
           <img class="chat-avatar" src="${c.avatar || '/assets/images/tivo-logo.svg'}" alt="" />
           <div>
-            <div class="chat-author">${window.TCG.escapeHtml(c.userName)} ${c.isAdmin ? '<span class="chat-official-badge">✓ OFFICIAL</span>' : ''} <span class="chat-time">${window.TCG.timeAgo(c.createdAt)}</span></div>
+            <div class="chat-author">${window.TCG.escapeHtml(c.userName)} ${c.isAdmin ? '<span class="chat-official-badge">OFFICIAL</span>' : ''} <span class="chat-time">${window.TCG.timeAgo(c.createdAt)}</span></div>
             <div class="chat-body">${c.replyTo ? `<span class="chat-reply-tag">@${window.TCG.escapeHtml(c.replyTo)}</span>` : ''}${window.TCG.escapeHtml(c.text)}</div>
           </div>
         </div>
@@ -284,7 +284,7 @@
   document.getElementById('trnFocusCommentBtn').onclick = () => document.getElementById('chatInput').focus();
   document.getElementById('regShareBtn').onclick = () => window.TCG.openShareSheet({ title: curReg?.title || 'TIVO Live', url: `${location.origin}/live.html#live` });
   document.getElementById('shareLiveBtn').onclick = () => window.TCG.openShareSheet({ title: curMatch?.matchTitle || 'TIVO Tournament Live', url: `${location.origin}/live.html#tournament` });
-  const rptFn = async (lbl) => { const r = await window.TCG.promptDialog({ title: t('fb_report'), message: lbl }); if (r) { await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ commentId: 'stream', reportedUserName: lbl, reason: r }) }); window.TCG.showToast('✓ Reported'); } };
+  const rptFn = async (lbl) => { const r = await window.TCG.promptDialog({ title: t('fb_report'), message: lbl }); if (r) { await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ commentId: 'stream', reportedUserName: lbl, reason: r }) }); window.TCG.showToast('Reported'); } };
   document.getElementById('regReportStreamBtn').onclick = () => rptFn('Regular Live');
   document.getElementById('trnReportStreamBtn').onclick = () => rptFn('Tournament Live');
 
@@ -338,8 +338,8 @@
             <img src="/assets/images/tivo-logo.svg" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;" />
             <div style="min-width:0;">
               <div style="font-size:14px;font-weight:900;line-height:1.35;">${window.TCG.escapeHtml(item.title)}</div>
-              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">TIVO Official ✓ • ${window.TCG.escapeHtml(item.game || 'Esports')}</div>
-              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${Number(item.views || 0)} ${t('hl_views')} • 👍 ${Number(item.likes || 0)} • ${window.TCG.timeAgo(item.createdAt)}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">TIVO Official • ${window.TCG.escapeHtml(item.game || 'Esports')}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${Number(item.views || 0)} ${t('hl_views')} • ${Number(item.likes || 0)} • ${window.TCG.timeAgo(item.createdAt)}</div>
             </div>
           </div>
         </article>`).join('')

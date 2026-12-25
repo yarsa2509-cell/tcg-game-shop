@@ -5,6 +5,7 @@
   const socket = io(window.TCG_API_BASE || undefined);
   let boot = null;
   let selectedGame = null;
+  let activeCategory = 'all';
   let selectedPkg = null;
   let payMode = 'wallet';
   let ckBankKey = 'kbzpay';
@@ -20,7 +21,7 @@
   };
   updateWalletUI(walletBal);
 
-  socket.on('wagers:updated', () => loadBootstrap());
+  socket.on('assets:updated', () => loadBootstrap());
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') {
       updateWalletUI(balanceMmk);
@@ -32,57 +33,33 @@
     boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
     const ws = await (await fetch(window.TCG.api('/api/wallet/summary'), { headers: window.TCG.authHeaders() })).json();
     if (ws.ok) updateWalletUI(ws.balanceMmk);
-    renderHomeWagers(boot.featuredWagers || []);
-    renderEvents();
+    renderBanksShowcase();
     renderGames();
     if (!selectedGame && boot.games?.length) selectGame(boot.games[0].key);
     loadMyOrders();
   }
 
 
-  function renderHomeWagers(list) {
-    const box = document.getElementById('homeWagersPreview');
-    if (!box) return;
-    const items = (list || []).slice(0, 4);
-    if (!items.length) {
-      box.innerHTML = `
-        <div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="/assets/images/hero-chou.svg" style="width:44px;height:44px;border-radius:10px;" alt="MLBB" />
-            <img src="/assets/images/pubg-m416.svg" style="width:44px;height:44px;border-radius:10px;" alt="PUBG" />
-            <div>
-              <div style="font-size:13.5px;font-weight:900;">ကြေးပွဲအသစ် ပထမဆုံး စတင်တင်လိုက်ပါ!</div>
-              <div style="font-size:12px;color:var(--text-secondary);">MLBB (1vs1–5vs5+)၊ PUBG (1vs1–4vs4+) Hero/Weapon ပုံများနှင့် Auto-Join ဆော့နိုင်ပါပြီ</div>
-            </div>
-          </div>
-          <a href="/wagers.html?post=1" class="btn btn-gold btn-sm">⚔ ကြေးပွဲတင်မည်</a>
-        </div>`;
-      return;
-    }
-    box.innerHTML = items.map((w) => {
-      const ch = (w.challengers || [])[0] || null;
-      const imgA = w.heroA?.image || w.creatorAvatar || '/assets/images/team-alpha.svg';
-      const imgB = ch?.hero?.image || w.heroB?.image || '/assets/images/team-omega.svg';
-      return `
-        <a href="/wagers.html" class="wager-card ${w.isOfficial ? 'is-official' : ''}" style="text-decoration:none;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <div style="display:flex;gap:5px;align-items:center;">
-              <span class="status-pill pill-blue">${window.TCG.escapeHtml(w.gameName)}</span>
-              <span class="vs-badge-live">${window.TCG.escapeHtml(w.mode)}</span>
-              ${w.isOfficial ? '<span class="status-pill pill-amber">👑 ADMIN</span>' : ''}
-            </div>
-            <span class="status-pill ${w.status === 'OPEN' ? 'pill-green' : 'pill-amber'}">${window.TCG.escapeHtml(w.status)}</span>
-          </div>
-          <div style="font-size:14px;font-weight:900;">${window.TCG.escapeHtml(w.title)}</div>
-          <div style="font-size:19px;font-weight:900;color:var(--price-color);">${fmtMmk(w.stakeMmk)} <span style="font-size:11px;">MMK</span></div>
-          <div class="vs-arena-strip">
-            <div class="vs-fighter"><img class="vs-hero-img" src="${window.TCG.escapeHtml(imgA)}" alt="A" /><div style="min-width:0;"><div style="font-size:11.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${window.TCG.escapeHtml(w.ign || w.creatorName)}</div><div style="font-size:10px;color:var(--accent-light);">${window.TCG.escapeHtml(w.heroA?.name || w.gameName)}</div></div></div>
-            <div class="vs-bolt-crest">VS</div>
-            <div class="vs-fighter right"><img class="vs-hero-img" src="${window.TCG.escapeHtml(imgB)}" alt="B" /><div style="min-width:0;"><div style="font-size:11.5px;font-weight:900;">${ch ? window.TCG.escapeHtml(ch.ign) : 'Auto-Join'}</div><div style="font-size:10px;color:var(--warning);">${window.TCG.escapeHtml(ch?.hero?.name || w.heroB?.name || 'Open')}</div></div></div>
-          </div>
-        </a>`;
-    }).join('');
+  function renderBanksShowcase() {
+    const wrap = document.getElementById('storeBanksShowcase');
+    if (!wrap) return;
+    wrap.innerHTML = (boot.banks || []).map((b) => `
+      <div class="bank-brand-pill" title="${window.TCG.escapeHtml(b.name)} (${window.TCG.escapeHtml(b.currency || 'MMK')})">
+        <img src="${window.TCG.escapeHtml(b.logo)}" alt="${window.TCG.escapeHtml(b.name)}" />
+        <div>
+          <div class="bbp-name">${window.TCG.escapeHtml(b.name)}</div>
+          <div class="bbp-cur">${window.TCG.escapeHtml(b.currency || 'MMK')}</div>
+        </div>
+      </div>`).join('');
   }
+
+  document.querySelectorAll('#storeCatTabs [data-cat]').forEach((btn) => {
+    btn.onclick = () => {
+      activeCategory = btn.dataset.cat;
+      document.querySelectorAll('#storeCatTabs [data-cat]').forEach((x) => x.classList.toggle('active', x === btn));
+      renderGames(document.getElementById('storeSearch').value);
+    };
+  });
 
   function renderEvents() {
     const sec = document.getElementById('eventsSection');
@@ -112,10 +89,17 @@
 
   function renderGames(filter = '') {
     const q = filter.trim().toLowerCase();
-    const list = (boot.games || []).filter((g) =>
+    const list = (boot.games || []).filter((g) => {
+      const cat = g.category || 'mobile';
+      const catMatch = activeCategory === 'all'
+        || (activeCategory === 'mobile' && ['mobile', 'moba', 'br'].includes(cat))
+        || cat === activeCategory;
+      if (!catMatch) return false;
+      return (
       !q || g.name.toLowerCase().includes(q) || g.shortName.toLowerCase().includes(q) ||
       (g.packages || []).some((p) => p.title.toLowerCase().includes(q))
-    );
+      );
+    });
     const grid = document.getElementById('gamesGrid');
     grid.innerHTML = list.map((g) => `
       <button type="button" class="game-card ${selectedGame?.key === g.key ? 'active' : ''}" data-gkey="${window.TCG.escapeHtml(g.key)}">
@@ -131,6 +115,7 @@
     if (!selectedGame) return;
     renderGames(document.getElementById('storeSearch').value);
     document.getElementById('selectedGameTitle').textContent = selectedGame.name;
+    const sgLogo = document.getElementById('selectedGameLogo'); if (sgLogo && selectedGame.logo) sgLogo.src = selectedGame.logo;
     document.getElementById('selectedGameEventSub').textContent = selectedGame.eventSubtitle || selectedGame.subtitle || '';
     const q = document.getElementById('storeSearch').value.trim().toLowerCase();
     const pkgs = (selectedGame.packages || []).filter((p) => !q || p.title.toLowerCase().includes(q) || selectedGame.name.toLowerCase().includes(q));
@@ -139,7 +124,7 @@
       <div class="pkg-card" data-pid="${window.TCG.escapeHtml(p.id)}">
         ${p.badge ? `<span class="pkg-badge ${p.badgeTone || 'blue'}">${window.TCG.escapeHtml(p.badge)}</span>` : ''}
         <div style="display:flex;align-items:center;gap:8px;">
-          <img src="${window.TCG.escapeHtml(p.icon || selectedGame.heroIcon)}" alt="" style="width:32px;height:32px;" />
+          <img src="${window.TCG.escapeHtml(p.icon || selectedGame.heroIcon)}" alt="" style="width:38px;height:38px;object-fit:contain;border-radius:8px;" />
           <div style="min-width:0;">
             <div style="font-size:13.5px;font-weight:900;line-height:1.25;">${window.TCG.escapeHtml(p.title)}</div>
             <div style="font-size:11px;color:var(--text-secondary);">${window.TCG.escapeHtml(p.amount || '')}</div>
@@ -165,7 +150,7 @@
     const detEl = document.getElementById(detailId);
     listEl.innerHTML = banks.map((b) => `
       <button type="button" class="btn ${b.key === activeKey ? 'btn-primary' : 'btn-ghost'} btn-sm" data-bk="${b.key}" style="justify-content:flex-start;">
-        <img src="${window.TCG.escapeHtml(b.logo)}" style="width:20px;height:20px;border-radius:5px;" />
+        <img src="${window.TCG.escapeHtml(b.logo)}" style="width:24px;height:24px;border-radius:6px;object-fit:cover;" />
         <span>${window.TCG.escapeHtml(b.name)}</span>
       </button>`).join('');
     listEl.querySelectorAll('button').forEach((btn) => { btn.onclick = () => onPick(btn.dataset.bk); });
@@ -245,8 +230,8 @@
       body: JSON.stringify({ gameKey: selectedGame.key, gameId: document.getElementById('ckGameId').value, serverId: document.getElementById('ckServerId').value }),
     })).json();
     document.getElementById('ckVerifyResult').innerHTML = d.ok
-      ? `<span style="color:var(--success);font-weight:800;">✓ ${window.TCG.escapeHtml(d.displayName)}</span>`
-      : `<span style="color:var(--danger);font-weight:800;">✕ ${window.TCG.escapeHtml(d.error)}</span>`;
+      ? `<span style="color:var(--success);font-weight:800;">${window.TCG.escapeHtml(d.displayName)}</span>`
+      : `<span style="color:var(--danger);font-weight:800;">${window.TCG.escapeHtml(d.error)}</span>`;
   };
 
   document.getElementById('ckSubmitBtn').onclick = async () => {
@@ -276,7 +261,7 @@
       } else {
         if (typeof d.balanceMmk === 'number') updateWalletUI(d.balanceMmk);
         document.getElementById('checkoutSheet').classList.remove('open');
-        const msg = d.flagged ? window.TCG_I18N.t('flagged_notice') : `✓ Order ${d.order.id} submitted!`;
+        const msg = d.flagged ? window.TCG_I18N.t('flagged_notice') : `Order ${d.order.id} submitted!`;
         document.getElementById('storeAlert').innerHTML = `<div class="alert ${d.flagged ? 'alert-warning' : 'alert-success'}">${window.TCG.escapeHtml(msg)}</div>`;
         loadMyOrders();
       }
@@ -323,7 +308,7 @@
       return;
     }
     document.getElementById('depositSheet').classList.remove('open');
-    document.getElementById('storeAlert').innerHTML = `<div class="alert ${d.flagged ? 'alert-warning' : 'alert-success'}">${window.TCG.escapeHtml(d.flagged ? window.TCG_I18N.t('flagged_notice') : `✓ Deposit ${d.deposit.id} submitted!`)}</div>`;
+    document.getElementById('storeAlert').innerHTML = `<div class="alert ${d.flagged ? 'alert-warning' : 'alert-success'}">${window.TCG.escapeHtml(d.flagged ? window.TCG_I18N.t('flagged_notice') : `Deposit ${d.deposit.id} submitted!`)}</div>`;
   };
 
   // History Sheet

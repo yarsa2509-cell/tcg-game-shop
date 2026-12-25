@@ -54,7 +54,7 @@
       const raw = atob((k.publicKey + pad).replace(/-/g, '+').replace(/_/g, '/'));
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from([...raw].map((c) => c.charCodeAt(0))) });
       await fetch('/api/push/subscribe', { method: 'POST', headers: hdr(), body: JSON.stringify({ subscription: sub, role: 'admin', lang: 'my' }) });
-      notifyBanner('✓ Admin Background Push Notification ဖွင့်ပြီးပါပြီ!');
+      notifyBanner('Admin Background Push Notification ဖွင့်ပြီးပါပြီ!');
     } catch (e) { notifyBanner(e.message, false); }
   };
 
@@ -80,7 +80,7 @@
     // KPIs
     document.getElementById('kpiGrid').innerHTML = [
       ['Users', s.users, 'var(--a-accent)'],
-      ['⚠ Suspicious Slips', s.openSuspicious, 'var(--a-red)'],
+      ['Suspicious Slips', s.openSuspicious, 'var(--a-red)'],
       ['Pending Deposits', s.pendingDeposits, 'var(--a-amber)'],
       ['Pending Orders', s.pendingOrders, 'var(--a-amber)'],
       ['Open Wagers', s.openWagers, 'var(--a-green)'],
@@ -91,10 +91,10 @@
     document.getElementById('runtimeGrid').innerHTML = [
       ['Version', `v${dash.version}`],
       ['Storage Mode', dash.storageMode],
-      ['Groq AI', rt.groqConfigured ? `✓ Ready (${rt.groqModel})` : 'Not set'],
-      ['Supplier API', rt.supplierConfigured ? `✓ Live (${rt.supplierProvider})` : 'Manual Verified Mode'],
-      ['Google OAuth', rt.googleConfigured ? '✓ Ready' : 'Not set'],
-      ['Stripe Visa', rt.stripeConfigured ? '✓ Live' : 'Optional'],
+      ['Groq AI', rt.groqConfigured ? `Ready (${rt.groqModel})` : 'Not set'],
+      ['Supplier API', rt.supplierConfigured ? `Live (${rt.supplierProvider})` : 'Manual Verified Mode'],
+      ['Google OAuth', rt.googleConfigured ? 'Ready' : 'Not set'],
+      ['Stripe Visa', rt.stripeConfigured ? 'Live' : 'Optional'],
     ].map(([k, v]) => `<div class="kpi-box"><div class="kpi-lbl">${k}</div><div style="font-size:13px;font-weight:900;margin-top:4px;">${esc(v)}</div></div>`).join('');
 
     document.getElementById('logsWrap').innerHTML = (dash.systemLogs || []).map((l) => `<div style="padding:6px 8px;border-radius:8px;background:var(--a-card);"><strong style="color:${l.level === 'WARN' ? 'var(--a-red)' : 'var(--a-accent)'};">[${l.level}]</strong> ${esc(l.event)} <span style="color:var(--a-sub);">(${new Date(l.createdAt).toLocaleTimeString()})</span></div>`).join('');
@@ -115,7 +115,7 @@
   function renderSuspicious() {
     const wrap = document.getElementById('suspiciousListWrap');
     const list = dash.suspiciousQueue || [];
-    if (!list.length) { wrap.innerHTML = '<div class="adm-card" style="text-align:center;color:var(--a-sub);">မသင်္ကာဖွယ် စလစ်မရှိပါ ✓</div>'; return; }
+    if (!list.length) { wrap.innerHTML = '<div class="adm-card" style="text-align:center;color:var(--a-sub);">မသင်္ကာဖွယ် စလစ်မရှိပါ </div>'; return; }
     wrap.innerHTML = list.map((it) => `
       <div class="adm-card ${it.status === 'OPEN' ? 'danger-card' : ''}">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
@@ -124,7 +124,7 @@
         </div>
         <div style="font-size:13px;margin-bottom:8px;">Bank: <strong>${esc(it.bankName)}</strong> • Txn: <strong>${esc(it.txnId)}</strong> • Amount: <strong>${esc(it.paidDisplay)}</strong> ${it.gameSummary ? `• ${esc(it.gameSummary)}` : ''}</div>
         <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px;">
-          ${(it.fraudFlags || []).map((f) => `<div style="font-size:12px;color:var(--a-red);font-weight:800;">⚠ [${esc(f.code)}] ${esc(f.label)}</div>`).join('')}
+          ${(it.fraudFlags || []).map((f) => `<div style="font-size:12px;color:var(--a-red);font-weight:800;">[${esc(f.code)}] ${esc(f.label)}</div>`).join('')}
         </div>
         <div class="slip-compare-grid">
           <div><div style="font-size:11.5px;color:var(--a-sub);margin-bottom:4px;">ယခုတင်လာသော ပြေစာ</div>${it.slipUrl ? `<img class="slip-thumb" src="${esc(it.slipUrl)}" onclick="window.open('${esc(it.slipUrl)}','_blank')" />` : 'No image'}</div>
@@ -132,16 +132,16 @@
         </div>
         ${it.status === 'OPEN' ? `
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" class="adm-btn adm-btn-green sus-act" data-id="${it.id}" data-act="approve">✓ စစ်ဆေးပြီး အတည်ပြု (Approve)</button>
-            <button type="button" class="adm-btn adm-btn-red sus-act" data-id="${it.id}" data-act="reject">✕ ပြေစာအတု ပယ်ချ (Reject)</button>
-            <button type="button" class="adm-btn adm-btn-amber sus-act" data-id="${it.id}" data-act="ban">🚫 ပယ်ချပြီး အကောင့်ပိတ် (Ban)</button>
+            <button type="button" class="adm-btn adm-btn-green sus-act" data-id="${it.id}" data-act="approve">စစ်ဆေးပြီး အတည်ပြု (Approve)</button>
+            <button type="button" class="adm-btn adm-btn-red sus-act" data-id="${it.id}" data-act="reject">ပြေစာအတု ပယ်ချ (Reject)</button>
+            <button type="button" class="adm-btn adm-btn-amber sus-act" data-id="${it.id}" data-act="ban">ပယ်ချပြီး အကောင့်ပိတ် (Ban)</button>
           </div>` : ''}
       </div>`).join('');
     wrap.querySelectorAll('.sus-act').forEach((b) => {
       b.onclick = async () => {
         const reason = b.dataset.act === 'approve' ? '' : (prompt('ပယ်ချရသည့် အကြောင်းပြချက် (Optional):') || '');
         const d = await (await fetch(`/api/admin/suspicious/${b.dataset.id}/resolve`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.act, reason }) })).json();
-        notifyBanner(d.ok ? '✓ Updated!' : 'Failed', d.ok);
+        notifyBanner(d.ok ? 'Updated!' : 'Failed', d.ok);
         loadDashboard();
       };
     });
@@ -156,8 +156,8 @@
           <span style="font-weight:900;color:${d.status === 'APPROVED' ? 'var(--a-green)' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'var(--a-red)' : 'var(--a-amber)'};">${esc(d.status)}</span>
         </div>
         <div style="font-size:12px;color:var(--a-sub);margin:4px 0;">${esc(d.bankName)} • Txn: ${esc(d.txnId)} • Sender: ${esc(d.senderName)}</div>
-        ${d.slipUrl ? `<a href="${esc(d.slipUrl)}" target="_blank" style="color:var(--a-accent);font-size:12px;font-weight:800;">🖼 ပြေစာပုံ ဖွင့်ကြည့်မည် ↗</a>` : ''}
-        ${d.status === 'PENDING_VERIFICATION' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="adm-btn adm-btn-green dep-ok" data-id="${d.id}">✓ Approve</button><button class="adm-btn adm-btn-red dep-no" data-id="${d.id}">✕ Reject</button></div>` : ''}
+        ${d.slipUrl ? `<a href="${esc(d.slipUrl)}" target="_blank" style="color:var(--a-accent);font-size:12px;font-weight:800;">ပြေစာပုံ ဖွင့်ကြည့်မည် ↗</a>` : ''}
+        ${d.status === 'PENDING_VERIFICATION' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="adm-btn adm-btn-green dep-ok" data-id="${d.id}">Approve</button><button class="adm-btn adm-btn-red dep-no" data-id="${d.id}">Reject</button></div>` : ''}
       </div>`).join('') || '<div style="color:var(--a-sub);font-size:13px;">No deposits yet.</div>';
 
     document.getElementById('ordersWrap').innerHTML = (dash.orders || []).slice(0, 30).map((o) => `
@@ -167,13 +167,13 @@
           <span style="font-weight:900;color:${o.status === 'DELIVERED' ? 'var(--a-green)' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'var(--a-red)' : 'var(--a-amber)'};">${esc(o.status)}</span>
         </div>
         <div style="font-size:12px;color:var(--a-sub);margin:4px 0;">Player ID: <strong>${esc(o.gameId)}</strong> ${o.serverId ? `(${esc(o.serverId)})` : ''} • ${esc(o.paidDisplay)} • ${esc(o.bankName)} • Txn: ${esc(o.txnId)}</div>
-        ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" style="color:var(--a-accent);font-size:12px;font-weight:800;">🖼 ပြေစာပုံ ဖွင့်ကြည့်မည် ↗</a>` : ''}
-        ${o.status === 'PENDING_VERIFICATION' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="adm-btn adm-btn-green ord-ok" data-id="${o.id}">✓ Approve &amp; Deliver</button><button class="adm-btn adm-btn-red ord-no" data-id="${o.id}">✕ Reject</button></div>` : ''}
+        ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" style="color:var(--a-accent);font-size:12px;font-weight:800;">ပြေစာပုံ ဖွင့်ကြည့်မည် ↗</a>` : ''}
+        ${o.status === 'PENDING_VERIFICATION' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="adm-btn adm-btn-green ord-ok" data-id="${o.id}">Approve &amp; Deliver</button><button class="adm-btn adm-btn-red ord-no" data-id="${o.id}">Reject</button></div>` : ''}
       </div>`).join('') || '<div style="color:var(--a-sub);font-size:13px;">No orders yet.</div>';
 
-    document.querySelectorAll('.dep-ok').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/deposits/${b.dataset.id}/approve`, { method: 'POST', headers: hdr() }); notifyBanner('✓ Deposit Approved!'); loadDashboard(); }; });
+    document.querySelectorAll('.dep-ok').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/deposits/${b.dataset.id}/approve`, { method: 'POST', headers: hdr() }); notifyBanner('Deposit Approved!'); loadDashboard(); }; });
     document.querySelectorAll('.dep-no').forEach((b) => { b.onclick = async () => { const reason = prompt('Reject reason:') || 'Invalid slip'; await fetch(`/api/admin/deposits/${b.dataset.id}/reject`, { method: 'POST', headers: hdr(), body: JSON.stringify({ reason }) }); loadDashboard(); }; });
-    document.querySelectorAll('.ord-ok').forEach((b) => { b.onclick = async () => { const d = await (await fetch(`/api/admin/orders/${b.dataset.id}/approve`, { method: 'POST', headers: hdr() })).json(); notifyBanner(d.ok ? '✓ Order Delivered!' : d.error, d.ok); loadDashboard(); }; });
+    document.querySelectorAll('.ord-ok').forEach((b) => { b.onclick = async () => { const d = await (await fetch(`/api/admin/orders/${b.dataset.id}/approve`, { method: 'POST', headers: hdr() })).json(); notifyBanner(d.ok ? 'Order Delivered!' : d.error, d.ok); loadDashboard(); }; });
     document.querySelectorAll('.ord-no').forEach((b) => { b.onclick = async () => { const reason = prompt('Reject reason:') || 'Invalid slip'; await fetch(`/api/admin/orders/${b.dataset.id}/reject`, { method: 'POST', headers: hdr(), body: JSON.stringify({ reason }) }); loadDashboard(); }; });
   }
 
@@ -203,7 +203,7 @@
         const note = box.querySelector('.u-note').value.trim();
         const type = btn.classList.contains('u-credit') ? 'CREDIT' : 'DEBIT';
         const d = await (await fetch(`/api/admin/users/${btn.dataset.uid}/wallet-adjust`, { method: 'POST', headers: hdr(), body: JSON.stringify({ type, amountMmk: amt, note }) })).json();
-        notifyBanner(d.ok ? `✓ Wallet ${type} ${amt.toLocaleString()} MMK!` : d.error, d.ok);
+        notifyBanner(d.ok ? `Wallet ${type} ${amt.toLocaleString()} MMK!` : d.error, d.ok);
         loadDashboard();
       };
     });
@@ -230,7 +230,7 @@
 
   document.getElementById('lmSaveScoreBtn').onclick = async () => {
     await fetch('/api/admin/live', { method: 'POST', headers: hdr(), body: JSON.stringify({ game: lmGame.value, matchTitle: lmTitle.value, teamAName: lmTeamA.value, teamBName: lmTeamB.value, teamAScore: Number(lmScoreA.value), teamBScore: Number(lmScoreB.value) }) });
-    notifyBanner('✓ Scoreboard updated!');
+    notifyBanner('Scoreboard updated!');
   };
 
   let mediaRec = null, activeStreams = [], audioCtx = null, meterTimer = null;
@@ -290,11 +290,11 @@
           }
         };
         mediaRec.start(1000);
-        document.getElementById('recLiveStatusBadge').textContent = audioTracksFound > 0 ? '🔴 LIVE (VIDEO + AUDIO)' : '🔴 LIVE (VIDEO)';
+        document.getElementById('recLiveStatusBadge').textContent = audioTracksFound > 0 ? 'LIVE (VIDEO + AUDIO)' : 'LIVE (VIDEO)';
         document.getElementById('recLiveStatusBadge').style.color = 'var(--a-red)';
         document.getElementById('recStopAndPublishBtn').disabled = false;
         document.getElementById('recStopOnlyBtn').disabled = false;
-        notifyBanner('🔴 Audio+Video Live စတင်ထုတ်လွှင့်နေပါပြီ!');
+        notifyBanner('Audio+Video Live စတင်ထုတ်လွှင့်နေပါပြီ!');
       });
     } catch (e) { notifyBanner(`Camera/Screen/Mic Error: ${e.message}`, false); }
   }
@@ -314,7 +314,7 @@
       document.getElementById('recLiveStatusBadge').style.color = 'var(--a-sub)';
       document.getElementById('recStopAndPublishBtn').disabled = true;
       document.getElementById('recStopOnlyBtn').disabled = true;
-      notifyBanner(saveAsHighlight ? '✓ Live ရပ်ပြီး Highlights ထဲသို့ ချက်ချင်းတင်ပြီးပါပြီ!' : 'Live ရပ်လိုက်ပါပြီ။');
+      notifyBanner(saveAsHighlight ? 'Live ရပ်ပြီး Highlights ထဲသို့ ချက်ချင်းတင်ပြီးပါပြီ!' : 'Live ရပ်လိုက်ပါပြီ။');
       loadDashboard();
     });
   }
@@ -325,7 +325,7 @@
 
   document.getElementById('rlGoLiveBtn').onclick = async () => {
     await fetch('/api/admin/regular-live', { method: 'POST', headers: hdr(), body: JSON.stringify({ isLive: true, title: rlTitle.value, activePlatform: rlPlatform.value, youtubeUrl: rlYtUrl.value, facebookUrl: rlFbUrl.value, tiktokUrl: rlTtUrl.value, autoEndEnabled: rlAutoEnd.checked }) });
-    notifyBanner('🔴 Regular Live ဖွင့်ပြီးပါပြီ! (Auto-End Monitor Active)');
+    notifyBanner('Regular Live ဖွင့်ပြီးပါပြီ! (Auto-End Monitor Active)');
     loadDashboard();
   };
   document.getElementById('rlEndLiveBtn').onclick = async () => {
@@ -342,7 +342,7 @@
     if (!text) return;
     await fetch('/api/admin/live/comment', { method: 'POST', headers: hdr(), body: JSON.stringify({ channel: admLiveChatChan.value, text }) });
     document.getElementById('admLiveChatInp').value = '';
-    notifyBanner('✓ Official Comment Sent!');
+    notifyBanner('Official Comment Sent!');
   };
 
   // 5. TOURNAMENTS & APPROVED OFFICIAL LINKS
@@ -350,7 +350,7 @@
     document.getElementById('tListWrap').innerHTML = (dash.tournaments || []).map((tr) => `
       <div style="padding:10px;border-radius:10px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
         <div><strong>${esc(tr.title)}</strong> (${esc(tr.game)} • ${esc(tr.format)} • ${esc(tr.prizePool)})</div>
-        <div style="display:flex;gap:6px;"><button class="adm-btn adm-btn-ghost t-tog" data-id="${tr.id}">${tr.active ? 'Active ✓' : 'Paused'}</button><button class="adm-btn adm-btn-red t-del" data-id="${tr.id}">Delete</button></div>
+        <div style="display:flex;gap:6px;"><button class="adm-btn adm-btn-ghost t-tog" data-id="${tr.id}">${tr.active ? 'Active ' : 'Paused'}</button><button class="adm-btn adm-btn-red t-del" data-id="${tr.id}">Delete</button></div>
       </div>`).join('') || '<div style="color:var(--a-sub);">No tournaments yet.</div>';
     document.querySelectorAll('.t-tog').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/tournaments/${b.dataset.id}/toggle`, { method: 'POST', headers: hdr() }); loadDashboard(); }; });
     document.querySelectorAll('.t-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/tournaments/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
@@ -370,8 +370,8 @@
           <input class="adm-input rg-link" placeholder="Official Group / Lobby Link (https://...)" />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="adm-btn adm-btn-green rg-app" data-id="${r.id}">✓ လက်ခံပြီး တရားဝင်လင့်ခ်ချပြမည်</button>
-          <button type="button" class="adm-btn adm-btn-red rg-rej" data-id="${r.id}">✕ Reject</button>
+          <button type="button" class="adm-btn adm-btn-green rg-app" data-id="${r.id}">လက်ခံပြီး တရားဝင်လင့်ခ်ချပြမည်</button>
+          <button type="button" class="adm-btn adm-btn-red rg-rej" data-id="${r.id}">Reject</button>
         </div>
       </div>`).join('') || '<div style="color:var(--a-sub);">No registrations yet.</div>';
 
@@ -389,7 +389,7 @@
             officialLink: card.querySelector('.rg-link').value,
           }),
         });
-        notifyBanner('✓ Approved & Official Match Pass + Links sent to Squad!');
+        notifyBanner('Approved & Official Match Pass + Links sent to Squad!');
         loadDashboard();
       };
     });
@@ -403,7 +403,7 @@
   }
   document.getElementById('tCreateBtn').onclick = async () => {
     const d = await (await fetch('/api/admin/tournaments', { method: 'POST', headers: hdr(), body: JSON.stringify({ title: tTitle.value, gameKey: tGameKey.value, format: tFormat.value, prizePool: tPrize.value, entryFeeMmk: Number(tFee.value), scheduleText: tSchedule.value, officialGroupUrl: tOfficialUrl.value, description: tDesc.value }) })).json();
-    notifyBanner(d.ok ? '🏆 Tournament Published!' : d.error, d.ok);
+    notifyBanner(d.ok ? 'Tournament Published!' : d.error, d.ok);
     if (d.ok) { tTitle.value = ''; loadDashboard(); }
   };
 
@@ -432,14 +432,14 @@
           <div style="font-size:11.5px;color:var(--a-sub);">${esc(r.contactTelegram)} ${esc(r.contactPhone)} — ${esc(r.note)}</div>
         </div>
         <div>
-          ${r.status === 'PENDING' ? `<button type="button" class="adm-btn adm-btn-green aw-pub-req" data-id="${r.id}">👑 Official ကြေးပွဲအဖြစ် တင်မည်</button>` : `<span style="color:var(--a-green);font-weight:900;">${esc(r.status)}</span>`}
+          ${r.status === 'PENDING' ? `<button type="button" class="adm-btn adm-btn-green aw-pub-req" data-id="${r.id}">Official ကြေးပွဲအဖြစ် တင်မည်</button>` : `<span style="color:var(--a-green);font-weight:900;">${esc(r.status)}</span>`}
         </div>
       </div>`).join('') : '<div style="color:var(--a-sub);font-size:12.5px;">တောင်းဆိုချက် မရှိသေးပါ။</div>';
 
     reqWrap.querySelectorAll('.aw-pub-req').forEach((b) => {
       b.onclick = async () => {
         await fetch(`/api/admin/wager-requests/${b.dataset.id}/publish`, { method: 'POST', headers: hdr() });
-        notifyBanner('👑 User တောင်းဆိုချက်ကို Official Admin ကြေးပွဲအဖြစ် တင်ပြီးပါပြီ!');
+        notifyBanner('User တောင်းဆိုချက်ကို Official Admin ကြေးပွဲအဖြစ် တင်ပြီးပါပြီ!');
         loadDashboard();
       };
     });
@@ -448,18 +448,18 @@
     document.getElementById('awListWrap').innerHTML = (dash.wagers || []).map((w) => `
       <div style="padding:12px;border-radius:10px;background:var(--a-card);border:1px solid ${w.isOfficial ? 'rgba(250,204,21,0.5)' : 'var(--a-border)'};">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <strong>${w.isOfficial ? '👑 ' : ''}${esc(w.id)} • ${esc(w.gameName)} ${esc(w.mode)} • ${Number(w.stakeMmk).toLocaleString()} MMK</strong>
+          <strong>${w.isOfficial ? '' : ''}${esc(w.id)} • ${esc(w.gameName)} ${esc(w.mode)} • ${Number(w.stakeMmk).toLocaleString()} MMK</strong>
           <span style="font-weight:900;color:var(--a-amber);">${esc(w.status)}</span>
         </div>
         <div style="font-size:12px;color:var(--a-sub);margin:4px 0;">
           ${esc(w.title)} • A: <strong>${esc(w.ign)}</strong>${w.heroA?.name ? ` [${esc(w.heroA.name)}]` : ''}
-          ${(w.challengers || []).length ? ` ⚔ VS ⚔ B: <strong>${esc(w.challengers[0].ign)}</strong>${w.challengers[0].hero?.name ? ` [${esc(w.challengers[0].hero.name)}]` : ''}` : ' • Waiting Auto-Join'}
+          ${(w.challengers || []).length ? ` VS B: <strong>${esc(w.challengers[0].ign)}</strong>${w.challengers[0].hero?.name ? ` [${esc(w.challengers[0].hero.name)}]` : ''}` : ' • Waiting Auto-Join'}
         </div>
-        ${(w.paymentProofs || []).length ? `<div style="font-size:12px;color:var(--a-green);margin:4px 0;">💳 Proofs: ${(w.paymentProofs || []).map((p) => `${esc(p.userName)} (${Number(p.amountMmk).toLocaleString()} MMK ${p.slipUrl ? `<a href="${esc(p.slipUrl)}" target="_blank" style="color:var(--a-accent);">[Slip]</a>` : ''})`).join(', ')}</div>` : ''}
+        ${(w.paymentProofs || []).length ? `<div style="font-size:12px;color:var(--a-green);margin:4px 0;">Proofs: ${(w.paymentProofs || []).map((p) => `${esc(p.userName)} (${Number(p.amountMmk).toLocaleString()} MMK ${p.slipUrl ? `<a href="${esc(p.slipUrl)}" target="_blank" style="color:var(--a-accent);">[Slip]</a>` : ''})`).join(', ')}</div>` : ''}
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
           <input class="adm-input aw-ref-msg" style="flex:1;min-width:160px;padding:6px 10px;" placeholder="Match Room ထဲ Referee စာပို့ရန် (Room ID/Pass/Rule)..." />
-          <button type="button" class="adm-btn adm-btn-primary aw-ref-send" data-id="${w.id}">💬 Referee ပို့မည်</button>
-          <button type="button" class="adm-btn adm-btn-green aw-done" data-id="${w.id}">🏆 Winner သတ်မှတ်</button>
+          <button type="button" class="adm-btn adm-btn-primary aw-ref-send" data-id="${w.id}">Referee ပို့မည်</button>
+          <button type="button" class="adm-btn adm-btn-green aw-done" data-id="${w.id}">Winner သတ်မှတ်</button>
           <button type="button" class="adm-btn adm-btn-red aw-del" data-id="${w.id}">Delete</button>
         </div>
       </div>`).join('') || '<div style="color:var(--a-sub);">No wagers yet.</div>';
@@ -469,7 +469,7 @@
         const txt = b.parentElement.querySelector('.aw-ref-msg').value.trim();
         if (!txt) return;
         await fetch(`/api/admin/wagers/${b.dataset.id}/chat`, { method: 'POST', headers: hdr(), body: JSON.stringify({ text: txt }) });
-        notifyBanner('✓ Referee message sent to Match Room!');
+        notifyBanner('Referee message sent to Match Room!');
         loadDashboard();
       };
     });
@@ -477,7 +477,7 @@
       b.onclick = async () => {
         const winner = prompt('အနိုင်ရရှိသူ (Winner IGN / Team):') || 'Completed';
         await fetch(`/api/admin/wagers/${b.dataset.id}/update`, { method: 'POST', headers: hdr(), body: JSON.stringify({ status: 'COMPLETED', winner }) });
-        notifyBanner('🏆 Winner recorded!');
+        notifyBanner('Winner recorded!');
         loadDashboard();
       };
     });
@@ -499,9 +499,22 @@
         officialLink: awOfficialLink.value, rulesNote: awRules.value, posterBase64,
       }),
     })).json();
-    notifyBanner(d.ok ? '👑 Admin သီးသန့်ကြေးပွဲ တင်ပြီးပါပြီ!' : d.error, d.ok);
+    notifyBanner(d.ok ? 'Admin သီးသန့်ကြေးပွဲ တင်ပြီးပါပြီ!' : d.error, d.ok);
     if (d.ok) loadDashboard();
   };
+
+  
+  if (document.getElementById('syncOfficialAssetsBtn')) {
+    document.getElementById('syncOfficialAssetsBtn').onclick = async () => {
+      const btn = document.getElementById('syncOfficialAssetsBtn');
+      btn.disabled = true; btn.textContent = '⏳ Syncing Official Assets...';
+      try {
+        const d = await (await fetch('/api/admin/sync-official-assets', { method: 'POST', headers: hdr() })).json();
+        notifyBanner(d.ok ? `Official ပုံအစစ် ${d.syncedCount}/${d.totalCount} ခု အောင်မြင်စွာ Sync ပြီးပါပြီ!` : (d.error || 'Sync failed'), d.ok);
+        if (d.ok) loadDashboard();
+      } finally { btn.disabled = false; btn.textContent = 'Official ပုံအစစ်များ Sync လုပ်မည်'; }
+    };
+  }
 
   // Seasonal Live Switcher
   document.querySelectorAll('.season-pick-btn').forEach((btn) => {
@@ -509,7 +522,7 @@
       const sc = window.TIVO_CATALOG?.seasons?.[btn.dataset.sid];
       if (!sc) return;
       await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify(sc) });
-      notifyBanner(`✨ Season switched to ${sc.name} across all users!`);
+      notifyBanner(`Season switched to ${sc.name} across all users!`);
     };
   });
 
@@ -520,28 +533,28 @@
       b.onclick = async () => {
         const p = dash.popularPresets.find((x) => x.key === b.dataset.key);
         await fetch('/api/admin/games', { method: 'POST', headers: hdr(), body: JSON.stringify(p) });
-        notifyBanner(`✓ ${p.name} added to Store!`);
+        notifyBanner(`${p.name} added to Store!`);
         loadDashboard();
       };
     });
     const opts = (dash.games || []).map((g) => `<option value="${esc(g.key)}">${esc(g.name)}</option>`).join('');
     document.getElementById('evGameKey').innerHTML = opts;
     document.getElementById('pkGameKey').innerHTML = opts;
-    document.getElementById('evListWrap').innerHTML = (dash.gameEvents || []).map((e) => `<div style="padding:8px 10px;border-radius:8px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;"><span><strong>[${esc(e.tag)}]</strong> ${esc(e.title)}</span><button class="adm-btn adm-btn-red ev-del" data-id="${e.id}" style="padding:4px 9px;">✕</button></div>`).join('');
+    document.getElementById('evListWrap').innerHTML = (dash.gameEvents || []).map((e) => `<div style="padding:8px 10px;border-radius:8px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;"><span><strong>[${esc(e.tag)}]</strong> ${esc(e.title)}</span><button class="adm-btn adm-btn-red ev-del" data-id="${e.id}" style="padding:4px 9px;"></button></div>`).join('');
     document.querySelectorAll('.ev-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/events/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
   }
   document.getElementById('ngCreateBtn').onclick = async () => {
     const f = document.getElementById('ngLogoFile').files?.[0];
     const logoBase64 = f ? await fileToB64(f) : '';
     const d = await (await fetch('/api/admin/games', { method: 'POST', headers: hdr(), body: JSON.stringify({ key: ngKey.value, name: ngName.value, shortName: ngShort.value, currencyName: ngCur.value, requiresServerId: ngReqServer.checked, logoBase64 }) })).json();
-    notifyBanner(d.ok ? '✓ Game Saved!' : d.error, d.ok);
+    notifyBanner(d.ok ? 'Game Saved!' : d.error, d.ok);
     if (d.ok) loadDashboard();
   };
   document.getElementById('evCreateBtn').onclick = async () => {
     const f = document.getElementById('evPosterFile').files?.[0];
     const posterBase64 = f ? await fileToB64(f) : '';
     const d = await (await fetch('/api/admin/events', { method: 'POST', headers: hdr(), body: JSON.stringify({ gameKey: evGameKey.value, tag: evTag.value, title: evTitle.value, subtitle: evSub.value, posterBase64 }) })).json();
-    notifyBanner(d.ok ? '✓ Game Event Published!' : d.error, d.ok);
+    notifyBanner(d.ok ? 'Game Event Published!' : d.error, d.ok);
     if (d.ok) { evTitle.value = ''; loadDashboard(); }
   };
 
@@ -568,29 +581,29 @@
         const f = box.querySelector('.bk-qr').files?.[0];
         const qrBase64 = f ? await fileToB64(f) : '';
         await fetch('/api/admin/banks', { method: 'POST', headers: hdr(), body: JSON.stringify({ key: btn.dataset.key, accountName: box.querySelector('.bk-name').value, accountNumber: box.querySelector('.bk-num').value, qrBase64 }) });
-        notifyBanner('✓ Bank Updated!');
+        notifyBanner('Bank Updated!');
         loadDashboard();
       };
     });
 
     const curG = (dash.games || []).find((g) => g.key === document.getElementById('pkGameKey').value) || dash.games?.[0];
     if (curG) {
-      document.getElementById('pkListWrap').innerHTML = (curG.packages || []).map((p) => `<div style="padding:10px;border-radius:8px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;"><div><strong>${esc(p.title)}</strong><div style="font-size:12px;color:var(--a-sub);">${Number(p.priceMmk).toLocaleString()} MMK (${p.discountPct || 0}% off)</div></div><button class="adm-btn adm-btn-red pk-del" data-gk="${curG.key}" data-pid="${p.id}" style="padding:4px 8px;">✕</button></div>`).join('');
+      document.getElementById('pkListWrap').innerHTML = (curG.packages || []).map((p) => `<div style="padding:10px;border-radius:8px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;"><div><strong>${esc(p.title)}</strong><div style="font-size:12px;color:var(--a-sub);">${Number(p.priceMmk).toLocaleString()} MMK (${p.discountPct || 0}% off)</div></div><button class="adm-btn adm-btn-red pk-del" data-gk="${curG.key}" data-pid="${p.id}" style="padding:4px 8px;"></button></div>`).join('');
       document.querySelectorAll('.pk-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/pricing/package/${b.dataset.gk}/${b.dataset.pid}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
     }
   }
   document.getElementById('pkGameKey').onchange = renderBanksAndPricing;
   document.getElementById('pkAddBtn').onclick = async () => {
     await fetch('/api/admin/pricing/package', { method: 'POST', headers: hdr(), body: JSON.stringify({ gameKey: pkGameKey.value, title: pkTitle.value, amount: pkAmount.value, priceMmk: Number(pkPrice.value), discountPct: Number(pkDisc.value), supplierSku: pkSku.value }) });
-    notifyBanner('✓ Package Added!'); loadDashboard();
+    notifyBanner('Package Added!'); loadDashboard();
   };
-  document.getElementById('saveRatesBtn').onclick = async () => { await fetch('/api/admin/exchange-rates', { method: 'POST', headers: hdr(), body: JSON.stringify({ thbToMmk: Number(rateThb.value), usdToMmk: Number(rateUsd.value) }) }); notifyBanner('✓ Rates Saved!'); };
-  document.getElementById('saveSocBtn').onclick = async () => { await fetch('/api/admin/social-links', { method: 'POST', headers: hdr(), body: JSON.stringify({ telegram: socTg.value, facebook: socFb.value, tiktok: socTt.value, viber: socVb.value }) }); notifyBanner('✓ Social Links Saved!'); };
-  document.getElementById('testGroqBtn').onclick = async () => { const d = await (await fetch('/api/admin/test-groq', { headers: hdr() })).json(); notifyBanner(d.ok ? `✓ Groq AI OK (${d.model})` : `Groq Error: ${d.error}`, d.ok); };
+  document.getElementById('saveRatesBtn').onclick = async () => { await fetch('/api/admin/exchange-rates', { method: 'POST', headers: hdr(), body: JSON.stringify({ thbToMmk: Number(rateThb.value), usdToMmk: Number(rateUsd.value) }) }); notifyBanner('Rates Saved!'); };
+  document.getElementById('saveSocBtn').onclick = async () => { await fetch('/api/admin/social-links', { method: 'POST', headers: hdr(), body: JSON.stringify({ telegram: socTg.value, facebook: socFb.value, tiktok: socTt.value, viber: socVb.value }) }); notifyBanner('Social Links Saved!'); };
+  document.getElementById('testGroqBtn').onclick = async () => { const d = await (await fetch('/api/admin/test-groq', { headers: hdr() })).json(); notifyBanner(d.ok ? `Groq AI OK (${d.model})` : `Groq Error: ${d.error}`, d.ok); };
 
   // 9. HIGHLIGHTS
   function renderHighlights() {
-    document.getElementById('hlAdminList').innerHTML = (dash.highlights || []).map((h) => `<div class="adm-card" style="margin:0;"><strong>${esc(h.title)}</strong><div style="font-size:12px;color:var(--a-sub);margin:4px 0;">${esc(h.game)} • ${Number(h.views || 0)} views • 👍 ${Number(h.likes || 0)}</div><button class="adm-btn adm-btn-red hl-del" data-id="${h.id}" style="margin-top:6px;">Delete</button></div>`).join('') || '<div style="color:var(--a-sub);">No highlights yet.</div>';
+    document.getElementById('hlAdminList').innerHTML = (dash.highlights || []).map((h) => `<div class="adm-card" style="margin:0;"><strong>${esc(h.title)}</strong><div style="font-size:12px;color:var(--a-sub);margin:4px 0;">${esc(h.game)} • ${Number(h.views || 0)} views • ${Number(h.likes || 0)}</div><button class="adm-btn adm-btn-red hl-del" data-id="${h.id}" style="margin-top:6px;">Delete</button></div>`).join('') || '<div style="color:var(--a-sub);">No highlights yet.</div>';
     document.querySelectorAll('.hl-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/highlights/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
   }
   document.getElementById('hlPublishBtn').onclick = async () => {
@@ -619,13 +632,13 @@
         const txt = b.parentElement.querySelector('.sup-rep-inp').value.trim();
         if (!txt) return;
         await fetch(`/api/admin/support/${b.dataset.tid}/reply`, { method: 'POST', headers: hdr(), body: JSON.stringify({ text: txt }) });
-        notifyBanner('✓ Reply Sent!'); loadDashboard();
+        notifyBanner('Reply Sent!'); loadDashboard();
       };
     });
   }
   document.getElementById('ntSendBtn').onclick = async () => {
     const d = await (await fetch('/api/admin/notify-user', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetUserId: ntTargetUid.value, title: ntTitle.value, body: ntBody.value, url: ntUrl.value }) })).json();
-    notifyBanner(d.ok ? `✓ Sent! Inbox: ${d.inboxDelivered}, Push: ${d.pushSent}` : d.error, d.ok);
+    notifyBanner(d.ok ? `Sent! Inbox: ${d.inboxDelivered}, Push: ${d.pushSent}` : d.error, d.ok);
   };
 
   // 11. BACKUP & RESTORE
@@ -641,7 +654,7 @@
     const f = e.target.files?.[0]; if (!f) return;
     const text = await f.text();
     const d = await (await fetch('/api/admin/restore', { method: 'POST', headers: hdr(), body: JSON.stringify({ backupData: JSON.parse(text) }) })).json();
-    notifyBanner(d.ok ? `✓ Restored (${d.users} users, ${d.orders} orders)` : d.error, d.ok);
+    notifyBanner(d.ok ? `Restored (${d.users} users, ${d.orders} orders)` : d.error, d.ok);
     loadDashboard();
   };
 

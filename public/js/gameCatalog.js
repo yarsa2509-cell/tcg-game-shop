@@ -61,5 +61,28 @@ window.TIVO_CATALOG = {
   },
   getModes(gameKey) {
     return this.modePresets[gameKey] || this.modePresets.default;
+  },,
+  officialMap: {},
+  resolveImg(urlPath) {
+    if (!urlPath) return '';
+    const m = String(urlPath).match(/\/assets\/images\/([a-z0-9_-]+)\.svg/i);
+    if (m && this.officialMap[m[1]]) return this.officialMap[m[1]];
+    return urlPath;
   },
+  async hydrateOfficialAssets() {
+    try {
+      const base = window.TCG ? window.TCG.api('/api/assets/manifest') : '/api/assets/manifest';
+      const d = await (await fetch(base)).json();
+      if (d && d.ok && d.map) {
+        this.officialMap = d.map;
+        Object.keys(this.roster).forEach((gk) => {
+          this.roster[gk] = this.roster[gk].map((item) => {
+            const key = gk === 'mlbb' ? `hero-${item.key}` : gk === 'pubg' ? `pubg-${item.key}` : `ff-${item.key}`;
+            return { ...item, image: d.map[key] || item.image };
+          });
+        });
+      }
+    } catch (_) {}
+    return this.officialMap;
+  }
 };

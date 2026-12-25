@@ -40,8 +40,8 @@
             <div><span style="color:var(--text-muted);">Prize Pool</span><div style="font-weight:900;color:var(--warning);">${esc(tr.prizePool || 'TBD')}</div></div>
             <div><span style="color:var(--text-muted);">Entry Fee</span><div style="font-weight:900;color:var(--accent-light);">${Number(tr.entryFeeMmk || 0) > 0 ? Number(tr.entryFeeMmk).toLocaleString() + ' MMK' : 'FREE'}</div></div>
           </div>
-          ${tr.scheduleText ? `<div style="font-size:12px;color:var(--text-secondary);">🕒 ${esc(tr.scheduleText)}</div>` : ''}
-          ${tr.officialGroupUrl ? `<a href="${esc(tr.officialGroupUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">🔗 Official Channel / Rules ↗</a>` : ''}
+          ${tr.scheduleText ? `<div style="font-size:12px;color:var(--text-secondary);">${esc(tr.scheduleText)}</div>` : ''}
+          ${tr.officialGroupUrl ? `<a href="${esc(tr.officialGroupUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">Official Channel / Rules ↗</a>` : ''}
           <button type="button" class="btn btn-primary reg-open-btn" data-tid="${tr.id}">${esc(t('trn_register_btn'))}</button>
         </article>`).join('');
       box.querySelectorAll('.reg-open-btn').forEach((b) => { b.onclick = () => openRegWizard(allTrns.find((x) => x.id === b.dataset.tid)); });
@@ -89,7 +89,7 @@
   function addPlayerRow(ign = '', gid = '') {
     const row = document.createElement('div');
     row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;';
-    row.innerHTML = `<input class="field-input pl-ign" placeholder="Player IGN *" value="${esc(ign)}" /><input class="field-input pl-gid" placeholder="Game ID (Optional)" value="${esc(gid)}" /><button type="button" class="btn btn-ghost btn-sm">✕</button>`;
+    row.innerHTML = `<input class="field-input pl-ign" placeholder="Player IGN *" value="${esc(ign)}" /><input class="field-input pl-gid" placeholder="Game ID (Optional)" value="${esc(gid)}" /><button type="button" class="btn btn-ghost btn-sm"></button>`;
     row.querySelector('button').onclick = () => row.remove();
     document.getElementById('rgPlayersList').appendChild(row);
   }
@@ -114,7 +114,7 @@
       feeBox.querySelector('#rgPayW').onclick = () => { regPayMethod = 'wallet'; slipArea.style.display = 'none'; };
       feeBox.querySelector('#rgPayB').onclick = () => { regPayMethod = 'bank'; slipArea.style.display = 'block'; };
     } else {
-      feeBox.innerHTML = `<strong style="color:var(--success);">✓ Free Entry Tournament (No Fee Required)</strong>`;
+      feeBox.innerHTML = `<strong style="color:var(--success);">Free Entry Tournament (No Fee Required)</strong>`;
       slipArea.style.display = 'none';
     }
     setRegStep(1);
@@ -142,7 +142,7 @@
     if (!d.ok) { document.getElementById('regModalAlert').innerHTML = `<div class="alert alert-danger">${esc(d.error)}</div>`; return; }
     document.getElementById('trnRegModal').classList.remove('open');
     if (window.TIVO_MOTION) window.TIVO_MOTION.clashBurst();
-    window.TCG.showToast('✓ ပြိုင်ပွဲဖောင် အောင်မြင်စွာ တင်ပြီးပါပြီ!');
+    window.TCG.showToast('ပြိုင်ပွဲဖောင် အောင်မြင်စွာ တင်ပြီးပါပြီ!');
     loadMyRegistrations();
   };
 

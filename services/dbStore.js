@@ -39,11 +39,11 @@ function backupBeforeMigration(raw, fromVersion) {
 function migrateDB(raw, defaultDb) {
   if (!raw || typeof raw !== 'object') return deepClone(defaultDb);
   const prevVer = Number(raw.schemaVersion || 12);
-  if (prevVer < 14) backupBeforeMigration(raw, prevVer);
+  if (prevVer < 15) backupBeforeMigration(raw, prevVer);
 
   const merged = { ...deepClone(defaultDb), ...raw };
-  merged.schemaVersion = 14;
-  merged.appVersion = '14.0.0';
+  merged.schemaVersion = 15;
+  merged.appVersion = '15.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.exchangeRates = { ...defaultDb.exchangeRates, ...(raw.exchangeRates || {}) };
@@ -61,12 +61,15 @@ function migrateDB(raw, defaultDb) {
   });
 
   const existingBanks = Array.isArray(raw.banks) && raw.banks.length ? deepClone(raw.banks) : deepClone(defaultDb.banks);
-  existingBanks.forEach((b) => { if (!b.currency) b.currency = b.key === 'krungthai' ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'; });
+  existingBanks.forEach((b) => { if (!b.currency) b.currency = (b.key === 'krungthai' || b.key === 'truemoney') ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'; });
   defaultDb.banks.forEach((defB) => { if (!existingBanks.find((x) => x.key === defB.key)) existingBanks.push(deepClone(defB)); });
   merged.banks = existingBanks;
 
   const existingGames = Array.isArray(raw.games) && raw.games.length ? deepClone(raw.games) : deepClone(defaultDb.games);
   existingGames.forEach((g) => { if (!Array.isArray(g.packages)) g.packages = []; if (g.active === undefined) g.active = true; });
+  defaultDb.games.forEach((defG) => {
+    if (!existingGames.find((x) => x.key === defG.key)) existingGames.push(deepClone(defG));
+  });
   merged.games = existingGames;
 
   [
