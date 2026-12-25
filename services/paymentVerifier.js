@@ -5,46 +5,65 @@ function computeSlipHash(slipDataUrl) {
   return crypto.createHash('sha256').update(slipDataUrl).digest('hex');
 }
 
-function validateOrderSubmission({ gameId, serverId, pkg, bankKey, txnId, senderName, slipBase64, isVisaCard }, existingOrders) {
-  const errors = [];
-  if (!gameId || String(gameId).trim().length < 4) {
-    errors.push('Game ID / Account ID မှန်ကန်စွာ ထည့်ပါ။');
-  }
-  if (!pkg || !pkg.id || !pkg.priceMmk) {
-    errors.push('ဝယ်ယူမည့် Package သို့မဟုတ် ငွေပမာဏ ရွေးချယ်ပါ။');
-  }
-  if (!bankKey) {
-    errors.push('ငွေပေးချေမည့် ဘဏ် (KBZPay / WavePay / AYA Pay / CB Pay / Krungthai / Visa) ကို ရွေးချယ်ပါ။');
-  }
-  const cleanTxn = String(txnId || '').trim().toUpperCase();
-  if (cleanTxn.length < 5) {
-    errors.push('Transaction ID / Reference No. (အနည်းဆုံး ၅ လုံး) မှန်ကန်စွာ ထည့်ပါ။');
-  }
-  if (!senderName || String(senderName).trim().length < 2) {
-    errors.push('ငွေလွှဲသူ / ကတ်ပိုင်ရှင် အမည် ထည့်ပါ။');
-  }
+function analyzePaymentSubmission({ gameId, pkg, bankKey, txnId, senderName, slipBase64, isVisaCard, amountMmk }, existingRecords) {
+  const hardErrors = [];
+  const fraudFlags = [];
+  let matchedRecord = null;
 
-  // Bank transfers (MMK incl. AYA Pay, and THB Krungthai) strictly require real payment slip screenshot
+  if (!gameId || String(gameId).trim().length < 3) hardErrors.push('Game ID / Account ID မှန်ကန်စွာ ထည့်ပါ။');
+  const effectiveAmount = Number(amountMmk || pkg?.priceMmk || 0);
+  if (!effectiveAmount || effectiveAmount <= 0) hardErrors.push('Package သို့မဟုတ် ငွေပမာဏ ရွေးချယ်ပါ။');
+  if (!bankKey) hardErrors.push('ငွေလွှဲဘဏ် ရွေးချယ်ပါ။');
+  const cleanTxn = String(txnId || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (cleanTxn.length < 4) hardErrors.push('Transaction ID (အနည်းဆုံး ၄ လုံး) မှန်ကန်စွာ ထည့်ပါ။');
+  if (!senderName || String(senderName).trim().length < 2) hardErrors.push('ငွေလွှဲသူ အမည် ထည့်ပါ။');
   if (!isVisaCard && (!slipBase64 || !slipBase64.startsWith('data:image/'))) {
-    errors.push('ငွေလွှဲပြေစာ (Payment Slip Screenshot) အစစ် မဖြစ်မနေ တင်ရပါမည်။');
+    hardErrors.push('ငွေလွှဲပြေစာ (Payment Slip) အစစ် မဖြစ်မနေ တင်ရပါမည်။');
   }
-
-  const duplicateTxn = (existingOrders || []).find(
-    (o) => o.txnId && o.txnId.toUpperCase() === cleanTxn && o.status !== 'REJECTED'
-  );
-  if (duplicateTxn) {
-    errors.push(`Transaction ID (${cleanTxn}) ကို ယခင်အော်ဒါတွင် သုံးပြီးသားဖြစ်ပါသည်။ ပြေစာအဟောင်း ပြန်သုံးခွင့်မရှိပါ။`);
-  }
+  if (hardErrors.length) return { ok: false, hardErrors, suspicious: false, fraudFlags: [], matchedRecord: null, cleanTxn, slipHash: null };
 
   const slipHash = slipBase64 ? computeSlipHash(slipBase64) : null;
-  const duplicateSlip = slipHash
-    ? (existingOrders || []).find((o) => o.slipHash === slipHash && o.status !== 'REJECTED')
-    : null;
-  if (duplicateSlip) {
-    errors.push('ဤငွေလွှဲပြေစာဓာတ်ပုံကို ယခင်အော်ဒါတွင် တင်ပြီးသားဖြစ်နေပါသည်။ ငွေအစစ်လွှဲထားသော ပြေစာအသစ်သာ တင်ပါ။');
+  const list = Array.isArray(existingRecords) ? existingRecords : [];
+
+  const dupTxn = list.find((o) => o.txnId && String(o.txnId).trim().toUpperCase() === cleanTxn && o.status !== 'REJECTED');
+  if (dupTxn) {
+    fraudFlags.push({ code: 'DUPLICATE_TXN_ID', severity: 'HIGH', label: `Transaction ID (${cleanTxn}) သည် ယခင်မှတ်တမ်း ${dupTxn.id} တွင် သုံးပြီးသားဖြစ်နေသည်` });
+    matchedRecord = matchedRecord || dupTxn;
   }
 
-  return { ok: errors.length === 0, errors, cleanTxn, slipHash };
+  const dupSlip = slipHash ? list.find((o) => o.slipHash && o.slipHash === slipHash && o.status !== 'REJECTED') : null;
+  if (dupSlip) {
+    fraudFlags.push({ code: 'DUPLICATE_SLIP_IMAGE', severity: 'CRITICAL', label: `ပြေစာဓာတ်ပုံ Hash သည် ယခင်မှတ်တမ်း ${dupSlip.id} နှင့် ၁၀၀% တူညီနေသည်` });
+    matchedRecord = matchedRecord || dupSlip;
+  }
+
+  if (/^([A-Z0-9])\1{4,}$/.test(cleanTxn) || /^(12345|123456|00000|99999|TEST|FAKE|ABCDE)/.test(cleanTxn)) {
+    fraudFlags.push({ code: 'SUSPICIOUS_TXN_PATTERN', severity: 'HIGH', label: `Transaction ID ပုံစံ (${cleanTxn}) သည် အတု/စမ်းသပ်နံပါတ် ပုံစံဖြစ်နေသည်` });
+  }
+
+  if (!isVisaCard && slipBase64 && slipBase64.length < 6800) {
+    fraudFlags.push({ code: 'LOW_RES_OR_FAKE_SLIP', severity: 'MEDIUM', label: 'ပြေစာပုံဖိုင်အရွယ်အစား အလွန်သေးငယ်နေသည်' });
+  }
+
+  if (!isVisaCard && effectiveAmount >= 300000) {
+    fraudFlags.push({ code: 'HIGH_VALUE_REVIEW', severity: 'INFO', label: `ပမာဏကြီးမားသော လွှဲငွေ (${effectiveAmount.toLocaleString()} MMK) — Admin စစ်ဆေးရန်` });
+  }
+
+  const suspicious = fraudFlags.some((f) => ['CRITICAL', 'HIGH', 'MEDIUM'].includes(f.severity));
+  return {
+    ok: true,
+    hardErrors: [],
+    suspicious,
+    fraudFlags,
+    matchedRecord: matchedRecord ? {
+      id: matchedRecord.id, userId: matchedRecord.userId,
+      userName: matchedRecord.userName || matchedRecord.senderName || '',
+      txnId: matchedRecord.txnId, amountMmk: matchedRecord.amountMmk || matchedRecord.priceMmk || 0,
+      slipUrl: matchedRecord.slipUrl || null, status: matchedRecord.status, createdAt: matchedRecord.createdAt,
+    } : null,
+    cleanTxn,
+    slipHash,
+  };
 }
 
-module.exports = { computeSlipHash, validateOrderSubmission };
+module.exports = { computeSlipHash, analyzePaymentSubmission };

@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
-  <rect width="96" height="96" rx="22" fill="#FACC15"/>
-  <path d="M18 32H29L36 58L44 34H52L60 58L67 32H78L66 68H55L48 47L41 68H30L18 32Z" fill="#0F172A"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#FFDD00"/><path d="M18 52C34 36 50 68 66 52C82 36 96 54 104 46" stroke="#0066B3" stroke-width="9" stroke-linecap="round" fill="none"/><text x="60" y="92" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="22" fill="#003D73">WavePay</text></svg>

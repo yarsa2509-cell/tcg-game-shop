@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "11.0.0",
-  "description": "TIVO Gaming Shop v11.0 — Authentic Brand SVG Share Sheet, Facebook 1-Per-User Toggle & Hold 6-Reaction System, Admin Live Preview & Comment Reply/Moderation, Full Flag-Based Multilingual UI (MM/EN/TH), Real Banking QR/AYA/Krungthai/Visa & Direct Video Uploads",
+  "version": "14.0.0",
+  "description": "TIVO Gaming Shop v14.0 \u2014 Full Homepage + Dedicated Wager Arena (/wagers), MLBB 1v1-5v5+ & PUBG 1v1-4v4+ Flexible Formats, Visual Hero/Weapon Picker, Auto-Join, Live Match Room Chat & Wallet/Slip Stake Escrow, Admin Hosted Wagers & Requests, Strict Separation from Official Tournaments, Seasonal Motion Engine & Zero-Data-Loss Supabase Sync",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,9 +14,10 @@
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
-    "cors": "^2.8.5",
+    "cors": "^4.1.0",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "pg": "^8.13.1",
     "socket.io": "^4.7.5",
     "web-push": "^3.6.7"
   }

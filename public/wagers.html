@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="blue"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#060B16" /><link rel="manifest" href="/manifest.json" /><link rel="stylesheet" href="/css/user.css?v=14" /><title>TIVO Wager Arena — ကြေးပွဲစနစ်</title></head><body>
+  <header class="topbar"><div class="topbar-inner"><a href="/" class="brand-wrap"><img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO" /><div><div class="brand-text-main">TIVO</div><div class="brand-text-sub" data-i18n="brand_sub_wgr">WAGER ARENA</div></div></a><nav class="nav-desktop"><a href="/" class="nav-link " data-i18n="nav_store">စတိုး</a><a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="nav-link active">⚔ <span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a><a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a></nav><div class="topbar-right"><div class="theme-switch"><button type="button" class="theme-btn" data-theme-btn="light"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl" data-i18n="theme_light">အလင်း</span></button><button type="button" class="theme-btn active" data-theme-btn="blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="theme-lbl" data-i18n="theme_blue">အမှောင်</span></button><button type="button" class="theme-btn" data-theme-btn="gold"><span class="theme-lbl" data-i18n="theme_gold">Gold</span></button></div><button type="button" id="headerLangBtn" class="lang-pill-btn">MM</button><button type="button" id="headerInboxBtn" class="notif-bell-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="headerInboxBadge" class="notif-badge-cnt">0</span></button><a id="headerUserChip" href="/profile.html" class="user-chip"><img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" /><span id="headerUserName">Member</span></a></div></div></header>
+  <main class="page-container">
+    <div id="wagerAlert"></div>
+
+    <!-- Seasonal Live Banner -->
+    <div class="season-strip" id="wagerSeasonStrip">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img id="seasonBadgeImg" src="/assets/images/season-winter.svg" style="width:42px;height:42px;border-radius:50%;" alt="Season" />
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong id="seasonTitleText" style="font-size:15px;">Winter Frost Season</strong>
+            <span class="status-pill pill-blue" id="seasonMlbbTag">MLBB FROST</span>
+            <span class="status-pill pill-amber" id="seasonPubgTag">PUBG WINTER</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-secondary);">MLBB (1vs1 – 5vs5 &amp; Custom) • PUBG Mobile (1vs1 – 4vs4 &amp; Custom) • Auto-Join &amp; Live Match Room</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold btn-sm" id="openPostWagerBtn">⚔ + ကိုယ်တိုင် ကြေးပွဲတင်မည်</button>
+        <button type="button" class="btn btn-primary btn-sm" id="openReqAdminWagerBtn">👑 Admin ထံ ကြေးပွဲတောင်းဆိုမည်</button>
+      </div>
+    </div>
+
+    <!-- Wager Arena Banner Image -->
+    <div style="border-radius:16px;overflow:hidden;border:1px solid var(--border-strong);margin-bottom:18px;box-shadow:var(--accent-glow);">
+      <img src="/assets/images/wager-arena-hero.png" alt="TIVO Wager Arena" style="width:100%;max-height:220px;object-fit:cover;" />
+    </div>
+
+    
+    <!-- INTERACTIVE GAME & HERO / WEAPON SHOWCASE STRIP -->
+    <section class="section-block" style="padding:14px 16px;">
+      <div class="section-head" style="margin-bottom:10px;">
+        <div class="mode-chip-row" id="wagerTopGameTabs">
+          <button type="button" class="mode-chip active" data-wg-tab="all">🎮 All Games</button>
+          <button type="button" class="mode-chip" data-wg-tab="mlbb">⚔ MLBB (1vs1 – 5vs5+)</button>
+          <button type="button" class="mode-chip" data-wg-tab="pubg">🎯 PUBG Mobile (1vs1 – 4vs4+)</button>
+          <button type="button" class="mode-chip" data-wg-tab="freefire">🔥 Free Fire</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--accent-light);font-weight:800;">Hero / Weapon ပုံနှိပ်ပြီး ချက်ချင်းကြေးခေါ်နိုင် →</span>
+      </div>
+      <div id="wagerHeroShowcaseRow" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;"></div>
+    </section>
+
+    <!-- SECTION 1: ADMIN OFFICIAL HOSTED WAGERS (STRICTLY SEPARATED FROM USER WAGERS & TOURNAMENTS) -->
+    <section class="section-block" style="border-color:rgba(250,204,21,0.45);">
+      <div class="section-head">
+        <div>
+          <h2 class="section-label">👑 Admin သီးသန့် ကြေးပွဲများ (Admin Official Wagers)</h2>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Admin မှ ဒီညကျင်းပပေးမည့် သီးသန့်ကြေးပွဲများ — Player နှင့် Hero အသေးစိတ် ဖော်ပြထားပါသည်</div>
+        </div>
+        <span class="vs-badge-live">OFFICIAL HOSTED</span>
+      </div>
+      <div id="adminWagersGrid" class="wager-grid"></div>
+    </section>
+
+    <!-- SECTION 2: COMMUNITY / USER WAGERS + RADAR SEARCH -->
+    <section class="section-block">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="radar-orb"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <div>
+            <h2 class="section-label">⚔ အသုံးပြုသူ ကြေးပွဲများ (Community Wagers — Auto Join)</h2>
+            <div style="font-size:12px;color:var(--text-secondary);">ကြေးပမာဏ၊ Hero၊ 1vs1–5vs5 / 1vs2 / 2vs3 / 1vs5 မည်သည့် Format မဆို ရှာပြီး ချက်ချင်း Join ဆော့နိုင်သည်</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;align-items:end;margin-bottom:16px;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);">
+        <div>
+          <label class="field-label">Game</label>
+          <select id="wfGame" class="field-select">
+            <option value="all">All Games</option>
+            <option value="mlbb">MLBB (1v1 – 5v5+)</option>
+            <option value="pubg">PUBG (1v1 – 4v4+)</option>
+            <option value="freefire">Free Fire</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Format / Mode</label>
+          <input id="wfMode" class="field-input" placeholder="All / 1vs1 / 5vs5 / 1vs2" />
+        </div>
+        <div><label class="field-label">Min Stake (MMK)</label><input id="wfMinStake" type="number" class="field-input" placeholder="5000" /></div>
+        <div><label class="field-label">Max Stake (MMK)</label><input id="wfMaxStake" type="number" class="field-input" placeholder="200000" /></div>
+        <div><label class="field-label">Hero / Player ရှာရန်</label><input id="wfSearchText" class="field-input" placeholder="Chou, Gusion, M416..." /></div>
+        <button type="button" class="btn btn-primary" id="wfSearchBtn">🔍 ရှာမည်</button>
+      </div>
+
+      <div id="userWagersGrid" class="wager-grid"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: POST USER WAGER (Hero/Weapon Picker + Flexible Format + Media/Video + Direct Link + Auto-Join) -->
+  <div id="postWagerModal" class="sheet-overlay"><div class="sheet-box" style="max-width:640px;">
+    <div class="section-head">
+      <strong class="section-label">⚔ ကိုယ်တိုင် ကြေးပွဲတင်မည် (User Wager)</strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="closePostWagerBtn">✕</button>
+    </div>
+    <div id="pwAlert"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div>
+        <label class="field-label">ဂိမ်းရွေးချယ်ပါ *</label>
+        <select id="pwGame" class="field-select">
+          <option value="mlbb">Mobile Legends (MLBB)</option>
+          <option value="pubg">PUBG Mobile</option>
+          <option value="freefire">Free Fire</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">ကြေးပမာဏ (MMK) *</label>
+        <input id="pwStake" type="number" class="field-input" value="10000" min="1000" />
+      </div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label class="field-label">ပွဲပုံစံ (Mode — 1vs1 မှ 5vs5 / 1vs2 / 2vs3 / Custom ကြိုက်ရာရွေး သို့မဟုတ် ရိုက်ထည့်ပါ)</label>
+      <div id="pwModeChips" class="mode-chip-row" style="margin-bottom:6px;"></div>
+      <input id="pwModeCustom" class="field-input" value="1vs1" placeholder="ဥပမာ 1vs1, 2vs2, 3vs3, 5vs5, 1vs2, 2vs3..." />
+    </div>
+
+    <!-- VISUAL HERO / WEAPON PICKER -->
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <label class="field-label" style="margin:0;">Hero / Weapon / Map ပုံရွေးချယ်ပါ (Optional)</label>
+        <span id="pwSelectedHeroLbl" class="status-pill pill-amber">None</span>
+      </div>
+      <div id="pwHeroPicker" class="hero-picker-grid"></div>
+      <input id="pwCustomHeroName" class="field-input" style="margin-top:6px;" placeholder="သို့မဟုတ် တခြား Hero / Loadout နာမည် ကိုယ်တိုင်ရိုက်ထည့်ရန်..." />
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div><label class="field-label">သင့်ဂိမ်းနာမည် (IGN) *</label><input id="pwIgn" class="field-input" /></div>
+      <div><label class="field-label">Game ID (Optional)</label><input id="pwGameId" class="field-input" /></div>
+      <div><label class="field-label">Telegram (@user) *</label><input id="pwTelegram" class="field-input" placeholder="@username" /></div>
+      <div><label class="field-label">Phone / Viber</label><input id="pwPhone" class="field-input" placeholder="09-xxxxxxxxx" /></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div><label class="field-label">တိုက်ရိုက်လင့်ခ် (Room / Profile Link)</label><input id="pwDirectLink" class="field-input" placeholder="https://..." /></div>
+      <div><label class="field-label">ဆော့မည့်အချိန် (Optional)</label><input id="pwSchedule" class="field-input" placeholder="ဥပမာ - ဒီည ၉ နာရီ / အခုချက်ချင်း" /></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div><label class="field-label">ပုံတင်ရန် (Screenshot / Poster)</label><input id="pwPosterFile" type="file" accept="image/*" class="field-input" /></div>
+      <div><label class="field-label">ဗီဒီယိုတို တင်ရန် (Optional)</label><input id="pwVideoFile" type="file" accept="video/*" class="field-input" /></div>
+    </div>
+
+    <div style="margin-bottom:10px;"><label class="field-label">ဆော့မည့် စည်းကမ်းနှင့် အသေးစိတ်စာသား</label><textarea id="pwRules" rows="2" class="field-textarea" placeholder="ဥပမာ - Chou 1vs1 Mid Lane Only, 1st Blood or Tower Win..."></textarea></div>
+
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:14px;cursor:pointer;">
+      <input type="checkbox" id="pwAutoJoin" checked />
+      <span>⚡ Auto-Join ဖွင့်ထားမည် (တခြားသူ Join နှိပ်သည်နှင့် Match Room တန်းပွင့်မည်)</span>
+    </label>
+
+    <button type="button" class="btn btn-gold" style="width:100%;" id="pwSubmitBtn">⚔ ကြေးပွဲ ချက်ချင်းတင်မည်</button>
+  </div></div>
+
+  <!-- MODAL 2: AUTO-JOIN / CHALLENGE WAGER (Pick Your Hero + Join Now!) -->
+  <div id="joinWagerModal" class="sheet-overlay"><div class="sheet-box" style="max-width:560px;">
+    <div class="section-head">
+      <strong class="section-label" id="jwTitle">⚔ Auto-Join Wager</strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeJwBtn">✕</button>
+    </div>
+    <div id="jwSummaryBox" style="margin-bottom:12px;"></div>
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <label class="field-label" style="margin:0;">သင်ယှဉ်ပြိုင်မည့် Hero / Loadout ရွေးပါ</label>
+        <span id="jwSelectedHeroLbl" class="status-pill pill-blue">None</span>
+      </div>
+      <div id="jwHeroPicker" class="hero-picker-grid"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <div><label class="field-label">Your IGN *</label><input id="jwIgn" class="field-input" /></div>
+      <div><label class="field-label">Game ID (Optional)</label><input id="jwGameId" class="field-input" /></div>
+      <div><label class="field-label">Telegram *</label><input id="jwTelegram" class="field-input" placeholder="@username" /></div>
+      <div><label class="field-label">Phone</label><input id="jwPhone" class="field-input" /></div>
+    </div>
+    <div style="margin-bottom:14px;"><label class="field-label">Message / Note</label><input id="jwNote" class="field-input" placeholder="Ready to play right now!" /></div>
+    <button type="button" class="btn btn-primary" style="width:100%;" id="jwSubmitBtn">⚡ Auto-Join &amp; Open Match Room</button>
+  </div></div>
+
+  <!-- MODAL 3: LIVE MATCH ROOM (Direct Player-to-Player Chat + Links + Payment Slip Proof + Admin Referee) -->
+  <div id="matchRoomModal" class="sheet-overlay"><div class="sheet-box" style="max-width:640px;">
+    <div class="section-head">
+      <div>
+        <strong id="mrTitle" style="font-size:16px;font-weight:900;">⚔ Live Match Room</strong>
+        <div id="mrSub" style="font-size:12px;color:var(--text-secondary);"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeMrBtn">✕</button>
+    </div>
+    <div id="mrVsHeader" style="margin-bottom:12px;"></div>
+    <div id="mrLinksBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+
+    <div class="lh-tab-bar-3" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
+      <button type="button" class="lh-tab-btn active" id="mrTabChat">💬 တိုက်ရိုက်စာပို့ညှိနှိုင်းမည်</button>
+      <button type="button" class="lh-tab-btn" id="mrTabPay">💳 ငွေလွှဲ / ပြေစာတင်မည်</button>
+    </div>
+
+    <div id="mrPaneChat">
+      <div id="mrChatList" class="match-room-chat-list"></div>
+      <form id="mrChatForm" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input id="mrChatInp" class="field-input" style="flex:1;min-width:170px;" placeholder="စာသား သို့မဟုတ် Room Link ပို့ရန်..." />
+        <label class="btn btn-ghost btn-sm" style="cursor:pointer;">📷<input id="mrChatImg" type="file" accept="image/*" style="display:none;" /></label>
+        <button type="submit" class="btn btn-primary btn-sm">ပို့မည်</button>
+      </form>
+    </div>
+
+    <div id="mrPanePay" style="display:none;">
+      <div style="padding:12px;border-radius:12px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(37,99,235,0.12));border:1px solid rgba(16,185,129,0.45);margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:13px;color:var(--success);">🔒 TIVO Wallet ကြားခံငွေထိန်း (Auto Escrow)</strong>
+            <div id="mrEscrowInfo" style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">Wallet မှ ကြေးငွေတိုက်ရိုက်ထည့်ထားနိုင်သည်</div>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" id="mrWalletLockBtn">🔒 Wallet မှ ကြေးငွေထည့်မည်</button>
+        </div>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">တစ်ဖက်ကစားသမား သို့မဟုတ် Admin ကြားခံ (Escrow) ထံ ငွေလွှဲပြီးကြောင်း ပြေစာ/Transaction ID ဤနေရာတွင် တင်နိုင်ပါသည်။</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="mrPayAmt" type="number" class="field-input" placeholder="Amount (MMK)" />
+        <input id="mrPayBank" class="field-input" placeholder="Bank (KBZPay / Wave / Krungthai)" />
+        <input id="mrPayTxn" class="field-input" placeholder="Transaction / Ref ID" />
+        <input id="mrPayNote" class="field-input" placeholder="Note" />
+      </div>
+      <input id="mrPaySlip" type="file" accept="image/*" class="field-input" style="margin-bottom:10px;" />
+      <button type="button" class="btn btn-success" style="width:100%;" id="mrPaySubmitBtn">💳 ငွေလွှဲအထောက်အထား ပေးပို့မည်</button>
+      <div id="mrProofsList" style="margin-top:12px;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div></div>
+
+  <!-- MODAL 4: REQUEST ADMIN HOSTED WAGER -->
+  <div id="reqAdminWagerModal" class="sheet-overlay"><div class="sheet-box" style="max-width:480px;">
+    <div class="section-head">
+      <strong class="section-label">👑 Admin ထံ ကြေးပွဲစီစဉ်ပေးရန် တောင်းဆိုမည်</strong>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeReqAdmBtn">✕</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">Admin ကိုယ်တိုင် ဒီည 5vs5 / 1vs1 ကြေးပွဲအဖြစ် သီးသန့်တင်ပေးစေလိုပါက အောက်ပါအချက်အလက်များ ပေးပို့နိုင်ပါသည်။</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <select id="rwGame" class="field-select"><option value="mlbb">MLBB</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select>
+      <input id="rwMode" class="field-input" value="1vs1" placeholder="1vs1 / 5vs5 / 4vs4" />
+      <input id="rwStake" type="number" class="field-input" value="50000" placeholder="ကြေးပမာဏ (MMK)" />
+      <input id="rwHero" class="field-input" placeholder="Hero / Weapon (e.g. Chou)" />
+      <input id="rwIgn" class="field-input" placeholder="သင့် IGN *" />
+      <input id="rwTime" class="field-input" placeholder="အချိန် (ဥပမာ ဒီည ၉ နာရီ)" />
+      <input id="rwTg" class="field-input" placeholder="Telegram (@...)" />
+      <input id="rwPhone" class="field-input" placeholder="Phone" />
+    </div>
+    <textarea id="rwNote" rows="2" class="field-textarea" placeholder="Admin ထံ မှာကြားလိုသော စာသား..." style="margin-bottom:12px;"></textarea>
+    <button type="button" class="btn btn-gold" style="width:100%;" id="rwSubmitBtn">📩 Admin ထံ တောင်းဆိုချက်ပို့မည်</button>
+  </div></div>
+
+  <nav class="mobile-bottom-nav"><div class="mobile-bottom-nav-inner"><a href="/" class="mbn-item "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a><a href="/live.html" class="mbn-item "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="mbn-item active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="mbn-item "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a><a href="/profile.html" class="mbn-item "><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a></div></nav>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/i18n.js?v=14"></script><script src="/js/gameCatalog.js?v=14"></script><script src="/js/motion-engine.js?v=14"></script><script src="/js/config.js?v=14"></script><script src="/js/wagers.js?v=14"></script>
+</body></html>
