@@ -64,7 +64,7 @@
     const w = document.getElementById('depositsTableWrap');
     const list = dash.deposits || [];
     w.innerHTML = list.length
-      ? `<div class="table-scroll"><table><thead><tr><th>ID</th><th>User</th><th>ပမာဏ</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${list.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${window.TCG.escapeHtml(d.userName)} (${d.userId})</td><td><strong>${window.TCG.formatMmk(d.amountMmk)}</strong><br><small>${d.bankName} • ${d.txnId}</small></td><td>${d.slipUrl ? `<a href="${d.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${d.status}">${d.status}</span></td><td>${d.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green dap" data-id="${d.id}">အတည်ပြု (Wallet ထည့်)</button> <button class="adm-btn adm-btn-red drj" data-id="${d.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
+      ? `<div class="table-scroll"><table><thead><tr><th>ID</th><th>User</th><th>ပမာဏ</th><th>Slip</th><th>Status</th><th>လုပ်ဆောင်ရန်</th></tr></thead><tbody>${list.map((d) => `<tr><td><strong>${d.id}</strong></td><td>${window.TCG.escapeHtml(d.userName)} (${d.userId})</td><td><strong>${window.TCG.escapeHtml(d.paidDisplay || window.TCG.formatMmk(d.amountMmk))}</strong><br><small style='color:#6EE7B7;'>Wallet: ${window.TCG.formatMmk(d.amountMmk)}</small><br><small>${d.bankName} • ${d.txnId}</small></td><td>${d.slipUrl ? `<a href="${d.slipUrl}" target="_blank" class="adm-btn adm-btn-ghost">ကြည့်မည်</a>` : '-'}</td><td><span class="status-pill status-${d.status}">${d.status}</span></td><td>${d.status === 'PENDING_VERIFICATION' ? `<button class="adm-btn adm-btn-green dap" data-id="${d.id}">အတည်ပြု (Wallet ထည့်)</button> <button class="adm-btn adm-btn-red drj" data-id="${d.id}">ပယ်ချ</button>` : 'ပြီးစီး'}</td></tr>`).join('')}</tbody></table></div>`
       : '<div style="color:var(--adm-muted);font-size:12.5px;">Wallet ငွေဖြည့်တောင်းဆိုမှု မရှိသေးပါ။</div>';
     w.querySelectorAll('.dap').forEach((b) => (b.onclick = async () => { await api(`/api/admin/deposits/${b.dataset.id}/approve`, { method: 'POST' }); toast('Wallet ထဲ ငွေထည့်သွင်းပြီးပါပြီ!'); load(); }));
     w.querySelectorAll('.drj').forEach((b) => (b.onclick = async () => { const r = prompt('ပယ်ချရသည့်အကြောင်းအရင်း:', 'ပြေစာအတု သို့မဟုတ် ငွေမဝင်ရောက်ပါ'); if (r) { await api(`/api/admin/deposits/${b.dataset.id}/reject`, { method: 'POST', body: JSON.stringify({ reason: r }) }); load(); } }));
@@ -222,12 +222,25 @@
     document.getElementById('socFb').value = dash.socialLinks.facebook || '';
     document.getElementById('socTt').value = dash.socialLinks.tiktok || '';
     document.getElementById('socVb').value = dash.socialLinks.viber || '';
-    document.getElementById('admBanksWrap').innerHTML = dash.banks.map((b, i) => `<div class="mod-item"><strong>${b.name}</strong><div class="adm-form-row" style="margin-top:6px;margin-bottom:0;"><input class="adm-input bn" data-i="${i}" value="${window.TCG.escapeHtml(b.accountName)}" /><input class="adm-input bnum" data-i="${i}" value="${window.TCG.escapeHtml(b.accountNumber)}" /></div></div>`).join('');
+    if (dash.exchangeRates) { document.getElementById('rateThbIn').value = dash.exchangeRates.thbToMmk || 130; document.getElementById('rateUsdIn').value = dash.exchangeRates.usdToMmk || 4500; }
+    document.getElementById('admBanksWrap').innerHTML = dash.banks.map((b, i) => `<div class="mod-item"><strong>${b.name} (${b.currency || 'MMK'})</strong><div class="adm-form-row" style="margin-top:6px;margin-bottom:0;"><input class="adm-input bn" data-i="${i}" value="${window.TCG.escapeHtml(b.accountName)}" /><input class="adm-input bnum" data-i="${i}" value="${window.TCG.escapeHtml(b.accountNumber)}" /></div></div>`).join('');
     document.getElementById('envStatusText').innerHTML = `Groq AI Key: <strong>${dash.envStatus.groqReady ? 'ချိတ်ဆက်ပြီး ✓' : 'Render Env (GROQ_API_KEY) တွင်ထည့်ပါ'}</strong><br>Google Login ID: <strong>${dash.envStatus.googleReady ? 'ချိတ်ဆက်ပြီး ✓' : 'Render Env (GOOGLE_CLIENT_ID) တွင်ထည့်ပါ'}</strong><br>Auto Top-Up API: <strong>${dash.envStatus.supplierLive ? 'Live API ချိတ်ဆက်ပြီး ✓' : 'Manual Verified Mode'}</strong>`;
   }
   document.getElementById('saveSocBtn').onclick = async () => {
     await api('/api/admin/social-links', { method: 'POST', body: JSON.stringify({ telegram: document.getElementById('socTg').value, facebook: document.getElementById('socFb').value, tiktok: document.getElementById('socTt').value, viber: document.getElementById('socVb').value }) });
     toast('ဆိုရှယ်လင့်ခ်များ သိမ်းဆည်းပြီးပါပြီ!');
+  };
+  document.getElementById('saveRatesBtn').onclick = async () => {
+    await api('/api/admin/exchange-rates', { method: 'POST', body: JSON.stringify({ thbToMmk: Number(document.getElementById('rateThbIn').value), usdToMmk: Number(document.getElementById('rateUsdIn').value) }) });
+    toast('ငွေလဲနှုန်း သိမ်းဆည်းပြီးပါပြီ!');
+  };
+  document.getElementById('testGroqBtn').onclick = async () => {
+    const out = document.getElementById('testGroqResult');
+    out.textContent = 'Groq AI စမ်းသပ်နေပါသည်...';
+    const r = await api('/api/admin/test-groq');
+    out.innerHTML = r.ok
+      ? `<span style="color:#6EE7B7;">✓ Groq AI အလုပ်လုပ်နေပါသည်! (Model: <strong>${r.model}</strong>)</span>`
+      : `<span style="color:#FCA5A5;">✕ Groq AI မရသေးပါ: ${window.TCG.escapeHtml(r.error)}</span>`;
   };
   document.getElementById('saveBanksBtn').onclick = async () => {
     const banks = dash.banks.map((b, i) => ({ ...b, accountName: document.querySelector(`.bn[data-i="${i}"]`).value, accountNumber: document.querySelector(`.bnum[data-i="${i}"]`).value }));

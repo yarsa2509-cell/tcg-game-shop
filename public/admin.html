@@ -184,14 +184,19 @@
           </section>
 
           <section class="adm-panel">
-            <div class="adm-panel-head"><h2 class="adm-panel-title">ဘဏ်အကောင့်နံပါတ်များ</h2></div>
-            <div id="admBanksWrap"></div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ဘဏ်အကောင့်များ (MMK / Krungthai THB / Visa USD) နှင့် ငွေလဲနှုန်း</h2></div>
+            <div class="adm-form-row" style="margin-bottom:14px;">
+      <div><label class="adm-label">1 THB (ထိုင်းဘတ်) = ? MMK</label><input id="rateThbIn" type="number" class="adm-input" value="130" /></div>
+      <div><label class="adm-label">1 USD (Visa Card) = ? MMK</label><input id="rateUsdIn" type="number" class="adm-input" value="4500" /></div>
+    </div>
+    <button type="button" class="adm-btn adm-btn-blue" id="saveRatesBtn" style="margin-bottom:14px;">ငွေလဲနှုန်း သိမ်းဆည်းမည်</button>
+    <div id="admBanksWrap"></div>
             <button type="button" class="adm-btn adm-btn-green" id="saveBanksBtn">ဘဏ်အချက်အလက် သိမ်းဆည်းမည်</button>
           </section>
 
           <section class="adm-panel">
             <div class="adm-panel-head"><h2 class="adm-panel-title">Render Environment Variables အခြေအနေ (လုံခြုံရေးအတွက် Render တွင်သာ ထည့်ရမည်)</h2></div>
-            <div id="envStatusText" style="font-size:13px;color:var(--adm-muted);"></div>
+            <div id="envStatusText" style="font-size:13px;color:var(--adm-muted);margin-bottom:10px;"></div><button type="button" class="adm-btn adm-btn-blue" id="testGroqBtn">Groq AI ချိတ်ဆက်မှု စမ်းသပ်မည်</button><div id="testGroqResult" style="margin-top:8px;font-size:12.5px;"></div>
           </section>
         </div>
       </div>

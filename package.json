@@ -1,7 +1,7 @@
 {
   "name": "tiv4-gaming-shop",
-  "version": "7.0.0",
-  "description": "TIV4 Gaming Shop v7.0 — VIP Wallet & Ledger, Game Search, Live ID Lookup & Multiplier, Animated Event Cards, Live Arena + YouTube-Style Highlights, Fresh Google Login & Groq AI Support",
+  "version": "8.0.0",
+  "description": "TIV4 Gaming Shop v8.0 — Mandatory Auth Gate, Dedicated Checkout Screen, MMK + Krungthai THB + Visa USD, Living Animated Event Cards, Swipeable Live/Highlights Tabs, Fixed Groq AI & Custom Dark/Gold Modals",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

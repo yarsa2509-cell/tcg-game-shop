@@ -94,6 +94,7 @@ const OFFICIAL_APPS = [
   { key: 'bank-wavepay', file: 'bank-wavepay.png', label: 'WavePay (Official)', category: 'Bank', appleId: '1439175549', playId: 'mm.com.wavemoney.wavepay', countries: ['mm', 'sg', 'th', 'us'] },
   { key: 'bank-ayapay', file: 'bank-ayapay.png', label: 'AYA Pay (Official)', category: 'Bank', appleId: '1485836756', playId: 'com.ayaplus.subscriber', countries: ['mm', 'sg', 'th', 'us'] },
   { key: 'bank-cbpay', file: 'bank-cbpay.png', label: 'CB Pay (Official)', category: 'Bank', appleId: '1333054033', playId: 'com.cbbank.cbmbanking', countries: ['mm', 'sg', 'th', 'us'] },
+  { key: 'bank-krungthai', file: 'bank-krungthai.png', label: 'Krungthai Bank NEXT (Official)', category: 'Bank', appleId: '436753378', playId: 'ktbcs.netbank', countries: ['th', 'sg', 'us'] },
 ];
 
 const OFFICIAL_CURRENCIES = [

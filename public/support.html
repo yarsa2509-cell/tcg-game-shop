@@ -2,74 +2,116 @@
 <html lang="my" data-theme="blue">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-<title>အကူအညီတောင်းရန် — TIV4</title></head>
-<body style="padding:0;">
-  <div class="messenger-shell" style="max-width:100%;height:100vh;border-radius:0;border:none;">
+  <title>အကူအညီတောင်းရန် — TIV4</title>
+</head>
+<body style="margin:0;padding:0;overflow:hidden;">
+  <div class="support-fullscreen">
     <div class="messenger-head">
       <div style="display:flex;align-items:center;gap:10px;">
         <button type="button" class="btn btn-ghost btn-sm" onclick="history.length > 1 ? history.back() : (location.href='/profile.html')">←</button>
         <img src="/assets/images/tiv4-logo.svg" alt="TIV4" style="width:34px;height:34px;" />
         <div>
-          <div style="font-size:14.5px;font-weight:900;">အကူအညီတောင်းရန်</div>
-          <div style="font-size:11px;color:#6EE7B7;">&bull; အမြဲတမ်း အွန်လိုင်း</div>
+          <div style="font-size:14.5px;font-weight:900;">TIV4 အကူအညီစင်တာ</div>
+          <div id="aiOnlineSub" style="font-size:11px;color:#6EE7B7;">&bull; AI &amp; ဝန်ဆောင်မှုအဖွဲ့ အွန်လိုင်း</div>
         </div>
       </div>
       <div id="supSocialIcons"></div>
     </div>
+
     <div id="supportMessages" class="messenger-body"></div>
+
     <form id="supportForm" class="messenger-foot">
-      <label class="btn btn-ghost btn-sm" style="position:relative;overflow:hidden;padding:9px 10px;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <label class="btn btn-ghost btn-sm" style="position:relative;overflow:hidden;padding:10px;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         <input type="file" id="supImgInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
       </label>
-      <input id="supTextInput" class="field-input" placeholder="စာရေးပို့ရန်..." autocomplete="off" />
+      <input id="supTextInput" class="field-input" placeholder="မေးမြန်းလိုသည်ကို ရေးပို့ပါ..." autocomplete="off" />
       <button type="submit" class="btn btn-primary btn-sm" id="supSendBtn">ပို့မည်</button>
     </form>
   </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
   <script>
     (async function () {
-      await window.TCG.initShell();
-      const user = window.TCG.getUser();
+      const user = await window.TCG.initShell({ requireAuth: true });
+      if (!user) return;
       const socket = io(window.TCG_API_BASE || undefined);
       const bodyEl = document.getElementById('supportMessages');
       const textIn = document.getElementById('supTextInput');
+      const sendBtn = document.getElementById('supSendBtn');
       let pendingImg = null;
+      let currentThread = null;
 
       const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
       window.TCG.renderSocialLogos(document.getElementById('supSocialIcons'), boot.socialUrls);
 
-      function render(t) {
-        bodyEl.innerHTML = (t.messages || []).map(m => `
+      function scrollToBottom() {
+        requestAnimationFrame(() => { bodyEl.scrollTop = bodyEl.scrollHeight; });
+      }
+
+      function render(t, showTyping = false) {
+        currentThread = t;
+        const html = (t.messages || []).map((m) => `
           <div class="msg-group ${m.sender === 'user' ? 'me' : m.sender === 'admin' ? 'them admin' : 'them'}">
-            <div class="msg-sender-tag">${window.TCG.escapeHtml(m.sender === 'user' ? user.name : 'TIV4 အကူအညီ')}</div>
+            <div class="msg-sender-tag">${window.TCG.escapeHtml(m.sender === 'user' ? user.name : m.sender === 'admin' ? 'TIV4 ဝန်ဆောင်မှုအဖွဲ့' : 'TIV4 AI အကူအညီ')}</div>
             <div class="msg-bubble">
               ${m.imageUrl ? `<img src="${m.imageUrl}" style="max-width:210px;border-radius:10px;margin-bottom:6px;" />` : ''}
               <div>${window.TCG.escapeHtml(m.text).replace(/\n/g, '<br>')}</div>
             </div>
           </div>`).join('');
-        bodyEl.scrollTop = bodyEl.scrollHeight;
+        const typingHtml = showTyping
+          ? `<div class="msg-group them"><div class="msg-sender-tag">TIV4 AI အကူအညီ</div><div class="msg-bubble" style="display:inline-flex;align-items:center;gap:8px;"><span class="t4-spinner" style="width:14px;height:14px;"></span><span>ပြန်ဖြေနေပါသည်...</span></div></div>`
+          : '';
+        bodyEl.innerHTML = html + typingHtml;
+        scrollToBottom();
       }
 
-      const init = await (await fetch(window.TCG.api(`/api/support/thread?userId=${encodeURIComponent(user.userId)}&userName=${encodeURIComponent(user.name)}&lang=${window.TCG_I18N.detectLang()}`), { headers: window.TCG.authHeaders() })).json();
+      const init = await (await fetch(window.TCG.api(`/api/support/thread?lang=${window.TCG_I18N.detectLang()}`), { headers: window.TCG.authHeaders() })).json();
       if (init.ok && init.thread) {
         render(init.thread);
-        socket.on(`support:thread:${init.thread.id}`, ({ thread }) => render(thread));
+        socket.on(`support:thread:${init.thread.id}`, ({ thread }) => render(thread, false));
       }
 
-      document.getElementById('supImgInput').onchange = async (e) => { if (e.target.files?.[0]) { pendingImg = await window.TCG.fileToBase64(e.target.files[0]); textIn.placeholder = 'ဓာတ်ပုံရွေးပြီး — ပို့မည်နှိပ်ပါ'; } };
+      document.getElementById('supImgInput').onchange = async (e) => {
+        if (e.target.files?.[0]) {
+          pendingImg = await window.TCG.fileToBase64(e.target.files[0]);
+          textIn.placeholder = 'ဓာတ်ပုံရွေးပြီး — ပို့မည်နှိပ်ပါ';
+        }
+      };
+
       document.getElementById('supportForm').onsubmit = async (e) => {
         e.preventDefault();
         const text = textIn.value.trim();
         if (!text && !pendingImg) return;
-        const r = await (await fetch(window.TCG.api('/api/support/message'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ userId: user.userId, userName: user.name, userAvatar: user.avatar, text, imageBase64: pendingImg, lang: window.TCG_I18N.detectLang() }) })).json();
-        if (r.ok && r.thread) { render(r.thread); textIn.value = ''; pendingImg = null; textIn.placeholder = 'စာရေးပို့ရန်...'; }
+        const imgToSend = pendingImg;
+        textIn.value = '';
+        pendingImg = null;
+        textIn.placeholder = 'မေးမြန်းလိုသည်ကို ရေးပို့ပါ...';
+        sendBtn.disabled = true;
+
+        // Instant optimistic user bubble + AI typing indicator
+        if (currentThread) {
+          const clone = { ...currentThread, messages: [...(currentThread.messages || []), { sender: 'user', text, imageUrl: imgToSend }] };
+          render(clone, true);
+        }
+
+        try {
+          const r = await (await fetch(window.TCG.api('/api/support/message'), {
+            method: 'POST', headers: window.TCG.authHeaders(),
+            body: JSON.stringify({ text, imageBase64: imgToSend, lang: window.TCG_I18N.detectLang() }),
+          })).json();
+          if (r.ok && r.thread) render(r.thread, false);
+          else if (!r.ok) window.TCG.alertDialog({ title: 'ပို့မရပါ', message: r.error || 'ထပ်မံကြိုးစားပါ။' });
+        } finally {
+          sendBtn.disabled = false;
+          textIn.focus();
+        }
       };
     })();
   </script>

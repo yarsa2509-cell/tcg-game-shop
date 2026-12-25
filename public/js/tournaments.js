@@ -1,5 +1,5 @@
 (async function () {
-  await window.TCG.initShell();
+  const uInit = await window.TCG.initShell({ requireAuth: true }); if (!uInit) return;
   const socket = io(window.TCG_API_BASE || undefined);
   const container = document.getElementById('tournamentsContainer');
   const trnAlert = document.getElementById('trnAlert');

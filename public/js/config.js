@@ -30,19 +30,6 @@ window.TCG = {
     localStorage.removeItem('tcg_user_profile');
     sessionStorage.setItem('tiv4_logged_out', '1');
   },
-  showToast(msg) {
-    let el = document.getElementById('t4Toast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 't4Toast';
-      el.className = 't4-toast';
-      document.body.appendChild(el);
-    }
-    el.textContent = msg;
-    el.style.display = 'block';
-    clearTimeout(window.__t4ToastTimer);
-    window.__t4ToastTimer = setTimeout(() => (el.style.display = 'none'), 3500);
-  },
   async syncAuthSession() {
     const tok = this.getToken();
     if (!tok) return null;
@@ -55,22 +42,22 @@ window.TCG = {
           return d.user;
         }
       }
+      if (r.status === 401) {
+        localStorage.removeItem('tcg_auth_token');
+        localStorage.removeItem('tcg_user_profile');
+        return null;
+      }
     } catch (_) {}
-    return this.getUser();
+    return this.getUser().isLoggedIn ? this.getUser() : null;
   },
   getUser() {
     try {
       const saved = JSON.parse(localStorage.getItem('tcg_user_profile') || 'null');
-      if (saved && saved.userId) return { ...saved, isLoggedIn: Boolean(this.getToken()) };
+      if (saved && saved.userId && this.getToken()) return { ...saved, isLoggedIn: true, isGuest: false };
     } catch (_) {}
-    let guestId = localStorage.getItem('tcg_guest_id');
-    if (!guestId) {
-      guestId = `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
-      localStorage.setItem('tcg_guest_id', guestId);
-    }
     return {
-      userId: guestId,
-      name: `Guest ${guestId.slice(-4)}`,
+      userId: '',
+      name: '',
       avatar: '/assets/images/tiv4-logo.svg',
       isGuest: true,
       isLoggedIn: false,
@@ -90,16 +77,106 @@ window.TCG = {
     document.querySelectorAll('.theme-btn').forEach((b) => {
       b.classList.toggle('active', b.dataset.themeBtn === t);
     });
-    const shield = document.getElementById('brandShieldImg');
-    if (shield) {
-      shield.src = t === 'gold' ? '/assets/images/tiv4-logo.svg' : '/assets/images/tiv4-logo.svg';
+  },
+  showToast(msg) {
+    let el = document.getElementById('t4Toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 't4Toast';
+      el.className = 't4-toast';
+      document.body.appendChild(el);
     }
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window.__t4ToastTimer);
+    window.__t4ToastTimer = setTimeout(() => (el.style.display = 'none'), 3500);
+  },
+  // Custom In-App UI Modals (Replaces ugly browser alert / confirm / prompt!)
+  _ensureDialogModal() {
+    let ov = document.getElementById('t4DialogOverlay');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 't4DialogOverlay';
+      ov.className = 't4-dialog-overlay';
+      ov.innerHTML = `
+        <div class="t4-dialog-box">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <img src="/assets/images/tiv4-logo.svg" alt="TIV4" style="width:28px;height:28px;" />
+            <strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIV4 Gaming Shop</strong>
+          </div>
+          <p id="t4DlgMsg" style="font-size:13.5px;color:var(--text-secondary);line-height:1.55;margin-bottom:14px;"></p>
+          <input id="t4DlgInput" class="field-input" style="display:none;margin-bottom:14px;" />
+          <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button type="button" class="btn btn-ghost btn-sm" id="t4DlgCancel">မလုပ်တော့ပါ</button>
+            <button type="button" class="btn btn-primary btn-sm" id="t4DlgOk">အတည်ပြုမည်</button>
+          </div>
+        </div>`;
+      document.body.appendChild(ov);
+    }
+    return ov;
+  },
+  confirmDialog({ title = 'TIV4 Gaming Shop', message = '', confirmText = 'အတည်ပြုမည်', cancelText = 'မလုပ်တော့ပါ', danger = false } = {}) {
+    return new Promise((resolve) => {
+      const ov = this._ensureDialogModal();
+      document.getElementById('t4DlgTitle').textContent = title;
+      document.getElementById('t4DlgMsg').textContent = message;
+      const inp = document.getElementById('t4DlgInput');
+      inp.style.display = 'none';
+      const cancelBtn = document.getElementById('t4DlgCancel');
+      const okBtn = document.getElementById('t4DlgOk');
+      cancelBtn.style.display = 'inline-flex';
+      cancelBtn.textContent = cancelText;
+      okBtn.textContent = confirmText;
+      okBtn.className = danger ? 'btn btn-danger btn-sm' : 'btn btn-primary btn-sm';
+      const done = (val) => { ov.classList.remove('open'); resolve(val); };
+      cancelBtn.onclick = () => done(false);
+      okBtn.onclick = () => done(true);
+      ov.onclick = (e) => { if (e.target === ov) done(false); };
+      ov.classList.add('open');
+    });
+  },
+  alertDialog({ title = 'TIV4 Gaming Shop', message = '', okText = 'သဘောပေါက်ပြီ' } = {}) {
+    return new Promise((resolve) => {
+      const ov = this._ensureDialogModal();
+      document.getElementById('t4DlgTitle').textContent = title;
+      document.getElementById('t4DlgMsg').textContent = message;
+      document.getElementById('t4DlgInput').style.display = 'none';
+      document.getElementById('t4DlgCancel').style.display = 'none';
+      const okBtn = document.getElementById('t4DlgOk');
+      okBtn.textContent = okText;
+      okBtn.className = 'btn btn-primary btn-sm';
+      const done = () => { ov.classList.remove('open'); resolve(true); };
+      okBtn.onclick = done;
+      ov.onclick = (e) => { if (e.target === ov) done(); };
+      ov.classList.add('open');
+    });
+  },
+  promptDialog({ title = 'TIV4 Gaming Shop', message = '', defaultValue = '', placeholder = '', confirmText = 'ပို့မည်', cancelText = 'မလုပ်တော့ပါ' } = {}) {
+    return new Promise((resolve) => {
+      const ov = this._ensureDialogModal();
+      document.getElementById('t4DlgTitle').textContent = title;
+      document.getElementById('t4DlgMsg').textContent = message;
+      const inp = document.getElementById('t4DlgInput');
+      inp.style.display = 'block';
+      inp.value = defaultValue || '';
+      inp.placeholder = placeholder || '';
+      const cancelBtn = document.getElementById('t4DlgCancel');
+      const okBtn = document.getElementById('t4DlgOk');
+      cancelBtn.style.display = 'inline-flex';
+      cancelBtn.textContent = cancelText;
+      okBtn.textContent = confirmText;
+      okBtn.className = 'btn btn-primary btn-sm';
+      const done = (val) => { ov.classList.remove('open'); resolve(val); };
+      cancelBtn.onclick = () => done(null);
+      okBtn.onclick = () => done(inp.value.trim() || null);
+      ov.onclick = (e) => { if (e.target === ov) done(null); };
+      ov.classList.add('open');
+      setTimeout(() => inp.focus(), 60);
+    });
   },
   async registerServiceWorker() {
     if ('serviceWorker' in navigator) {
-      try {
-        return await navigator.serviceWorker.register('/sw.js');
-      } catch (_) {}
+      try { return await navigator.serviceWorker.register('/sw.js'); } catch (_) {}
     }
     return null;
   },
@@ -116,9 +193,7 @@ window.TCG = {
       return { ok: false, error: 'ဤ Browser သည် Background Push Notification မပံ့ပိုးပါ။ Chrome/Edge/Safari PWA ဖြင့်ဖွင့်ပါ။' };
     }
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') {
-      return { ok: false, error: 'Notification ခွင့်ပြုချက် (Allow) ပေးရန် လိုအပ်ပါသည်။' };
-    }
+    if (perm !== 'granted') return { ok: false, error: 'Notification ခွင့်ပြုချက် (Allow) ပေးရန် လိုအပ်ပါသည်။' };
     const reg = await this.registerServiceWorker();
     if (!reg) return { ok: false, error: 'Service Worker registration failed' };
     const keyResp = await (await fetch(this.api('/api/push/vapid-public-key'))).json();
@@ -131,20 +206,17 @@ window.TCG = {
     }
     const u = this.getUser();
     const lang = window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my';
-    const saveRes = await (
-      await fetch(this.api('/api/push/subscribe'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          subscription: sub.toJSON(),
-          role,
-          adminPin,
-          userId: u.userId,
-          lang,
-          prefs: prefs || u.notifyPrefs || { enabled: true, live: true, orders: true, tournaments: true },
-        }),
-      })
-    ).json();
+    const saveRes = await (await fetch(this.api('/api/push/subscribe'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscription: sub.toJSON(),
+        role, adminPin,
+        userId: u.userId || 'ADMIN',
+        lang,
+        prefs: prefs || u.notifyPrefs || { enabled: true, live: true, orders: true, tournaments: true },
+      }),
+    })).json();
     return { ok: saveRes.ok, endpoint: sub.endpoint };
   },
   async disableWebPush() {
@@ -153,8 +225,7 @@ window.TCG = {
     const sub = await reg?.pushManager?.getSubscription();
     if (sub) {
       await fetch(this.api('/api/push/unsubscribe'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ endpoint: sub.endpoint }),
       }).catch(() => {});
       await sub.unsubscribe();
@@ -165,7 +236,6 @@ window.TCG = {
     const shareUrl = url || location.href;
     const shareTitle = title || 'TIV4 Gaming Shop';
     const shareText = text || 'Watch live & top up on TIV4 Gaming Shop!';
-
     let modal = document.getElementById('tcgShareModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -174,97 +244,58 @@ window.TCG = {
       modal.innerHTML = `
         <div class="modal-box">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <strong style="font-size:15px;">Share to Social Apps</strong>
-            <button type="button" class="btn btn-ghost btn-sm" id="closeShareModalBtn">Close</button>
+            <strong style="font-size:15px;">ဆိုရှယ်အက်ပ်များသို့ မျှဝေရန်</strong>
+            <button type="button" class="btn btn-ghost btn-sm" id="closeShareModalBtn">ပိတ်မည်</button>
           </div>
-          <div id="sharePreviewText" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;"></div>
+          <div id="sharePreviewText" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;word-break:break-all;"></div>
           <div class="share-grid">
-            <button type="button" class="share-platform-btn" id="shTelegram">
-              <span style="width:28px;height:28px;border-radius:7px;background:#0088CC;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">TG</span>
-              Telegram
-            </button>
-            <button type="button" class="share-platform-btn" id="shMessenger">
-              <span style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#00B2FF,#006AFF);display:inline-flex;align-items:center;justify-content:center;font-weight:900;">M</span>
-              Messenger
-            </button>
-            <button type="button" class="share-platform-btn" id="shTikTok">
-              <span style="width:28px;height:28px;border-radius:7px;background:#000;border:1px solid #334155;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">TT</span>
-              TikTok
-            </button>
-            <button type="button" class="share-platform-btn" id="shFacebook">
-              <span style="width:28px;height:28px;border-radius:7px;background:#1877F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">f</span>
-              Facebook
-            </button>
-            <button type="button" class="share-platform-btn" id="shViber">
-              <span style="width:28px;height:28px;border-radius:7px;background:#7360F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">Vb</span>
-              Viber
-            </button>
+            <button type="button" class="share-platform-btn" id="shTelegram"><span style="width:28px;height:28px;border-radius:7px;background:#0088CC;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">TG</span>Telegram</button>
+            <button type="button" class="share-platform-btn" id="shMessenger"><span style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#00B2FF,#006AFF);display:inline-flex;align-items:center;justify-content:center;font-weight:900;">M</span>Messenger</button>
+            <button type="button" class="share-platform-btn" id="shTikTok"><span style="width:28px;height:28px;border-radius:7px;background:#000;border:1px solid #334155;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">TT</span>TikTok</button>
+            <button type="button" class="share-platform-btn" id="shFacebook"><span style="width:28px;height:28px;border-radius:7px;background:#1877F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">f</span>Facebook</button>
+            <button type="button" class="share-platform-btn" id="shViber"><span style="width:28px;height:28px;border-radius:7px;background:#7360F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">Vb</span>Viber</button>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;">
-            <button type="button" class="btn btn-primary" id="shNativeBtn" style="flex:1;">Share via Phone Apps</button>
-            <button type="button" class="btn btn-ghost" id="shCopyBtn">Copy Link</button>
+            <button type="button" class="btn btn-primary" id="shNativeBtn" style="flex:1;">ဖုန်းအက်ပ်ဖြင့် မျှဝေမည်</button>
+            <button type="button" class="btn btn-ghost" id="shCopyBtn">Link ကူးမည်</button>
           </div>
-        </div>
-      `;
+        </div>`;
       document.body.appendChild(modal);
       modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
       document.getElementById('closeShareModalBtn').onclick = () => modal.classList.remove('open');
     }
-
     document.getElementById('sharePreviewText').textContent = `${shareTitle} — ${shareUrl}`;
     modal.classList.add('open');
-
     const encUrl = encodeURIComponent(shareUrl);
     const encText = encodeURIComponent(`${shareTitle} — ${shareText}`);
-
-    document.getElementById('shTelegram').onclick = () => {
-      window.open(`https://t.me/share/url?url=${encUrl}&text=${encText}`, '_blank');
-    };
+    document.getElementById('shTelegram').onclick = () => window.open(`https://t.me/share/url?url=${encUrl}&text=${encText}`, '_blank');
     document.getElementById('shMessenger').onclick = () => {
-      // Mobile deep link with web fallback
-      const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
-      if (isMobile) {
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
         window.location.href = `fb-messenger://share/?link=${encUrl}`;
         setTimeout(() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}`, '_blank'), 800);
-      } else {
-        window.open(`https://www.facebook.com/dialog/send?link=${encUrl}&redirect_uri=${encUrl}`, '_blank');
-      }
+      } else window.open(`https://www.facebook.com/dialog/send?link=${encUrl}&redirect_uri=${encUrl}`, '_blank');
     };
     document.getElementById('shTikTok').onclick = async () => {
       await navigator.clipboard?.writeText(`${shareTitle} ${shareUrl}`).catch(() => {});
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-          return;
-        } catch (_) {}
-      }
-      alert('Link ကို Clipboard ထဲ ကူးပေးပြီးပါပြီ! TikTok တွင် Paste ချ၍ Share နိုင်ပါပြီ။');
+      if (navigator.share) { try { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); return; } catch (_) {} }
+      this.showToast('Link ကူးပြီးပါပြီ — TikTok တွင် Paste ချ၍ မျှဝေနိုင်ပါသည်။');
       window.open('https://www.tiktok.com/', '_blank');
     };
-    document.getElementById('shFacebook').onclick = () => {
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank');
-    };
-    document.getElementById('shViber').onclick = () => {
-      window.location.href = `viber://forward?text=${encText}%20${encUrl}`;
-    };
+    document.getElementById('shFacebook').onclick = () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank');
+    document.getElementById('shViber').onclick = () => (window.location.href = `viber://forward?text=${encText}%20${encUrl}`);
     document.getElementById('shNativeBtn').onclick = async () => {
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
-          modal.classList.remove('open');
-          return;
-        } catch (_) {}
-      }
+      if (navigator.share) { try { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); modal.classList.remove('open'); return; } catch (_) {} }
       await navigator.clipboard?.writeText(shareUrl).catch(() => {});
-      alert('Link ကူးပြီးပါပြီ — မည်သည့် App တွင်မဆို Paste ချ၍ Share နိုင်ပါပြီ။');
+      this.showToast('Link ကူးပြီးပါပြီ!');
     };
     document.getElementById('shCopyBtn').onclick = async () => {
       await navigator.clipboard?.writeText(shareUrl).catch(() => {});
-      document.getElementById('shCopyBtn').textContent = 'Copied ✓';
-      setTimeout(() => (document.getElementById('shCopyBtn').textContent = 'Copy Link'), 1800);
+      document.getElementById('shCopyBtn').textContent = 'ကူးပြီး ✓';
+      setTimeout(() => (document.getElementById('shCopyBtn').textContent = 'Link ကူးမည်'), 1800);
     };
   },
-  async initShell() {
+  // MANDATORY AUTH GATE: Users MUST log in before using the site!
+  async initShell({ requireAuth = true } = {}) {
     this.setTheme(this.getTheme());
     this.registerServiceWorker();
     window.TCG_I18N?.apply();
@@ -273,29 +304,20 @@ window.TCG = {
       b.addEventListener('click', () => this.setTheme(b.dataset.themeBtn));
     });
 
-    await this.syncAuthSession();
+    const synced = await this.syncAuthSession();
     const u = this.getUser();
+    if (requireAuth && (!synced || !u.isLoggedIn)) {
+      location.replace('/auth.html');
+      return null;
+    }
+
     const chipName = document.getElementById('headerUserName');
     const chipAvatar = document.getElementById('headerUserAvatar');
     const chipLink = document.getElementById('headerUserChip');
     if (chipName) chipName.textContent = u.isLoggedIn ? u.name : window.TCG_I18N ? window.TCG_I18N.t('login_btn') : 'အကောင့်ဝင်ရန်';
     if (chipAvatar && u.avatar) chipAvatar.src = u.avatar;
     if (chipLink) chipLink.href = u.isLoggedIn ? '/profile.html' : '/auth.html';
-
-    const menuBtn = document.getElementById('mobileMenuBtn');
-    const drawer = document.getElementById('mobileDrawer');
-    const overlay = document.getElementById('mobileDrawerOverlay');
-    const closeBtn = document.getElementById('closeDrawerBtn');
-    const closeDrawer = () => {
-      drawer?.classList.remove('open');
-      overlay?.classList.remove('open');
-    };
-    menuBtn?.addEventListener('click', () => {
-      drawer?.classList.add('open');
-      overlay?.classList.add('open');
-    });
-    overlay?.addEventListener('click', closeDrawer);
-    closeBtn?.addEventListener('click', closeDrawer);
+    return u;
   },
   renderSocialLogos(containerEl, socialUrls) {
     if (!containerEl || !socialUrls) return;
@@ -317,7 +339,13 @@ window.TCG = {
       .replace(/(^|\s)@([a-zA-Z0-9_]{4,32})/g, '$1<a href="https://t.me/$2" target="_blank" style="color:#38BDF8;text-decoration:underline;font-weight:700;">@$2</a>');
   },
   formatMmk(num) {
-    return `${Number(num || 0).toLocaleString('en-US')} MMK`;
+    return `${Math.round(Number(num || 0)).toLocaleString('en-US')} MMK`;
+  },
+  formatThb(mmk, rate = 130) {
+    return `${(Number(mmk || 0) / Number(rate || 130)).toFixed(2)} THB`;
+  },
+  formatUsd(mmk, rate = 4500) {
+    return `$${(Number(mmk || 0) / Number(rate || 4500)).toFixed(2)} USD`;
   },
   timeAgo(iso) {
     const diff = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));

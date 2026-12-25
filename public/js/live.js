@@ -1,16 +1,53 @@
 (async function () {
-  await window.TCG.initShell();
-  const user = window.TCG.getUser();
+  const user = await window.TCG.initShell({ requireAuth: true });
+  if (!user) return;
+
   const socket = io(window.TCG_API_BASE || undefined);
   socket.emit('live:join');
 
   let curUrl = null, hls = null, curMatch = null, allHighlights = [];
+  let activePane = location.hash === '#highlights' ? 'highlights' : 'live';
+
+  const lhTrack = document.getElementById('lhTrack');
+  const tabLive = document.getElementById('tabPaneLive');
+  const tabHl = document.getElementById('tabPaneHighlights');
   const offlineCard = document.getElementById('liveOfflineCard');
   const activeWrap = document.getElementById('liveActiveWrap');
   const chatMessages = document.getElementById('chatMessages');
   const chatInput = document.getElementById('chatInput');
   const chatSendBtn = document.getElementById('chatSendBtn');
   const hlPlayerBox = document.getElementById('hlPlayerBox');
+
+  function setPane(pane) {
+    activePane = pane === 'highlights' ? 'highlights' : 'live';
+    lhTrack.classList.toggle('show-highlights', activePane === 'highlights');
+    tabLive.classList.toggle('active', activePane === 'live');
+    tabHl.classList.toggle('active', activePane === 'highlights');
+    history.replaceState(null, '', activePane === 'highlights' ? '#highlights' : '#live');
+  }
+  tabLive.onclick = () => setPane('live');
+  tabHl.onclick = () => setPane('highlights');
+  document.getElementById('jumpToHighlightsBtn').onclick = () => setPane('highlights');
+
+  // Horizontal Touch Swipe Support (Swipe Left -> Highlights, Swipe Right -> Live)
+  let touchStartX = 0, touchStartY = 0;
+  const vp = document.getElementById('lhViewport');
+  vp.addEventListener('touchstart', (e) => {
+    if (!e.touches?.length) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  vp.addEventListener('touchend', (e) => {
+    if (!e.changedTouches?.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0 && activePane === 'live') setPane('highlights');
+      else if (dx > 0 && activePane === 'highlights') setPane('live');
+    }
+  }, { passive: true });
+
+  setPane(activePane);
 
   function embedFromUrl(url, type = '') {
     const raw = String(url || '').trim();
@@ -69,7 +106,6 @@
     }
   }
 
-  // YOUTUBE-STYLE HIGHLIGHTS PLAYER RIGHT INSIDE LIVE ARENA
   function playHighlightInPage(item) {
     hlPlayerBox.style.display = 'block';
     document.getElementById('hlPlayerTitle').textContent = item.title;
@@ -89,8 +125,7 @@
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-
-  document.getElementById('backToLiveBtn').onclick = () => {
+  document.getElementById('closeHlPlayerBtn').onclick = () => {
     hlPlayerBox.style.display = 'none';
     document.getElementById('hlPlayerStage').innerHTML = '';
   };
@@ -104,24 +139,17 @@
         <article class="yt-video-card" data-hid="${item.id}">
           <div class="yt-thumb-wrap">
             <img src="${item.thumbnail || '/assets/images/tiv4-logo.svg'}" alt="" />
-            <div class="yt-play-badge">
-              <div class="yt-play-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-              </div>
-            </div>
+            <div class="yt-play-badge"><div class="yt-play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div></div>
           </div>
           <div style="padding:12px;">
             <div style="font-size:13.5px;font-weight:800;line-height:1.35;">${window.TCG.escapeHtml(item.title)}</div>
             <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">${window.TCG.escapeHtml(item.game || 'Esports')} • ${window.TCG.timeAgo(item.createdAt)}</div>
           </div>
         </article>`).join('')
-      : '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">Highlight ဗီဒီယို မတင်ရသေးပါ။</div>';
+      : '<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-secondary);font-size:13px;">Highlight ဗီဒီယို မတင်ရသေးပါ။</div>';
 
     grid.querySelectorAll('.yt-video-card').forEach((card) => {
-      card.onclick = () => {
-        const it = allHighlights.find((x) => x.id === card.dataset.hid);
-        if (it) playHighlightInPage(it);
-      };
+      card.onclick = () => { const it = allHighlights.find((x) => x.id === card.dataset.hid); if (it) playHighlightInPage(it); };
     });
   }
   document.getElementById('liveHlSearch').oninput = (e) => loadHighlights(e.target.value.trim());
@@ -138,9 +166,17 @@
     chatMessages.scrollTop = chatMessages.scrollHeight;
     chatMessages.querySelectorAll('.chat-report-btn').forEach((b) => {
       b.onclick = async () => {
-        const reason = prompt('တိုင်ကြားလိုသည့် အကြောင်းအရင်း:', 'မသင့်လျော်သောမှတ်ချက်');
+        const reason = await window.TCG.promptDialog({
+          title: 'မှတ်ချက် တိုင်ကြားရန်',
+          message: 'တိုင်ကြားလိုသည့် အကြောင်းအရင်းကို ရေးထည့်ပါ။',
+          defaultValue: 'မသင့်လျော်သောမှတ်ချက်',
+          confirmText: 'တိုင်ကြားမည်',
+        });
         if (!reason) return;
-        await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ commentId: b.dataset.cid, reportedUserId: b.dataset.uid, reportedUserName: b.dataset.uname, commentText: b.dataset.text, reason, reporterId: user.userId }) });
+        await fetch(window.TCG.api('/api/live/report'), {
+          method: 'POST', headers: window.TCG.authHeaders(),
+          body: JSON.stringify({ commentId: b.dataset.cid, reportedUserId: b.dataset.uid, reportedUserName: b.dataset.uname, commentText: b.dataset.text, reason, reporterId: user.userId }),
+        });
         window.TCG.showToast('တိုင်ကြားပြီးပါပြီ။');
       };
     });
@@ -166,7 +202,7 @@
     const text = chatInput.value.trim();
     if (!text) return;
     socket.emit('live:comment', { userId: user.userId, userName: user.name, avatar: user.avatar, text }, (ack) => {
-      if (!ack?.ok) { alert(ack?.error || 'ပို့မရပါ'); if (ack?.ban) applyBan(ack.ban); }
+      if (!ack?.ok) { window.TCG.alertDialog({ title: 'သတိပေးချက်', message: ack?.error || 'မှတ်ချက်ပို့မရပါ။' }); if (ack?.ban) applyBan(ack.ban); }
       else chatInput.value = '';
     });
   };
