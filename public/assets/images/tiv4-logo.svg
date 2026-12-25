@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 48" fill="none">
+  <defs>
+    <linearGradient id="t4g1" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="t4g2" x1="0" y1="0" x2="100%" y2="0">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="40" height="40" rx="11" fill="url(#t4g1)"/>
+  <path d="M11 16H27L24 21H17L15 33H10L12.5 21H9.5L11 16Z" fill="#FFFFFF"/>
+  <path d="M29 15L35 15L31 24H36L26 35L28.5 26H24L29 15Z" fill="#FACC15"/>
+  <text x="52" y="25" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="900" font-size="21" fill="url(#t4g2)" letter-spacing="1.2">TIV4</text>
+  <text x="52" y="40" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="700" font-size="9.5" fill="#94A3B8" letter-spacing="2.2">GAMING SHOP</text>
+</svg>

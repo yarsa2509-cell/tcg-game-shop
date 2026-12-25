@@ -56,7 +56,7 @@ window.TCG = {
     return {
       userId: guestId,
       name: `Guest ${guestId.slice(-4)}`,
-      avatar: '/assets/images/tcg-emblem-blue.png',
+      avatar: '/assets/images/tiv4-logo.svg',
       isGuest: true,
       isLoggedIn: false,
       notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
@@ -77,7 +77,7 @@ window.TCG = {
     });
     const shield = document.getElementById('brandShieldImg');
     if (shield) {
-      shield.src = t === 'gold' ? '/assets/images/tcg-emblem-gold.png' : '/assets/images/tcg-emblem-blue.png';
+      shield.src = t === 'gold' ? '/assets/images/tiv4-logo.svg' : '/assets/images/tiv4-logo.svg';
     }
   },
   async registerServiceWorker() {
@@ -180,6 +180,10 @@ window.TCG = {
               <span style="width:28px;height:28px;border-radius:7px;background:#1877F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">f</span>
               Facebook
             </button>
+            <button type="button" class="share-platform-btn" id="shViber">
+              <span style="width:28px;height:28px;border-radius:7px;background:#7360F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">Vb</span>
+              Viber
+            </button>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;">
             <button type="button" class="btn btn-primary" id="shNativeBtn" style="flex:1;">Share via Phone Apps</button>
@@ -225,6 +229,9 @@ window.TCG = {
     document.getElementById('shFacebook').onclick = () => {
       window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank');
     };
+    document.getElementById('shViber').onclick = () => {
+      window.location.href = `viber://forward?text=${encText}%20${encUrl}`;
+    };
     document.getElementById('shNativeBtn').onclick = async () => {
       if (navigator.share) {
         try {
@@ -256,7 +263,7 @@ window.TCG = {
     const chipName = document.getElementById('headerUserName');
     const chipAvatar = document.getElementById('headerUserAvatar');
     const chipLink = document.getElementById('headerUserChip');
-    if (chipName) chipName.textContent = u.isLoggedIn ? u.name : 'Login / Sign Up';
+    if (chipName) chipName.textContent = u.isLoggedIn ? u.name : window.TCG_I18N ? window.TCG_I18N.t('login_btn') : 'အကောင့်ဝင်ရန်';
     if (chipAvatar && u.avatar) chipAvatar.src = u.avatar;
     if (chipLink) chipLink.href = u.isLoggedIn ? '/profile.html' : '/auth.html';
 
@@ -274,6 +281,15 @@ window.TCG = {
     });
     overlay?.addEventListener('click', closeDrawer);
     closeBtn?.addEventListener('click', closeDrawer);
+  },
+  renderSocialLogos(containerEl, socialUrls) {
+    if (!containerEl || !socialUrls) return;
+    const btns = [];
+    if (socialUrls.telegram) btns.push(`<a href="${this.escapeHtml(socialUrls.telegram)}" target="_blank" class="social-brand-btn sb-tg" title="Telegram">TG</a>`);
+    if (socialUrls.facebook) btns.push(`<a href="${this.escapeHtml(socialUrls.facebook)}" target="_blank" class="social-brand-btn sb-fb" title="Facebook">f</a>`);
+    if (socialUrls.tiktok) btns.push(`<a href="${this.escapeHtml(socialUrls.tiktok)}" target="_blank" class="social-brand-btn sb-tt" title="TikTok">TT</a>`);
+    if (socialUrls.viber) btns.push(`<a href="${this.escapeHtml(socialUrls.viber)}" target="_blank" class="social-brand-btn sb-vb" title="Viber">Vb</a>`);
+    containerEl.innerHTML = btns.length ? `<div class="social-logo-bar">${btns.join('')}</div>` : '';
   },
   formatMmk(num) {
     return `${Number(num || 0).toLocaleString('en-US')} MMK`;

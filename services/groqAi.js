@@ -1,6 +1,6 @@
 /**
  * Groq AI Support Engine (llama-3.3-70b-versatile)
- * Knows live TCG Game Shop pricing, discounts, banks, tournaments, rules & user's orders.
+ * Knows live TIV4 Gaming Shop pricing, discounts, banks, tournaments, rules & user's orders.
  * Automatically escalates major/unresolved issues to Admin with priority alerts.
  */
 const CRITICAL_KEYWORDS = [
@@ -47,7 +47,7 @@ function buildShopKnowledgePrompt(db, userOrders = []) {
         .join('\n')
     : 'No recent orders for this user.';
 
-  return `You are TCG AI Support Assistant for "TCG Game Shop" (Official 24/7 Game Top-Up Store & Esports Live Platform).
+  return `You are TIV4 AI Support Assistant for "TIV4 Gaming Shop" (Official 24/7 Game Top-Up Store & Esports Live Platform).
 Answer warmly, accurately, and concisely in the SAME language the user writes in (Burmese / English / Thai).
 
 LIVE STORE DATA:
@@ -73,7 +73,7 @@ Current User's Recent Orders:
 ${ordersSummary}
 
 ESCALATION RULE (VERY IMPORTANT):
-If the user has a major problem you cannot directly fix (such as: paid money but diamonds/UC not received, wrong Game ID entered after payment, payment slip rejected dispute, refund request, account ban appeal, tournament dispute, or explicitly asks to speak with an Admin), include the exact token [[ESCALATE_ADMIN]] at the very end of your reply, and tell the user clearly that you have notified a live TCG Admin who will reply right here in this chat shortly.`;
+If the user has a major problem you cannot directly fix (such as: paid money but diamonds/UC not received, wrong Game ID entered after payment, payment slip rejected dispute, refund request, account ban appeal, tournament dispute, or explicitly asks to speak with an Admin), include the exact token [[ESCALATE_ADMIN]] at the very end of your reply, and tell the user clearly that you have notified a live Support Team who will reply right here in this chat shortly.`;
 }
 
 async function generateSupportReply({ message, history = [], lang = 'my', db, userOrders = [], runtimeSettings = {} }) {
@@ -132,8 +132,8 @@ async function generateSupportReply({ message, history = [], lang = 'my', db, us
   if (keywordEscalate) {
     return {
       reply: isEn
-        ? 'I have escalated your priority issue directly to a live TCG Admin. Please share your Order ID or Payment Slip details here — an Admin has been alerted and will reply shortly.'
-        : 'ဒီကိစ္စက အရေးကြီးတဲ့ပြဿနာဖြစ်လို့ TCG Admin ဆီ တိုက်ရိုက်အချက်ပေး ချိတ်ဆက်ပေးလိုက်ပါပြီ။ သင့် Order ID နဲ့ ငွေလွှဲပြေစာအချက်အလက်ကို ဒီမှာပဲ ထည့်ထားပေးပါ — Admin မှ မကြာမီ တိုက်ရိုက်ပြန်ဖြေပေးပါမည်။',
+        ? 'I have escalated your priority issue directly to a live Support Team. Please share your Order ID or Payment Slip details here — an Admin has been alerted and will reply shortly.'
+        : 'ဒီကိစ္စက အရေးကြီးတဲ့ပြဿနာဖြစ်လို့ Support Team ဆီ တိုက်ရိုက်အချက်ပေး ချိတ်ဆက်ပေးလိုက်ပါပြီ။ သင့် Order ID နဲ့ ငွေလွှဲပြေစာအချက်အလက်ကို ဒီမှာပဲ ထည့်ထားပေးပါ — Admin မှ မကြာမီ တိုက်ရိုက်ပြန်ဖြေပေးပါမည်။',
       escalated: true,
       engine: 'TCG Smart Assistant',
     };
@@ -183,8 +183,8 @@ async function generateSupportReply({ message, history = [], lang = 'my', db, us
 
   return {
     reply: isEn
-      ? 'Welcome to TCG Game Shop Support! Ask me about Diamond/UC prices, how to top up, active tournaments, rules, or live broadcasts. If you need direct Admin help for a payment or account issue, just type "Admin".'
-      : 'TCG Game Shop အကူအညီစင်တာမှ ကြိုဆိုပါတယ်။ Diamond/UC ဈေးနှုန်း၊ ငွေလွှဲဝယ်ယူပုံ၊ ပြိုင်ပွဲစာရင်းသွင်းပုံနဲ့ စည်းကမ်းချက်တွေကို မေးမြန်းနိုင်ပါတယ်။ ငွေလွှဲပြဿနာ သို့မဟုတ် Admin နဲ့ တိုက်ရိုက်ပြောချင်ရင် "Admin" လို့ ရေးပို့ပေးပါ။',
+      ? 'Welcome to TIV4 Gaming Shop Support! Ask me about Diamond/UC prices, how to top up, active tournaments, rules, or live broadcasts. If you need direct Admin help for a payment or account issue, just type "Admin".'
+      : 'TIV4 Gaming Shop အကူအညီစင်တာမှ ကြိုဆိုပါတယ်။ Diamond/UC ဈေးနှုန်း၊ ငွေလွှဲဝယ်ယူပုံ၊ ပြိုင်ပွဲစာရင်းသွင်းပုံနဲ့ စည်းကမ်းချက်တွေကို မေးမြန်းနိုင်ပါတယ်။ ငွေလွှဲပြဿနာ သို့မဟုတ် Admin နဲ့ တိုက်ရိုက်ပြောချင်ရင် "Admin" လို့ ရေးပို့ပေးပါ။',
     escalated: false,
     engine: 'TCG Smart Assistant',
   };

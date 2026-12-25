@@ -86,6 +86,6 @@
     };
     initGoogle();
   } else {
-    document.getElementById('googleFallbackNote').textContent = 'Google Login ကို Admin -> Settings တွင် Google Client ID ထည့်ပြီးသည်နှင့် ချက်ချင်းအသုံးပြုနိုင်ပါသည်။';
+    document.getElementById('googleFallbackNote').textContent = 'Google Login ကို Render Environment Variable (GOOGLE_CLIENT_ID) တွင် Google Client ID ထည့်ပြီးသည်နှင့် ချက်ချင်းအသုံးပြုနိုင်ပါသည်။';
   }
 })();

@@ -1,17 +1,11 @@
 {
-  "name": "TCG Game Shop — Official Top-Up & Live Esports",
-  "short_name": "TCG Game Shop",
+  "name": "TIV4 Gaming Shop",
+  "short_name": "TIV4 Shop",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070C17",
+  "background_color": "#060A14",
   "theme_color": "#2563EB",
-  "orientation": "any",
   "icons": [
-    {
-      "src": "/assets/images/tcg-emblem-blue.png",
-      "sizes": "128x128",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "/assets/images/tiv4-logo.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

@@ -3,515 +3,202 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0B101B" />
-  <link rel="manifest" href="/manifest.json" />
-  <title>TCG Admin Center — Private Enterprise Console</title>
+  <title>TIV4 စီမံခန့်ခွဲမှု စင်တာ</title>
   <link rel="stylesheet" href="/css/admin.css" />
 </head>
 <body>
-  <!-- Private PIN Gate -->
   <div id="pinScreen" class="pin-screen">
     <div class="pin-card">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-        <img src="/assets/images/tcg-emblem-blue.png" alt="TCG" style="width:40px;height:40px;" />
-        <div>
-          <div style="font-size:17px;font-weight:900;letter-spacing:0.8px;">TCG ADMIN CENTER</div>
-          <div style="font-size:10.5px;color:var(--adm-muted);letter-spacing:1.4px;">PRIVATE ENTERPRISE CONSOLE v4.0</div>
-        </div>
-      </div>
-      <label class="adm-label" for="adminPinInput">Security Access PIN</label>
-      <input id="adminPinInput" type="password" class="adm-input" placeholder="Enter Admin PIN" style="margin-bottom:14px;" />
-      <button type="button" class="adm-btn adm-btn-green" id="adminLoginBtn" style="width:100%;padding:12px;">Authenticate Console</button>
-      <div id="adminLoginErr" style="margin-top:12px;font-size:12.5px;color:#FCA5A5;"></div>
+      <img src="/assets/images/tiv4-logo.svg" alt="TIV4" style="height:40px;margin-bottom:16px;" />
+      <label class="adm-label">စီမံခန့်ခွဲသူ စကားဝှက် (PIN)</label>
+      <input id="adminPinInput" type="password" class="adm-input" placeholder="Render ADMIN_PIN ထည့်ပါ" style="margin-bottom:14px;" />
+      <button type="button" class="adm-btn adm-btn-green" id="adminLoginBtn" style="width:100%;padding:12px;">ဝင်ရောက်မည်</button>
+      <div id="adminLoginErr" style="margin-top:10px;font-size:12.5px;color:#FCA5A5;"></div>
     </div>
   </div>
 
-  <!-- Enterprise Console Shell -->
   <div id="adminShell" class="adm-shell" style="display:none;">
     <div id="sidebarOverlay" class="sidebar-overlay"></div>
-
     <aside id="admSidebar" class="adm-sidebar">
       <div>
-        <div class="adm-brand">
-          <img src="/assets/images/tcg-emblem-blue.png" alt="TCG" />
-          <div>
-            <div style="font-size:14px;font-weight:900;letter-spacing:0.8px;">TCG</div>
-            <div style="font-size:9.5px;color:var(--adm-muted);letter-spacing:1.3px;">ADMIN CENTER</div>
-          </div>
-        </div>
-
+        <div class="adm-brand"><img src="/assets/images/tiv4-logo.svg" style="height:30px;width:auto;" /></div>
         <nav class="adm-nav">
-          <button class="adm-nav-btn active" data-view="command">
-            <span class="adm-nav-left">Orders &amp; Command</span>
-            <span id="navPendingCount" class="count-pill green">0</span>
-          </button>
-          <button class="adm-nav-btn" data-view="pricing">
-            <span class="adm-nav-left">Finance &amp; Pricing %</span>
-          </button>
-          <button class="adm-nav-btn" data-view="live">
-            <span class="adm-nav-left">Live, 2-Phone &amp; Multi-RTMP</span>
-          </button>
-          <button class="adm-nav-btn" data-view="tournaments">
-            <span class="adm-nav-left">Tournaments &amp; Squads</span>
-            <span id="navRegCount" class="count-pill amber">0</span>
-          </button>
-          <button class="adm-nav-btn" data-view="support">
-            <span class="adm-nav-left">Support &amp; AI Inbox</span>
-            <span id="navEscCount" class="count-pill red">0</span>
-          </button>
-          <button class="adm-nav-btn" data-view="moderation">
-            <span class="adm-nav-left">Chat Ban &amp; Reports</span>
-            <span id="navReportCount" class="count-pill red">0</span>
-          </button>
-          <button class="adm-nav-btn" data-view="highlights">
-            <span class="adm-nav-left">Highlights &amp; News</span>
-          </button>
-          <button class="adm-nav-btn" data-view="assets">
-            <span class="adm-nav-left">Official Logos (16)</span>
-          </button>
-          <button class="adm-nav-btn" data-view="settings">
-            <span class="adm-nav-left">Banks, Groq AI &amp; APIs</span>
-          </button>
-          <button class="adm-nav-btn" data-view="logs">
-            <span class="adm-nav-left">System Logs</span>
-          </button>
+          <button class="adm-nav-btn active" data-view="orders"><span>အော်ဒါနှင့် ပြေစာများ</span><span id="navPendingCount" class="count-pill green">0</span></button>
+          <button class="adm-nav-btn" data-view="pricing"><span>ဈေးနှုန်းနှင့် လျှော့ဈေး %</span></button>
+          <button class="adm-nav-btn" data-view="live"><span>Live နှင့် ဖုန်း ၂ လုံးထိန်းချုပ်</span></button>
+          <button class="adm-nav-btn" data-view="tournaments"><span>ပြိုင်ပွဲနှင့် အသင်းစာရင်း</span><span id="navRegCount" class="count-pill amber">0</span></button>
+          <button class="adm-nav-btn" data-view="support"><span>အကူအညီ စကားပြောခန်း</span><span id="navEscCount" class="count-pill red">0</span></button>
+          <button class="adm-nav-btn" data-view="users"><span>အသုံးပြုသူ ID ရှာရန် / နိုတီ</span></button>
+          <button class="adm-nav-btn" data-view="highlights"><span>Highlights ဗီဒီယိုတင်ရန်</span></button>
+          <button class="adm-nav-btn" data-view="settings"><span>ဘဏ်နှင့် ဆိုရှယ်လင့်ခ်များ</span></button>
         </nav>
       </div>
-
       <div class="adm-sidebar-footer">
-        <div>
-          <div style="font-size:12px;font-weight:800;">Root Admin</div>
-          <div style="font-size:10px;color:#10B981;font-weight:700;">&bull; ONLINE</div>
-        </div>
-        <button type="button" class="adm-btn adm-btn-ghost" id="admLogoutBtn">Logout</button>
+        <button type="button" class="adm-btn adm-btn-blue" id="enableAdminPushBtn" style="flex:1;">နိုတီဖွင့်မည်</button>
+        <button type="button" class="adm-btn adm-btn-ghost" id="admLogoutBtn">ထွက်မည်</button>
       </div>
     </aside>
 
     <div class="adm-main">
       <header class="adm-topbar">
-        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
-          <button type="button" class="adm-mobile-trigger" id="admMenuBtn" aria-label="Menu">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          </button>
-          <input id="admSearchInput" class="adm-search" placeholder="Search Order ID, Player ID, Squad..." />
-        </div>
-
+        <button type="button" class="adm-mobile-trigger" id="admMenuBtn">☰</button>
         <div class="telemetry-pills">
-          <button type="button" class="adm-btn adm-btn-blue" id="enableAdminPushBtn">Enable Admin Push</button>
-          <span class="t-pill green hide-sm">&bull; Operational</span>
-          <span class="t-pill">Viewers: <strong id="admViewers" style="color:#FFF;">0</strong></span>
-          <span id="admStreamPill" class="t-pill">Stream: OFFLINE</span>
+          <span class="t-pill green" id="envGroqBadge">Groq AI: စစ်နေသည်</span>
+          <span class="t-pill">ကြည့်ရှုသူ: <strong id="admViewers" style="color:#FFF;">0</strong></span>
+          <span id="admStreamPill" class="t-pill">Live: ပိတ်ထား</span>
         </div>
       </header>
 
       <div class="adm-content">
-        <!-- VIEW 1: COMMAND CONSOLE -->
-        <div class="adm-view" id="view-command">
+        <!-- 1. ORDERS -->
+        <div class="adm-view" id="view-orders">
           <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-label">Total Top-Up Revenue</div><div id="kpiTotalRev" class="kpi-val" style="color:#6EE7B7;">0 MMK</div></div>
-            <div class="kpi-card"><div class="kpi-label">Today's Revenue</div><div id="kpiTodayRev" class="kpi-val" style="color:#60A5FA;">0 MMK</div></div>
-            <div class="kpi-card"><div class="kpi-label">Pending Verification</div><div id="kpiPendingMmk" class="kpi-val" style="color:#FCD34D;">0 MMK</div></div>
-            <div class="kpi-card"><div class="kpi-label">Push Subscribers (User/Adm)</div><div id="kpiPushSubs" class="kpi-val">0 / 0</div></div>
+            <div class="kpi-card"><div class="kpi-label">စုစုပေါင်းဝင်ငွေ</div><div id="kpiRev" class="kpi-val" style="color:#6EE7B7;">0 MMK</div></div>
+            <div class="kpi-card"><div class="kpi-label">စစ်ဆေးရန်ကျန်</div><div id="kpiPend" class="kpi-val" style="color:#FCD34D;">0 MMK</div></div>
           </div>
-
           <section class="adm-panel">
-            <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">LIVE MATCH SCOREBOARD CONTROLLER (2-PHONE SYNC)</h2>
-                <div id="ctrlSubTitle" style="font-size:11px;color:var(--adm-muted);">TCG Championship Series</div>
-              </div>
-              <select id="quickGameSelect" class="adm-select" style="width:auto;min-width:200px;">
-                <option value="Mobile Legends: Bang Bang">Mobile Legends: Bang Bang</option>
-                <option value="PUBG Mobile">PUBG Mobile</option>
-                <option value="Garena Free Fire">Garena Free Fire</option>
-              </select>
-            </div>
-
-            <div class="scoreboard-ctrl-grid">
-              <div class="team-ctrl-box">
-                <div class="team-logo-col">
-                  <img id="ctrlLogoA" src="/assets/images/team-alpha.png" alt="Team A" />
-                  <label class="upload-mini">Logo<input type="file" id="quickLogoA" accept="image/*" /></label>
-                </div>
-                <div style="text-align:center;flex:1;">
-                  <div id="ctrlNameA" style="font-size:13px;font-weight:800;">TEAM A</div>
-                  <div id="ctrlScoreA" class="score-readout">0</div>
-                  <div class="score-step-btns">
-                    <button type="button" class="adm-btn adm-btn-ghost" id="btnAMinus">-1</button>
-                    <button type="button" class="adm-btn adm-btn-ghost" id="btnAPlus">+1</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="go-live-center">
-                <button type="button" class="go-live-toggle offline" id="goLiveToggleBtn">
-                  <span id="goLiveLabel">[ OFFLINE ]</span>
-                  <span class="toggle-track"><span class="toggle-knob"></span></span>
-                </button>
-                <div style="font-size:11px;color:var(--adm-muted);text-align:center;">GO LIVE နှိပ်သည်နှင့် User များထံ Push Notification ပို့ပါမည်</div>
-              </div>
-
-              <div class="team-ctrl-box right">
-                <div class="team-logo-col">
-                  <img id="ctrlLogoB" src="/assets/images/team-omega.png" alt="Team B" />
-                  <label class="upload-mini">Logo<input type="file" id="quickLogoB" accept="image/*" /></label>
-                </div>
-                <div style="text-align:center;flex:1;">
-                  <div id="ctrlNameB" style="font-size:13px;font-weight:800;">TEAM B</div>
-                  <div id="ctrlScoreB" class="score-readout">0</div>
-                  <div class="score-step-btns">
-                    <button type="button" class="adm-btn adm-btn-ghost" id="btnBMinus">-1</button>
-                    <button type="button" class="adm-btn adm-btn-ghost" id="btnBPlus">+1</button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ငွေလွှဲပြေစာ စစ်ဆေးရန်</h2><button type="button" class="adm-btn adm-btn-ghost" id="refBtn">ပြန်ဖတ်မည်</button></div>
+            <div id="ordersTableWrap"></div>
           </section>
-
-          <div class="command-split">
-            <section class="adm-panel">
-              <div class="adm-panel-head">
-                <h2 class="adm-panel-title">TOP-UP ORDERS &amp; SLIP VERIFICATION</h2>
-                <button type="button" class="adm-btn adm-btn-ghost" id="refreshOrdersBtn">Refresh</button>
-              </div>
-              <div id="ordersTableWrap"></div>
-            </section>
-
-            <section class="adm-panel">
-              <div class="adm-panel-head"><h2 class="adm-panel-title">PRIORITY ALERTS &amp; MODERATION</h2></div>
-              <div id="quickModWrap"></div>
-            </section>
-          </div>
         </div>
 
-        <!-- VIEW 2: FINANCE, PRICING & DISCOUNT % MANAGER -->
+        <!-- 2. PRICING -->
         <div class="adm-view" id="view-pricing" style="display:none;">
           <section class="adm-panel">
             <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">PRICING &amp; DISCOUNT PERCENTAGE CONTROL</h2>
-                <div style="font-size:11.5px;color:var(--adm-muted);">Diamond / UC ဈေးနှုန်းများနှင့် လျှော့ဈေးရာခိုင်နှုန်း (%) ကို ချက်ချင်းပြောင်းလဲနိုင်သည်</div>
-              </div>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <select id="pricingGameSelect" class="adm-select" style="width:auto;">
-                  <option value="mlbb">Mobile Legends (MLBB)</option>
-                  <option value="pubg">PUBG Mobile (UC)</option>
-                  <option value="freefire">Garena Free Fire</option>
-                </select>
-                <input id="globalDiscInput" type="number" min="0" max="80" class="adm-input" style="width:110px;" placeholder="Disc %" />
-                <button type="button" class="adm-btn adm-btn-amber" id="applyGlobalDiscBtn">Apply % to Game</button>
+              <h2 class="adm-panel-title">ဈေးနှုန်းနှင့် လျှော့ဈေးရာခိုင်နှုန်း (%)</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="pricingGameSelect" class="adm-select" style="width:auto;"><option value="mlbb">Mobile Legends</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select>
+                <input id="globalDiscInput" type="number" class="adm-input" style="width:95px;" placeholder="%" />
+                <button type="button" class="adm-btn adm-btn-amber" id="applyGlobalDiscBtn">ဂိမ်းတစ်ခုလုံး လျှော့မည်</button>
               </div>
             </div>
-
             <div id="pricingTableWrap"></div>
-
-            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--adm-border);">
-              <h3 style="font-size:12.5px;font-weight:800;margin-bottom:10px;color:#60A5FA;">ADD NEW PACKAGE</h3>
-              <div class="adm-form-3">
-                <div><label class="adm-label">Package Title</label><input id="newPkgTitle" class="adm-input" placeholder="e.g. 1000 Diamonds" /></div>
-                <div><label class="adm-label">Amount Subtitle</label><input id="newPkgAmount" class="adm-input" placeholder="900 + 100 Bonus" /></div>
-                <div><label class="adm-label">Base Price (MMK)</label><input id="newPkgPrice" type="number" class="adm-input" placeholder="62000" /></div>
-              </div>
-              <div class="adm-form-3">
-                <div><label class="adm-label">Discount % (0-80)</label><input id="newPkgDisc" type="number" value="0" class="adm-input" /></div>
-                <div><label class="adm-label">Supplier API SKU</label><input id="newPkgSku" class="adm-input" placeholder="mlbb_1000" /></div>
-                <div style="display:flex;align-items:end;"><button type="button" class="adm-btn adm-btn-green" id="addPkgBtn" style="width:100%;">+ Add Package</button></div>
-              </div>
-            </div>
           </section>
         </div>
 
-        <!-- VIEW 3: LIVE CONTROL, 2-PHONE PAIRING, EXTERNAL LIVE PULL & MULTISTREAM OUT -->
+        <!-- 3. LIVE & 2-PHONE -->
         <div class="adm-view" id="view-live" style="display:none;">
-          <!-- 2-Phone Dual Device Pairing -->
           <section class="adm-panel">
-            <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">2-PHONE DUAL-DEVICE BROADCAST PAIRING</h2>
-                <div style="font-size:11.5px;color:var(--adm-muted);">ဖုန်း (၁) မှ MLBB/PUBG Live လွှင့်နေချိန် ဖုန်း (၂) ဖြင့် Scoreboard နှင့် Live Control ကို တိုက်ရိုက်ထိန်းချုပ်နိုင်ရန်</div>
-              </div>
-              <button type="button" class="adm-btn adm-btn-amber" id="regenPairBtn">New Pair Code</button>
-            </div>
-            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-              <input id="remotePairLink" class="adm-input" readonly style="flex:1;min-width:240px;" />
-              <button type="button" class="adm-btn adm-btn-blue" id="copyPairLinkBtn">Copy 2nd Phone Link</button>
-            </div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ဖုန်း ၂ လုံး ချိတ်ဆက်ထိန်းချုပ်ရန်</h2><button type="button" class="adm-btn adm-btn-blue" id="copyPairBtn">ဒုတိယဖုန်း Link ကူးမည်</button></div>
+            <input id="remotePairLink" class="adm-input" readonly />
           </section>
 
-          <!-- Pull External Live Stream INTO Website -->
           <section class="adm-panel">
             <div class="adm-panel-head">
-              <h2 class="adm-panel-title">LIVE SOURCE (PULL YOUTUBE / FACEBOOK / TIKTOK / HLS INTO WEBSITE)</h2>
+              <h2 class="adm-panel-title">YouTube / TikTok / Facebook Live ယူလွှင့်ရန် နှင့် Score</h2>
+              <button type="button" class="go-live-toggle offline" id="goLiveToggleBtn"><span id="goLiveLabel">Live စတင်မည်</span><span class="toggle-track"><span class="toggle-knob"></span></span></button>
             </div>
             <div class="adm-form-row">
-              <div><label class="adm-label">Match Title</label><input id="admMatchTitle" class="adm-input" /></div>
-              <div><label class="adm-label">Match Format (1v1 / 2v2 / 3v3 / 5v5 • BO3)</label><input id="admFormat" class="adm-input" /></div>
+              <div><label class="adm-label">Live အမျိုးအစား</label><select id="admStreamType" class="adm-select"><option value="youtube">YouTube Live</option><option value="tiktok">TikTok Live</option><option value="facebook">Facebook Live</option><option value="hls">HLS (.m3u8)</option></select></div>
+              <div><label class="adm-label">Live Link ထည့်ပါ</label><input id="admStreamUrl" class="adm-input" placeholder="YouTube / TikTok / Facebook Live URL" /></div>
             </div>
             <div class="adm-form-row">
-              <div><label class="adm-label">Team A Name</label><input id="admTeamAName" class="adm-input" /></div>
-              <div><label class="adm-label">Team B Name</label><input id="admTeamBName" class="adm-input" /></div>
+              <div><label class="adm-label">ပြိုင်ပွဲခေါင်းစဉ်</label><input id="admMatchTitle" class="adm-input" /></div>
+              <div><label class="adm-label">အသင်း A / B နာမည်</label><div style="display:flex;gap:6px;"><input id="admTeamAName" class="adm-input" placeholder="Team A" /><input id="admTeamBName" class="adm-input" placeholder="Team B" /></div></div>
             </div>
-            <div class="adm-form-row">
-              <div>
-                <label class="adm-label">Live Source Type</label>
-                <select id="admStreamType" class="adm-select">
-                  <option value="hls">HLS / Direct Video (.m3u8 / .mp4 — OBS / PRISM / Cloudflare)</option>
-                  <option value="youtube">YouTube Live URL (Auto Embed)</option>
-                  <option value="facebook">Facebook Live URL (Auto Embed)</option>
-                  <option value="tiktok">TikTok Live URL</option>
-                  <option value="iframe">Custom Embed Iframe</option>
-                </select>
-              </div>
-              <div>
-                <label class="adm-label">Live Stream URL</label>
-                <input id="admStreamUrl" class="adm-input" placeholder="Paste YouTube, Facebook, TikTok Live, or .m3u8 URL" />
-              </div>
+            <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+              <span>Team A: <strong id="scA" style="font-size:20px;">0</strong> <button class="adm-btn adm-btn-ghost" id="aPlus">+1</button> <button class="adm-btn adm-btn-ghost" id="aMin">-1</button></span>
+              <span>Team B: <strong id="scB" style="font-size:20px;">0</strong> <button class="adm-btn adm-btn-ghost" id="bPlus">+1</button> <button class="adm-btn adm-btn-ghost" id="bMin">-1</button></span>
             </div>
-            <div class="adm-form-row">
-              <div><label class="adm-label">Sponsor Ad Banner Title</label><input id="admAdTitle" class="adm-input" /></div>
-              <div><label class="adm-label">Sponsor Ad Banner Subtitle</label><input id="admAdSub" class="adm-input" /></div>
-            </div>
-            <button type="button" class="adm-btn adm-btn-green" id="saveFullLiveBtn">Save &amp; Push Live Settings</button>
-          </section>
-
-          <!-- Simultaneous Multistream OUT to YouTube + Facebook + TikTok -->
-          <section class="adm-panel">
-            <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">MULTISTREAM OUT (BROADCAST SIMULTANEOUSLY TO YOUTUBE, FACEBOOK &amp; TIKTOK)</h2>
-                <div style="font-size:11.5px;color:var(--adm-muted);">Website ပေါ် Live လွှင့်နေစဉ် YouTube, Facebook, TikTok Live များသို့ တစ်ပြိုင်တည်း RTMP Relay လွှင့်ထုတ်ရန်</div>
-              </div>
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="adm-btn adm-btn-green" id="startRelayBtn">Start Multistream</button>
-                <button type="button" class="adm-btn adm-btn-red" id="stopRelayBtn">Stop All Relays</button>
-              </div>
-            </div>
-
-            <div class="mod-item">
-              <label style="display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px;">
-                <input type="checkbox" id="msYtOn" /> YouTube Live RTMP
-              </label>
-              <div class="adm-form-row" style="margin-bottom:0;">
-                <div><label class="adm-label">Server URL</label><input id="msYtUrl" class="adm-input" value="rtmp://a.rtmp.youtube.com/live2/" /></div>
-                <div><label class="adm-label">Stream Key</label><input id="msYtKey" type="password" class="adm-input" placeholder="xxxx-xxxx-xxxx-xxxx" /></div>
-              </div>
-            </div>
-
-            <div class="mod-item">
-              <label style="display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px;">
-                <input type="checkbox" id="msFbOn" /> Facebook Live RTMPS
-              </label>
-              <div class="adm-form-row" style="margin-bottom:0;">
-                <div><label class="adm-label">Server URL</label><input id="msFbUrl" class="adm-input" value="rtmps://live-api-s.facebook.com:443/rtmp/" /></div>
-                <div><label class="adm-label">Stream Key</label><input id="msFbKey" type="password" class="adm-input" placeholder="FB-xxxx..." /></div>
-              </div>
-            </div>
-
-            <div class="mod-item">
-              <label style="display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:8px;">
-                <input type="checkbox" id="msTtOn" /> TikTok Live RTMP
-              </label>
-              <div class="adm-form-row" style="margin-bottom:0;">
-                <div><label class="adm-label">TikTok RTMP Server URL</label><input id="msTtUrl" class="adm-input" placeholder="rtmp://push-rtmp-...tiktokcdn.com/game/" /></div>
-                <div><label class="adm-label">TikTok Stream Key</label><input id="msTtKey" type="password" class="adm-input" placeholder="stream-xxxx" /></div>
-              </div>
-            </div>
-            <div id="relayStatusOut" style="font-size:12px;color:#93C5FD;"></div>
+            <button type="button" class="adm-btn adm-btn-green" id="saveLiveBtn">Live အချက်အလက် သိမ်းဆည်းမည်</button>
           </section>
         </div>
 
-        <!-- VIEW 4: TOURNAMENTS PUBLISHER & SQUAD REGISTRATIONS -->
+        <!-- 4. TOURNAMENTS (Multi-Photo + Matchup Schedule + Targeted Notify) -->
         <div class="adm-view" id="view-tournaments" style="display:none;">
           <section class="adm-panel">
-            <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">PUBLISH TOURNAMENT ANNOUNCEMENT</h2>
-                <div style="font-size:11.5px;color:var(--adm-muted);">Admin မှ ပြိုင်ပွဲပိုစတာနှင့် ဆုကြေး တင်ပေးမှသာ User ဘက်တွင် စာရင်းသွင်းဖောင် ပေါ်လာပါမည်</div>
-              </div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ပြိုင်ပွဲအသစ် တင်ရန် (ဓာတ်ပုံ ဘယ်နှစ်ပုံမဆို တင်နိုင်သည်)</h2></div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">ပြိုင်ပွဲခေါင်းစဉ်</label><input id="trnTitle" class="adm-input" /></div>
+              <div><label class="adm-label">ဆုကြေး (Prize Pool)</label><input id="trnPrize" class="adm-input" /></div>
             </div>
             <div class="adm-form-row">
-              <div><label class="adm-label">Tournament Title *</label><input id="trnTitle" class="adm-input" placeholder="TCG Mobile Legends Grand Cup Season 1" /></div>
-              <div>
-                <label class="adm-label">Game</label>
-                <select id="trnGame" class="adm-select">
-                  <option value="Mobile Legends: Bang Bang">Mobile Legends: Bang Bang</option>
-                  <option value="PUBG Mobile">PUBG Mobile</option>
-                  <option value="Garena Free Fire">Garena Free Fire</option>
-                </select>
-              </div>
+              <div><label class="adm-label">ဝင်ကြေး (MMK, 0 = အခမဲ့)</label><input id="trnFee" type="number" value="0" class="adm-input" /></div>
+              <div><label class="adm-label">ပိုစတာဓာတ်ပုံများ (အများကြီးရွေးနိုင်)</label><input type="file" id="trnPosters" accept="image/*" multiple class="adm-input" /></div>
             </div>
-            <div class="adm-form-3">
-              <div><label class="adm-label">Format (1v1 / 3v3 / 5v5)</label><input id="trnFormat" class="adm-input" value="5v5 • Squad Cup" /></div>
-              <div><label class="adm-label">Prize Pool / Rewards *</label><input id="trnPrize" class="adm-input" placeholder="1,000,000 MMK + 10,000 Diamonds" /></div>
-              <div><label class="adm-label">Entry Fee (MMK, 0 = Free)</label><input id="trnFee" type="number" value="10000" class="adm-input" /></div>
-            </div>
-            <div class="adm-form-row">
-              <div><label class="adm-label">Match Schedule Date &amp; Time</label><input id="trnSchedule" class="adm-input" placeholder="Dec 28, 2026 — 8:00 PM MMT" /></div>
-              <div><label class="adm-label">Official Tournament Poster Image</label><input type="file" id="trnPosterFile" accept="image/*" class="adm-input" /></div>
-            </div>
-            <div style="margin-bottom:12px;">
-              <label class="adm-label">Tournament Description</label>
-              <textarea id="trnDesc" class="adm-textarea" rows="2" placeholder="ပြိုင်ပွဲအသေးစိတ် ရှင်းလင်းချက်..."></textarea>
-            </div>
-            <button type="button" class="adm-btn adm-btn-green" id="publishTrnBtn">Publish Tournament &amp; Open Registration Form</button>
-
-            <div id="admTrnList" style="margin-top:18px;"></div>
+            <div style="margin-bottom:12px;"><label class="adm-label">ပြိုင်ပွဲအကြောင်း စာရေးရန်</label><textarea id="trnDesc" class="adm-textarea" rows="3"></textarea></div>
+            <button type="button" class="adm-btn adm-btn-green" id="pubTrnBtn">ပြိုင်ပွဲတင်ပြီး ဖောင်ဖွင့်မည်</button>
+            <div id="admTrnList" style="margin-top:16px;"></div>
           </section>
 
           <section class="adm-panel">
-            <div class="adm-panel-head"><h2 class="adm-panel-title">SUBMITTED SQUAD REGISTRATIONS (FULL DETAILS, LOGOS, PLAYER PHOTOS &amp; SLIPS)</h2></div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">စာရင်းသွင်းထားသော အသင်းများ (အတည်ပြု / ပွဲစဉ်အချိန်ပို့ရန်)</h2></div>
             <div id="admRegsList"></div>
           </section>
         </div>
 
-        <!-- VIEW 5: MESSENGER SUPPORT & GROQ AI INBOX -->
+        <!-- 5. SUPPORT MESSENGER -->
         <div class="adm-view" id="view-support" style="display:none;">
           <section class="adm-panel">
-            <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">MESSENGER SUPPORT &amp; GROQ AI ESCALATION INBOX</h2>
-                <div style="font-size:11.5px;color:var(--adm-muted);">AI မှ အရေးကြီးကိစ္စ (ငွေလွှဲပြဿနာ / Admin တောင်းဆိုမှု) ချိတ်ဆက်ပေးသော Thread များ အနီရောင်ဖြင့် ထိပ်ဆုံးတွင် ပေါ်ပါမည်</div>
-              </div>
-            </div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">အကူအညီ စကားပြောခန်း</h2></div>
             <div class="adm-support-grid">
               <div id="admThreadList" class="adm-thread-list"></div>
               <div class="adm-chat-pane">
-                <div id="admChatHead" style="padding:12px 14px;border-bottom:1px solid var(--adm-border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong style="font-size:13px;">Select a support conversation</strong>
-                </div>
                 <div id="admChatMsgs" class="adm-chat-msgs"></div>
-                <form id="admSupportReplyForm" style="padding:10px 12px;border-top:1px solid var(--adm-border);display:flex;gap:8px;">
-                  <input id="admSupportReplyIn" class="adm-input" placeholder="Reply to user as TCG Official Admin..." />
-                  <button type="submit" class="adm-btn adm-btn-green">Send Reply</button>
+                <form id="admSupForm" style="padding:10px;border-top:1px solid var(--adm-border);display:flex;gap:8px;">
+                  <input id="admSupIn" class="adm-input" placeholder="ပြန်ဖြေရန်..." />
+                  <button type="submit" class="adm-btn adm-btn-green">ပို့မည်</button>
                 </form>
               </div>
             </div>
           </section>
         </div>
 
-        <!-- VIEW 6: CHAT MODERATION & BANS -->
-        <div class="adm-view" id="view-moderation" style="display:none;">
-          <section class="adm-panel"><div class="adm-panel-head"><h2 class="adm-panel-title">USER REPORTS INBOX</h2></div><div id="fullReportsWrap"></div></section>
-          <section class="adm-panel"><div class="adm-panel-head"><h2 class="adm-panel-title">RECENT LIVE COMMENTS</h2></div><div id="fullCommentsWrap"></div></section>
-          <section class="adm-panel"><div class="adm-panel-head"><h2 class="adm-panel-title">ACTIVE BANS &amp; 22H TIMEOUTS</h2></div><div id="fullBansWrap"></div></section>
+        <!-- 6. USER ID SEARCH + COPY + TARGETED NOTIFICATION -->
+        <div class="adm-view" id="view-users" style="display:none;">
+          <section class="adm-panel">
+            <div class="adm-panel-head"><h2 class="adm-panel-title">အသုံးပြုသူ ID ဖြင့် ရှာဖွေရန် နှင့် သတိပေးစာပို့ရန်</h2></div>
+            <input id="userSearchIn" class="adm-input" placeholder="User ID (ဥပမာ T4-123456) သို့မဟုတ် အမည် ရှာပါ..." style="margin-bottom:14px;" />
+            <div id="admUsersWrap"></div>
+          </section>
         </div>
 
-        <!-- VIEW 7: HIGHLIGHTS & NEWS -->
+        <!-- 7. HIGHLIGHTS -->
         <div class="adm-view" id="view-highlights" style="display:none;">
           <section class="adm-panel">
-            <div class="adm-panel-head"><h2 class="adm-panel-title">UPLOAD / PUBLISH GAME HIGHLIGHTS &amp; NEWS</h2></div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">Highlight ဗီဒီယို တင်ရန်</h2></div>
             <div class="adm-form-row">
-              <div><label class="adm-label">Type</label><select id="hlType" class="adm-select"><option value="highlight">Game Highlight</option><option value="news">Esports News</option></select></div>
-              <div><label class="adm-label">Game</label><select id="hlGame" class="adm-select"><option value="MLBB">Mobile Legends</option><option value="PUBG">PUBG Mobile</option><option value="Free Fire">Free Fire</option></select></div>
+              <div><label class="adm-label">ခေါင်းစဉ်</label><input id="hlTitle" class="adm-input" /></div>
+              <div><label class="adm-label">Video URL</label><input id="hlUrl" class="adm-input" /></div>
             </div>
-            <div style="margin-bottom:10px;"><label class="adm-label">Title</label><input id="hlTitle" class="adm-input" /></div>
-            <div style="margin-bottom:10px;"><label class="adm-label">Summary</label><textarea id="hlSummary" class="adm-textarea" rows="3"></textarea></div>
-            <div class="adm-form-row">
-              <div><label class="adm-label">Video URL (YouTube / TikTok / MP4)</label><input id="hlVideoUrl" class="adm-input" placeholder="https://youtube.com/watch?v=..." /></div>
-              <div><label class="adm-label">Thumbnail Image</label><input type="file" id="hlThumbFile" accept="image/*" class="adm-input" /></div>
-            </div>
-            <button type="button" class="adm-btn adm-btn-green" id="publishHlBtn" style="margin-bottom:16px;">Publish Highlight / News</button>
+            <div style="margin-bottom:10px;"><label class="adm-label">အကျဉ်းချုပ်</label><textarea id="hlSum" class="adm-textarea" rows="2"></textarea></div>
+            <button type="button" class="adm-btn adm-btn-green" id="pubHlBtn" style="margin-bottom:14px;">တင်မည်</button>
             <div id="admHlList"></div>
           </section>
         </div>
 
-        <!-- VIEW 8: OFFICIAL LOGOS MANAGER -->
-        <div class="adm-view" id="view-assets" style="display:none;">
-          <section class="adm-panel">
-            <div class="adm-panel-head">
-              <div>
-                <h2 class="adm-panel-title">OFFICIAL GAME, BANK, DIAMOND &amp; UC LOGOS</h2>
-                <div id="admAssetsStatus" style="font-size:12px;color:#6EE7B7;"></div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="adm-btn adm-btn-green" id="syncOfficialAssetsBtn">Auto-Fetch Official Logos</button>
-                <button type="button" class="adm-btn adm-btn-blue" id="forceSyncAssetsBtn">Force Re-Sync All</button>
-              </div>
-            </div>
-            <div id="admAssetsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;"></div>
-          </section>
-        </div>
-
-        <!-- VIEW 9: BANKS, GROQ AI, GOOGLE LOGIN & REAL TOP-UP SUPPLIER API -->
+        <!-- 8. BANKS & SOCIAL BRAND LINKS (NO API KEYS HERE!) -->
         <div class="adm-view" id="view-settings" style="display:none;">
           <section class="adm-panel">
-            <div class="adm-panel-head"><h2 class="adm-panel-title">MYANMAR BANK ACCOUNTS</h2></div>
-            <div id="admBanksWrap"></div>
-            <button type="button" class="adm-btn adm-btn-green" id="saveBanksBtn">Save Bank Accounts</button>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ဆိုရှယ်လင့်ခ်များ (User ဘက်တွင် Logo ပုံလေးများသာ ပေါ်မည်)</h2></div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">Telegram Username သို့မဟုတ် Link</label><input id="socTg" class="adm-input" placeholder="@username သို့ https://t.me/..." /></div>
+              <div><label class="adm-label">Facebook Page Link</label><input id="socFb" class="adm-input" placeholder="https://facebook.com/..." /></div>
+            </div>
+            <div class="adm-form-row">
+              <div><label class="adm-label">TikTok Username သို့မဟုတ် Link</label><input id="socTt" class="adm-input" placeholder="@username သို့ https://tiktok.com/..." /></div>
+              <div><label class="adm-label">Viber ဖုန်းနံပါတ် သို့မဟုတ် Link</label><input id="socVb" class="adm-input" placeholder="+959xxxxxxxxx" /></div>
+            </div>
+            <button type="button" class="adm-btn adm-btn-green" id="saveSocBtn">ဆိုရှယ်လင့်ခ်များ သိမ်းဆည်းမည်</button>
           </section>
 
           <section class="adm-panel">
-            <div class="adm-panel-head"><h2 class="adm-panel-title">GROQ AI, GOOGLE LOGIN &amp; REAL AUTO TOP-UP SUPPLIER API</h2></div>
-            <div class="adm-form-row">
-              <div><label class="adm-label">Groq API Key (gsk_...)</label><input id="setGroqKey" type="password" class="adm-input" placeholder="Paste Groq API Key to enable live LLM" /></div>
-              <div>
-                <label class="adm-label">Groq AI Model</label>
-                <select id="setGroqModel" class="adm-select">
-                  <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Recommended)</option>
-                  <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Ultra Fast)</option>
-                  <option value="mixtral-8x7b-32768">mixtral-8x7b-32768</option>
-                </select>
-              </div>
-            </div>
-            <div style="margin-bottom:14px;">
-              <label class="adm-label">Google Sign-In OAuth Client ID (Enables Google Login button on Auth page)</label>
-              <input id="setGoogleId" class="adm-input" placeholder="xxxx.apps.googleusercontent.com" />
-            </div>
+            <div class="adm-panel-head"><h2 class="adm-panel-title">ဘဏ်အကောင့်နံပါတ်များ</h2></div>
+            <div id="admBanksWrap"></div>
+            <button type="button" class="adm-btn adm-btn-green" id="saveBanksBtn">ဘဏ်အချက်အလက် သိမ်းဆည်းမည်</button>
+          </section>
 
-            <div style="padding-top:12px;border-top:1px solid var(--adm-border);margin-top:12px;">
-              <h3 style="font-size:12.5px;color:#6EE7B7;margin-bottom:10px;">REAL IN-GAME DIAMOND / UC SUPPLIER API DELIVERY</h3>
-              <div class="adm-form-row">
-                <div>
-                  <label class="adm-label">Fulfillment Mode</label>
-                  <select id="setSupMode" class="adm-select">
-                    <option value="manual_verified">Verified Manual Fulfillment (Admin approves after bank check)</option>
-                    <option value="live_api">LIVE Auto Supplier API (Sends Diamonds/UC straight to game on Approve)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="adm-label">Supplier Provider</label>
-                  <select id="setSupProvider" class="adm-select">
-                    <option value="smileone">Smile.One Reseller API</option>
-                    <option value="digiflazz">Digiflazz Top-Up API</option>
-                    <option value="moogold">MooGold Reseller API</option>
-                    <option value="custom">Custom REST Supplier API</option>
-                  </select>
-                </div>
-              </div>
-              <div class="adm-form-row">
-                <div><label class="adm-label">Supplier API Endpoint URL</label><input id="setSupUrl" class="adm-input" placeholder="https://api.supplier.com/v1/topup" /></div>
-                <div><label class="adm-label">Supplier Account UID / Username</label><input id="setSupUid" class="adm-input" placeholder="Reseller UID / Username" /></div>
-              </div>
-              <div class="adm-form-row">
-                <div><label class="adm-label">Supplier API Key</label><input id="setSupKey" type="password" class="adm-input" placeholder="API Key" /></div>
-                <div><label class="adm-label">Supplier API Secret / Email</label><input id="setSupSecret" type="password" class="adm-input" placeholder="Secret / Email" /></div>
-              </div>
-            </div>
-            <button type="button" class="adm-btn adm-btn-green" id="saveSettingsBtn">Save AI, Auth &amp; Supplier Settings</button>
+          <section class="adm-panel">
+            <div class="adm-panel-head"><h2 class="adm-panel-title">Render Environment Variables အခြေအနေ (လုံခြုံရေးအတွက် Render တွင်သာ ထည့်ရမည်)</h2></div>
+            <div id="envStatusText" style="font-size:13px;color:var(--adm-muted);"></div>
           </section>
         </div>
-
-        <!-- VIEW 10: SYSTEM LOGS -->
-        <div class="adm-view" id="view-logs" style="display:none;">
-          <section class="adm-panel"><div class="adm-panel-head"><h2 class="adm-panel-title">SYSTEM AUDIT LOGS</h2></div><div id="admLogsWrap"></div></section>
-        </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Inspector / Slip Lightbox Modal -->
-  <div id="detailModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <strong id="detailModalTitle" style="font-size:14px;">Details</strong>
-        <button type="button" class="adm-btn adm-btn-ghost" id="closeDetailModal">Close</button>
-      </div>
-      <div id="detailModalBody"></div>
     </div>
   </div>
 
   <div id="admToast" class="adm-toast"></div>
-
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/config.js"></script>
   <script src="/js/admin.js"></script>

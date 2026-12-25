@@ -1,7 +1,7 @@
 {
-  "name": "tcg-game-shop",
-  "version": "4.0.0",
-  "description": "TCG Game Shop v4 Enterprise — Top-Up Store, Pricing/Discounts, Tournaments, 2-Phone & Multi-Platform Live, Groq AI Messenger Support, Web Push & Separate Admin Console",
+  "name": "tiv4-gaming-shop",
+  "version": "5.0.0",
+  "description": "TIV4 Gaming Shop v5.0 — Animated Esports Store, Step-by-Step Tournaments, YouTube/TikTok Live, Groq AI Messenger Support & 100% Myanmar Admin Center",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

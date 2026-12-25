@@ -1,201 +1,207 @@
 <!DOCTYPE html>
 <html lang="my" data-theme="blue">
 <head>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070C17" />
+  <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-
-  <title>TCG Profile &amp; Settings</title>
-</head>
+<title>TIV4 ပရိုဖိုင်</title></head>
 <body>
   
 <header class="topbar">
   <div class="topbar-inner">
     <a href="/" class="brand-wrap">
-      <img id="brandShieldImg" class="brand-shield" src="/assets/images/tcg-emblem-blue.png" alt="TCG Game Shop" />
-      <div>
-        <div class="brand-text-main">TCG</div>
-        <div class="brand-text-sub">PROFILE & SETTINGS</div>
-      </div>
+      <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" style="height:36px;width:auto;" />
     </a>
-
-    <nav class="nav-desktop" aria-label="User Navigation">
-      <a href="/" class="nav-link " data-i18n="nav_store">Store</a>
-      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">Live Arena</span></a>
-      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">Tournaments</a>
-      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">Highlights</a>
-      <a href="/profile.html" class="nav-link active" data-i18n="nav_profile">Profile</a>
+    <nav class="nav-desktop" aria-label="Navigation">
+      <a href="/" class="nav-link " data-i18n="nav_store">စတိုး</a>
+      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
+      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">ဗီဒီယို</a>
+      <a href="/profile.html" class="nav-link active" data-i18n="nav_profile">ပရိုဖိုင်</a>
     </nav>
-
     <div class="topbar-right">
-      <div class="theme-switch" title="Theme">
+      <div class="theme-switch">
         <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
         <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
       </div>
       <a id="headerUserChip" href="/auth.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tcg-emblem-blue.png" alt="Member" />
-        <span id="headerUserName">Login / Sign Up</span>
+        <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+        <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
       </a>
-      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
     </div>
   </div>
 </header>
 
-<div class="verified-strip" data-i18n="strip_verified">OFFICIAL 24/7 AUTO DIRECT TOP-UP &bull; STRICT PAYMENT VERIFIED &bull; LIVE ESPORTS</div>
-
-<div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
-<aside class="mobile-drawer" id="mobileDrawer">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-    <strong style="font-size:14px;letter-spacing:1px;">TCG GAME SHOP</strong>
-    <button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">Close</button>
-  </div>
-  <a href="/" class="nav-link ">Top-Up Store</a>
-  <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span>Live Arena</a>
-  <a href="/tournaments.html" class="nav-link ">Tournaments</a>
-  <a href="/highlights.html" class="nav-link ">Highlights &amp; News</a>
-  <a href="/profile.html" class="nav-link active">Profile &amp; Settings</a>
-  <a href="/support.html" class="nav-link ">Help &amp; AI Support</a>
-  <a href="/auth.html" class="nav-link ">Login / Sign Up</a>
-</aside>
-
-
-  <main class="page-container" style="max-width:880px;">
+  <main class="page-container" style="max-width:820px;">
     <div id="profileAlert"></div>
 
-    <!-- Account Status Bar -->
-    <section class="section-block" id="authStatusBanner" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div style="font-size:12px;color:var(--text-secondary);">Account Status</div>
-        <div id="authStatusText" style="font-size:16px;font-weight:900;">Guest Mode</div>
+    <section class="section-block" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <label class="avatar-camera-wrap" title="ဓာတ်ပုံပြောင်းရန်">
+          <img id="avatarPreview" src="/assets/images/tiv4-logo.svg" alt="Avatar" />
+          <span class="avatar-camera-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <input type="file" id="avatarInput" accept="image/*" />
+        </label>
+        <div>
+          <div id="authStatusText" style="font-size:16px;font-weight:900;">ဧည့်သည်</div>
+          <div style="font-size:12px;color:var(--text-secondary);">ID: <strong id="memberIdBadge"></strong></div>
+        </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="/support.html" class="btn btn-primary btn-sm">Help &amp; AI Support (Messenger)</a>
-        <a href="/auth.html" id="goAuthBtn" class="btn btn-ghost btn-sm">Login / Sign Up</a>
-        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm" style="display:none;">Logout</button>
+        <a href="/support.html" class="btn btn-primary btn-sm" data-i18n="help_btn">အကူအညီတောင်းရန်</a>
+        <a href="/auth.html" id="goAuthBtn" class="btn btn-ghost btn-sm" data-i18n="login_btn">အကောင့်ဝင်ရန်</a>
+        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm" style="display:none;" data-i18n="logout_btn">အကောင့်ထွက်မည်</button>
       </div>
     </section>
 
-    <!-- 1. Member Profile & Saved Game IDs -->
     <section class="section-block">
-      <div class="section-head">
-        <h2 class="section-label">MEMBER PROFILE &amp; SAVED GAME IDS</h2>
-        <span id="memberIdBadge" class="status-badge status-DELIVERED">GUEST</span>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
+        <div><label class="field-label">အမည်</label><input id="pName" class="field-input" placeholder="သင့်အမည်" /></div>
+        <div><label class="field-label">ဖုန်းနံပါတ်</label><input id="pPhone" class="field-input" placeholder="09-xxxxxxxxx" /></div>
+        <div><label class="field-label">Mobile Legends ID</label><input id="pMlbbId" class="field-input" /></div>
+        <div><label class="field-label">Mobile Legends Server ID</label><input id="pMlbbServer" class="field-input" /></div>
+        <div><label class="field-label">PUBG Mobile ID</label><input id="pPubgId" class="field-input" /></div>
+        <div><label class="field-label">Free Fire ID</label><input id="pFfId" class="field-input" /></div>
       </div>
-      <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px;flex-wrap:wrap;">
-        <img id="avatarPreview" src="/assets/images/tcg-emblem-blue.png" alt="Avatar" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--border-strong);background:var(--bg-card);" />
-        <div style="flex:1;min-width:200px;">
-          <label class="field-label" for="avatarInput">ပရိုဖိုင်ဓာတ်ပုံ ပြောင်းရန်</label>
-          <input type="file" id="avatarInput" accept="image/*" class="field-input" />
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px;">
-        <div><label class="field-label">Display Name</label><input id="pName" class="field-input" placeholder="သင့်အမည်" /></div>
-        <div><label class="field-label">Gmail / Email</label><input id="pEmail" class="field-input" disabled placeholder="Login ဝင်ထားသော Gmail" /></div>
-        <div><label class="field-label">Phone Number</label><input id="pPhone" class="field-input" placeholder="09-xxxxxxxxx" /></div>
-        <div><label class="field-label">Mobile Legends ID</label><input id="pMlbbId" class="field-input" placeholder="123456789" /></div>
-        <div><label class="field-label">Mobile Legends Server ID</label><input id="pMlbbServer" class="field-input" placeholder="1234" /></div>
-        <div><label class="field-label">PUBG Mobile Player ID</label><input id="pPubgId" class="field-input" placeholder="5123456789" /></div>
-        <div><label class="field-label">Free Fire Player ID</label><input id="pFfId" class="field-input" placeholder="2145678901" /></div>
-      </div>
-      <button type="button" class="btn btn-primary" id="saveProfileBtn">Save Profile</button>
+      <button type="button" class="btn btn-primary" id="saveProfileBtn">သိမ်းဆည်းမည်</button>
     </section>
 
-    <!-- 2. Background Push Notifications & Language Settings -->
     <section class="section-block">
-      <div class="section-head">
-        <h2 class="section-label">NOTIFICATIONS &amp; LANGUAGE SETTINGS</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="testPushBtn">Test Notification</button>
-      </div>
-
+      <div class="section-head"><h2 class="section-label" data-i18n="notif_title">သတိပေးချက်နှင့် ဘာသာစကား</h2></div>
       <div class="setting-row">
-        <div>
-          <div style="font-size:13.5px;font-weight:800;">Background Push Notifications (App/Website ပိတ်ထားလည်း ရရှိမည်)</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">ဖုန်းဘာသာစကားအလိုက် Live နှင့် အော်ဒါသတိပေးချက်များ အလိုအလျောက်ပို့ပေးပါမည်</div>
-        </div>
+        <div><div style="font-size:13px;font-weight:800;">သတိပေးချက် (App ပိတ်ထားလည်း ရရှိမည်)</div></div>
         <label class="switch-toggle"><input type="checkbox" id="notifMaster" /><span class="switch-slider"></span></label>
       </div>
       <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:700;">Live Broadcast Alerts (Live စတင်ချိန် သတိပေးရန်)</div></div>
+        <div><div style="font-size:13px;font-weight:700;">တိုက်ရိုက် Live သတိပေးချက်</div></div>
         <label class="switch-toggle"><input type="checkbox" id="notifLive" checked /><span class="switch-slider"></span></label>
       </div>
       <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:700;">Top-Up Order Alerts (Diamond/UC ဝင်ချိန် သတိပေးရန်)</div></div>
-        <label class="switch-toggle"><input type="checkbox" id="notifOrders" checked /><span class="switch-slider"></span></label>
-      </div>
-      <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:700;">Tournament Announcements (ပြိုင်ပွဲအသစ် ကြေညာချိန် သတိပေးရန်)</div></div>
+        <div><div style="font-size:13px;font-weight:700;">ပြိုင်ပွဲကြေညာချက် သတိပေးချက်</div></div>
         <label class="switch-toggle"><input type="checkbox" id="notifTournaments" checked /><span class="switch-slider"></span></label>
       </div>
       <div class="setting-row">
-        <div>
-          <div style="font-size:13px;font-weight:700;">App &amp; Notification Language (ဘာသာစကား)</div>
-          <div style="font-size:11.5px;color:var(--text-secondary);">Auto ထားပါက ဖုန်း၏ဘာသာစကားအတိုင်း အလိုအလျောက် ပြောင်းပေးပါမည်</div>
-        </div>
-        <select id="langSelect" class="field-select" style="width:170px;">
-          <option value="auto">Auto (Phone Language)</option>
-          <option value="my">မြန်မာ (Myanmar)</option>
+        <div><div style="font-size:13px;font-weight:700;">ဘာသာစကား</div></div>
+        <select id="langSelect" class="field-select" style="width:165px;">
+          <option value="auto">ဖုန်းဘာသာစကားအတိုင်း</option>
+          <option value="my">မြန်မာ</option>
           <option value="en">English</option>
-          <option value="th">ไทย (Thai)</option>
+          <option value="th">ไทย</option>
         </select>
       </div>
     </section>
 
-    <!-- 3. Change Password (Security) -->
-    <section class="section-block" id="passwordSection">
-      <div class="section-head">
-        <h2 class="section-label">SECURITY &amp; CHANGE PASSWORD (Password ပြောင်းရန်)</h2>
+    <section class="section-block" id="passwordSection" style="display:none;">
+      <div class="section-head"><h2 class="section-label">Password ပြောင်းရန်</h2></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
+        <input id="curPass" type="password" class="field-input" placeholder="လက်ရှိ Password" />
+        <input id="newPass" type="password" class="field-input" placeholder="Password အသစ်" />
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
-        <div><label class="field-label">Current Password</label><input id="curPass" type="password" class="field-input" placeholder="လက်ရှိ Password" /></div>
-        <div><label class="field-label">New Password (အနည်းဆုံး ၆ လုံး)</label><input id="newPass" type="password" class="field-input" placeholder="Password အသစ်" /></div>
-      </div>
-      <button type="button" class="btn btn-ghost" id="changePassBtn">Update Password</button>
+      <button type="button" class="btn btn-ghost" id="changePassBtn">Password ပြောင်းမည်</button>
     </section>
 
-    <!-- 4. Help & Support Shortcut -->
-    <section class="section-block" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div style="font-size:14.5px;font-weight:800;">အကူအညီတောင်းရန် (24/7 Groq AI &amp; Admin Messenger Support)</div>
-        <div style="font-size:12px;color:var(--text-secondary);">မသိသေးသောအချက်များကို AI မှ ချက်ချင်းဖြေပေးပြီး အရေးကြီးပြဿနာများကို Admin ထံ တိုက်ရိုက်ချိတ်ဆက်ပေးပါမည်။</div>
-      </div>
-      <a href="/support.html" class="btn btn-primary">Open Support Messenger</a>
+    <section class="section-block" id="socialContactSection" style="display:none;">
+      <div class="section-head"><h2 class="section-label">တိုက်ရိုက်ဆက်သွယ်ရန်</h2></div>
+      <div id="profileSocialWrap"></div>
     </section>
   </main>
-
   
 <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
   <div class="mobile-bottom-nav-inner">
     <a href="/" class="mbn-item ">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-      Store
+      <span data-i18n="nav_store">စတိုး</span>
     </a>
     <a href="/live.html" class="mbn-item ">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
-      Live
+      <span data-i18n="nav_live">တိုက်ရိုက်</span>
     </a>
     <a href="/tournaments.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      Cup
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span>
     </a>
     <a href="/highlights.html" class="mbn-item ">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Clips
+      <span data-i18n="nav_highlights">ဗီဒီယို</span>
     </a>
     <a href="/profile.html" class="mbn-item active">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Profile
+      <span data-i18n="nav_profile">ပရိုဖိုင်</span>
     </a>
   </div>
 </nav>
 
-
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
-  <script src="/js/profile.js"></script>
+  <script>
+    (async function () {
+      await window.TCG.initShell();
+      let avatarBase64 = null;
+      const u = window.TCG.getUser();
+      document.getElementById('memberIdBadge').textContent = u.userId;
+      document.getElementById('avatarPreview').src = u.avatar || '/assets/images/tiv4-logo.svg';
+      document.getElementById('pName').value = u.isGuest ? '' : u.name || '';
+      document.getElementById('pPhone').value = u.phone || '';
+      document.getElementById('pMlbbId').value = u.mlbbId || '';
+      document.getElementById('pMlbbServer').value = u.mlbbServer || '';
+      document.getElementById('pPubgId').value = u.pubgId || '';
+      document.getElementById('pFfId').value = u.ffId || '';
+      if (u.isLoggedIn) {
+        document.getElementById('authStatusText').textContent = u.name;
+        document.getElementById('goAuthBtn').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'inline-flex';
+        document.getElementById('passwordSection').style.display = 'block';
+      }
+
+      const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
+      if (boot.socialUrls && Object.values(boot.socialUrls).some(Boolean)) {
+        document.getElementById('socialContactSection').style.display = 'block';
+        window.TCG.renderSocialLogos(document.getElementById('profileSocialWrap'), boot.socialUrls);
+      }
+
+      document.getElementById('langSelect').value = localStorage.getItem('tcg_lang') || 'auto';
+      if ('serviceWorker' in navigator && 'PushManager' in window) {
+        const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+        document.getElementById('notifMaster').checked = Boolean(await reg?.pushManager?.getSubscription());
+      }
+
+      document.getElementById('avatarInput').onchange = async (e) => {
+        if (!e.target.files?.[0]) return;
+        avatarBase64 = await window.TCG.fileToBase64(e.target.files[0]);
+        document.getElementById('avatarPreview').src = avatarBase64;
+      };
+
+      const alertBox = (m, t = 'success') => (document.getElementById('profileAlert').innerHTML = `<div class="alert alert-${t}">${window.TCG.escapeHtml(m)}</div>`);
+
+      document.getElementById('saveProfileBtn').onclick = async () => {
+        const d = await (await fetch(window.TCG.api('/api/profile'), {
+          method: 'POST', headers: window.TCG.authHeaders(),
+          body: JSON.stringify({ userId: u.userId, name: document.getElementById('pName').value, phone: document.getElementById('pPhone').value, avatarBase64, mlbbId: document.getElementById('pMlbbId').value, mlbbServer: document.getElementById('pMlbbServer').value, pubgId: document.getElementById('pPubgId').value, ffId: document.getElementById('pFfId').value, lang: window.TCG_I18N.detectLang() }),
+        })).json();
+        if (!d.ok) return alertBox(d.error, 'danger');
+        window.TCG.saveUser(d.profile);
+        alertBox('သိမ်းဆည်းပြီးပါပြီ။');
+      };
+
+      document.getElementById('notifMaster').onchange = async (e) => {
+        if (e.target.checked) {
+          const r = await window.TCG.enableWebPush({ role: 'user', prefs: { enabled: true, live: document.getElementById('notifLive').checked, orders: true, tournaments: document.getElementById('notifTournaments').checked } });
+          if (!r.ok) { e.target.checked = false; alertBox(r.error, 'danger'); }
+          else alertBox('သတိပေးချက် ဖွင့်ပြီးပါပြီ။');
+        } else { await window.TCG.disableWebPush(); alertBox('သတိပေးချက် ပိတ်လိုက်ပါပြီ။', 'warning'); }
+      };
+
+      document.getElementById('langSelect').onchange = (e) => { localStorage.setItem('tcg_lang', e.target.value); window.TCG_I18N.apply(); alertBox('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ။'); };
+      document.getElementById('changePassBtn').onclick = async () => {
+        const d = await (await fetch(window.TCG.api('/api/auth/change-password'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ currentPassword: document.getElementById('curPass').value, newPassword: document.getElementById('newPass').value }) })).json();
+        alertBox(d.ok ? d.message : d.error, d.ok ? 'success' : 'danger');
+      };
+      document.getElementById('logoutBtn').onclick = async () => { if (confirm('အကောင့်ထွက်မည်လား?')) { await window.TCG.clearSession(); location.href = '/auth.html'; } };
+    })();
+  </script>
 </body>
 </html>

@@ -4,115 +4,75 @@
   
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070C17" />
+  <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
 
-  <title>TCG Game Shop — Official 24/7 Game Top-Up Store</title>
+  <title>TIV4 Gaming Shop</title>
 </head>
 <body>
   
 <header class="topbar">
   <div class="topbar-inner">
     <a href="/" class="brand-wrap">
-      <img id="brandShieldImg" class="brand-shield" src="/assets/images/tcg-emblem-blue.png" alt="TCG Game Shop" />
-      <div>
-        <div class="brand-text-main">TCG</div>
-        <div class="brand-text-sub">GAME SHOP</div>
-      </div>
+      <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" style="height:36px;width:auto;" />
     </a>
-
-    <nav class="nav-desktop" aria-label="User Navigation">
-      <a href="/" class="nav-link active" data-i18n="nav_store">Store</a>
-      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">Live Arena</span></a>
-      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">Tournaments</a>
-      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">Highlights</a>
-      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">Profile</a>
+    <nav class="nav-desktop" aria-label="Navigation">
+      <a href="/" class="nav-link active" data-i18n="nav_store">စတိုး</a>
+      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
+      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">ဗီဒီယို</a>
+      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a>
     </nav>
-
     <div class="topbar-right">
-      <div class="theme-switch" title="Theme">
+      <div class="theme-switch">
         <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
         <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
       </div>
       <a id="headerUserChip" href="/auth.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tcg-emblem-blue.png" alt="Member" />
-        <span id="headerUserName">Login / Sign Up</span>
+        <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+        <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
       </a>
-      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
     </div>
   </div>
 </header>
-
-<div class="verified-strip" data-i18n="strip_verified">OFFICIAL 24/7 AUTO DIRECT TOP-UP &bull; STRICT PAYMENT VERIFIED &bull; LIVE ESPORTS</div>
-
-<div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
-<aside class="mobile-drawer" id="mobileDrawer">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-    <strong style="font-size:14px;letter-spacing:1px;">TCG GAME SHOP</strong>
-    <button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">Close</button>
-  </div>
-  <a href="/" class="nav-link active">Top-Up Store</a>
-  <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span>Live Arena</a>
-  <a href="/tournaments.html" class="nav-link ">Tournaments</a>
-  <a href="/highlights.html" class="nav-link ">Highlights &amp; News</a>
-  <a href="/profile.html" class="nav-link ">Profile &amp; Settings</a>
-  <a href="/support.html" class="nav-link ">Help &amp; AI Support</a>
-  <a href="/auth.html" class="nav-link ">Login / Sign Up</a>
-</aside>
-
 
   <main class="page-container">
     <div id="storeAlert"></div>
 
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">01.</span> <span data-i18n="step_1">SELECT GAME</span></h2>
-        <span style="font-size:11px;color:#6EE7B7;font-weight:700;">MLBB &bull; PUBG &bull; FREE FIRE</span>
+        <h2 class="section-label"><span class="step-num">01.</span> <span data-i18n="step_1">ဂိမ်းရွေးချယ်ပါ</span></h2>
       </div>
       <div id="gameGrid" class="game-select-grid"></div>
     </section>
 
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">02.</span> <span data-i18n="step_2">ENTER GAME ID</span></h2>
+        <h2 class="section-label"><span class="step-num">02.</span> <span data-i18n="step_2">ဂိမ်းအိုင်ဒီ ထည့်ပါ</span></h2>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost btn-sm" id="fillSavedBtn">Profile ID ဖြည့်မည်</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="verifyIdBtn">Verify ID</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="fillSavedBtn" data-i18n="btn_fill_id">သိမ်းထားသော ID ဖြည့်မည်</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="verifyIdBtn" data-i18n="btn_verify">ID စစ်မည်</button>
         </div>
       </div>
       <div class="id-grid">
-        <div>
-          <label class="field-label" for="gameIdInput">Player ID</label>
-          <input id="gameIdInput" class="field-input" placeholder="123456789" inputmode="numeric" />
-        </div>
-        <div id="serverIdWrap">
-          <label class="field-label" for="serverIdInput">Server / Zone ID</label>
-          <input id="serverIdInput" class="field-input" placeholder="1234" inputmode="numeric" />
-        </div>
-        <div>
-          <div id="idVerifyPill" class="verified-pill idle">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span id="idVerifyText">ID ထည့်၍ စစ်ဆေးပါ</span>
-          </div>
-        </div>
+        <div><label class="field-label">Player ID</label><input id="gameIdInput" class="field-input" placeholder="123456789" inputmode="numeric" /></div>
+        <div id="serverIdWrap"><label class="field-label">Server ID</label><input id="serverIdInput" class="field-input" placeholder="1234" inputmode="numeric" /></div>
+        <div><div id="idVerifyPill" class="verified-pill idle"><span id="idVerifyText">ID ထည့်၍ စစ်ဆေးပါ</span></div></div>
       </div>
     </section>
 
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">03.</span> <span id="pkgSectionLabel" data-i18n="step_3">SELECT PACKAGE</span></h2>
-        <span style="font-size:11px;color:var(--text-secondary);">Direct In-Game Delivery</span>
+        <h2 class="section-label"><span class="step-num">03.</span> <span id="pkgSectionLabel" data-i18n="step_3">စိန် / UC ရွေးချယ်ပါ</span></h2>
       </div>
-      <div id="packageGrid" class="package-grid"></div>
+      <div id="packageGrid" class="package-shelf-wrap"></div>
     </section>
 
     <section class="section-block" id="paymentPanel">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">04.</span> <span data-i18n="step_4">PAYMENT METHOD</span></h2>
-        <span id="orderSummaryTag" style="font-size:12px;font-weight:800;color:var(--accent-light);">Package ရွေးချယ်ပါ</span>
+        <h2 class="section-label"><span class="step-num">04.</span> <span data-i18n="step_4">ငွေလွှဲမည့် ဘဏ်ရွေးပါ</span></h2>
+        <span id="orderSummaryTag" style="font-size:12px;font-weight:800;color:var(--accent-light);"></span>
       </div>
       <div id="bankGrid" class="bank-grid"></div>
       <div id="bankTransferBar" class="bank-transfer-bar"></div>
@@ -120,74 +80,62 @@
 
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label"><span class="step-num">05.</span> <span data-i18n="step_5">UPLOAD PAYMENT SLIP</span></h2>
-        <span style="font-size:11px;color:#FCD34D;font-weight:700;">ငွေအစစ်လွှဲပြီး ပြေစာတင်မှသာ ဂိမ်းထဲဝင်ပါမည်</span>
+        <h2 class="section-label"><span class="step-num">05.</span> <span data-i18n="step_5">ငွေလွှဲပြေစာ တင်ပါ</span></h2>
       </div>
       <div class="slip-submit-grid">
         <div>
-          <label class="field-label">Payment Slip Screenshot</label>
+          <label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ</label>
           <label class="slip-dropzone" for="slipFileInput">
             <input type="file" id="slipFileInput" accept="image/*" />
-            <img id="slipThumb" class="slip-thumb" alt="Slip preview" />
-            <svg id="slipIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <div style="min-width:0;">
-              <div id="slipFileName" style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Upload Payment Slip (PNG / JPG)</div>
-              <div style="font-size:10.5px;color:var(--text-muted);">ငွေလွှဲပြေစာ ဓာတ်ပုံအစစ် ရွေးတင်ပါ</div>
-            </div>
+            <img id="slipThumb" class="slip-thumb" alt="Slip" />
+            <svg id="slipIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <div id="slipFileName" style="font-size:12px;font-weight:700;">ပြေစာဓာတ်ပုံ ရွေးတင်ပါ</div>
           </label>
         </div>
-        <div>
-          <label class="field-label" for="txnIdInput">Transaction ID / Ref No.</label>
-          <input id="txnIdInput" class="field-input" placeholder="ဥပမာ - 20261225018" />
-        </div>
-        <div>
-          <label class="field-label" for="senderNameInput">Sender Name / Phone</label>
-          <input id="senderNameInput" class="field-input" placeholder="ဥပမာ - Kyaw Zin / 0977xxxx" />
-        </div>
-        <div>
-          <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;min-height:46px;padding:12px 22px;" data-i18n="confirm_topup">CONFIRM TOP-UP</button>
-        </div>
+        <div><label class="field-label">Transaction ID</label><input id="txnIdInput" class="field-input" placeholder="ပြေစာနံပါတ် ထည့်ပါ" /></div>
+        <div><label class="field-label">ငွေလွှဲသူ အမည် / ဖုန်း</label><input id="senderNameInput" class="field-input" placeholder="အမည် သို့မဟုတ် ဖုန်းနံပါတ်" /></div>
+        <div><button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;min-height:46px;" data-i18n="confirm_topup">အော်ဒါအတည်ပြုမည်</button></div>
       </div>
     </section>
 
     <section class="section-block">
       <div class="section-head">
-        <h2 class="section-label">REAL-TIME ORDER TRACKER</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input id="trackOrderInput" class="field-input" style="width:200px;padding:7px 11px;font-size:12.5px;" placeholder="Order ID (TCG-xxxxxx)" />
-          <button type="button" class="btn btn-ghost btn-sm" id="trackOrderBtn">စစ်ဆေးမည်</button>
+        <h2 class="section-label" data-i18n="order_tracker">အော်ဒါအခြေအနေ စစ်ဆေးရန်</h2>
+        <div style="display:flex;gap:8px;">
+          <input id="trackOrderInput" class="field-input" style="width:190px;padding:7px 11px;font-size:12.5px;" placeholder="Order ID (T4-xxxxxx)" />
+          <button type="button" class="btn btn-ghost btn-sm" id="trackOrderBtn">စစ်မည်</button>
         </div>
       </div>
       <div id="orderHistoryWrap"></div>
     </section>
-  </main>
 
+    <div id="storeSocialWrap" style="display:flex;justify-content:center;padding:6px 0;"></div>
+  </main>
   
 <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
   <div class="mobile-bottom-nav-inner">
     <a href="/" class="mbn-item active">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-      Store
+      <span data-i18n="nav_store">စတိုး</span>
     </a>
     <a href="/live.html" class="mbn-item ">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
-      Live
+      <span data-i18n="nav_live">တိုက်ရိုက်</span>
     </a>
     <a href="/tournaments.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      Cup
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span>
     </a>
     <a href="/highlights.html" class="mbn-item ">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Clips
+      <span data-i18n="nav_highlights">ဗီဒီယို</span>
     </a>
     <a href="/profile.html" class="mbn-item ">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Profile
+      <span data-i18n="nav_profile">ပရိုဖိုင်</span>
     </a>
   </div>
 </nav>
-
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/i18n.js"></script>
