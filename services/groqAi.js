@@ -26,13 +26,11 @@ function buildShopKnowledgePrompt(db, userOrders = []) {
         .join(', ');
       return `- ${g.name} (${g.shortName}): ${packs}`;
     })
-    .join('
-');
+    .join('\n');
 
   const banksSummary = (db.banks || [])
     .map((b) => `- ${b.name}: ${b.accountNumber} (${b.accountName})`)
-    .join('
-');
+    .join('\n');
 
   const activeTournaments = (db.tournaments || [])
     .filter((t) => t.active)
@@ -40,15 +38,13 @@ function buildShopKnowledgePrompt(db, userOrders = []) {
       (t) =>
         `- ${t.title} (${t.game}, ${t.format}) | Prize: ${t.prizePool} | Entry Fee: ${Number(t.entryFeeMmk || 0).toLocaleString()} MMK | Schedule: ${t.scheduleText}`
     )
-    .join('
-');
+    .join('\n');
 
   const ordersSummary = userOrders.length
     ? userOrders
         .slice(0, 5)
         .map((o) => `- ${o.id}: ${o.gameName} ${o.packageTitle} (ID: ${o.gameId}) -> Status: ${o.status} (${o.statusNote})`)
-        .join('
-')
+        .join('\n')
     : 'No recent orders for this user.';
 
   return `You are TCG AI Support Assistant for "TCG Game Shop" (Official 24/7 Game Top-Up Store & Esports Live Platform).
