@@ -232,40 +232,60 @@ window.TCG = {
     }
     return true;
   },
+  cleanPublicText(str, fallback = '') {
+    const c = String(str || '').replace(/https?:\/\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim();
+    return c || fallback;
+  },
   openShareSheet({ title, text, url }) {
     const shareUrl = url || location.href;
-    const shareTitle = title || 'TIVO Gaming Shop';
-    const shareText = text || 'Watch live & top up on TIVO Gaming Shop!';
+    const shareTitle = this.cleanPublicText(title, 'TIVO Gaming Shop');
+    const shareText = this.cleanPublicText(text, 'TIVO Gaming Shop Live & Store');
+    const t = (k, fb) => (window.TCG_I18N ? window.TCG_I18N.t(k) : fb);
+
+    // Authentic Official Vector Brand SVGs (NO fake letter boxes!)
+    const icoTg = `<svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="20" fill="#26A5E4"/><path d="M29.4 12.2L26 28.4c-.25 1.13-.93 1.4-1.88.87l-5.2-3.83-2.5 2.41c-.28.28-.51.51-1.05.51l.37-5.29 9.63-8.7c.42-.37-.09-.58-.65-.21l-11.9 7.5-5.13-1.6c-1.11-.35-1.13-1.11.23-1.64l20.04-7.72c.93-.34 1.74.22 1.44 1.5z" fill="#FFF"/></svg>`;
+    const icoMsg = `<svg viewBox="0 0 40 40" width="32" height="32"><defs><linearGradient id="msgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00C6FF"/><stop offset="50%" stop-color="#0078FF"/><stop offset="100%" stop-color="#A033FF"/></linearGradient></defs><circle cx="20" cy="20" r="20" fill="url(#msgG)"/><path d="M20 9.5c-5.9 0-10.5 4.35-10.5 10.1 0 3.05 1.25 5.68 3.3 7.48.18.15.28.38.29.62l.06 1.94c.02.62.66 1.02 1.23.77l2.17-.95c.19-.08.4-.1.6-.04.9.25 1.86.38 2.85.38 5.9 0 10.5-4.35 10.5-10.1S25.9 9.5 20 9.5zm6.3 7.77l-3.08 4.88c-.49.78-1.54.97-2.28.42l-2.45-1.84a.93.93 0 0 0-1.12 0l-3.3 2.51c-.44.33-1.01-.19-.72-.66l3.08-4.88c.49-.78 1.54-.97 2.28-.42l2.45 1.84c.33.25.79.25 1.12 0l3.3-2.51c.44-.33 1.01.19.72.66z" fill="#FFF"/></svg>`;
+    const icoTt = `<svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="20" fill="#0B0B0F"/><path d="M26.8 16.4a5.7 5.7 0 0 1-3.4-1.1v7.1a6.2 6.2 0 1 1-5.4-6.1v3.1a3.1 3.1 0 1 0 2.3 3V10.5h3.1a5.6 5.6 0 0 0 3.4 3v2.9z" fill="#25F4EE" transform="translate(-1,-1)"/><path d="M26.8 16.4a5.7 5.7 0 0 1-3.4-1.1v7.1a6.2 6.2 0 1 1-5.4-6.1v3.1a3.1 3.1 0 1 0 2.3 3V10.5h3.1a5.6 5.6 0 0 0 3.4 3v2.9z" fill="#FE2C55" transform="translate(1,1)"/><path d="M26.8 16.4a5.7 5.7 0 0 1-3.4-1.1v7.1a6.2 6.2 0 1 1-5.4-6.1v3.1a3.1 3.1 0 1 0 2.3 3V10.5h3.1a5.6 5.6 0 0 0 3.4 3v2.9z" fill="#FFFFFF"/></svg>`;
+    const icoFb = `<svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="20" fill="#1877F2"/><path d="M25.6 25.5l.88-5.74h-5.5v-3.72c0-1.57.77-3.1 3.24-3.1h2.5V8.05s-2.27-.39-4.44-.39c-4.53 0-7.49 2.75-7.49 7.72v4.38h-5.04v5.74h5.04v13.87a20.1 20.1 0 0 0 6.19 0V25.5h4.62z" fill="#FFF"/></svg>`;
+    const icoVb = `<svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="20" fill="#7360F2"/><path d="M19.8 10.5c-5.4 0-9.6 3.7-9.6 8.5 0 2.4 1.1 4.6 2.9 6.1v4.1l3.7-2c.9.2 2 .4 3 .4 5.4 0 9.6-3.7 9.6-8.5s-4.2-8.6-9.6-8.6zm4.9 11.7c-.2.6-1.1 1.1-1.6 1.2-.4.1-.9.1-1.5-.1-2.5-.9-4.5-3.4-5.4-5.4-.4-.9-.2-1.7.3-2.2.2-.2.5-.3.8-.3h.5c.2 0 .4.1.5.4l.9 2.1c.1.2.1.4-.1.6l-.5.6c-.1.1-.2.3-.1.5.5.9 1.3 1.7 2.2 2.2.2.1.4.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l2 .9c.3.1.4.3.3.6z" fill="#FFF"/></svg>`;
+    const icoWa = `<svg viewBox="0 0 40 40" width="32" height="32"><circle cx="20" cy="20" r="20" fill="#25D366"/><path d="M20 9.6c-5.7 0-10.3 4.6-10.3 10.3 0 1.8.5 3.6 1.4 5.1L9.6 30.4l5.6-1.5c1.5.8 3.1 1.2 4.8 1.2 5.7 0 10.3-4.6 10.3-10.3S25.7 9.6 20 9.6zm5.9 14.4c-.3.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.8-.7-3.1-1.3-5.1-4.5-5.3-4.7-.2-.2-1.3-1.7-1.3-3.2 0-1.5.8-2.3 1.1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.2.6.8 2 .9 2.1.1.2.1.3 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.9 1.4 1.9 2.3 1.3 1.1 2.4 1.5 2.7 1.6.3.1.5.1.7-.1l.9-1c.2-.2.4-.2.6-.1l2.1 1c.3.1.5.2.6.4.1.2.1.9-.2 1.7z" fill="#FFF"/></svg>`;
+
     let modal = document.getElementById('tcgShareModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'tcgShareModal';
-      modal.className = 'modal-overlay';
-      modal.innerHTML = `
-        <div class="modal-box">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <strong style="font-size:15px;">ဆိုရှယ်အက်ပ်များသို့ မျှဝေရန်</strong>
-            <button type="button" class="btn btn-ghost btn-sm" id="closeShareModalBtn">ပိတ်မည်</button>
+    if (modal) modal.remove();
+    modal = document.createElement('div');
+    modal.id = 'tcgShareModal';
+    modal.className = 'modal-overlay';
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:430px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <strong style="font-size:15px;">${this.escapeHtml(t('share_title', 'ဆိုရှယ်အက်ပ်များသို့ မျှဝေရန်'))}</strong>
+          <button type="button" class="btn btn-ghost btn-sm" id="closeShareModalBtn">${this.escapeHtml(t('btn_close', '✕ ပိတ်မည်'))}</button>
+        </div>
+        <div class="share-preview-card">
+          <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:42px;height:42px;border-radius:11px;flex-shrink:0;" />
+          <div style="min-width:0;">
+            <div style="font-size:13.5px;font-weight:900;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.escapeHtml(shareTitle)}</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${this.escapeHtml(shareText)}</div>
           </div>
-          <div id="sharePreviewText" style="font-size:12px;color:var(--text-secondary);margin-bottom:10px;word-break:break-all;"></div>
-          <div class="share-grid">
-            <button type="button" class="share-platform-btn" id="shTelegram"><span style="width:28px;height:28px;border-radius:7px;background:#0088CC;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">TG</span>Telegram</button>
-            <button type="button" class="share-platform-btn" id="shMessenger"><span style="width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,#00B2FF,#006AFF);display:inline-flex;align-items:center;justify-content:center;font-weight:900;">M</span>Messenger</button>
-            <button type="button" class="share-platform-btn" id="shTikTok"><span style="width:28px;height:28px;border-radius:7px;background:#000;border:1px solid #334155;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">TT</span>TikTok</button>
-            <button type="button" class="share-platform-btn" id="shFacebook"><span style="width:28px;height:28px;border-radius:7px;background:#1877F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">f</span>Facebook</button>
-            <button type="button" class="share-platform-btn" id="shViber"><span style="width:28px;height:28px;border-radius:7px;background:#7360F2;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">Vb</span>Viber</button>
-          </div>
-          <div style="display:flex;gap:8px;margin-top:10px;">
-            <button type="button" class="btn btn-primary" id="shNativeBtn" style="flex:1;">ဖုန်းအက်ပ်ဖြင့် မျှဝေမည်</button>
-            <button type="button" class="btn btn-ghost" id="shCopyBtn">Link ကူးမည်</button>
-          </div>
-        </div>`;
-      document.body.appendChild(modal);
-      modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
-      document.getElementById('closeShareModalBtn').onclick = () => modal.classList.remove('open');
-    }
-    document.getElementById('sharePreviewText').textContent = `${shareTitle} — ${shareUrl}`;
+        </div>
+        <div class="share-grid">
+          <button type="button" class="share-platform-btn" id="shFacebook"><span class="share-brand-icon">${icoFb}</span><span>Facebook</span></button>
+          <button type="button" class="share-platform-btn" id="shMessenger"><span class="share-brand-icon">${icoMsg}</span><span>Messenger</span></button>
+          <button type="button" class="share-platform-btn" id="shTelegram"><span class="share-brand-icon">${icoTg}</span><span>Telegram</span></button>
+          <button type="button" class="share-platform-btn" id="shTikTok"><span class="share-brand-icon">${icoTt}</span><span>TikTok</span></button>
+          <button type="button" class="share-platform-btn" id="shViber"><span class="share-brand-icon">${icoVb}</span><span>Viber</span></button>
+          <button type="button" class="share-platform-btn" id="shWhatsApp"><span class="share-brand-icon">${icoWa}</span><span>WhatsApp</span></button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-primary" id="shNativeBtn" style="flex:1;min-height:42px;">${this.escapeHtml(t('share_native_btn', 'ဖုန်းအက်ပ်ဖြင့် မျှဝေမည်'))}</button>
+          <button type="button" class="btn btn-ghost" id="shCopyBtn" style="min-height:42px;">${this.escapeHtml(t('share_copy_btn', 'Link ကူးမည်'))}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+    document.getElementById('closeShareModalBtn').onclick = () => modal.classList.remove('open');
     modal.classList.add('open');
+
     const encUrl = encodeURIComponent(shareUrl);
     const encText = encodeURIComponent(`${shareTitle} — ${shareText}`);
     document.getElementById('shTelegram').onclick = () => window.open(`https://t.me/share/url?url=${encUrl}&text=${encText}`, '_blank');
@@ -276,22 +296,23 @@ window.TCG = {
       } else window.open(`https://www.facebook.com/dialog/send?link=${encUrl}&redirect_uri=${encUrl}`, '_blank');
     };
     document.getElementById('shTikTok').onclick = async () => {
-      await navigator.clipboard?.writeText(`${shareTitle} ${shareUrl}`).catch(() => {});
+      await navigator.clipboard?.writeText(shareUrl).catch(() => {});
       if (navigator.share) { try { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); return; } catch (_) {} }
       this.showToast('Link ကူးပြီးပါပြီ — TikTok တွင် Paste ချ၍ မျှဝေနိုင်ပါသည်။');
       window.open('https://www.tiktok.com/', '_blank');
     };
     document.getElementById('shFacebook').onclick = () => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encUrl}&quote=${encText}`, '_blank');
     document.getElementById('shViber').onclick = () => (window.location.href = `viber://forward?text=${encText}%20${encUrl}`);
+    document.getElementById('shWhatsApp').onclick = () => window.open(`https://wa.me/?text=${encText}%20${encUrl}`, '_blank');
     document.getElementById('shNativeBtn').onclick = async () => {
       if (navigator.share) { try { await navigator.share({ title: shareTitle, text: shareText, url: shareUrl }); modal.classList.remove('open'); return; } catch (_) {} }
       await navigator.clipboard?.writeText(shareUrl).catch(() => {});
-      this.showToast('Link ကူးပြီးပါပြီ!');
+      this.showToast(t('btn_copied', 'ကူးပြီး ✓'));
     };
     document.getElementById('shCopyBtn').onclick = async () => {
       await navigator.clipboard?.writeText(shareUrl).catch(() => {});
-      document.getElementById('shCopyBtn').textContent = 'ကူးပြီး ✓';
-      setTimeout(() => (document.getElementById('shCopyBtn').textContent = 'Link ကူးမည်'), 1800);
+      document.getElementById('shCopyBtn').textContent = t('btn_copied', 'ကူးပြီး ✓');
+      setTimeout(() => (document.getElementById('shCopyBtn').textContent = t('share_copy_btn', 'Link ကူးမည်')), 1800);
     };
   },
   // MANDATORY AUTH GATE: Users MUST log in before using the site!
@@ -318,8 +339,9 @@ window.TCG = {
     if (chipAvatar && u.avatar) chipAvatar.src = u.avatar;
     if (chipLink) chipLink.href = u.isLoggedIn ? '/profile.html' : '/auth.html';
 
-    // Inject In-App Notification Bell into Topbar (Receives ALL Broadcast & Targeted ID Notifications!)
     const topRight = document.querySelector('.topbar-right');
+    if (topRight && window.TCG_I18N) window.TCG_I18N.mountFlagSwitcher(topRight);
+    // Inject In-App Notification Bell into Topbar (Receives ALL Broadcast & Targeted ID Notifications!)
     if (topRight && u.isLoggedIn && !document.getElementById('notifBellBtn')) {
       const bell = document.createElement('button');
       bell.type = 'button';

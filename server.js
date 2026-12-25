@@ -168,7 +168,8 @@ const DEFAULT_DB = {
     facebookUrl: '',
     tiktokUrl: '',
     likes: 0,
-    reactions: { like: 0, love: 0, fire: 0 },
+    reactions: { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0 },
+    userReactions: {},
     updatedAt: new Date().toISOString(),
   },
   regularComments: [],
@@ -184,7 +185,8 @@ const DEFAULT_DB = {
     teamA: { name: '', logo: '/assets/images/team-alpha.svg', score: 0 },
     teamB: { name: '', logo: '/assets/images/team-omega.svg', score: 0 },
     likes: 0,
-    reactions: { like: 0, love: 0, fire: 0 },
+    reactions: { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0 },
+    userReactions: {},
     recordLiveActive: false,
     multistream: {
       youtube: { enabled: false, serverUrl: 'rtmp://a.rtmp.youtube.com/live2/', streamKey: '' },
@@ -224,6 +226,10 @@ function loadDB() {
       merged.regularLive = { ...DEFAULT_DB.regularLive, ...(raw.regularLive || {}) };
       merged.regularComments = Array.isArray(raw.regularComments) ? raw.regularComments : [];
       merged.liveMatch = { ...DEFAULT_DB.liveMatch, ...(raw.liveMatch || {}) };
+      ['regularLive', 'liveMatch'].forEach((k) => {
+        merged[k].userReactions = merged[k].userReactions && typeof merged[k].userReactions === 'object' ? merged[k].userReactions : {};
+        merged[k].reactions = { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0, ...(merged[k].reactions || {}) };
+      });
       merged.exchangeRates = { ...DEFAULT_DB.exchangeRates, ...(raw.exchangeRates || {}) };
       const existingBanks = Array.isArray(merged.banks) ? merged.banks : [];
       existingBanks.forEach((b) => {
@@ -247,6 +253,29 @@ function saveDB(data) {
 }
 
 let db = loadDB();
+
+
+const VALID_REACTIONS = ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
+
+function computeReactionSummary(target) {
+  const counts = { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0 };
+  const map = target && target.userReactions && typeof target.userReactions === 'object' ? target.userReactions : {};
+  let total = 0;
+  for (const val of Object.values(map)) {
+    if (counts[val] !== undefined) {
+      counts[val] += 1;
+      total += 1;
+    }
+  }
+  target.reactions = counts;
+  target.likes = total;
+  return { likes: total, reactions: counts };
+}
+
+function stripRawUrls(text, fallback = '') {
+  const cleaned = String(text || '').replace(/https?:\/\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim();
+  return cleaned || fallback;
+}
 
 function addLog(level, event) {
   db.systemLogs.unshift({ id: `log-${Date.now()}-${Math.floor(Math.random() * 999)}`, level, event, createdAt: new Date().toISOString() });
@@ -1147,14 +1176,28 @@ app.get('/api/tournaments/my-registrations', requireAuth, (req, res) => {
 app.get('/api/live/state', (req, res) => {
   const authUser = getAuthUser(req);
   const uid = authUser?.userId || req.query.userId || '';
-  const safeMatch = { ...db.liveMatch };
+  computeReactionSummary(db.regularLive);
+  computeReactionSummary(db.liveMatch);
+  const safeReg = {
+    ...db.regularLive,
+    title: stripRawUrls(db.regularLive.title, 'TIVO Live'),
+    description: stripRawUrls(db.regularLive.description, ''),
+    myReaction: uid ? (db.regularLive.userReactions?.[uid] || null) : null,
+  };
+  delete safeReg.userReactions;
+  const safeMatch = {
+    ...db.liveMatch,
+    matchTitle: stripRawUrls(db.liveMatch.matchTitle, db.liveMatch.game || 'TIVO Tournament Live'),
+    myReaction: uid ? (db.liveMatch.userReactions?.[uid] || null) : null,
+  };
   delete safeMatch.multistream;
+  delete safeMatch.userReactions;
   res.json({
     ok: true,
-    regularLive: db.regularLive,
-    regularComments: (db.regularComments || []).slice(-100),
+    regularLive: safeReg,
+    regularComments: (db.regularComments || []).slice(-120),
     liveMatch: safeMatch,
-    comments: db.comments.slice(-100),
+    comments: db.comments.slice(-120),
     viewerCount: liveViewerSockets.size,
     ban: getActiveBan(uid),
   });
@@ -1302,7 +1345,7 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
     games: db.games, orders: db.orders, deposits: db.deposits || [], banks: db.banks,
     regularLive: db.regularLive, liveMatch: db.liveMatch, relayStatus: multistreamRelay.getRelayStatus(),
     tournaments: db.tournaments, registrations: db.registrations,
-    supportThreads: db.supportThreads, comments: db.comments.slice(-100),
+    supportThreads: db.supportThreads, regularComments: (db.regularComments || []).slice(-120), comments: db.comments.slice(-120),
     reports: db.reports, bans: db.bans, highlights: db.highlights,
     users: db.users.map(sanitizeUser), systemLogs: db.systemLogs.slice(0, 100),
     viewerCount: liveViewerSockets.size,
@@ -1452,15 +1495,18 @@ app.post('/api/admin/regular-live', requireAdmin, (req, res) => {
   const rl = db.regularLive;
   const wasLive = rl.isLive;
   if (typeof b.isLive === 'boolean') rl.isLive = b.isLive;
-  if (b.title !== undefined) rl.title = String(b.title).trim();
-  if (b.description !== undefined) rl.description = String(b.description).trim();
+  if (b.title !== undefined) rl.title = stripRawUrls(b.title, '');
+  if (b.description !== undefined) rl.description = stripRawUrls(b.description, '');
   if (b.activePlatform !== undefined) rl.activePlatform = String(b.activePlatform).trim();
   if (b.youtubeUrl !== undefined) rl.youtubeUrl = String(b.youtubeUrl).trim();
   if (b.facebookUrl !== undefined) rl.facebookUrl = String(b.facebookUrl).trim();
   if (b.tiktokUrl !== undefined) rl.tiktokUrl = String(b.tiktokUrl).trim();
   rl.updatedAt = new Date().toISOString();
   saveDB(db);
-  io.emit('regular-live:updated', rl);
+  computeReactionSummary(rl);
+  const safeRl = { ...rl, title: stripRawUrls(rl.title, 'TIVO Live'), description: stripRawUrls(rl.description, '') };
+  delete safeRl.userReactions;
+  io.emit('regular-live:updated', safeRl);
   if (!wasLive && rl.isLive) {
     pushToUserInbox(null, { title: `တိုက်ရိုက် LIVE စတင်နေပါပြီ`, body: rl.title || 'TIVO Gaming Shop Live ဝင်ကြည့်နိုင်ပါပြီ။', url: '/live.html', type: 'live' });
     notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: 'TIVO Live', matchTitle: rl.title || 'Live Stream', teamA: 'TIVO', teamB: 'Live' }, url: '/live.html' });
@@ -1499,7 +1545,7 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
   const wasLive = lm.isLive;
   if (typeof b.isLive === 'boolean') lm.isLive = b.isLive;
   if (b.game !== undefined) lm.game = String(b.game);
-  if (b.matchTitle !== undefined) lm.matchTitle = String(b.matchTitle);
+  if (b.matchTitle !== undefined) lm.matchTitle = stripRawUrls(b.matchTitle, '');
   if (b.formatLabel !== undefined) lm.formatLabel = String(b.formatLabel);
   if (b.streamUrl !== undefined) lm.streamUrl = String(b.streamUrl).trim();
   if (b.streamType !== undefined) lm.streamType = String(b.streamType).trim();
@@ -1700,15 +1746,68 @@ app.post('/api/admin/support/:threadId/config', requireAdmin, (req, res) => {
 });
 
 // Moderation, Highlights, Assets
+
+// ADMIN DIRECT LIVE COMMENT REPLY (Posts with Verified TIVO Official Badge!)
+app.post('/api/admin/live/comment', requireAdmin, (req, res) => {
+  const { channel = 'regular', text, replyTo = '' } = req.body || {};
+  const clean = String(text || '').trim().slice(0, 320);
+  if (!clean) return res.status(400).json({ ok: false, error: 'စာသား ရေးထည့်ပါ။' });
+  const c = {
+    id: `c-adm-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+    channel: channel === 'tournament' ? 'tournament' : 'regular',
+    userId: 'TIVO-OFFICIAL',
+    userName: 'TIVO Official',
+    avatar: '/assets/images/tivo-logo.svg',
+    isAdmin: true,
+    replyTo: String(replyTo || '').trim().slice(0, 40),
+    text: clean,
+    createdAt: new Date().toISOString(),
+  };
+  if (c.channel === 'regular') {
+    db.regularComments = db.regularComments || [];
+    db.regularComments.push(c);
+    if (db.regularComments.length > 250) db.regularComments = db.regularComments.slice(-250);
+  } else {
+    db.comments.push(c);
+    if (db.comments.length > 250) db.comments = db.comments.slice(-250);
+  }
+  saveDB(db);
+  io.emit('live:new-comment', c);
+  res.json({ ok: true, comment: c });
+});
+
+app.delete('/api/admin/live/comment/:channel/:commentId', requireAdmin, (req, res) => {
+  const ch = req.params.channel === 'regular' ? 'regular' : 'tournament';
+  const cid = req.params.commentId;
+  if (ch === 'regular') {
+    db.regularComments = (db.regularComments || []).filter((c) => c.id !== cid);
+    saveDB(db);
+    io.emit('live:comments-sync', { channel: 'regular', list: db.regularComments.slice(-120) });
+  } else {
+    db.comments = db.comments.filter((c) => c.id !== cid);
+    saveDB(db);
+    io.emit('live:comments-sync', { channel: 'tournament', list: db.comments.slice(-120) });
+  }
+  res.json({ ok: true });
+});
+
+app.post('/api/admin/reports/:id/resolve', requireAdmin, (req, res) => {
+  const rpt = (db.reports || []).find((r) => r.id === req.params.id);
+  if (rpt) { rpt.status = 'RESOLVED'; saveDB(db); }
+  res.json({ ok: true });
+});
+
 app.post('/api/admin/ban', requireAdmin, (req, res) => {
   const { userId, userName, hours, permanent, reason } = req.body || {};
   db.bans = db.bans.filter((b) => b.userId !== userId);
   const ban = { userId, userName: userName || userId, permanent: Boolean(permanent), hours: permanent ? null : Number(hours) || 22, expiresAt: permanent ? null : new Date(Date.now() + (Number(hours) || 22) * 3600000).toISOString(), reason: reason || 'စည်းကမ်းဖောက်ဖျက်မှု', createdAt: new Date().toISOString() };
   db.bans.unshift(ban);
   db.comments = db.comments.filter((c) => c.userId !== userId);
+  db.regularComments = (db.regularComments || []).filter((c) => c.userId !== userId);
   saveDB(db);
   io.emit('live:user-banned', ban);
-  io.emit('live:comments-sync', db.comments.slice(-80));
+  io.emit('live:comments-sync', { channel: 'tournament', list: db.comments.slice(-120) });
+  io.emit('live:comments-sync', { channel: 'regular', list: db.regularComments.slice(-120) });
   res.json({ ok: true });
 });
 app.post('/api/admin/unban', requireAdmin, (req, res) => {
@@ -1783,14 +1882,26 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Facebook-style Reactions & Likes for BOTH Regular Live and Tournament Live
-  socket.on('live:react', ({ channel = 'tournament', reaction = 'like' } = {}) => {
+  // Facebook-Authentic 1-Per-User Toggleable 6-Reaction Engine
+  socket.on('live:react', ({ channel = 'tournament', userId = '', reaction = 'like', mode = 'pick' } = {}, ack) => {
+    const uid = String(userId || `SOCK-${socket.id}`).trim();
     const target = channel === 'regular' ? db.regularLive : db.liveMatch;
-    target.likes = Number(target.likes || 0) + 1;
-    target.reactions = target.reactions || { like: 0, love: 0, fire: 0 };
-    if (target.reactions[reaction] !== undefined) target.reactions[reaction] += 1;
+    target.userReactions = target.userReactions && typeof target.userReactions === 'object' ? target.userReactions : {};
+    const prev = target.userReactions[uid] || null;
+    let next = null;
+    if (mode === 'toggle') {
+      // Clicking Like toggles off if already reacted with anything, otherwise sets 'like'
+      next = prev ? null : 'like';
+    } else {
+      const validR = VALID_REACTIONS.includes(reaction) ? reaction : 'like';
+      next = prev === validR ? null : validR;
+    }
+    if (next) target.userReactions[uid] = next;
+    else delete target.userReactions[uid];
+    const summary = computeReactionSummary(target);
     saveDB(db);
-    io.emit('live:reactions-updated', { channel, likes: target.likes, reactions: target.reactions });
+    io.emit('live:reactions-updated', { channel, likes: summary.likes, reactions: summary.reactions, actorId: uid, actorReaction: next });
+    ack && ack({ ok: true, myReaction: next, likes: summary.likes, reactions: summary.reactions });
   });
 
   socket.on('live:like', () => {
@@ -1800,7 +1911,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('live:comment', (payload, ack) => {
-    const { channel = 'tournament', userId, userName, avatar, text } = payload || {};
+    const { channel = 'tournament', userId, userName, avatar, text, replyTo = '' } = payload || {};
     const clean = String(text || '').trim().slice(0, 280);
     if (!clean) return ack && ack({ ok: false, error: 'မှတ်ချက်ရေးထည့်ပါ။' });
     const ban = getActiveBan(userId);
@@ -1812,6 +1923,8 @@ io.on('connection', (socket) => {
       userId: userId || `GUEST-${socket.id.slice(0, 5)}`,
       userName: String(userName || 'Viewer').trim().slice(0, 30),
       avatar: avatar || '/assets/images/tivo-logo.svg',
+      replyTo: String(replyTo || '').trim().slice(0, 40),
+      isAdmin: false,
       text: clean,
       createdAt: new Date().toISOString(),
     };
@@ -1910,7 +2023,7 @@ app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TIVO Gaming Shop v10.0 running on port ${PORT}`);
+  console.log(`TIVO Gaming Shop v11.0 running on port ${PORT}`);
   const m = loadManifest();
   if (Object.values(m.items || {}).filter((x) => x.status === 'official' || x.status === 'custom').length < 7) {
     syncAllOfficialAssets({ force: false, silent: false }).catch(() => {});

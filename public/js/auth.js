@@ -6,13 +6,8 @@
     b.addEventListener('click', () => window.TCG.setTheme(b.dataset.themeBtn));
   });
 
-  const langSel = document.getElementById('authLangSelect');
-  if (langSel) {
-    langSel.value = localStorage.getItem('tcg_lang') || 'auto';
-    langSel.onchange = () => {
-      window.TCG_I18N.setLang(langSel.value);
-    };
-  }
+  const langSlot = document.getElementById('authFlagLangSlot');
+  if (langSlot && window.TCG_I18N) window.TCG_I18N.mountFlagSwitcher(langSlot);
 
   const justLoggedOut = sessionStorage.getItem('tivo_logged_out') === '1';
   if (justLoggedOut) {

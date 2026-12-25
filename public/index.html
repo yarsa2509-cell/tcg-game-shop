@@ -84,7 +84,7 @@
           <div class="vip-chip"></div>
           <div>
             <div style="font-size:12px;font-weight:900;letter-spacing:1.1px;color:#F8FAFC;" data-i18n="wallet_title">TIVO WALLET ACCOUNT</div>
-            <div style="font-size:10.5px;color:var(--accent-light);">မြန်မာကျပ် • ထိုင်းဘတ် (Krungthai QR) • Visa Card</div>
+            <div style="font-size:10.5px;color:var(--accent-light);" data-i18n="wallet_sub">မြန်မာကျပ် • ထိုင်းဘတ် (Krungthai QR) • Visa Card</div>
           </div>
         </div>
         <div id="walletCardId" style="font-size:11px;font-weight:800;color:#CBD5E1;background:rgba(15,23,42,0.55);padding:4px 10px;border-radius:999px;border:1px solid rgba(148,163,184,0.22);">TV-MEMBER</div>
@@ -122,7 +122,7 @@
     <section class="section-block">
       <div class="section-head">
         <h2 class="section-label"><span class="step-num">02.</span> <span id="pkgSectionLabel">စိန် / UC ဝယ်ယူရန် ရွေးချယ်ပါ</span></h2>
-        <span style="font-size:11.5px;color:var(--accent-light);font-weight:700;">နှိပ်ပြီး တိုက်ရိုက်ဝယ်ယူနိုင် →</span>
+        <span style="font-size:11.5px;color:var(--accent-light);font-weight:700;" data-i18n="tap_buy_hint">နှိပ်ပြီး တိုက်ရိုက်ဝယ်ယူနိုင် →</span>
       </div>
       <div id="packageGrid" class="package-shelf-wrap"></div>
     </section>
@@ -133,7 +133,7 @@
         <h2 class="section-label" data-i18n="order_tracker">အော်ဒါအခြေအနေ စစ်ဆေးရန်</h2>
         <div style="display:flex;gap:8px;flex-wrap:nowrap;">
           <input id="trackOrderInput" class="field-input" style="width:175px;padding:7px 11px;font-size:12.5px;" placeholder="Order ID" />
-          <button type="button" class="btn btn-ghost btn-sm" id="trackOrderBtn">စစ်မည်</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="trackOrderBtn" data-i18n="btn_check">စစ်မည်</button>
         </div>
       </div>
       <div id="orderHistoryWrap"></div>
@@ -151,34 +151,34 @@
         <div style="display:flex;align-items:center;gap:10px;">
           <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:32px;height:32px;" />
           <div>
-            <div style="font-size:14.5px;font-weight:900;">TIVO Banking ငွေဖြည့်သွင်းခြင်း</div>
+            <div style="font-size:14.5px;font-weight:900;" data-i18n="dep_title">TIVO Banking ငွေဖြည့်သွင်းခြင်း</div>
             <div id="depHeadBal" style="font-size:11px;color:var(--accent-light);">လက်ကျန်: 0 MMK</div>
           </div>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="closeDepositModalBtn">✕ ပိတ်မည်</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeDepositModalBtn" data-i18n="btn_close">✕ ပိတ်မည်</button>
       </div>
 
       <div class="checkout-body">
         <div class="dep-stepper">
-          <div class="dep-step-pill active" id="depPill1">၁။ ငွေကြေး &amp; ပမာဏ</div>
-          <div class="dep-step-pill" id="depPill2">၂။ ဘဏ် / QR / Visa</div>
-          <div class="dep-step-pill" id="depPill3">၃။ အတည်ပြု / ဘောက်ချာ</div>
+          <div class="dep-step-pill active" id="depPill1" data-i18n="dep_step1">၁။ ငွေကြေး &amp; ပမာဏ</div>
+          <div class="dep-step-pill" id="depPill2" data-i18n="dep_step2">၂။ ဘဏ် / QR / Visa</div>
+          <div class="dep-step-pill" id="depPill3" data-i18n="dep_step3">၃။ အတည်ပြု / ဘောက်ချာ</div>
         </div>
         <div id="depositAlert"></div>
 
         <!-- Step 1: Currency & Amount -->
         <div id="depStep1">
-          <label class="field-label">ငွေကြေးနှင့် ပေးချေမှုအမျိုးအစား ရွေးချယ်ပါ</label>
+          <label class="field-label" data-i18n="dep_cur_label">ငွေကြေးနှင့် ပေးချေမှုအမျိုးအစား ရွေးချယ်ပါ</label>
           <div class="currency-tabs">
-            <button type="button" class="cur-tab-btn active" data-depcur="MMK">မြန်မာကျပ် (MMK)</button>
-            <button type="button" class="cur-tab-btn" data-depcur="THB">ထိုင်းဘတ် (Krungthai)</button>
-            <button type="button" class="cur-tab-btn" data-depcur="USD">Visa Card (USD)</button>
+            <button type="button" class="cur-tab-btn active" data-depcur="MMK" data-i18n="cur_mmk">မြန်မာကျပ် (MMK)</button>
+            <button type="button" class="cur-tab-btn" data-depcur="THB" data-i18n="cur_thb">ထိုင်းဘတ် (Krungthai)</button>
+            <button type="button" class="cur-tab-btn" data-depcur="USD" data-i18n="cur_usd">Visa Card (USD)</button>
           </div>
           <label id="depAmountLabel" class="field-label">ငွေဖြည့်ပမာဏ (MMK)</label>
           <input id="depAmountInput" type="number" step="any" class="field-input" placeholder="ဥပမာ - 50000" style="font-size:16px;font-weight:800;" />
           <div id="depConvertedPreview" style="font-size:12.5px;color:var(--accent-light);font-weight:700;margin-top:6px;"></div>
           <div id="depQuickRow" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px;"></div>
-          <button type="button" class="btn btn-primary" id="depNext1Btn" style="width:100%;min-height:44px;">ဆက်လုပ်မည် (ဘဏ် / QR / Visa) →</button>
+          <button type="button" class="btn btn-primary" id="depNext1Btn" style="width:100%;min-height:44px;" data-i18n="dep_next1">ဆက်လုပ်မည် (ဘဏ် / QR / Visa) →</button>
         </div>
 
         <!-- Step 2: Bank + QR OR Interactive Visa Card -->
@@ -221,8 +221,8 @@
           </div>
 
           <div style="display:flex;gap:8px;margin-top:6px;">
-            <button type="button" class="btn btn-ghost" id="depBack2Btn" style="min-height:44px;">← နောက်သို့</button>
-            <button type="button" class="btn btn-primary" id="depNext2Btn" style="flex:1;min-height:44px;">ငွေလွှဲပြီးပြီ (အတည်ပြုမည်) →</button>
+            <button type="button" class="btn btn-ghost" id="depBack2Btn" style="min-height:44px;" data-i18n="btn_back">← နောက်သို့</button>
+            <button type="button" class="btn btn-primary" id="depNext2Btn" style="flex:1;min-height:44px;" data-i18n="dep_next2">ငွေလွှဲပြီးပြီ (အတည်ပြုမည်) →</button>
           </div>
         </div>
 
@@ -235,8 +235,8 @@
               <div id="depSlipFileWrap"><label class="field-label">ငွေလွှဲပြေစာ ဓာတ်ပုံ *</label><input id="depSlipInput" type="file" accept="image/*" class="field-input" /></div>
             </div>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-ghost" id="depBack3Btn" style="min-height:44px;">← နောက်သို့</button>
-              <button type="button" class="btn btn-primary" id="submitDepositBtn" style="flex:1;min-height:44px;">ဘဏ်ငွေဖြည့် အတည်ပြုမည်</button>
+              <button type="button" class="btn btn-ghost" id="depBack3Btn" style="min-height:44px;" data-i18n="btn_back">← နောက်သို့</button>
+              <button type="button" class="btn btn-primary" id="submitDepositBtn" style="flex:1;min-height:44px;" data-i18n="dep_submit">ဘဏ်ငွေဖြည့် အတည်ပြုမည်</button>
             </div>
           </div>
           <div id="depReceiptWrap" style="display:none;"></div>
@@ -258,7 +258,7 @@
             <div id="ckSub" style="font-size:11px;color:var(--accent-light);"></div>
           </div>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="closeCheckoutBtn">✕ ပိတ်မည်</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeCheckoutBtn" data-i18n="btn_close">✕ ပိတ်မည်</button>
       </div>
 
       <div class="checkout-body">
@@ -267,10 +267,10 @@
         <!-- Step A: Game ID + Server ID -> Live Account Preview -->
         <div class="section-block" style="padding:14px;margin-bottom:12px;">
           <div class="section-head" style="margin-bottom:10px;">
-            <strong style="font-size:12.5px;color:var(--accent-light);">၁။ Game ID နှင့် Server ID ထည့်ပါ</strong>
+            <strong style="font-size:12.5px;color:var(--accent-light);" data-i18n="ck_step_a">၁။ Game ID နှင့် Server ID ထည့်ပါ</strong>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-ghost btn-sm" id="fillSavedBtn">သိမ်းထား ID</button>
-              <button type="button" class="btn btn-primary btn-sm" id="verifyIdBtn">စစ်ဆေးမည်</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="fillSavedBtn" data-i18n="ck_fill_saved">သိမ်းထား ID</button>
+              <button type="button" class="btn btn-primary btn-sm" id="verifyIdBtn" data-i18n="ck_verify">စစ်ဆေးမည်</button>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;">
@@ -286,7 +286,7 @@
 
         <!-- Step B: Quantity Multiplier -->
         <div class="section-block" style="padding:14px;margin-bottom:12px;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--accent-light);margin-bottom:8px;">၂။ အရေအတွက် ရွေးချယ်ပါ (Multiplier)</div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--accent-light);margin-bottom:8px;" data-i18n="ck_step_b">၂။ အရေအတွက် ရွေးချယ်ပါ (Multiplier)</div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
               <div id="qtyTotalSummary" style="font-size:14.5px;font-weight:900;color:var(--price-color);">-</div>
@@ -308,23 +308,23 @@
 
         <!-- Step C: Payment Method (TIVO Wallet vs Direct Bank MMK/AYA/Krungthai QR/Visa) -->
         <div class="section-block" style="padding:14px;margin-bottom:0;">
-          <div style="font-size:12.5px;font-weight:800;color:var(--accent-light);margin-bottom:10px;">၃။ ငွေပေးချေမည့် နည်းလမ်း ရွေးချယ်ပါ</div>
+          <div style="font-size:12.5px;font-weight:800;color:var(--accent-light);margin-bottom:10px;" data-i18n="ck_step_c">၃။ ငွေပေးချေမည့် နည်းလမ်း ရွေးချယ်ပါ</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-            <button type="button" class="btn btn-primary" id="payModeWalletBtn" style="min-height:42px;">TIVO Wallet ဖြင့်ရှင်းမည်</button>
-            <button type="button" class="btn btn-ghost" id="payModeBankBtn" style="min-height:42px;">ဘဏ် / QR / Visa ရှင်းမည်</button>
+            <button type="button" class="btn btn-primary" id="payModeWalletBtn" style="min-height:42px;" data-i18n="ck_pay_wallet">TIVO Wallet ဖြင့်ရှင်းမည်</button>
+            <button type="button" class="btn btn-ghost" id="payModeBankBtn" style="min-height:42px;" data-i18n="ck_pay_bank">ဘဏ် / QR / Visa ရှင်းမည်</button>
           </div>
 
           <div id="walletPayBox" style="padding:12px 14px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border-strong);">
-            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span>လက်ရှိ Wallet လက်ကျန်:</span><strong id="ckWalletNow">0 MMK</strong></div>
-            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span>ကျသင့်ငွေ:</span><strong id="ckWalletCost" style="color:var(--price-color);">0 MMK</strong></div>
-            <div style="display:flex;justify-content:space-between;font-size:13px;padding-top:6px;border-top:1px solid var(--border);"><span>ဝယ်ပြီးကျန်ငွေ:</span><strong id="ckWalletAfter" style="color:#6EE7B7;">0 MMK</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span data-i18n="ck_wallet_now">လက်ရှိ Wallet လက်ကျန်:</span><strong id="ckWalletNow">0 MMK</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span data-i18n="ck_wallet_cost">ကျသင့်ငွေ:</span><strong id="ckWalletCost" style="color:var(--price-color);">0 MMK</strong></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding-top:6px;border-top:1px solid var(--border);"><span data-i18n="ck_wallet_after">ဝယ်ပြီးကျန်ငွေ:</span><strong id="ckWalletAfter" style="color:#6EE7B7;">0 MMK</strong></div>
           </div>
 
           <div id="bankPayBox" style="display:none;">
             <div class="currency-tabs">
-              <button type="button" class="cur-tab-btn active" data-ckcur="MMK">မြန်မာကျပ် (MMK)</button>
-              <button type="button" class="cur-tab-btn" data-ckcur="THB">ထိုင်းဘတ် (Krungthai)</button>
-              <button type="button" class="cur-tab-btn" data-ckcur="USD">Visa Card (USD)</button>
+              <button type="button" class="cur-tab-btn active" data-ckcur="MMK" data-i18n="cur_mmk">မြန်မာကျပ် (MMK)</button>
+              <button type="button" class="cur-tab-btn" data-ckcur="THB" data-i18n="cur_thb">ထိုင်းဘတ် (Krungthai)</button>
+              <button type="button" class="cur-tab-btn" data-ckcur="USD" data-i18n="cur_usd">Visa Card (USD)</button>
             </div>
             <div id="ckBankGrid" class="bank-grid" style="grid-template-columns:repeat(auto-fit,minmax(138px,1fr));margin-bottom:10px;"></div>
             <div id="ckQrCardWrap"></div>
@@ -359,7 +359,7 @@
       </div>
 
       <div class="checkout-foot">
-        <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;min-height:46px;font-size:14px;">ဝယ်ယူမှု အတည်ပြုမည်</button>
+        <button type="button" class="btn btn-primary" id="submitOrderBtn" style="width:100%;min-height:46px;font-size:14px;" data-i18n="ck_submit_btn">ဝယ်ယူမှု အတည်ပြုမည်</button>
       </div>
     </div>
   </div>
@@ -368,12 +368,12 @@
   <div id="walletHistoryModal" class="modal-overlay">
     <div class="modal-box" style="max-width:540px;max-height:86dvh;overflow-y:auto;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-        <strong style="font-size:15px;">TIVO Wallet ငွေစာရင်းနှင့် လွှဲမှတ်တမ်း</strong>
+        <strong style="font-size:15px;" data-i18n="hist_title">TIVO Wallet ငွေစာရင်းနှင့် လွှဲမှတ်တမ်း</strong>
         <button type="button" class="btn btn-ghost btn-sm" id="closeHistoryModalBtn">ပိတ်မည်</button>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-        <button type="button" class="btn btn-primary btn-sm" id="histTabLedger">ငွေအဝင်/အထွက် မှတ်တမ်း</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="histTabDeposits">ငွေဖြည့်ပြေစာ မှတ်တမ်း</button>
+        <button type="button" class="btn btn-primary btn-sm" id="histTabLedger" data-i18n="hist_ledger">ငွေအဝင်/အထွက် မှတ်တမ်း</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="histTabDeposits" data-i18n="hist_deposits">ငွေဖြည့်ပြေစာ မှတ်တမ်း</button>
       </div>
       <div id="walletHistoryBody"></div>
     </div>

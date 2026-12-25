@@ -64,52 +64,47 @@
 
     <section class="section-block">
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px;">
-        <div><label class="field-label">အမည်</label><input id="pName" class="field-input" placeholder="သင့်အမည်" /></div>
-        <div><label class="field-label">ဖုန်းနံပါတ်</label><input id="pPhone" class="field-input" placeholder="09-xxxxxxxxx" /></div>
+        <div><label class="field-label" data-i18n="prof_name">အမည်</label><input id="pName" class="field-input" placeholder="သင့်အမည်" /></div>
+        <div><label class="field-label" data-i18n="prof_phone">ဖုန်းနံပါတ်</label><input id="pPhone" class="field-input" placeholder="09-xxxxxxxxx" /></div>
         <div><label class="field-label">Mobile Legends ID</label><input id="pMlbbId" class="field-input" /></div>
         <div><label class="field-label">Mobile Legends Server ID</label><input id="pMlbbServer" class="field-input" /></div>
         <div><label class="field-label">PUBG Mobile ID</label><input id="pPubgId" class="field-input" /></div>
         <div><label class="field-label">Free Fire ID</label><input id="pFfId" class="field-input" /></div>
       </div>
-      <button type="button" class="btn btn-primary" id="saveProfileBtn">သိမ်းဆည်းမည်</button>
+      <button type="button" class="btn btn-primary" id="saveProfileBtn" data-i18n="save_btn">သိမ်းဆည်းမည်</button>
     </section>
 
     <section class="section-block">
       <div class="section-head"><h2 class="section-label" data-i18n="notif_title">သတိပေးချက်နှင့် ဘာသာစကား</h2></div>
       <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:800;">သတိပေးချက် (App ပိတ်ထားလည်း ရရှိမည်)</div></div>
+        <div><div style="font-size:13px;font-weight:800;" data-i18n="notif_master">သတိပေးချက် (App ပိတ်ထားလည်း ရရှိမည်)</div></div>
         <label class="switch-toggle"><input type="checkbox" id="notifMaster" /><span class="switch-slider"></span></label>
       </div>
       <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:700;">တိုက်ရိုက် Live သတိပေးချက်</div></div>
+        <div><div style="font-size:13px;font-weight:700;" data-i18n="notif_live">တိုက်ရိုက် Live သတိပေးချက်</div></div>
         <label class="switch-toggle"><input type="checkbox" id="notifLive" checked /><span class="switch-slider"></span></label>
       </div>
       <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:700;">ပြိုင်ပွဲကြေညာချက် သတိပေးချက်</div></div>
+        <div><div style="font-size:13px;font-weight:700;" data-i18n="notif_trn">ပြိုင်ပွဲကြေညာချက် သတိပေးချက်</div></div>
         <label class="switch-toggle"><input type="checkbox" id="notifTournaments" checked /><span class="switch-slider"></span></label>
       </div>
-      <div class="setting-row">
-        <div><div style="font-size:13px;font-weight:700;">ဘာသာစကား</div></div>
-        <select id="langSelect" class="field-select" style="width:165px;">
-          <option value="auto">ဖုန်းဘာသာစကားအတိုင်း</option>
-          <option value="my">မြန်မာ</option>
-          <option value="en">English</option>
-          <option value="th">ไทย</option>
-        </select>
+      <div style="padding-top:12px;">
+        <div style="font-size:13px;font-weight:700;" data-i18n="lang_label">ဘာသာစကား</div>
+        <div id="profileFlagLangGrid" class="flag-lang-grid"></div>
       </div>
     </section>
 
     <section class="section-block" id="passwordSection">
-      <div class="section-head"><h2 class="section-label">Password ပြောင်းရန်</h2></div>
+      <div class="section-head"><h2 class="section-label" data-i18n="pass_title">Password ပြောင်းရန်</h2></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;">
         <input id="curPass" type="password" class="field-input" placeholder="လက်ရှိ Password" />
         <input id="newPass" type="password" class="field-input" placeholder="Password အသစ်" />
       </div>
-      <button type="button" class="btn btn-ghost" id="changePassBtn">Password ပြောင်းမည်</button>
+      <button type="button" class="btn btn-ghost" id="changePassBtn" data-i18n="pass_btn">Password ပြောင်းမည်</button>
     </section>
 
     <section class="section-block" id="socialContactSection" style="display:none;">
-      <div class="section-head"><h2 class="section-label">တိုက်ရိုက်ဆက်သွယ်ရန်</h2></div>
+      <div class="section-head"><h2 class="section-label" data-i18n="social_contact">တိုက်ရိုက်ဆက်သွယ်ရန်</h2></div>
       <div id="profileSocialWrap"></div>
     </section>
   </main>
@@ -148,7 +143,20 @@
         window.TCG.renderSocialLogos(document.getElementById('profileSocialWrap'), boot.socialUrls);
       }
 
-      document.getElementById('langSelect').value = localStorage.getItem('tcg_lang') || 'auto';
+      function renderProfileFlagLangs() {
+        const cur = window.TCG_I18N.detectLang();
+        const grid = document.getElementById('profileFlagLangGrid');
+        if (!grid) return;
+        grid.innerHTML = ['my', 'en', 'th'].map((c) => {
+          const m = window.TCG_I18N.meta[c];
+          return `<button type="button" class="flag-lang-card ${cur === c ? 'active' : ''}" data-fl="${c}">${window.TCG_I18N.flagHtml(c)}<span>${m.name}</span></button>`;
+        }).join('');
+        grid.querySelectorAll('.flag-lang-card').forEach((b) => {
+          b.onclick = () => { window.TCG_I18N.setLang(b.dataset.fl); renderProfileFlagLangs(); alertBox('✓ ' + window.TCG_I18N.meta[b.dataset.fl].name); };
+        });
+      }
+      renderProfileFlagLangs();
+      window.addEventListener('tivo:langchange', renderProfileFlagLangs);
       if ('serviceWorker' in navigator && 'PushManager' in window) {
         const reg = await navigator.serviceWorker.getRegistration('/sw.js');
         document.getElementById('notifMaster').checked = Boolean(await reg?.pushManager?.getSubscription());
@@ -181,7 +189,7 @@
         } else { await window.TCG.disableWebPush(); alertBox('သတိပေးချက် ပိတ်လိုက်ပါပြီ။', 'warning'); }
       };
 
-      document.getElementById('langSelect').onchange = (e) => { localStorage.setItem('tcg_lang', e.target.value); window.TCG_I18N.apply(); alertBox('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ။'); };
+
       document.getElementById('changePassBtn').onclick = async () => {
         const d = await (await fetch(window.TCG.api('/api/auth/change-password'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ currentPassword: document.getElementById('curPass').value, newPassword: document.getElementById('newPass').value }) })).json();
         alertBox(d.ok ? d.message : d.error, d.ok ? 'success' : 'danger');

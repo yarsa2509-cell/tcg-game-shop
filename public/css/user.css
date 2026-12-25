@@ -1772,3 +1772,265 @@ th { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-trans
   transition: all 0.16s;
 }
 .trn-detail-link-btn:hover { background: rgba(37, 99, 235, 0.28); transform: translateY(-1px); }
+
+
+/* ---------------------------------------------------------
+   v11.0 UPGRADES: Crisp SVG Flag Language Switcher, Authentic Share Card,
+   Facebook 6-Reaction Hold/Hover Floating Dock & Official Host Comment Badge
+--------------------------------------------------------- */
+.lang-dropdown-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.lang-pill-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 9px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.16s;
+}
+.lang-pill-current:hover { border-color: var(--border-strong); }
+.lang-flag-svg {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+  display: inline-block;
+}
+.lang-dropdown-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 146px;
+  background: #0E172B;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 5px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+  z-index: 220;
+  flex-direction: column;
+  gap: 3px;
+}
+.lang-dropdown-menu.open { display: flex; animation: fadeSlideUp 0.14s ease; }
+.lang-opt-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.lang-opt-btn:hover { background: rgba(255, 255, 255, 0.06); }
+.lang-opt-btn.active { background: var(--accent-grad); color: var(--btn-text); }
+
+/* Authentic Share Modal Rich Preview Card & Brand Icons */
+.share-preview-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.share-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+/* Authentic Facebook-Style 6-Reaction Hold/Hover Dock */
+.fb-like-wrap {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+.fb-like-wrap > .fb-action-btn {
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.fb-react-dock {
+  display: none;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 120;
+  padding: 7px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.98);
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+  align-items: center;
+  gap: 6px;
+  animation: dockPop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fb-react-dock.open { display: flex; }
+@keyframes dockPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fb-dock-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fb-dock-btn:hover, .fb-dock-btn:focus-visible {
+  transform: translateY(-7px) scale(1.24);
+  outline: none;
+}
+.fb-dock-btn svg { width: 36px; height: 36px; display: block; }
+.fb-dock-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(2, 6, 23, 0.92);
+  color: #FFF;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s;
+}
+.fb-dock-btn:hover .fb-dock-tip { opacity: 1; }
+
+/* Stacked Facebook Reaction Orbs in Stats Bar */
+.fb-react-stack {
+  display: inline-flex;
+  align-items: center;
+}
+.fb-react-orb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  margin-left: -5px;
+  border: 1.5px solid var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0F172A;
+}
+.fb-react-orb:first-child { margin-left: 0; }
+.fb-react-orb svg { width: 18px; height: 18px; }
+
+/* Verified Admin / Official Host Comment Styling */
+.chat-row.is-admin-row {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(16, 185, 129, 0.14));
+  border-color: rgba(56, 189, 248, 0.55);
+}
+.chat-official-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 900;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+.chat-reply-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #38BDF8;
+  margin-right: 4px;
+}
+
+/* Profile Flag Language Buttons Grid */
+.flag-lang-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.flag-lang-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s;
+}
+.flag-lang-card.active {
+  border-color: var(--border-strong);
+  background: var(--accent-grad);
+  color: var(--btn-text);
+}
+
+/* Support Quick Suggestion Chips */
+.sup-quick-row {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 8px 12px 0;
+  background: rgba(11, 18, 34, 0.95);
+  scrollbar-width: none;
+}
+.sup-quick-row::-webkit-scrollbar { display: none; }
+.sup-quick-chip {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent-light);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sup-quick-chip:hover { border-color: var(--border-strong); }
+
+@media (max-width: 560px) {
+  .fb-react-dock { left: -4px; gap: 4px; padding: 6px 7px; }
+  .fb-dock-btn { width: 35px; height: 35px; }
+  .fb-dock-btn svg { width: 32px; height: 32px; }
+  .lang-pill-current span { display: none; }
+}

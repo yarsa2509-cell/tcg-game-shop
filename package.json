@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "10.0.0",
-  "description": "TIVO Gaming Shop v10.0 — Separated Regular/Tournament Live + Screen Record-to-Live, Facebook-style Live Engagement, Direct Video Upload Highlights & Tournament Detail Sheets, Auto Phone Region Language, Real Banking QR/AYA/Krungthai/Visa, AI-Admin Handoff & Detailed User Management",
+  "version": "11.0.0",
+  "description": "TIVO Gaming Shop v11.0 — Authentic Brand SVG Share Sheet, Facebook 1-Per-User Toggle & Hold 6-Reaction System, Admin Live Preview & Comment Reply/Moderation, Full Flag-Based Multilingual UI (MM/EN/TH), Real Banking QR/AYA/Krungthai/Visa & Direct Video Uploads",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

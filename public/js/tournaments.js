@@ -246,5 +246,6 @@
 
   socket.on('tournaments:updated', loadAll);
   socket.on('live:match-updated', renderTrnLiveBanner);
+  window.addEventListener('tivo:langchange', () => { if (selectedTrn) renderWizard(); loadLiveBanner(); });
   loadAll();
 })();

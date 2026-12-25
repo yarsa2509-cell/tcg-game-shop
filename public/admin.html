@@ -13,7 +13,7 @@
         <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="height:42px;" />
         <div>
           <strong style="font-size:16px;">TIVO Admin Panel</strong>
-          <div style="font-size:11.5px;color:var(--adm-muted);">စီမံခန့်ခွဲမှု စင်တာ v10.0</div>
+          <div style="font-size:11.5px;color:var(--adm-muted);">စီမံခန့်ခွဲမှု စင်တာ v11.0</div>
         </div>
       </div>
       <label class="adm-label">စီမံခန့်ခွဲသူ စကားဝှက် (PIN)</label>
@@ -31,7 +31,7 @@
           <img src="/assets/images/tivo-logo.svg" style="height:32px;width:auto;" />
           <div>
             <strong style="font-size:14px;">TIVO ADMIN</strong>
-            <div style="font-size:10px;color:var(--adm-muted);">v10.0 CONTROL</div>
+            <div style="font-size:10px;color:var(--adm-muted);">v11.0 CONTROL</div>
           </div>
         </div>
         <nav class="adm-nav">
@@ -92,6 +92,15 @@
               </div>
             </div>
             <div id="pricingTableWrap"></div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--adm-border);">
+              <strong style="font-size:12px;color:#6EE7B7;display:block;margin-bottom:8px;">+ Package အသစ်ထည့်မည်</strong>
+              <div class="adm-form-3">
+                <input id="newPkgTitle" class="adm-input" placeholder="ဥပမာ - 500 Diamonds" />
+                <input id="newPkgAmount" class="adm-input" placeholder="ဥပမာ - 450 + 50 Bonus" />
+                <input id="newPkgPrice" type="number" class="adm-input" placeholder="ဈေးနှုန်း (MMK)" />
+              </div>
+              <button type="button" class="adm-btn adm-btn-blue" id="addNewPkgBtn">+ Package အသစ်ထည့်မည်</button>
+            </div>
           </section>
 
           <section class="adm-panel">
@@ -184,6 +193,56 @@
             </div>
             <button type="button" class="adm-btn adm-btn-green" id="saveLiveBtn">ပြိုင်ပွဲ Live အချက်အလက် သိမ်းမည်</button>
           </section>
+
+          <!-- PANEL C: ADMIN LIVE VIDEO MONITOR + LIVE COMMENT REPLY + REPORTS & BANS -->
+          <section class="adm-panel" style="border-color:rgba(16,185,129,0.45);">
+            <div class="adm-panel-head">
+              <div>
+                <h2 class="adm-panel-title" style="color:#6EE7B7;">၃။ Live ဗီဒီယို ပြန်ကြည့်ရန် နှင့် တိုက်ရိုက်မှတ်ချက်များ စာပြန်ရန် (TIVO Official)</h2>
+                <div style="font-size:11.5px;color:var(--adm-muted);margin-top:2px;">Admin ဘက်မှ Live ကို တိုက်ရိုက်ပြန်ကြည့်နိုင်ပြီး Viewer မှတ်ချက်များကို TIVO Official Badge ဖြင့် စာပြန်/ဖျက်/Ban နိုင်သည်</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="adm-btn adm-btn-green" id="monTabReg">ရိုးရိုး Live ကြည့်မည်</button>
+                <button type="button" class="adm-btn adm-btn-ghost" id="monTabTrn">ပြိုင်ပွဲ Live ကြည့်မည်</button>
+              </div>
+            </div>
+            <div class="command-split">
+              <div>
+                <div id="admLivePreviewBox" style="width:100%;aspect-ratio:16/9;border-radius:11px;overflow:hidden;background:#050914;border:1px solid var(--adm-border);display:flex;align-items:center;justify-content:center;color:var(--adm-muted);font-size:13px;">
+                  Live ဖွင့်ထားပါက ဤနေရာတွင် တိုက်ရိုက်ပြန်ကြည့်နိုင်ပါမည်
+                </div>
+                <div id="admLiveReactBar" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--adm-card);border:1px solid var(--adm-border);font-size:12.5px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;"></div>
+              </div>
+              <div class="adm-chat-pane" style="height:410px;">
+                <div style="padding:10px 12px;border-bottom:1px solid var(--adm-border);display:flex;justify-content:space-between;align-items:center;">
+                  <strong style="font-size:12.5px;" id="admMonChatTitle">ရိုးရိုး Live မှတ်ချက်များ</strong>
+                  <span style="font-size:11px;color:#6EE7B7;" id="admMonChatCount">0</span>
+                </div>
+                <div id="admLiveCommentsFeed" class="adm-chat-msgs"></div>
+                <div id="admLiveReplyBar" style="display:none;padding:6px 10px;background:rgba(37,99,235,0.2);border-top:1px solid var(--adm-border);font-size:11.5px;justify-content:space-between;align-items:center;"></div>
+                <form id="admLiveReplyForm" style="padding:9px;border-top:1px solid var(--adm-border);display:flex;gap:6px;">
+                  <input id="admLiveReplyInput" class="adm-input" placeholder="TIVO Official အဖြစ် စာပြန်ရန်..." autocomplete="off" />
+                  <button type="submit" class="adm-btn adm-btn-green">ပို့မည်</button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+          <!-- PANEL D: LIVE REPORTS & BANNED USERS MODERATION -->
+          <section class="adm-panel">
+            <div class="adm-panel-head"><h2 class="adm-panel-title">တိုင်ကြားချက်များ (Reports) နှင့် Ban ထားသော အကောင့်များ</h2></div>
+            <div class="adm-form-row" style="margin-bottom:0;">
+              <div>
+                <strong style="font-size:12px;color:#FCD34D;display:block;margin-bottom:8px;">တိုင်ကြားချက်များ (Reports)</strong>
+                <div id="admReportsWrap"></div>
+              </div>
+              <div>
+                <strong style="font-size:12px;color:#FCA5A5;display:block;margin-bottom:8px;">Ban ထားသူများ (Unban လုပ်နိုင်)</strong>
+                <div id="admBansWrap"></div>
+              </div>
+            </div>
+          </section>
+
         </div>
 
         <!-- 4. TOURNAMENTS (Direct Video + Photos + Detail Link Sheet + Squad Management) -->
@@ -314,7 +373,7 @@
           <section class="adm-panel">
             <div class="adm-panel-head"><h2 class="adm-panel-title">Render Environment Variables အခြေအနေ</h2></div>
             <div id="envStatusText" style="font-size:13px;color:var(--adm-muted);margin-bottom:10px;"></div>
-            <button type="button" class="adm-btn adm-btn-blue" id="testGroqBtn">Groq AI ချိတ်ဆက်မှု စမ်းသပ်မည်</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="adm-btn adm-btn-blue" id="testGroqBtn">Groq AI ချိတ်ဆက်မှု စမ်းသပ်မည်</button><button type="button" class="adm-btn adm-btn-ghost" id="syncAssetsBtn">ဂိမ်းနှင့် ဘဏ် Logo အစစ်များ Sync လုပ်မည်</button></div>
             <div id="testGroqResult" style="margin-top:8px;font-size:12.5px;"></div>
           </section>
         </div>

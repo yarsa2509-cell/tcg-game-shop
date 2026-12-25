@@ -15,22 +15,27 @@
         <button type="button" class="btn btn-ghost btn-sm" onclick="history.length > 1 ? history.back() : (location.href='/profile.html')">←</button>
         <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:34px;height:34px;" />
         <div>
-          <div style="font-size:14.5px;font-weight:900;">TIVO အကူအညီစင်တာ</div>
+          <div style="font-size:14.5px;font-weight:900;" data-i18n="support_title">TIVO အကူအညီစင်တာ</div>
           <div id="aiOnlineSub" style="font-size:11px;color:#6EE7B7;">&bull; AI &amp; ဝန်ဆောင်မှုအဖွဲ့ အွန်လိုင်း</div>
         </div>
       </div>
-      <div id="supSocialIcons"></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div id="supFlagSlot"></div><div id="supSocialIcons"></div></div>
     </div>
 
     <div id="supportMessages" class="messenger-body"></div>
 
+    <div class="sup-quick-row">
+      <button type="button" class="sup-quick-chip" data-i18n="sup_q_order">အော်ဒါအခြေအနေ စစ်မယ်</button>
+      <button type="button" class="sup-quick-chip" data-i18n="sup_q_wallet">Wallet ငွေဖြည့်နည်း</button>
+      <button type="button" class="sup-quick-chip" data-i18n="sup_q_staff">ဝန်ဆောင်မှုအဖွဲ့နဲ့ ပြောချင်တယ်</button>
+    </div>
     <form id="supportForm" class="messenger-foot">
       <label class="btn btn-ghost btn-sm" style="position:relative;overflow:hidden;padding:10px;">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         <input type="file" id="supImgInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
       </label>
-      <input id="supTextInput" class="field-input" placeholder="မေးမြန်းလိုသည်ကို ရေးပို့ပါ..." autocomplete="off" />
-      <button type="submit" class="btn btn-primary btn-sm" id="supSendBtn">ပို့မည်</button>
+      <input id="supTextInput" class="field-input" data-i18n-ph="support_ph" placeholder="မေးမြန်းလိုသည်ကို ရေးပို့ပါ..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm" id="supSendBtn" data-i18n="btn_send">ပို့မည်</button>
     </form>
   </div>
 
@@ -48,6 +53,10 @@
       let pendingImg = null;
       let currentThread = null;
 
+      if (window.TCG_I18N) window.TCG_I18N.mountFlagSwitcher(document.getElementById('supFlagSlot'));
+      document.querySelectorAll('.sup-quick-chip').forEach((ch) => {
+        ch.onclick = () => { textIn.value = ch.textContent.trim(); document.getElementById('supportForm').dispatchEvent(new Event('submit')); };
+      });
       const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
       window.TCG.renderSocialLogos(document.getElementById('supSocialIcons'), boot.socialUrls);
 

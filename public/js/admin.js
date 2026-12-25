@@ -2,7 +2,7 @@
   const urlRemote = new URLSearchParams(location.search).get('remote') || '';
   let adminPin = sessionStorage.getItem('tivo_pin') || '';
   let remoteToken = urlRemote || sessionStorage.getItem('tivo_remote') || '';
-  let dash = null, selThread = null, evtPosterB64 = '';
+  let dash = null, selThread = null, evtPosterB64 = '', monChannel = 'regular', monReplyTo = '', lastMonEmbedKey = '';
   let mediaRecorder = null, recStream = null;
 
   const socket = io(window.TCG_API_BASE || undefined);
@@ -107,7 +107,7 @@
     const anyLive = d.regularLive?.isLive || d.liveMatch?.isLive;
     document.getElementById('admStreamPill').textContent = anyLive ? 'Live: ဖွင့်ထား' : 'Live: ပိတ်ထား';
 
-    renderDeposits(); renderOrders(); renderPricing(); renderGameEventForm(); renderRegularLive(); renderLive(); renderTrns(); renderSupport(); renderUsers(document.getElementById('userSearchIn').value.trim()); renderHls(); renderSettings();
+    renderDeposits(); renderOrders(); renderPricing(); renderGameEventForm(); renderRegularLive(); renderLive(); renderLiveMonitor(); renderReportsAndBans(); renderTrns(); renderSupport(); renderUsers(document.getElementById('userSearchIn').value.trim()); renderHls(); renderSettings();
   }
   document.getElementById('refBtn').onclick = load;
 
@@ -228,6 +228,164 @@
     const primaryUrl = sources[stype] || sources.youtube || sources.facebook || sources.tiktok || sources.hls || '';
     patchLive({ streamType: stype, streamUrl: primaryUrl, streamSources: sources, matchTitle: document.getElementById('admMatchTitle').value, teamAName: document.getElementById('admTeamAName').value, teamBName: document.getElementById('admTeamBName').value });
     toast('ပြိုင်ပွဲ Live အချက်အလက် သိမ်းဆည်းပြီးပါပြီ!');
+  };
+
+
+  // 3C. ADMIN LIVE VIDEO MONITOR + LIVE COMMENT REPLY + REPORTS & BANS
+  function buildAdminEmbed(url, type = '') {
+    const raw = String(url || '').trim();
+    if (!raw) return null;
+    if (raw.startsWith('/uploads/') || /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(raw)) return { kind: 'video', src: raw };
+    const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (type === 'youtube' || yt) return { kind: 'iframe', src: `https://www.youtube.com/embed/${yt ? yt[1] : raw}?autoplay=0&playsinline=1` };
+    if (type === 'facebook' || raw.includes('facebook.com') || raw.includes('fb.watch')) {
+      return { kind: 'iframe', src: raw.includes('plugins/video.php') ? raw : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(raw)}&show_text=false` };
+    }
+    if (type === 'tiktok' || raw.includes('tiktok.com')) {
+      const m = raw.match(/\/video\/(\d+)/);
+      return m ? { kind: 'iframe', src: `https://www.tiktok.com/embed/v2/${m[1]}` } : { kind: 'link', url: raw };
+    }
+    return { kind: 'video', src: raw };
+  }
+
+  function setMonReplyTo(uname) {
+    monReplyTo = uname || '';
+    const bar = document.getElementById('admLiveReplyBar');
+    if (!monReplyTo) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
+    bar.style.display = 'flex';
+    bar.innerHTML = `<span>@${window.TCG.escapeHtml(monReplyTo)} ထံ ပြန်ဖြေမည်</span><button type="button" class="adm-btn adm-btn-ghost" style="padding:2px 7px;">✕</button>`;
+    bar.querySelector('button').onclick = () => setMonReplyTo('');
+  }
+
+  function renderLiveMonitor(forceVideo = false) {
+    if (!dash) return;
+    const isReg = monChannel === 'regular';
+    document.getElementById('monTabReg').className = isReg ? 'adm-btn adm-btn-green' : 'adm-btn adm-btn-ghost';
+    document.getElementById('monTabTrn').className = !isReg ? 'adm-btn adm-btn-green' : 'adm-btn adm-btn-ghost';
+    document.getElementById('admMonChatTitle').textContent = isReg ? 'ရိုးရိုး Live မှတ်ချက်များ' : 'ပြိုင်ပွဲ Live မှတ်ချက်များ';
+
+    const target = isReg ? (dash.regularLive || {}) : (dash.liveMatch || {});
+    const r = target.reactions || {};
+    document.getElementById('admLiveReactBar').innerHTML = `
+      <strong>Reactions (${target.likes || 0}):</strong>
+      <span>👍 ${r.like || 0}</span>
+      <span>❤️ ${r.love || 0}</span>
+      <span>😂 ${r.haha || 0}</span>
+      <span>😮 ${r.wow || 0}</span>
+      <span>😢 ${r.sad || 0}</span>
+      <span>😡 ${r.angry || 0}</span>`;
+
+    // Video Preview inside Admin
+    let url = '', type = 'youtube';
+    if (isReg) {
+      type = target.activePlatform || 'youtube';
+      url = (type === 'youtube' ? target.youtubeUrl : type === 'facebook' ? target.facebookUrl : target.tiktokUrl) || target.youtubeUrl || target.facebookUrl || target.tiktokUrl || '';
+    } else {
+      type = target.streamType || 'youtube';
+      const ss = target.streamSources || {};
+      url = target.streamUrl || ss.youtube || ss.facebook || ss.tiktok || ss.hls || '';
+    }
+    const embedKey = `${monChannel}|${target.isLive}|${url}|${type}`;
+    if (forceVideo || embedKey !== lastMonEmbedKey) {
+      lastMonEmbedKey = embedKey;
+      const box = document.getElementById('admLivePreviewBox');
+      if (!target.isLive || !url) {
+        box.innerHTML = `<div style="padding:18px;text-align:center;">${target.isLive ? 'Live Stream Link မထည့်ရသေးပါ' : 'Live ပိတ်ထားပါသည် — ဖွင့်လိုက်ပါက ဤနေရာတွင် တိုက်ရိုက်ပြန်ကြည့်နိုင်မည်'}</div>`;
+      } else {
+        const emb = buildAdminEmbed(url, type);
+        if (emb?.kind === 'iframe') box.innerHTML = `<iframe src="${window.TCG.escapeHtml(emb.src)}" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>`;
+        else if (emb?.kind === 'link') box.innerHTML = `<div style="padding:18px;text-align:center;"><a href="${window.TCG.escapeHtml(emb.url)}" target="_blank" class="adm-btn adm-btn-blue">TikTok Live ဖွင့်ကြည့်မည်</a></div>`;
+        else if (emb?.kind === 'video') box.innerHTML = `<video src="${window.TCG.escapeHtml(emb.src)}" controls playsinline muted style="width:100%;height:100%;background:#000;"></video>`;
+      }
+    }
+
+    // Comments Feed
+    const list = isReg ? (dash.regularComments || []) : (dash.comments || []);
+    document.getElementById('admMonChatCount').textContent = `${list.length} ခု`;
+    const feed = document.getElementById('admLiveCommentsFeed');
+    feed.innerHTML = list.length ? list.map((c) => `
+      <div class="mod-item" style="margin-bottom:6px;padding:9px 10px;${c.isAdmin ? 'border-color:#38BDF8;background:rgba(37,99,235,0.16);' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+          <div style="font-size:12px;">
+            <strong>${window.TCG.escapeHtml(c.userName)}</strong>
+            ${c.isAdmin ? '<span class="status-pill status-APPROVED" style="margin-left:4px;">OFFICIAL</span>' : `<small style="color:var(--adm-muted);margin-left:4px;">${window.TCG.escapeHtml(c.userId)}</small>`}
+          </div>
+          <div style="display:flex;gap:4px;">
+            ${c.isAdmin ? '' : `<button type="button" class="adm-btn adm-btn-blue lc-rep" data-un="${window.TCG.escapeHtml(c.userName)}" style="padding:3px 7px;font-size:10.5px;">ပြန်ဖြေ</button>`}
+            <button type="button" class="adm-btn adm-btn-ghost lc-del" data-id="${c.id}" style="padding:3px 7px;font-size:10.5px;">ဖျက်</button>
+            ${c.isAdmin ? '' : `<button type="button" class="adm-btn adm-btn-red lc-ban" data-uid="${window.TCG.escapeHtml(c.userId)}" data-un="${window.TCG.escapeHtml(c.userName)}" style="padding:3px 7px;font-size:10.5px;">Ban</button>`}
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:#E2E8F0;">${c.replyTo ? `<strong style="color:#38BDF8;">@${window.TCG.escapeHtml(c.replyTo)} </strong>` : ''}${window.TCG.escapeHtml(c.text)}</div>
+      </div>`).join('') : '<div style="color:var(--adm-muted);font-size:12.5px;text-align:center;padding:24px 0;">မှတ်ချက် မရှိသေးပါ။</div>';
+    feed.scrollTop = feed.scrollHeight;
+
+    feed.querySelectorAll('.lc-rep').forEach((b) => (b.onclick = () => { setMonReplyTo(b.dataset.un); document.getElementById('admLiveReplyInput').focus(); }));
+    feed.querySelectorAll('.lc-del').forEach((b) => (b.onclick = async () => { await api(`/api/admin/live/comment/${monChannel}/${b.dataset.id}`, { method: 'DELETE' }); load(); }));
+    feed.querySelectorAll('.lc-ban').forEach((b) => (b.onclick = async () => {
+      const hrs = prompt(`${b.dataset.un} ကို ဘယ်နှစ်နာရီ Ban မလဲ? (0 = အမြဲတမ်း Ban)`, '24');
+      if (hrs === null) return;
+      const n = Number(hrs);
+      await api('/api/admin/ban', { method: 'POST', body: JSON.stringify({ userId: b.dataset.uid, userName: b.dataset.un, permanent: n <= 0, hours: n > 0 ? n : null, reason: 'Live Chat Violation' }) });
+      toast(`${b.dataset.un} ကို Ban လိုက်ပါပြီ!`);
+      load();
+    }));
+  }
+
+  document.getElementById('monTabReg').onclick = () => { monChannel = 'regular'; setMonReplyTo(''); renderLiveMonitor(true); };
+  document.getElementById('monTabTrn').onclick = () => { monChannel = 'tournament'; setMonReplyTo(''); renderLiveMonitor(true); };
+  document.getElementById('admLiveReplyForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('admLiveReplyInput');
+    const text = inp.value.trim();
+    if (!text) return;
+    const r = await api('/api/admin/live/comment', { method: 'POST', body: JSON.stringify({ channel: monChannel, text, replyTo: monReplyTo }) });
+    if (r.ok) { inp.value = ''; setMonReplyTo(''); toast('TIVO Official စာပြန်ပို့ပြီးပါပြီ!'); }
+  };
+
+  function renderReportsAndBans() {
+    const rw = document.getElementById('admReportsWrap');
+    const bw = document.getElementById('admBansWrap');
+    const rpts = (dash.reports || []).slice(0, 20);
+    rw.innerHTML = rpts.length ? rpts.map((r) => `
+      <div class="mod-item" style="padding:9px 10px;">
+        <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+          <strong style="font-size:12px;">${window.TCG.escapeHtml(r.reportedUserName)}</strong>
+          <span class="status-pill ${r.status === 'RESOLVED' ? 'status-APPROVED' : 'status-PENDING_REVIEW'}">${r.status}</span>
+        </div>
+        <div style="font-size:11.5px;color:#FCA5A5;margin:3px 0;">${window.TCG.escapeHtml(r.reason)}: "${window.TCG.escapeHtml(r.commentText)}"</div>
+        ${r.status !== 'RESOLVED' ? `<button type="button" class="adm-btn adm-btn-green rp-ok" data-id="${r.id}" style="padding:3px 8px;font-size:10.5px;">ဖြေရှင်းပြီး</button>` : ''}
+      </div>`).join('') : '<div style="font-size:12px;color:var(--adm-muted);">တိုင်ကြားချက် မရှိသေးပါ။</div>';
+    rw.querySelectorAll('.rp-ok').forEach((b) => (b.onclick = async () => { await api(`/api/admin/reports/${b.dataset.id}/resolve`, { method: 'POST' }); load(); }));
+
+    const bans = dash.bans || [];
+    bw.innerHTML = bans.length ? bans.map((b) => `
+      <div class="mod-item" style="padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div><strong style="font-size:12px;">${window.TCG.escapeHtml(b.userName)}</strong> <small style="color:var(--adm-muted);">(${b.userId})</small><div style="font-size:11px;color:#FCA5A5;">${b.permanent ? 'Permanent Ban' : `${b.hours}h Mute`}</div></div>
+        <button type="button" class="adm-btn adm-btn-blue ub-btn" data-uid="${window.TCG.escapeHtml(b.userId)}">Unban</button>
+      </div>`).join('') : '<div style="font-size:12px;color:var(--adm-muted);">Ban ထားသော အကောင့်မရှိပါ။</div>';
+    bw.querySelectorAll('.ub-btn').forEach((b) => (b.onclick = async () => { await api('/api/admin/unban', { method: 'POST', body: JSON.stringify({ userId: b.dataset.uid }) }); toast('Unban လုပ်ပြီးပါပြီ!'); load(); }));
+  }
+
+  // Add New Package handler
+  document.getElementById('addNewPkgBtn').onclick = async () => {
+    const title = document.getElementById('newPkgTitle').value.trim();
+    const amount = document.getElementById('newPkgAmount').value.trim();
+    const priceMmk = Number(document.getElementById('newPkgPrice').value || 0);
+    if (!title || priceMmk <= 0) return toast('Package နာမည်နှင့် ဈေးနှုန်း ထည့်ပါ။');
+    await api('/api/admin/pricing/package', { method: 'POST', body: JSON.stringify({ gameKey: document.getElementById('pricingGameSelect').value, title, amount, priceMmk, discountPct: 0 }) });
+    document.getElementById('newPkgTitle').value = '';
+    document.getElementById('newPkgAmount').value = '';
+    document.getElementById('newPkgPrice').value = '';
+    toast('Package အသစ် ထည့်သွင်းပြီးပါပြီ!');
+    load();
+  };
+
+  // Sync Official Assets handler
+  document.getElementById('syncAssetsBtn').onclick = async () => {
+    toast('ဂိမ်းနှင့် ဘဏ် Logo အစစ်များ Sync လုပ်နေပါသည်...');
+    const r = await api('/api/admin/assets/sync', { method: 'POST', body: JSON.stringify({ force: false }) });
+    toast(r.ok ? 'Official Logos Sync အောင်မြင်ပါပြီ!' : 'Sync failed');
   };
 
   // Screen/Camera Record-to-Live Broadcaster
@@ -607,6 +765,19 @@
   socket.on('admin:new-registration', () => { if (adminPin || remoteToken) { toast('ပြိုင်ပွဲစာရင်းအသစ် ဝင်လာပါသည်!'); load(); } });
   socket.on('admin:support-escalated', (e) => { if (adminPin || remoteToken) { toast(`အရေးကြီး အကူအညီ: ${e.userName}`); load(); } });
   socket.on('live:viewers', (n) => { const el = document.getElementById('admViewers'); if (el) el.textContent = n; });
+  socket.on('live:new-comment', (c) => {
+    if (!dash) return;
+    if (c.channel === 'regular') { dash.regularComments = [...(dash.regularComments || []), c].slice(-120); }
+    else { dash.comments = [...(dash.comments || []), c].slice(-120); }
+    renderLiveMonitor(false);
+  });
+  socket.on('live:reactions-updated', ({ channel, likes, reactions }) => {
+    if (!dash) return;
+    if (channel === 'regular' && dash.regularLive) { dash.regularLive.likes = likes; dash.regularLive.reactions = reactions; }
+    if (channel === 'tournament' && dash.liveMatch) { dash.liveMatch.likes = likes; dash.liveMatch.reactions = reactions; }
+    renderLiveMonitor(false);
+  });
+  socket.on('admin:new-report', () => { if (adminPin || remoteToken) { toast('Live တိုင်ကြားချက်အသစ် ဝင်လာပါသည်!'); load(); } });
 
   if (remoteToken) login('', remoteToken);
   else if (adminPin) login(adminPin);
