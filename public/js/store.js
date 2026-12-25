@@ -2,8 +2,9 @@
   await window.TCG.initShell();
   const state = {
     games: [], banks: [], selectedGame: null, selectedPkg: null, selectedBank: null,
+    quantity: 1, searchQuery: '', verifiedProfile: null,
     slipBase64: null, payMethod: 'wallet', walletBalance: 0, walletHistory: [], deposits: [],
-    depStep: 1, depBankKey: null, depSlipBase64: null,
+    histTab: 'ledger', depStep: 1, depBankKey: null, depSlipBase64: null,
   };
   const socket = io(window.TCG_API_BASE || undefined);
 
@@ -23,6 +24,7 @@
   const gameIdInput = document.getElementById('gameIdInput');
   const serverIdInput = document.getElementById('serverIdInput');
   const storeAlert = document.getElementById('storeAlert');
+  const playerPreviewWrap = document.getElementById('playerPreviewWrap');
 
   function showAlert(msg, type = 'info') {
     storeAlert.innerHTML = `<div class="alert alert-${type}">${window.TCG.escapeHtml(msg)}</div>`;
@@ -117,17 +119,39 @@
     } finally { btn.disabled = false; }
   };
 
-  // WALLET HISTORY MODAL
+  // WALLET LEDGER + DEPOSIT HISTORY MODAL (2 Tabs)
   const histModal = document.getElementById('walletHistoryModal');
+  function renderWalletHistoryModal() {
+    document.getElementById('histTabLedger').className = state.histTab === 'ledger' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+    document.getElementById('histTabDeposits').className = state.histTab === 'deposits' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
+    const body = document.getElementById('walletHistoryBody');
+    if (state.histTab === 'ledger') {
+      const h = state.walletHistory || [];
+      body.innerHTML = h.length
+        ? h.map((x) => `<div class="setting-row"><div><div style="font-size:13px;font-weight:800;">${window.TCG.escapeHtml(x.note)}</div><div style="font-size:11px;color:var(--text-secondary);">လက်ကျန်: ${window.TCG.formatMmk(x.balanceAfter)} • ${window.TCG.timeAgo(x.createdAt)}</div></div><strong style="color:${x.type === 'CREDIT' ? '#6EE7B7' : '#FCA5A5'};">${x.type === 'CREDIT' ? '+' : '-'}${window.TCG.formatMmk(x.amountMmk)}</strong></div>`).join('')
+        : '<div style="font-size:13px;color:var(--text-secondary);padding:20px 0;text-align:center;">ငွေအဝင်/အထွက် မှတ်တမ်း မရှိသေးပါ။</div>';
+    } else {
+      const deps = state.deposits || [];
+      body.innerHTML = deps.length
+        ? deps.map((d) => `<div class="setting-row"><div><div style="font-size:13px;font-weight:800;">${d.id} • ${window.TCG.formatMmk(d.amountMmk)}</div><div style="font-size:11px;color:var(--text-secondary);">${window.TCG.escapeHtml(d.bankName)} • ${window.TCG.escapeHtml(d.txnId)}</div><div style="font-size:11px;color:#93C5FD;margin-top:2px;">${window.TCG.escapeHtml(d.statusNote)}</div></div><span class="status-badge status-${d.status}">${d.status}</span></div>`).join('')
+        : '<div style="font-size:13px;color:var(--text-secondary);padding:20px 0;text-align:center;">ငွေဖြည့်ပြေစာ မှတ်တမ်း မရှိသေးပါ။</div>';
+    }
+  }
+  document.getElementById('histTabLedger').onclick = () => { state.histTab = 'ledger'; renderWalletHistoryModal(); };
+  document.getElementById('histTabDeposits').onclick = () => { state.histTab = 'deposits'; renderWalletHistoryModal(); };
   document.getElementById('openWalletHistoryBtn').onclick = async () => {
     await loadWallet();
-    const h = state.walletHistory || [];
-    document.getElementById('walletHistoryBody').innerHTML = h.length
-      ? h.map((x) => `<div class="setting-row"><div><div style="font-size:13px;font-weight:800;">${window.TCG.escapeHtml(x.note)}</div><div style="font-size:11px;color:var(--text-secondary);">လက်ကျန်: ${window.TCG.formatMmk(x.balanceAfter)}</div></div><strong style="color:${x.type === 'CREDIT' ? '#6EE7B7' : '#FCA5A5'};">${x.type === 'CREDIT' ? '+' : '-'}${window.TCG.formatMmk(x.amountMmk)}</strong></div>`).join('')
-      : '<div style="font-size:13px;color:var(--text-secondary);padding:16px 0;text-align:center;">ငွေစာရင်းမှတ်တမ်း မရှိသေးပါ။</div>';
+    renderWalletHistoryModal();
     histModal.classList.add('open');
   };
   document.getElementById('closeHistoryModalBtn').onclick = () => histModal.classList.remove('open');
+
+  // GLOBAL GAME & PACKAGE SEARCH
+  document.getElementById('storeSearchInput').oninput = (e) => {
+    state.searchQuery = e.target.value.trim().toLowerCase();
+    renderGames();
+    renderPackages();
+  };
 
   // PAY MODE SWITCH
   function setPayMode(mode) {
@@ -142,7 +166,25 @@
   document.getElementById('payModeBankBtn').onclick = () => setPayMode('bank');
 
   function renderGames() {
-    gameGrid.innerHTML = state.games
+    const q = state.searchQuery;
+    const filtered = !q
+      ? state.games
+      : state.games.filter((g) => {
+          const gMatch = `${g.name} ${g.shortName} ${g.subtitle} ${g.currencyName}`.toLowerCase().includes(q);
+          const pMatch = (g.packages || []).some((p) => `${p.title} ${p.amount}`.toLowerCase().includes(q));
+          return gMatch || pMatch;
+        });
+
+    if (!filtered.length) {
+      gameGrid.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-secondary);">ရှာဖွေထားသော ဂိမ်း မတွေ့ပါ။</div>';
+      return;
+    }
+    if (!filtered.find((g) => g.key === state.selectedGame?.key)) {
+      state.selectedGame = filtered[0];
+      state.selectedPkg = state.selectedGame.packages?.[0] || null;
+      state.quantity = 1;
+    }
+    gameGrid.innerHTML = filtered
       .map((g) => `
       <button type="button" class="game-event-card ${state.selectedGame?.key === g.key ? 'active' : ''}" data-game="${g.key}">
         <div class="logo-frame-game" style="position:relative;z-index:2;"><img src="${g.logo}" alt="${g.name}" /></div>
@@ -159,15 +201,32 @@
   function selectGame(k) {
     state.selectedGame = state.games.find((g) => g.key === k);
     state.selectedPkg = state.selectedGame?.packages?.[0] || null;
+    state.quantity = 1;
+    state.verifiedProfile = null;
+    playerPreviewWrap.style.display = 'none';
     renderGames();
     document.getElementById('serverIdWrap').style.display = state.selectedGame.requiresServerId ? 'block' : 'none';
+    gameIdInput.placeholder = state.selectedGame.idPlaceholder || '123456789';
     renderPackages();
     updateSummary();
   }
 
   function renderPackages() {
     const g = state.selectedGame;
-    packageGrid.innerHTML = g.packages
+    if (!g) return;
+    const q = state.searchQuery;
+    const isGameMatch = q && `${g.name} ${g.shortName}`.toLowerCase().includes(q);
+    const list = !q || isGameMatch
+      ? g.packages
+      : g.packages.filter((p) => `${p.title} ${p.amount} ${p.bonus}`.toLowerCase().includes(q));
+
+    if (!list.length) {
+      packageGrid.innerHTML = '<div style="grid-column:1/-1;padding:18px;text-align:center;color:var(--text-secondary);">ရှာဖွေထားသော Package မတွေ့ပါ။</div>';
+      return;
+    }
+    if (!list.find((x) => x.id === state.selectedPkg?.id)) state.selectedPkg = list[0];
+
+    packageGrid.innerHTML = list
       .map((p) => {
         const disc = Number(p.discountPct || 0);
         const fin = p.finalPriceMmk || p.priceMmk;
@@ -183,8 +242,47 @@
       })
       .join('');
     packageGrid.querySelectorAll('.pkg-tile').forEach((c) => {
-      c.onclick = () => { state.selectedPkg = g.packages.find((x) => x.id === c.dataset.pkg); renderPackages(); updateSummary(); };
+      c.onclick = () => {
+        state.selectedPkg = g.packages.find((x) => x.id === c.dataset.pkg);
+        renderPackages();
+        updateSummary();
+      };
     });
+    updateSummary();
+  }
+
+  // QUANTITY MULTIPLIER LOGIC (e.g. 86 Diamonds x 2 = 172 Diamonds & 2x Price)
+  function computeMultipliedLabel(pkg, qty) {
+    if (!pkg) return '';
+    const m = String(pkg.title).match(/^([\d,]+)\s+(.+)$/);
+    if (m && qty > 1) {
+      const baseNum = Number(m[1].replace(/,/g, ''));
+      if (!isNaN(baseNum) && baseNum > 0) {
+        return `${(baseNum * qty).toLocaleString('en-US')} ${m[2]} (${pkg.title} × ${qty})`;
+      }
+    }
+    return qty > 1 ? `${pkg.title} × ${qty}` : pkg.title;
+  }
+
+  function setQuantity(q) {
+    state.quantity = Math.min(20, Math.max(1, Number(q) || 1));
+    document.getElementById('qtyValueText').textContent = state.quantity;
+    document.querySelectorAll('.qty-preset').forEach((b) => {
+      b.className = Number(b.dataset.q) === state.quantity ? 'btn btn-primary btn-sm qty-preset' : 'btn btn-ghost btn-sm qty-preset';
+    });
+    updateSummary();
+  }
+  document.getElementById('qtyMinusBtn').onclick = () => setQuantity(state.quantity - 1);
+  document.getElementById('qtyPlusBtn').onclick = () => setQuantity(state.quantity + 1);
+  document.querySelectorAll('.qty-preset').forEach((b) => (b.onclick = () => setQuantity(b.dataset.q)));
+
+  function updateSummary() {
+    if (!state.selectedPkg || !state.selectedGame) return;
+    const unitPrice = Number(state.selectedPkg.finalPriceMmk || state.selectedPkg.priceMmk || 0);
+    const total = unitPrice * state.quantity;
+    const label = computeMultipliedLabel(state.selectedPkg, state.quantity);
+    document.getElementById('qtyTotalSummary').textContent = `${label} — စုစုပေါင်း: ${window.TCG.formatMmk(total)}`;
+    document.getElementById('orderSummaryTag').textContent = `${state.selectedGame.shortName} • ${label} (${window.TCG.formatMmk(total)})`;
   }
 
   function renderBanks() {
@@ -206,22 +304,72 @@
     document.getElementById('copyBankBtn').onclick = () => { navigator.clipboard?.writeText(b.accountNumber); document.getElementById('copyBankBtn').textContent = 'ကူးပြီး ✓'; };
   }
 
-  function updateSummary() {
-    if (!state.selectedPkg) return;
-    document.getElementById('orderSummaryTag').textContent = `${state.selectedGame.shortName} • ${state.selectedPkg.title} (${window.TCG.formatMmk(state.selectedPkg.finalPriceMmk || state.selectedPkg.priceMmk)})`;
+  // LIVE ID VERIFICATION WITH LOADING SPINNER + PROFILE PREVIEW CARD
+  let verifyTimer = null;
+  async function runVerifyId() {
+    const gid = gameIdInput.value.trim();
+    const sid = serverIdInput.value.trim();
+    if (!gid) return;
+    const pill = document.getElementById('idVerifyPill');
+    const spin = document.getElementById('idVerifySpinner');
+    const txt = document.getElementById('idVerifyText');
+    pill.className = 'verified-pill idle';
+    spin.style.display = 'inline-block';
+    txt.textContent = 'Game Account စစ်ဆေးနေသည်...';
+
+    try {
+      const d = await (await fetch(window.TCG.api('/api/verify-id'), {
+        method: 'POST', headers: window.TCG.authHeaders(),
+        body: JSON.stringify({ gameKey: state.selectedGame.key, gameId: gid, serverId: sid }),
+      })).json();
+      spin.style.display = 'none';
+      if (!d.ok) {
+        pill.className = 'verified-pill error';
+        txt.textContent = d.error;
+        playerPreviewWrap.style.display = 'none';
+        state.verifiedProfile = null;
+        return;
+      }
+      pill.className = 'verified-pill';
+      txt.textContent = d.statusText;
+      state.verifiedProfile = d.profile;
+      playerPreviewWrap.style.display = 'block';
+      playerPreviewWrap.innerHTML = `
+        <div class="player-preview-card">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="${d.profile.gameLogo}" alt="" style="width:46px;height:46px;border-radius:12px;object-fit:cover;border:1.5px solid rgba(16,185,129,0.55);" />
+            <div>
+              <div style="font-size:15px;font-weight:900;color:#FFFFFF;">${window.TCG.escapeHtml(d.profile.nickname)}</div>
+              <div style="font-size:12px;color:#93C5FD;">ID: <strong>${window.TCG.escapeHtml(d.profile.gameId)}</strong>${d.profile.serverId ? ` • Server: <strong>${window.TCG.escapeHtml(d.profile.serverId)}</strong>` : ''} • ${window.TCG.escapeHtml(d.profile.region)}</div>
+            </div>
+          </div>
+          <span class="status-badge status-APPROVED">✓ ${window.TCG.escapeHtml(d.profile.verifiedSource)}</span>
+        </div>`;
+    } catch (_) {
+      spin.style.display = 'none';
+      pill.className = 'verified-pill error';
+      txt.textContent = 'စစ်ဆေးမှု မအောင်မြင်ပါ';
+    }
   }
 
-  document.getElementById('verifyIdBtn').onclick = async () => {
-    const d = await (await fetch(window.TCG.api('/api/verify-id'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gameKey: state.selectedGame.key, gameId: gameIdInput.value, serverId: serverIdInput.value }) })).json();
-    document.getElementById('idVerifyPill').className = d.ok ? 'verified-pill' : 'verified-pill error';
-    document.getElementById('idVerifyText').textContent = d.ok ? d.statusText : d.error;
+  document.getElementById('verifyIdBtn').onclick = runVerifyId;
+  const scheduleAutoVerify = () => {
+    clearTimeout(verifyTimer);
+    const gid = gameIdInput.value.trim();
+    const sid = serverIdInput.value.trim();
+    if (gid.length >= 6 && (!state.selectedGame?.requiresServerId || sid.length >= 4)) {
+      verifyTimer = setTimeout(runVerifyId, 650);
+    }
   };
+  gameIdInput.addEventListener('input', scheduleAutoVerify);
+  serverIdInput.addEventListener('input', scheduleAutoVerify);
 
   document.getElementById('fillSavedBtn').onclick = () => {
     const u = window.TCG.getUser();
     if (state.selectedGame.key === 'mlbb') { gameIdInput.value = u.mlbbId || ''; serverIdInput.value = u.mlbbServer || ''; }
     else if (state.selectedGame.key === 'pubg') gameIdInput.value = u.pubgId || '';
     else gameIdInput.value = u.ffId || '';
+    runVerifyId();
   };
 
   document.getElementById('slipFileInput').onchange = async (e) => {
@@ -241,10 +389,29 @@
       const u = window.TCG.getUser();
       const res = await (await fetch(window.TCG.api('/api/orders'), {
         method: 'POST', headers: window.TCG.authHeaders(),
-        body: JSON.stringify({ payMethod: state.payMethod, userId: u.userId, gameKey: state.selectedGame.key, gameId: gameIdInput.value, serverId: serverIdInput.value, packageId: state.selectedPkg?.id, bankKey: state.selectedBank?.key, txnId: document.getElementById('txnIdInput').value, senderName: document.getElementById('senderNameInput').value, slipBase64: state.slipBase64 }),
+        body: JSON.stringify({
+          payMethod: state.payMethod,
+          quantity: state.quantity,
+          userId: u.userId,
+          gameKey: state.selectedGame.key,
+          gameId: gameIdInput.value,
+          serverId: serverIdInput.value,
+          packageId: state.selectedPkg?.id,
+          bankKey: state.selectedBank?.key,
+          txnId: document.getElementById('txnIdInput').value,
+          senderName: document.getElementById('senderNameInput').value,
+          slipBase64: state.slipBase64,
+        }),
       })).json();
       if (!res.ok) showAlert(res.error, 'danger');
-      else { showAlert(`အော်ဒါ ${res.order.id} တင်သွင်းပြီးပါပြီ။`, 'success'); state.slipBase64 = null; document.getElementById('txnIdInput').value = ''; loadOrders(); loadWallet(); }
+      else {
+        showAlert(`အော်ဒါ ${res.order.id} တင်သွင်းပြီးပါပြီ!`, 'success');
+        window.TCG.showToast(`အော်ဒါ ${res.order.id} အောင်မြင်ပါသည်`);
+        state.slipBase64 = null;
+        document.getElementById('txnIdInput').value = '';
+        loadOrders();
+        loadWallet();
+      }
     } finally { btn.disabled = false; }
   };
 
@@ -254,13 +421,14 @@
     const d = await (await fetch(window.TCG.api(`/api/orders/track?${qs}`), { headers: window.TCG.authHeaders() })).json();
     const w = document.getElementById('orderHistoryWrap');
     w.innerHTML = d.orders?.length
-      ? `<div class="table-scroll"><table><thead><tr><th>Order</th><th>Game/ID</th><th>Package</th><th>Status</th><th>မှတ်ချက်</th></tr></thead><tbody>${d.orders.map((o) => `<tr><td><strong>${o.id}</strong></td><td>${o.gameName} (${o.gameId})</td><td>${o.packageTitle}</td><td><span class="status-badge status-${o.status}">${o.status}</span></td><td style="font-size:12px;">${window.TCG.escapeHtml(o.statusNote)}</td></tr>`).join('')}</tbody></table></div>`
+      ? `<div class="table-scroll"><table><thead><tr><th>Order</th><th>Game/ID</th><th>Package</th><th>စုစုပေါင်း</th><th>Status</th><th>မှတ်ချက်</th></tr></thead><tbody>${d.orders.map((o) => `<tr><td><strong>${o.id}</strong></td><td>${o.gameName} (${o.gameId})</td><td>${window.TCG.escapeHtml(o.packageTitle)}</td><td><strong>${window.TCG.formatMmk(o.priceMmk)}</strong></td><td><span class="status-badge status-${o.status}">${o.status}</span></td><td style="font-size:12px;">${window.TCG.escapeHtml(o.statusNote)}</td></tr>`).join('')}</tbody></table></div>`
       : '<div style="font-size:12.5px;color:var(--text-muted);">အော်ဒါမှတ်တမ်း မရှိသေးပါ။</div>';
   }
   document.getElementById('trackOrderBtn').onclick = () => loadOrders(document.getElementById('trackOrderInput').value.trim());
   socket.on('order:updated', () => loadOrders());
 
   setPayMode('wallet');
+  setQuantity(1);
   loadWallet();
   renderGames();
   if (state.games.length) selectGame(state.games[0].key);

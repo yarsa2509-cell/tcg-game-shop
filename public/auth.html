@@ -1,154 +1,130 @@
 <!DOCTYPE html>
 <html lang="my" data-theme="blue">
 <head>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070C17" />
+  <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-
-  <title>TIV4 Game Shop — Login &amp; Sign Up</title>
+  <title>TIV4 Gaming Shop — အကောင့်ဝင်ရန်</title>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    .auth-screen-wrap {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+    .auth-pro-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, rgba(16, 26, 48, 0.96) 0%, rgba(9, 14, 28, 0.98) 100%);
+      border: 1.5px solid rgba(59, 130, 246, 0.35);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.65);
+    }
+    .auth-brand-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .auth-brand-hero img {
+      width: 68px;
+      height: 68px;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 8px 20px rgba(56, 189, 248, 0.35));
+    }
+    .auth-brand-name {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #F8FAFC;
+    }
+    .auth-brand-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 20px 0 16px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+  </style>
 </head>
 <body>
-  
-<header class="topbar">
-  <div class="topbar-inner">
-    <a href="/" class="brand-wrap">
-      <img id="brandShieldImg" class="brand-shield" src="/assets/images/tiv4-logo.svg" alt="TIV4 Game Shop" />
-      <div>
-        <div class="brand-text-main">TIV4</div>
-        <div class="brand-text-sub">MEMBER ACCESS</div>
-      </div>
-    </a>
-
-    <nav class="nav-desktop" aria-label="User Navigation">
-      <a href="/" class="nav-link " data-i18n="nav_store">Store</a>
-      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">Live Arena</span></a>
-      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">Tournaments</a>
-      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">Highlights</a>
-      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">Profile</a>
-    </nav>
-
-    <div class="topbar-right">
-      <div class="theme-switch" title="Theme">
-        <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
-        <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
-      </div>
-      <a id="headerUserChip" href="/auth.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="Member" />
-        <span id="headerUserName">Login / Sign Up</span>
-      </a>
-      <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<div class="verified-strip" data-i18n="strip_verified">OFFICIAL 24/7 AUTO DIRECT TOP-UP &bull; STRICT PAYMENT VERIFIED &bull; LIVE ESPORTS</div>
-
-<div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
-<aside class="mobile-drawer" id="mobileDrawer">
-  <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-    <strong style="font-size:14px;letter-spacing:1px;">TIV4 GAME SHOP</strong>
-    <button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">Close</button>
-  </div>
-  <a href="/" class="nav-link ">Top-Up Store</a>
-  <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span>Live Arena</a>
-  <a href="/tournaments.html" class="nav-link ">Tournaments</a>
-  <a href="/highlights.html" class="nav-link ">Highlights &amp; News</a>
-  <a href="/profile.html" class="nav-link ">Profile &amp; Settings</a>
-  <a href="/support.html" class="nav-link ">Help &amp; AI Support</a>
-  <a href="/auth.html" class="nav-link active">Login / Sign Up</a>
-</aside>
-
-
-  <main class="page-container">
-    <div class="auth-card">
-      <div style="text-align:center;margin-bottom:18px;">
-        <img src="/assets/images/tiv4-logo.svg" alt="TIV4" style="width:48px;height:48px;margin:0 auto 8px;" />
-        <h1 style="font-size:19px;font-weight:900;">TIV4 Member Access</h1>
-        <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">တစ်ကြိမ်ဝင်ထားရုံဖြင့် Logout မထွက်မချင်း အမြဲဝင်ပြီးသားဖြစ်နေပါမည်</p>
+  <main class="auth-screen-wrap">
+    <div class="auth-pro-card">
+      <div class="auth-brand-hero">
+        <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" />
+        <h1 class="auth-brand-name">TIV4 Gaming Shop</h1>
+        <p class="auth-brand-sub">၂၄ နာရီ စိန်/UC စတိုး၊ TIV4 Wallet နှင့် တိုက်ရိုက်ပြိုင်ပွဲ</p>
       </div>
 
       <div id="authAlert"></div>
 
       <div class="auth-tabs">
-        <button type="button" class="btn btn-primary" id="tabLoginBtn">Login (အကောင့်ဝင်မည်)</button>
-        <button type="button" class="btn btn-ghost" id="tabSignupBtn">Sign Up (အကောင့်သစ်)</button>
+        <button type="button" class="btn btn-primary" id="tabLoginBtn">အကောင့်ဝင်မည်</button>
+        <button type="button" class="btn btn-ghost" id="tabSignupBtn">အကောင့်သစ်ဖွင့်မည်</button>
       </div>
 
-      <!-- LOGIN FORM -->
       <form id="loginForm">
         <div style="margin-bottom:12px;">
-          <label class="field-label">Gmail / Email</label>
-          <input id="loginEmail" type="email" class="field-input" placeholder="example@gmail.com" required />
+          <label class="field-label">Gmail လိပ်စာ</label>
+          <input id="loginEmail" type="email" class="field-input" placeholder="example@gmail.com" autocomplete="email" required />
         </div>
         <div style="margin-bottom:16px;">
-          <label class="field-label">Password</label>
-          <input id="loginPass" type="password" class="field-input" placeholder="သင့် Password" required />
+          <label class="field-label">စကားဝှက် (Password)</label>
+          <input id="loginPass" type="password" class="field-input" placeholder="သင့် Password ထည့်ပါ" autocomplete="current-password" required />
         </div>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Login ဝင်မည်</button>
+        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">အကောင့်ဝင်မည်</button>
       </form>
 
-      <!-- SIGN UP FORM (Separate from Login) -->
       <form id="signupForm" style="display:none;">
         <div style="margin-bottom:12px;">
-          <label class="field-label">Display Name (အမည်)</label>
+          <label class="field-label">အမည် *</label>
           <input id="regName" class="field-input" placeholder="ဥပမာ - Kyaw Zin" required />
         </div>
         <div style="margin-bottom:12px;">
-          <label class="field-label">Gmail Address *</label>
+          <label class="field-label">Gmail လိပ်စာ *</label>
           <input id="regEmail" type="email" class="field-input" placeholder="yourname@gmail.com" required />
         </div>
         <div style="margin-bottom:12px;">
-          <label class="field-label">Phone Number</label>
+          <label class="field-label">ဖုန်းနံပါတ်</label>
           <input id="regPhone" class="field-input" placeholder="09-xxxxxxxxx" />
         </div>
         <div style="margin-bottom:16px;">
-          <label class="field-label">Password (အနည်းဆုံး ၆ လုံး) *</label>
+          <label class="field-label">စကားဝှက် (အနည်းဆုံး ၆ လုံး) *</label>
           <input id="regPass" type="password" class="field-input" placeholder="ကိုယ်ပိုင် Password သတ်မှတ်ပါ" required />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">အကောင့်သစ်ဖွင့်မည်</button>
       </form>
 
-      <!-- Google Sign-In Section -->
-      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);text-align:center;">
-        <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:10px;">OR CONTINUE WITH GOOGLE</div>
-        <div id="googleBtnSlot" style="display:flex;justify-content:center;"></div>
-        <div id="googleFallbackNote" style="font-size:11px;color:var(--text-muted);margin-top:6px;"></div>
+      <div class="auth-divider">GOOGLE ဖြင့် ဝင်ရောက်ရန်</div>
+      <div id="googleBtnSlot" style="display:flex;justify-content:center;min-height:44px;"></div>
+      <div id="googleFallbackNote" style="font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:8px;"></div>
+
+      <div style="margin-top:18px;text-align:center;">
+        <a href="/" style="font-size:12.5px;font-weight:700;color:var(--accent-light);">← စတိုးစာမျက်နှာသို့ ပြန်သွားမည်</a>
       </div>
     </div>
   </main>
-
-  
-<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-  <div class="mobile-bottom-nav-inner">
-    <a href="/" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-      Store
-    </a>
-    <a href="/live.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
-      Live
-    </a>
-    <a href="/tournaments.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      Cup
-    </a>
-    <a href="/highlights.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Clips
-    </a>
-    <a href="/profile.html" class="mbn-item active">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Profile
-    </a>
-  </div>
-</nav>
-
 
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>

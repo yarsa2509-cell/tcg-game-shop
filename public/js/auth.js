@@ -1,13 +1,25 @@
 (async function () {
-  await window.TCG.initShell();
-  // Auto-redirect if already logged in (never asks to login repeatedly!)
-  if (window.TCG.getUser().isLoggedIn) {
-    location.replace('/profile.html');
-    return;
+  window.TCG.setTheme(window.TCG.getTheme());
+  window.TCG_I18N?.apply();
+
+  const justLoggedOut = sessionStorage.getItem('tiv4_logged_out') === '1';
+  if (justLoggedOut) {
+    sessionStorage.removeItem('tiv4_logged_out');
+  } else {
+    await window.TCG.syncAuthSession();
+    if (window.TCG.getUser().isLoggedIn) {
+      location.replace('/profile.html');
+      return;
+    }
   }
 
   const alertEl = document.getElementById('authAlert');
-  const showErr = (m) => (alertEl.innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(m)}</div>`);
+  const showMsg = (m, type = 'danger') =>
+    (alertEl.innerHTML = `<div class="alert alert-${type}">${window.TCG.escapeHtml(m)}</div>`);
+
+  if (justLoggedOut) {
+    showMsg('အကောင့်မှ ထွက်ပြီးပါပြီ။ Google သို့မဟုတ် Gmail အသစ် ပြန်လည်ရွေးချယ်ဝင်ရောက်နိုင်ပါသည်။', 'info');
+  }
 
   const loginForm = document.getElementById('loginForm');
   const signupForm = document.getElementById('signupForm');
@@ -39,9 +51,9 @@
         password: document.getElementById('loginPass').value,
       }),
     })).json();
-    if (!d.ok) return showErr(d.error);
+    if (!d.ok) return showMsg(d.error);
     window.TCG.setSession(d.token, d.user);
-    location.replace('/profile.html');
+    location.replace('/');
   };
 
   signupForm.onsubmit = async (e) => {
@@ -57,35 +69,45 @@
         lang: window.TCG_I18N.detectLang(),
       }),
     })).json();
-    if (!d.ok) return showErr(d.error);
+    if (!d.ok) return showMsg(d.error);
     window.TCG.setSession(d.token, d.user);
-    location.replace('/profile.html');
+    location.replace('/');
   };
 
-  // Real Google Identity Services Sign-In
+  // Fresh Google Sign-In (NEVER auto-selects old logged-out account!)
   const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
   if (boot.googleClientId) {
     const initGoogle = () => {
-      if (!window.google?.accounts?.id) return setTimeout(initGoogle, 300);
+      if (!window.google?.accounts?.id) return setTimeout(initGoogle, 250);
+      try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
       window.google.accounts.id.initialize({
         client_id: boot.googleClientId,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        ux_mode: 'popup',
         callback: async (response) => {
           const d = await (await fetch(window.TCG.api('/api/auth/google'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ credential: response.credential }),
           })).json();
-          if (!d.ok) return showErr(d.error);
+          if (!d.ok) return showMsg(d.error);
           window.TCG.setSession(d.token, d.user);
-          location.replace('/profile.html');
+          location.replace('/');
         },
       });
-      window.google.accounts.id.renderButton(document.getElementById('googleBtnSlot'), {
-        theme: 'filled_black', size: 'large', width: 320, text: 'continue_with',
+      const slot = document.getElementById('googleBtnSlot');
+      slot.innerHTML = '';
+      window.google.accounts.id.renderButton(slot, {
+        theme: 'filled_blue',
+        size: 'large',
+        shape: 'pill',
+        width: 300,
+        text: 'signin_with',
       });
     };
     initGoogle();
   } else {
-    document.getElementById('googleFallbackNote').textContent = 'Google Login ကို Render Environment Variable (GOOGLE_CLIENT_ID) တွင် Google Client ID ထည့်ပြီးသည်နှင့် ချက်ချင်းအသုံးပြုနိုင်ပါသည်။';
+    document.getElementById('googleFallbackNote').textContent = 'Google ဝင်ရောက်မှု စနစ် ပြင်ဆင်နေပါသည်။';
   }
 })();

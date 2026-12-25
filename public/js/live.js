@@ -4,18 +4,19 @@
   const socket = io(window.TCG_API_BASE || undefined);
   socket.emit('live:join');
 
-  let curUrl = null, hls = null, curMatch = null;
+  let curUrl = null, hls = null, curMatch = null, allHighlights = [];
   const offlineCard = document.getElementById('liveOfflineCard');
   const activeWrap = document.getElementById('liveActiveWrap');
   const chatMessages = document.getElementById('chatMessages');
   const chatInput = document.getElementById('chatInput');
   const chatSendBtn = document.getElementById('chatSendBtn');
+  const hlPlayerBox = document.getElementById('hlPlayerBox');
 
-  function embedFromUrl(url, type) {
+  function embedFromUrl(url, type = '') {
     const raw = String(url || '').trim();
     if (!raw) return null;
-    const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-    if (type === 'youtube' || yt) return { kind: 'iframe', src: `https://www.youtube.com/embed/${yt ? yt[1] : raw}?autoplay=1&mute=1&playsinline=1` };
+    const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (type === 'youtube' || yt) return { kind: 'iframe', src: `https://www.youtube.com/embed/${yt ? yt[1] : raw}?autoplay=1&playsinline=1` };
     if (type === 'facebook' || raw.includes('facebook.com') || raw.includes('fb.watch')) {
       return { kind: 'iframe', src: raw.includes('plugins/video.php') ? raw : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(raw)}&show_text=false&autoplay=true` };
     }
@@ -40,8 +41,8 @@
     activeWrap.style.display = 'grid';
     document.getElementById('teamAName').textContent = lm.teamA.name || 'Team A';
     document.getElementById('teamBName').textContent = lm.teamB.name || 'Team B';
-    document.getElementById('teamALogo').src = lm.teamA.logo;
-    document.getElementById('teamBLogo').src = lm.teamB.logo;
+    document.getElementById('teamALogo').src = lm.teamA.logo || '/assets/images/team-alpha.svg';
+    document.getElementById('teamBLogo').src = lm.teamB.logo || '/assets/images/team-omega.svg';
     document.getElementById('teamAScore').textContent = lm.teamA.score;
     document.getElementById('teamBScore').textContent = lm.teamB.score;
     document.getElementById('matchFormatLabel').textContent = lm.formatLabel || '';
@@ -68,6 +69,63 @@
     }
   }
 
+  // YOUTUBE-STYLE HIGHLIGHTS PLAYER RIGHT INSIDE LIVE ARENA
+  function playHighlightInPage(item) {
+    hlPlayerBox.style.display = 'block';
+    document.getElementById('hlPlayerTitle').textContent = item.title;
+    document.getElementById('hlPlayerSummary').textContent = item.summary || '';
+    document.getElementById('hlPlayerShareBtn').onclick = () =>
+      window.TCG.openShareSheet({ title: item.title, text: 'TIV4 Highlight Replay', url: item.videoUrl || location.href });
+    const stage = document.getElementById('hlPlayerStage');
+    const emb = embedFromUrl(item.videoUrl);
+    if (!emb) {
+      stage.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#94A3B8;">ဗီဒီယို Link မရှိပါ</div>';
+    } else if (emb.kind === 'iframe') {
+      stage.innerHTML = `<iframe src="${window.TCG.escapeHtml(emb.src)}" style="width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+    } else if (emb.kind === 'tiktok') {
+      stage.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;"><strong>TikTok Highlight</strong><a href="${window.TCG.escapeHtml(emb.url)}" target="_blank" class="btn btn-primary">TikTok တွင် ဖွင့်ကြည့်မည်</a></div>`;
+    } else {
+      stage.innerHTML = `<video src="${window.TCG.escapeHtml(emb.src)}" controls autoplay playsinline style="width:100%;height:100%;"></video>`;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('backToLiveBtn').onclick = () => {
+    hlPlayerBox.style.display = 'none';
+    document.getElementById('hlPlayerStage').innerHTML = '';
+  };
+
+  async function loadHighlights(q = '') {
+    const d = await (await fetch(window.TCG.api(`/api/highlights?q=${encodeURIComponent(q)}`))).json();
+    allHighlights = d.items || [];
+    const grid = document.getElementById('liveHighlightsGrid');
+    grid.innerHTML = allHighlights.length
+      ? allHighlights.map((item) => `
+        <article class="yt-video-card" data-hid="${item.id}">
+          <div class="yt-thumb-wrap">
+            <img src="${item.thumbnail || '/assets/images/tiv4-logo.svg'}" alt="" />
+            <div class="yt-play-badge">
+              <div class="yt-play-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </div>
+            </div>
+          </div>
+          <div style="padding:12px;">
+            <div style="font-size:13.5px;font-weight:800;line-height:1.35;">${window.TCG.escapeHtml(item.title)}</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">${window.TCG.escapeHtml(item.game || 'Esports')} • ${window.TCG.timeAgo(item.createdAt)}</div>
+          </div>
+        </article>`).join('')
+      : '<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">Highlight ဗီဒီယို မတင်ရသေးပါ။</div>';
+
+    grid.querySelectorAll('.yt-video-card').forEach((card) => {
+      card.onclick = () => {
+        const it = allHighlights.find((x) => x.id === card.dataset.hid);
+        if (it) playHighlightInPage(it);
+      };
+    });
+  }
+  document.getElementById('liveHlSearch').oninput = (e) => loadHighlights(e.target.value.trim());
+
   function renderComments(list) {
     chatMessages.innerHTML = list.map((c) => `
       <div class="chat-row">
@@ -83,7 +141,7 @@
         const reason = prompt('တိုင်ကြားလိုသည့် အကြောင်းအရင်း:', 'မသင့်လျော်သောမှတ်ချက်');
         if (!reason) return;
         await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ commentId: b.dataset.cid, reportedUserId: b.dataset.uid, reportedUserName: b.dataset.uname, commentText: b.dataset.text, reason, reporterId: user.userId }) });
-        alert('တိုင်ကြားပြီးပါပြီ။');
+        window.TCG.showToast('တိုင်ကြားပြီးပါပြီ။');
       };
     });
   }
@@ -101,6 +159,7 @@
   renderMatch(st.liveMatch);
   renderComments(cache);
   applyBan(st.ban);
+  loadHighlights();
 
   document.getElementById('chatForm').onsubmit = (e) => {
     e.preventDefault();

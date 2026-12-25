@@ -150,8 +150,8 @@ const DEFAULT_DB = {
     formatLabel: '',
     streamUrl: '',
     streamType: 'youtube',
-    teamA: { name: '', logo: '/assets/images/team-alpha.png', score: 0 },
-    teamB: { name: '', logo: '/assets/images/team-omega.png', score: 0 },
+    teamA: { name: '', logo: '/assets/images/team-alpha.svg', score: 0 },
+    teamB: { name: '', logo: '/assets/images/team-omega.svg', score: 0 },
     likes: 0,
     multistream: {
       youtube: { enabled: false, serverUrl: 'rtmp://a.rtmp.youtube.com/live2/', streamKey: '' },
@@ -513,12 +513,63 @@ app.get('/api/bootstrap', (req, res) => {
   });
 });
 
-app.post('/api/verify-id', (req, res) => {
+app.post('/api/verify-id', async (req, res) => {
   const { gameKey, gameId, serverId } = req.body || {};
-  const cleanId = String(gameId || '').trim();
-  if (cleanId.length < 4) return res.status(400).json({ ok: false, error: 'Game ID မှန်ကန်စွာ ထည့်ပါ။' });
-  if (gameKey === 'mlbb' && String(serverId || '').trim().length < 3) return res.status(400).json({ ok: false, error: 'Server ID ထည့်ပါ။' });
-  res.json({ ok: true, statusText: gameKey === 'mlbb' ? `ID ${cleanId} (${serverId}) မှန်ကန်ပါသည်` : `ID ${cleanId} မှန်ကန်ပါသည်` });
+  const cleanId = String(gameId || '').replace(/[^0-9A-Za-z]/g, '').trim();
+  const cleanServer = String(serverId || '').replace(/[^0-9]/g, '').trim();
+  const game = db.games.find((g) => g.key === gameKey);
+  if (!game) return res.status(400).json({ ok: false, error: 'ဂိမ်းအမျိုးအစား ရွေးချယ်ပါ။' });
+  if (cleanId.length < 5) return res.status(400).json({ ok: false, error: 'Game ID အနည်းဆုံး ၅ လုံး မှန်ကန်စွာ ထည့်ပါ။' });
+  if (game.requiresServerId && cleanServer.length < 3) {
+    return res.status(400).json({ ok: false, error: 'Server / Zone ID (အနည်းဆုံး ၃ လုံး) ထည့်ပါ။' });
+  }
+
+  let nickname = null;
+  let region = gameKey === 'mlbb' ? 'Myanmar / SEA' : 'Global Server';
+
+  // Attempt live nickname lookup via public game-check API with short timeout
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3200);
+    let lookupUrl = '';
+    if (gameKey === 'mlbb') {
+      lookupUrl = `https://api.isan.eu.org/nickname/ml?id=${encodeURIComponent(cleanId)}&zone=${encodeURIComponent(cleanServer)}`;
+    } else if (gameKey === 'freefire') {
+      lookupUrl = `https://api.isan.eu.org/nickname/ff?id=${encodeURIComponent(cleanId)}`;
+    }
+    if (lookupUrl) {
+      const r = await fetch(lookupUrl, { signal: controller.signal });
+      clearTimeout(timer);
+      if (r.ok) {
+        const j = await r.json().catch(() => null);
+        if (j && j.success && j.name) {
+          nickname = String(j.name).trim();
+        }
+      }
+    } else {
+      clearTimeout(timer);
+    }
+  } catch (_) {}
+
+  const authUser = getAuthUser(req);
+  const displayName = nickname || (authUser && !authUser.isGuest ? `${authUser.name} (${game.shortName})` : `Player_${cleanId.slice(-4)}`);
+  const verifiedSource = nickname ? 'Live Game Server Verified' : 'ID Format Verified';
+
+  res.json({
+    ok: true,
+    statusText: game.requiresServerId ? `ID ${cleanId} (${cleanServer}) စစ်ဆေးပြီးပါပြီ` : `ID ${cleanId} စစ်ဆေးပြီးပါပြီ`,
+    profile: {
+      gameKey: game.key,
+      gameName: game.name,
+      gameLogo: game.logo,
+      nickname: displayName,
+      gameId: cleanId,
+      serverId: cleanServer,
+      region,
+      verifiedSource,
+      isLiveNickname: Boolean(nickname),
+    },
+  });
 });
 
 
@@ -634,13 +685,16 @@ app.post('/api/admin/deposits/:id/reject', requireAdmin, (req, res) => {
 });
 
 app.post('/api/orders', async (req, res) => {
-  const { gameKey, gameId, serverId, packageId, bankKey, txnId, senderName, slipBase64, userId, payMethod } = req.body || {};
+  const { gameKey, gameId, serverId, packageId, bankKey, txnId, senderName, slipBase64, userId, payMethod, quantity } = req.body || {};
   const authUser = getAuthUser(req);
   const game = db.games.find((g) => g.key === gameKey);
   const pkg = game?.packages.find((p) => p.id === packageId);
   if (!game || !pkg) return res.status(400).json({ ok: false, error: 'ဂိမ်းနှင့် Package ရွေးချယ်ပါ။' });
 
-  const finalPrice = calcFinalPrice(pkg);
+  const qty = Math.min(20, Math.max(1, Math.round(Number(quantity) || 1)));
+  const unitPrice = calcFinalPrice(pkg);
+  const finalPrice = unitPrice * qty;
+  const qtyLabel = qty > 1 ? `${pkg.title} × ${qty}` : pkg.title;
 
   // WALLET PAYMENT (Instant deduction, remaining balance kept permanently!)
   if (payMethod === 'wallet') {
@@ -659,7 +713,7 @@ app.post('/api/orders', async (req, res) => {
       gameKey: game.key, gameName: game.shortName,
       gameId: cleanGid, serverId: String(serverId || '').trim(),
       packageId: pkg.id, supplierSku: pkg.supplierSku || pkg.id,
-      packageTitle: pkg.title, packageAmount: pkg.amount,
+      packageTitle: qtyLabel, packageAmount: pkg.amount, quantity: qty,
       priceMmk: finalPrice, bankName: 'TIV4 Wallet',
       txnId: `WALLET-${Date.now().toString().slice(-6)}`, senderName: authUser.name,
       slipUrl: null, slipHash: null,
@@ -672,7 +726,7 @@ app.post('/api/orders', async (req, res) => {
       type: 'DEBIT',
       amountMmk: finalPrice,
       balanceAfter: authUser.walletBalanceMmk,
-      note: `${game.shortName} ${pkg.title} (ID: ${cleanGid})`,
+      note: `${game.shortName} ${qtyLabel} (ID: ${cleanGid})`,
       createdAt: new Date().toISOString(),
     });
     const env = getEnvRuntime();
@@ -706,8 +760,8 @@ app.post('/api/orders', async (req, res) => {
     gameKey: game.key, gameName: game.shortName,
     gameId: String(gameId).trim(), serverId: String(serverId || '').trim(),
     packageId: pkg.id, supplierSku: pkg.supplierSku || pkg.id,
-    packageTitle: pkg.title, packageAmount: pkg.amount,
-    priceMmk: calcFinalPrice(pkg), bankName: bank.name,
+    packageTitle: qtyLabel, packageAmount: pkg.amount, quantity: qty,
+    priceMmk: finalPrice, bankName: bank.name,
     txnId: validation.cleanTxn, senderName: String(senderName).trim(),
     slipUrl: saveBase64Image(slipBase64, 'slip'), slipHash: validation.slipHash,
     status: 'PENDING_VERIFICATION',
@@ -1292,7 +1346,7 @@ app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TIV4 Gaming Shop v6.1 running on port ${PORT}`);
+  console.log(`TIV4 Gaming Shop v7.0 running on port ${PORT}`);
   const m = loadManifest();
   if (Object.values(m.items || {}).filter((x) => x.status === 'official' || x.status === 'custom').length < 7) {
     syncAllOfficialAssets({ force: false, silent: false }).catch(() => {});

@@ -6,89 +6,111 @@
   <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-<title>TIV4 Highlights</title></head>
+  <title>TIV4 Highlights</title>
+</head>
 <body>
-  
-<header class="topbar">
-  <div class="topbar-inner">
-    <a href="/" class="brand-wrap">
-      <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" style="height:36px;width:auto;" />
-    </a>
-    <nav class="nav-desktop" aria-label="Navigation">
-      <a href="/" class="nav-link " data-i18n="nav_store">စတိုး</a>
-      <a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
-      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
-      <a href="/highlights.html" class="nav-link active" data-i18n="nav_highlights">ဗီဒီယို</a>
-      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a>
-    </nav>
-    <div class="topbar-right">
-      <div class="theme-switch">
-        <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
-        <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
-      </div>
-      <a id="headerUserChip" href="/auth.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
-        <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-wrap">
+        <img class="brand-shield" src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" />
+        <div>
+          <div class="brand-text-main">TIV4</div>
+          <div class="brand-text-sub">HIGHLIGHTS</div>
+        </div>
       </a>
+      <nav class="nav-desktop" aria-label="Navigation">
+        <a href="/" class="nav-link" data-i18n="nav_store">စတိုး</a>
+        <a href="/live.html" class="nav-link"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+        <a href="/tournaments.html" class="nav-link" data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
+        <a href="/highlights.html" class="nav-link active" data-i18n="nav_highlights">ဗီဒီယို</a>
+        <a href="/profile.html" class="nav-link" data-i18n="nav_profile">ပရိုဖိုင်</a>
+      </nav>
+      <div class="topbar-right">
+        <div class="theme-switch">
+          <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
+          <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
+        </div>
+        <a id="headerUserChip" href="/auth.html" class="user-chip">
+          <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+          <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
+        </a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main class="page-container">
     <div class="section-head" style="margin-bottom:14px;">
-      <h1 style="font-size:18px;font-weight:900;">ဗီဒီယို Highlights &amp; သတင်းများ</h1>
-      <input id="hlSearchIn" class="field-input" style="max-width:240px;padding:8px 12px;" placeholder="Highlight ရှာဖွေရန်..." />
+      <h1 style="font-size:18px;font-weight:900;">ဗီဒီယို Highlights &amp; ပြန်ကြည့်ရန်</h1>
+      <input id="hlSearchIn" class="field-input" style="max-width:250px;padding:8px 12px;" placeholder="Highlight ရှာဖွေရန်..." />
     </div>
-    <div id="hlGrid" class="hl-grid"></div>
+    <div id="hlGrid" class="yt-highlights-grid"></div>
   </main>
-  
-<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-  <div class="mobile-bottom-nav-inner">
-    <a href="/" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-      <span data-i18n="nav_store">စတိုး</span>
-    </a>
-    <a href="/live.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
-      <span data-i18n="nav_live">တိုက်ရိုက်</span>
-    </a>
-    <a href="/tournaments.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      <span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span>
-    </a>
-    <a href="/highlights.html" class="mbn-item active">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      <span data-i18n="nav_highlights">ဗီဒီယို</span>
-    </a>
-    <a href="/profile.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span data-i18n="nav_profile">ပရိုဖိုင်</span>
-    </a>
+
+  <div id="hlModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:760px;padding:0;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);">
+        <strong id="hlModTitle" style="font-size:14px;">Highlight</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="hlModClose">ပိတ်မည်</button>
+      </div>
+      <div id="hlModStage" style="width:100%;aspect-ratio:16/9;background:#000;"></div>
+      <div style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div id="hlModSum" style="font-size:12.5px;color:var(--text-secondary);"></div>
+        <button type="button" class="btn btn-primary btn-sm" id="hlModShare">Share</button>
+      </div>
+    </div>
   </div>
-</nav>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <div class="mobile-bottom-nav-inner">
+      <a href="/" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a>
+      <a href="/live.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+      <a href="/tournaments.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a>
+      <a href="/highlights.html" class="mbn-item active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span data-i18n="nav_highlights">ဗီဒီယို</span></a>
+      <a href="/profile.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a>
+    </div>
+  </nav>
 
   <script src="/js/i18n.js"></script>
   <script src="/js/config.js"></script>
   <script>
     (async function () {
       await window.TCG.initShell();
+      const modal = document.getElementById('hlModal');
+      const stage = document.getElementById('hlModStage');
+      document.getElementById('hlModClose').onclick = () => { modal.classList.remove('open'); stage.innerHTML = ''; };
+      modal.onclick = (e) => { if (e.target === modal) { modal.classList.remove('open'); stage.innerHTML = ''; } };
+
+      function openPlayer(i) {
+        document.getElementById('hlModTitle').textContent = i.title;
+        document.getElementById('hlModSum').textContent = i.summary || '';
+        document.getElementById('hlModShare').onclick = () => window.TCG.openShareSheet({ title: i.title, text: 'TIV4 Highlight', url: i.videoUrl || location.href });
+        const raw = String(i.videoUrl || '').trim();
+        const yt = raw.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (yt) stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=1&playsinline=1" style="width:100%;height:100%;border:none;" allowfullscreen allow="autoplay"></iframe>`;
+        else if (raw.endsWith('.mp4') || raw.endsWith('.webm')) stage.innerHTML = `<video src="${window.TCG.escapeHtml(raw)}" controls autoplay playsinline style="width:100%;height:100%;"></video>`;
+        else if (raw) stage.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;"><a href="${window.TCG.escapeHtml(raw)}" target="_blank" class="btn btn-primary">ဗီဒီယို ဖွင့်ကြည့်မည်</a></div>`;
+        else stage.innerHTML = '<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#94A3B8;">ဗီဒီယို Link မရှိပါ</div>';
+        modal.classList.add('open');
+      }
+
       async function load(q = '') {
         const d = await (await fetch(window.TCG.api(`/api/highlights?q=${encodeURIComponent(q)}`))).json();
         const list = d.items || [];
         const grid = document.getElementById('hlGrid');
-        grid.innerHTML = list.length ? list.map(i => `
-          <article class="hl-card">
-            <div class="hl-media"><img src="${i.thumbnail}" alt="" /></div>
-            <div class="hl-content">
-              <h2 style="font-size:15px;font-weight:800;">${window.TCG.escapeHtml(i.title)}</h2>
-              <p style="font-size:13px;color:var(--text-secondary);flex:1;">${window.TCG.escapeHtml(i.summary)}</p>
-              <div style="display:flex;gap:8px;">
-                ${i.videoUrl ? `<a href="${window.TCG.escapeHtml(i.videoUrl)}" target="_blank" class="btn btn-primary btn-sm" style="flex:1;">ကြည့်မည်</a>` : ''}
-                <button type="button" class="btn btn-ghost btn-sm sh-hl" data-t="${window.TCG.escapeHtml(i.title)}" data-u="${window.TCG.escapeHtml(i.videoUrl || location.href)}">Share</button>
-              </div>
+        grid.innerHTML = list.length ? list.map((i) => `
+          <article class="yt-video-card" data-id="${i.id}">
+            <div class="yt-thumb-wrap">
+              <img src="${i.thumbnail || '/assets/images/tiv4-logo.svg'}" alt="" />
+              <div class="yt-play-badge"><div class="yt-play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div></div>
+            </div>
+            <div style="padding:13px;">
+              <h2 style="font-size:14.5px;font-weight:800;">${window.TCG.escapeHtml(i.title)}</h2>
+              <p style="font-size:12px;color:var(--text-secondary);margin-top:4px;">${window.TCG.escapeHtml(i.summary)}</p>
             </div>
           </article>`).join('') : '<div class="section-block" style="grid-column:1/-1;text-align:center;padding:36px;color:var(--text-secondary);">လက်ရှိ Highlight ဗီဒီယို မတင်ရသေးပါ။</div>';
-        grid.querySelectorAll('.sh-hl').forEach(b => b.onclick = () => window.TCG.openShareSheet({ title: b.dataset.t, text: 'TIV4 Highlight', url: b.dataset.u }));
+        grid.querySelectorAll('.yt-video-card').forEach((el) => {
+          el.onclick = () => { const it = list.find((x) => x.id === el.dataset.id); if (it) openPlayer(it); };
+        });
       }
       document.getElementById('hlSearchIn').oninput = (e) => load(e.target.value.trim());
       load();

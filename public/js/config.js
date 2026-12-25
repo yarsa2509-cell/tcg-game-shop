@@ -25,8 +25,23 @@ window.TCG = {
         await fetch(this.api('/api/auth/logout'), { method: 'POST', headers: this.authHeaders() });
       }
     } catch (_) {}
+    try { window.google?.accounts?.id?.disableAutoSelect(); } catch (_) {}
     localStorage.removeItem('tcg_auth_token');
     localStorage.removeItem('tcg_user_profile');
+    sessionStorage.setItem('tiv4_logged_out', '1');
+  },
+  showToast(msg) {
+    let el = document.getElementById('t4Toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 't4Toast';
+      el.className = 't4-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(window.__t4ToastTimer);
+    window.__t4ToastTimer = setTimeout(() => (el.style.display = 'none'), 3500);
   },
   async syncAuthSession() {
     const tok = this.getToken();
@@ -148,8 +163,8 @@ window.TCG = {
   },
   openShareSheet({ title, text, url }) {
     const shareUrl = url || location.href;
-    const shareTitle = title || 'TCG Game Shop';
-    const shareText = text || 'Watch live & top up on TCG Game Shop!';
+    const shareTitle = title || 'TIV4 Gaming Shop';
+    const shareText = text || 'Watch live & top up on TIV4 Gaming Shop!';
 
     let modal = document.getElementById('tcgShareModal');
     if (!modal) {

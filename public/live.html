@@ -1,56 +1,73 @@
 <!DOCTYPE html>
 <html lang="my" data-theme="blue">
 <head>
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#060A14" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="stylesheet" href="/css/user.css" />
-
-  <title>TIV4 Live Arena</title>
+  <title>TIV4 Live Arena &amp; Highlights</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 </head>
 <body>
-  
-<header class="topbar">
-  <div class="topbar-inner">
-    <a href="/" class="brand-wrap">
-      <img src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" style="height:36px;width:auto;" />
-    </a>
-    <nav class="nav-desktop" aria-label="Navigation">
-      <a href="/" class="nav-link " data-i18n="nav_store">စတိုး</a>
-      <a href="/live.html" class="nav-link active"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
-      <a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
-      <a href="/highlights.html" class="nav-link " data-i18n="nav_highlights">ဗီဒီယို</a>
-      <a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a>
-    </nav>
-    <div class="topbar-right">
-      <div class="theme-switch">
-        <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
-        <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
-      </div>
-      <a id="headerUserChip" href="/auth.html" class="user-chip">
-        <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
-        <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand-wrap">
+        <img class="brand-shield" src="/assets/images/tiv4-logo.svg" alt="TIV4 Gaming Shop" />
+        <div>
+          <div class="brand-text-main">TIV4</div>
+          <div class="brand-text-sub">LIVE ARENA</div>
+        </div>
       </a>
+      <nav class="nav-desktop" aria-label="Navigation">
+        <a href="/" class="nav-link" data-i18n="nav_store">စတိုး</a>
+        <a href="/live.html" class="nav-link active"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+        <a href="/tournaments.html" class="nav-link" data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
+        <a href="/highlights.html" class="nav-link" data-i18n="nav_highlights">ဗီဒီယို</a>
+        <a href="/profile.html" class="nav-link" data-i18n="nav_profile">ပရိုဖိုင်</a>
+      </nav>
+      <div class="topbar-right">
+        <div class="theme-switch">
+          <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
+          <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
+        </div>
+        <a id="headerUserChip" href="/auth.html" class="user-chip">
+          <img id="headerUserAvatar" src="/assets/images/tiv4-logo.svg" alt="User" />
+          <span id="headerUserName" data-i18n="login_btn">အကောင့်ဝင်ရန်</span>
+        </a>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
   <main class="page-container">
-    <div id="liveOfflineCard" class="section-block" style="display:none;text-align:center;padding:48px 20px;">
+    <!-- Highlight In-Page Video Player Banner (When user taps a Highlight video inside Live Arena!) -->
+    <section id="hlPlayerBox" class="section-block" style="display:none;padding:0;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg-card);">
+        <strong id="hlPlayerTitle" style="font-size:14px;">Highlight Replay</strong>
+        <button type="button" class="btn btn-primary btn-sm" id="backToLiveBtn">← Live Arena သို့ ပြန်သွားမည်</button>
+      </div>
+      <div id="hlPlayerStage" style="width:100%;aspect-ratio:16/9;background:#000;"></div>
+      <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div id="hlPlayerSummary" style="font-size:13px;color:var(--text-secondary);"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="hlPlayerShareBtn">Share ဗီဒီယို</button>
+      </div>
+    </section>
+
+    <div id="liveOfflineCard" class="section-block" style="display:none;text-align:center;padding:38px 20px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;font-size:11.5px;font-weight:800;margin-bottom:12px;">
+        <span class="live-wave-bars"><span></span><span></span><span></span></span> TIV4 LIVE ARENA
+      </div>
       <h1 style="font-size:19px;font-weight:900;margin-bottom:8px;">လက်ရှိ တိုက်ရိုက်ထုတ်လွှင့်မှု မရှိသေးပါ</h1>
-      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">ပွဲစဉ်အသစ် စတင်သည်နှင့် ဤနေရာတွင် အလိုအလျောက် တိုက်ရိုက်ပေါ်လာပါမည်။</p>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">ပွဲစဉ်အသစ် စတင်သည်နှင့် အလိုအလျောက် တိုက်ရိုက်ပေါ်လာပါမည်။ အောက်တွင် Highlight ဗီဒီယိုများ ပြန်လည်ကြည့်ရှုနိုင်ပါသည်။</p>
       <a href="/profile.html" class="btn btn-primary btn-sm">Live သတိပေးချက် ဖွင့်ထားမည်</a>
     </div>
 
-    <div id="liveActiveWrap" class="arena-grid" style="display:none;">
+    <div id="liveActiveWrap" class="arena-grid" style="display:none;margin-bottom:20px;">
       <div>
         <div class="broadcast-stage">
           <div class="stage-hud">
             <div class="hud-left">
-              <span class="badge-live"><span class="live-pulse-dot" style="background:#FFF;box-shadow:none;"></span>LIVE</span>
+              <span class="badge-live"><span class="live-wave-bars"><span></span><span></span><span></span></span> LIVE</span>
               <span class="badge-hud"><span id="viewerCount">1</span> ကြည့်ရှုနေသည်</span>
             </div>
           </div>
@@ -58,12 +75,12 @@
         </div>
 
         <div class="arena-scoreboard">
-          <div class="arena-team"><img id="teamALogo" src="/assets/images/team-alpha.png" alt="" /><div id="teamAName" class="arena-team-name"></div></div>
+          <div class="arena-team"><img id="teamALogo" src="/assets/images/team-alpha.svg" alt="" /><div id="teamAName" class="arena-team-name"></div></div>
           <div class="arena-score-center">
             <div class="arena-score-digits"><span id="teamAScore">0</span><span class="arena-score-sep">:</span><span id="teamBScore">0</span></div>
             <div id="matchFormatLabel" class="arena-score-sub"></div>
           </div>
-          <div class="arena-team right"><img id="teamBLogo" src="/assets/images/team-omega.png" alt="" /><div id="teamBName" class="arena-team-name"></div></div>
+          <div class="arena-team right"><img id="teamBLogo" src="/assets/images/team-omega.svg" alt="" /><div id="teamBName" class="arena-team-name"></div></div>
         </div>
 
         <div class="match-meta-row">
@@ -88,32 +105,26 @@
         </form>
       </aside>
     </div>
+
+    <!-- YOUTUBE-STYLE HIGHLIGHTS & REPLAYS SECTION RIGHT INSIDE LIVE ARENA -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-label"><span class="live-pulse-dot" style="background:#38BDF8;box-shadow:0 0 8px #38BDF8;"></span> Highlight ဗီဒီယိုများ ပြန်လည်ကြည့်ရှုရန် (YouTube Style)</h2>
+        <input id="liveHlSearch" class="field-input" style="max-width:240px;padding:7px 12px;font-size:12.5px;" placeholder="Highlight ဗီဒီယို ရှာရန်..." />
+      </div>
+      <div id="liveHighlightsGrid" class="yt-highlights-grid"></div>
+    </section>
   </main>
-  
-<nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-  <div class="mobile-bottom-nav-inner">
-    <a href="/" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-      <span data-i18n="nav_store">စတိုး</span>
-    </a>
-    <a href="/live.html" class="mbn-item active">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
-      <span data-i18n="nav_live">တိုက်ရိုက်</span>
-    </a>
-    <a href="/tournaments.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      <span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span>
-    </a>
-    <a href="/highlights.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      <span data-i18n="nav_highlights">ဗီဒီယို</span>
-    </a>
-    <a href="/profile.html" class="mbn-item ">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span data-i18n="nav_profile">ပရိုဖိုင်</span>
-    </a>
-  </div>
-</nav>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <div class="mobile-bottom-nav-inner">
+      <a href="/" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a>
+      <a href="/live.html" class="mbn-item active"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
+      <a href="/tournaments.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a>
+      <a href="/highlights.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span data-i18n="nav_highlights">ဗီဒီယို</span></a>
+      <a href="/profile.html" class="mbn-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a>
+    </div>
+  </nav>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/i18n.js"></script>

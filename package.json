@@ -1,7 +1,7 @@
 {
   "name": "tiv4-gaming-shop",
-  "version": "6.1.0",
-  "description": "TIV4 Gaming Shop v5.0 — Animated Esports Store, Step-by-Step Tournaments, YouTube/TikTok Live, Groq AI Messenger Support & 100% Myanmar Admin Center",
+  "version": "7.0.0",
+  "description": "TIV4 Gaming Shop v7.0 — VIP Wallet & Ledger, Game Search, Live ID Lookup & Multiplier, Animated Event Cards, Live Arena + YouTube-Style Highlights, Fresh Google Login & Groq AI Support",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
