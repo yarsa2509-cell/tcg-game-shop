@@ -1,6 +1,6 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "15.0.0",
+  "version": "15.2.0",
   "description": "TIVO Gaming Shop v15.0 \u2014 World-Class Multi-Device Top-Up Store & Dedicated Wager Arena with 65+ Authentic Official Game, Bank, Currency & Hero Logos, Zero-Emoji Crisp Vector UI, and Zero-Data-Loss Supabase PostgreSQL Sync",
   "main": "server.js",
   "scripts": {

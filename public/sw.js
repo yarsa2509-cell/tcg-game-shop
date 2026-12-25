@@ -1,4 +1,4 @@
-const SW_VERSION = 'tivo-sw-v15.0';
+const SW_VERSION = 'tivo-sw-v15.2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 

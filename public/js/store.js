@@ -31,8 +31,11 @@
 
   async function loadBootstrap() {
     boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
-    const ws = await (await fetch(window.TCG.api('/api/wallet/summary'), { headers: window.TCG.authHeaders() })).json();
-    if (ws.ok) updateWalletUI(ws.balanceMmk);
+    try {
+      const ws = await (await fetch(window.TCG.api('/api/wallet/summary'), { headers: window.TCG.authHeaders() })).json();
+      if (ws.ok) updateWalletUI(ws.balanceMmk);
+    } catch (_) {}
+    renderEvents();
     renderBanksShowcase();
     renderGames();
     if (!selectedGame && boot.games?.length) selectGame(boot.games[0].key);
@@ -69,7 +72,7 @@
     sec.style.display = 'block';
     wrap.innerHTML = list.map((e) => `
       <div class="event-banner-card" data-ev-game="${window.TCG.escapeHtml(e.gameKey)}">
-        ${e.posterUrl ? `<img class="event-banner-poster" src="${window.TCG.escapeHtml(e.posterUrl)}" alt="" />` : ''}
+        ${(e.posterUrl || boot?.officialAssets?.[e.gameKey === 'pubg' ? 'event-pubg-season' : e.gameKey === 'freefire' ? 'event-ff-season' : 'event-mlbb-season']) ? `<img class="event-banner-poster" src="${window.TCG.escapeHtml(e.posterUrl || `/assets/images/event-${e.gameKey === 'pubg' ? 'pubg' : e.gameKey === 'freefire' ? 'ff' : 'mlbb'}-season.png`)}" alt="" />` : ''}
         <div>
           <span class="status-pill pill-amber">${window.TCG.escapeHtml(e.tag || 'EVENT')}</span>
           <div style="font-size:15px;font-weight:900;margin-top:6px;">${window.TCG.escapeHtml(e.title)}</div>
