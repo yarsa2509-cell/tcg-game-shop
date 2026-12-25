@@ -1,14 +1,14 @@
 {
-  "version": 1798227960561,
+  "version": 1798228034154,
   "syncedCount": 39,
   "totalCount": 63,
-  "updatedAt": "2026-12-25T19:46:00.561Z",
+  "updatedAt": "2026-12-25T19:47:14.155Z",
   "items": {
     "game-mlbb": {
       "key": "game-mlbb",
       "label": "Mobile Legends: Bang Bang",
       "urlPath": "/assets/images/official/game-mlbb.png",
-      "source": "Google Play Official CDN",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "game-pubg": {
@@ -36,7 +36,7 @@
       "key": "game-valorant",
       "label": "Valorant",
       "urlPath": "/assets/images/official/game-valorant.png",
-      "source": "Google Play Official CDN",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "game-genshin": {
@@ -99,7 +99,7 @@
       "key": "bank-visa",
       "label": "Visa Card",
       "urlPath": "/assets/images/official/bank-visa.png",
-      "source": "Official Domain Brand Icon",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "game-steam": {
@@ -120,7 +120,7 @@
       "key": "game-gplay",
       "label": "Google Play Gift Card",
       "urlPath": "/assets/images/official/game-gplay.png",
-      "source": "Google Play Official CDN",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "bank-uabpay": {
@@ -148,7 +148,7 @@
       "key": "item-pass",
       "label": "Weekly Diamond Pass",
       "urlPath": "/assets/images/official/item-pass.png",
-      "source": "Official Direct CDN",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "item-uc": {
@@ -351,42 +351,42 @@
       "key": "pubg-m416",
       "label": "M416",
       "urlPath": "/assets/images/official/pubg-m416.webp",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "pubg-awm": {
       "key": "pubg-awm",
       "label": "AWM",
       "urlPath": "/assets/images/official/pubg-awm.webp",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "pubg-akm": {
       "key": "pubg-akm",
       "label": "AKM",
       "urlPath": "/assets/images/official/pubg-akm.webp",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "pubg-m24": {
       "key": "pubg-m24",
       "label": "M24",
       "urlPath": "/assets/images/official/pubg-m24.webp",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "pubg-ump45": {
       "key": "pubg-ump45",
       "label": "UMP45",
       "urlPath": "/assets/images/official/pubg-ump45.webp",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "pubg-dbs": {
       "key": "pubg-dbs",
       "label": "DBS",
       "urlPath": "/assets/images/official/pubg-dbs.webp",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "pubg-warehouse": {
@@ -400,7 +400,7 @@
       "key": "pubg-erangel",
       "label": "Erangel",
       "urlPath": "/assets/images/official/pubg-erangel.jpg",
-      "source": "PUBG Official Wiki",
+      "source": "Cached Official Asset",
       "status": "official_real"
     },
     "ff-alok": {
