@@ -1,0 +1,25 @@
+{
+  "name": "TIVO Gaming Shop \u2014 Official Store & Esports Arena",
+  "short_name": "TIVO Shop",
+  "description": "Official 24/7 Game Top-Up Store, Live Arena, Tournaments & Wager Matchmaking",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060B16",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/assets/images/tivo-logo.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/images/tivo-logo.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="blue"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#060B16" /><link rel="manifest" href="/manifest.json" /><link rel="stylesheet" href="/css/user.css?v=152" /><title>TIVO Gaming Shop — Official Store</title></head><body>
+  <header class="topbar"><div class="topbar-inner"><a href="/" class="brand-wrap"><img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO" /><div><div class="brand-text-main">TIVO</div><div class="brand-text-sub" data-i18n="brand_sub_shop">OFFICIAL STORE</div></div></a><nav class="nav-desktop"><a href="/" class="nav-link active" data-i18n="nav_store">စတိုး</a><a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="nav-link "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a><a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a></nav><div class="topbar-right"><div class="theme-switch"><button type="button" class="theme-btn" data-theme-btn="light"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl" data-i18n="theme_light">အလင်း</span></button><button type="button" class="theme-btn active" data-theme-btn="blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="theme-lbl" data-i18n="theme_blue">အမှောင်</span></button><button type="button" class="theme-btn" data-theme-btn="gold"><span class="theme-lbl" data-i18n="theme_gold">Gold</span></button></div><button type="button" id="headerLangBtn" class="lang-pill-btn">MM</button><button type="button" id="headerInboxBtn" class="notif-bell-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="headerInboxBadge" class="notif-badge-cnt">0</span></button><a id="headerUserChip" href="/profile.html" class="user-chip"><img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" /><span id="headerUserName">Member</span></a></div></div></header>
+  <main class="page-container">
+    <div id="storeAlert"></div>
+
+    <!-- WALLET OVERVIEW BAR -->
+    <section class="wallet-card">
+      <div>
+        <div style="font-size:11px;font-weight:900;letter-spacing:0.12em;opacity:0.82;" data-i18n="wallet_title">TIVO WALLET ACCOUNT</div>
+        <div class="wallet-amount"><span id="walletBalanceVal">0</span> <span style="font-size:16px;font-weight:800;">MMK</span></div>
+        <div class="wallet-sub" data-i18n="wallet_sub"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="openDepositBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="wallet_deposit_btn">ငွေဖြည့်မည်</span></button>
+        <button type="button" class="btn btn-ghost" id="openHistoryBtn" style="color:inherit;border-color:rgba(255,255,255,0.28);" data-i18n="wallet_history_btn">ငွေစာရင်း &amp; မှတ်တမ်း</button>
+      </div>
+    </section>
+
+    <!-- OFFICIAL EVENT CAROUSEL (v11/v12 RESTORED) -->
+    <section id="eventsSection" style="display:none;margin-bottom:18px;">
+      <div class="section-head"><h2 class="section-label" data-i18n="events_title">တရားဝင် ဂိမ်း Event များ</h2></div>
+      <div id="eventsCarousel" class="events-strip"></div>
+    </section>
+
+    <!-- OFFICIAL GAME & DIGITAL STORE CATALOG -->
+    <section class="section-block">
+      <div class="section-head">
+        <div>
+          <h2 class="section-label" data-i18n="step_1">ဂိမ်းနှင့် ဒစ်ဂျစ်တယ် ဝယ်ယူမှုများ</h2>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">MLBB • PUBG Mobile • Free Fire • Honor of Kings • Genshin • Valorant • Steam • Telegram • Google Play</div>
+        </div>
+        <div class="search-box-wrap">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="storeSearch" class="field-input search-with-ico" data-i18n-ph="search_ph" placeholder="ဂိမ်း သို့မဟုတ် Package ရှာရန်..." />
+        </div>
+      </div>
+      <div class="mode-chip-row" id="storeCatTabs" style="margin-bottom:14px;">
+        <button type="button" class="mode-chip active" data-cat="all">အားလုံး (All)</button>
+        <button type="button" class="mode-chip" data-cat="mobile">Mobile Games</button>
+        <button type="button" class="mode-chip" data-cat="pc">PC Games</button>
+        <button type="button" class="mode-chip" data-cat="voucher">Gift Cards &amp; Digital</button>
+      </div>
+      <div id="gamesGrid" class="games-grid"></div>
+    </section>
+
+    <!-- SELECTED GAME PACKAGES (WITH OFFICIAL GAME & CURRENCY LOGOS) -->
+    <section class="section-block" id="packagesSection">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img id="selectedGameLogo" src="/assets/images/game-mlbb.svg" alt="" class="selected-game-logo" />
+          <div>
+            <h2 class="section-label" id="selectedGameTitle">Mobile Legends: Bang Bang</h2>
+            <div id="selectedGameEventSub" style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;"></div>
+          </div>
+        </div>
+        <span class="status-pill pill-blue" data-i18n="tap_buy_hint">နှိပ်ပြီး ချက်ချင်းဝယ်ယူနိုင်</span>
+      </div>
+      <div id="packagesGrid" class="packages-grid"></div>
+    </section>
+
+    <!-- OFFICIAL VERIFIED PAYMENT METHODS STRIP (REAL BANK LOGOS) -->
+    <section class="section-block" style="padding:16px 18px;">
+      <div class="section-head" style="margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <h2 class="section-label" style="font-size:14.5px;">တရားဝင် လက်ခံသော ငွေပေးချေမှုစနစ်များ (Verified Official Payments)</h2>
+        </div>
+        <span class="status-pill pill-green">MMK • THB • USD</span>
+      </div>
+      <div id="storeBanksShowcase" class="banks-showcase-row"></div>
+    </section>
+
+    <!-- ORDER STATUS TRACKER -->
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-label" data-i18n="order_tracker">အော်ဒါအခြေအနေ စစ်ဆေးရန်</h2>
+        <div style="display:flex;gap:8px;max-width:360px;width:100%;">
+          <input id="trackOrderInp" class="field-input" data-i18n-ph="order_id_ph" placeholder="Order ID..." />
+          <button type="button" class="btn btn-primary btn-sm" id="trackOrderBtn" data-i18n="btn_check">စစ်မည်</button>
+        </div>
+      </div>
+      <div id="ordersListWrap"></div>
+    </section>
+  </main>
+
+  <!-- CHECKOUT MODAL -->
+  <div id="checkoutSheet" class="sheet-overlay"><div class="sheet-box">
+    <div class="section-head">
+      <div><strong id="ckPkgTitle" style="font-size:16px;font-weight:900;">Package</strong><div id="ckPkgPrice" style="font-size:13px;color:var(--price-color);font-weight:900;"></div></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="closeCkBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="ckAlert"></div>
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label class="field-label" style="margin:0;" data-i18n="ck_step_a"></label><button type="button" class="btn btn-ghost btn-sm" id="ckFillSavedBtn" data-i18n="ck_fill_saved"></button></div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;"><input id="ckGameId" class="field-input" placeholder="Game ID" /><input id="ckServerId" class="field-input" placeholder="Server" /></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="ckVerifyBtn" data-i18n="ck_verify"></button>
+      </div>
+      <div id="ckVerifyResult" style="font-size:12px;margin-top:5px;"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:10px;margin-bottom:12px;">
+      <div><label class="field-label" data-i18n="ck_step_b"></label><input id="ckQty" type="number" min="1" max="20" value="1" class="field-input" /></div>
+      <div><label class="field-label" data-i18n="ck_step_c"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn btn-primary btn-sm" id="ckModeWallet" data-i18n="ck_pay_wallet"></button><button type="button" class="btn btn-ghost btn-sm" id="ckModeBank" data-i18n="ck_pay_bank"></button></div></div>
+    </div>
+    <div id="ckWalletPanel" style="padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:14px;font-size:13px;"></div>
+    <div id="ckBankPanel" style="display:none;margin-bottom:14px;">
+      <div id="ckBankList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-bottom:10px;"></div>
+      <div id="ckBankDetailBox" style="padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:10px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><label class="field-label" data-i18n="ck_txn_label"></label><input id="ckTxnId" class="field-input" /></div><div><label class="field-label" data-i18n="ck_sender_label"></label><input id="ckSenderName" class="field-input" /></div></div>
+      <div><label class="field-label" data-i18n="ck_slip_label"></label><input id="ckSlipInput" type="file" accept="image/*" class="field-input" /></div>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;" id="ckSubmitBtn" data-i18n="ck_submit_btn"></button>
+  </div></div>
+
+  <!-- DEPOSIT MODAL -->
+  <div id="depositSheet" class="sheet-overlay"><div class="sheet-box">
+    <div class="section-head"><strong class="section-label" data-i18n="dep_title"></strong><button type="button" class="btn btn-ghost btn-sm" id="closeDepBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div id="depAlert"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <div><label class="field-label" data-i18n="dep_cur_label"></label><select id="depCurrency" class="field-select"><option value="MMK">MMK (Myanmar Kyat)</option><option value="THB">THB (Thailand Baht)</option><option value="USD">USD (Visa Card)</option></select></div>
+      <div><label class="field-label" data-i18n="dep_amount_label"></label><input id="depAmount" type="number" class="field-input" value="20000" min="100" /></div>
+    </div>
+    <div id="depBankList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-bottom:10px;"></div>
+    <div id="depBankDetailBox" style="padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:10px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><div><label class="field-label" data-i18n="ck_txn_label"></label><input id="depTxnId" class="field-input" /></div><div><label class="field-label" data-i18n="ck_sender_label"></label><input id="depSenderName" class="field-input" /></div></div>
+    <div style="margin-bottom:14px;"><label class="field-label" data-i18n="ck_slip_label"></label><input id="depSlipInput" type="file" accept="image/*" class="field-input" /></div>
+    <button type="button" class="btn btn-gold" style="width:100%;" id="depSubmitBtn" data-i18n="dep_submit"></button>
+  </div></div>
+
+  <!-- WALLET HISTORY MODAL -->
+  <div id="historySheet" class="sheet-overlay"><div class="sheet-box"><div class="section-head"><strong class="section-label" data-i18n="hist_title"></strong><button type="button" class="btn btn-ghost btn-sm" id="closeHistBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div id="historyContent" style="display:flex;flex-direction:column;gap:8px;"></div></div></div>
+
+  <nav class="mobile-bottom-nav"><div class="mobile-bottom-nav-inner"><a href="/" class="mbn-item active"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a><a href="/live.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a><a href="/profile.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a></div></nav>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/i18n.js?v=152"></script><script src="/js/motion-engine.js?v=152"></script><script src="/js/config.js?v=152"></script><script src="/js/store.js?v=152"></script>
+</body></html>

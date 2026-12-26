@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/live", "destination": "/live.html" },
+      { "source": "/tournaments", "destination": "/tournaments.html" },
+      { "source": "/highlights", "destination": "/highlights.html" },
+      { "source": "/profile", "destination": "/profile.html" },
+      { "source": "/support", "destination": "/support.html" },
+      { "source": "/auth", "destination": "/auth.html" },
+      { "source": "/admin", "destination": "/admin.html" }
+    ]
+  }
+}
