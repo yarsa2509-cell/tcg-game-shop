@@ -49,6 +49,7 @@ window.TCG = {
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t === 'light' ? '#FFFFFF' : t === 'gold' ? '#090A0F' : '#060B16');
     document.querySelectorAll('[data-theme-btn]').forEach((b) => b.classList.toggle('active', b.dataset.themeBtn === t));
+    window.dispatchEvent(new CustomEvent('tivo:themechange', { detail: { theme: t } }));
   },
   escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); },
   tgHref(handleOrUrl) {
@@ -210,7 +211,7 @@ window.TCG = {
     });
   },
   enhanceImageInput(input) {
-    if (!input || input.dataset.tivoEnhanced || input.style.display === 'none') return;
+    if (!input || input.dataset.tivoEnhanced || input.style.display === 'none' || input.dataset.noDropzone === '1' || input.id === 'avatarInput' || input.closest('.avatar-camera-wrap')) return;
     const acc = String(input.getAttribute('accept') || '').toLowerCase();
     if (!acc.includes('image')) return;
     input.dataset.tivoEnhanced = '1';

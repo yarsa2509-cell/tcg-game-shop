@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "17.4.0",
-  "description": "TIVO Gaming Shop v17.4 — Living Animated TIVO AI (Zero External AI Leaks, Complete Live Shop Brain & Admin Links), Smart Official Social Link Routing (FB/TikTok/TG/Messenger/YT/Viber Username or URL -> Official Logos)",
+  "version": "17.5.0",
+  "description": "TIVO Gaming Shop v17.5 — Clean Clutter-Free Topbar, Dedicated Profile Sub-Screens (Edit Profile, Appearance, Language, Notifications, Password, About), Fixed Camera-Only Avatar Upload, Unified Outline Icon System & Gorgeous Aurora Starlight Motion Background",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
