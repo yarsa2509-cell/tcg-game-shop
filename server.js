@@ -15,13 +15,13 @@ const { generateSupportReply, testGroqConnection } = require('./services/groqAi'
 const pushService = require('./services/pushService');
 const liveStatusMonitor = require('./services/liveStatusMonitor');
 const multistreamRelay = require('./services/multistreamRelay');
-const { syncAllOfficialAssets, loadManifest, saveManifest, downloadImageToFile, OFFICIAL_ITEMS } = require('./scripts/sync-official-assets');
+const { syncAllOfficialAssets, loadManifest, loadMlbbHeroCatalog, saveManifest, downloadImageToFile, OFFICIAL_ITEMS } = require('./scripts/sync-official-assets');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '17.0.0';
+const APP_VERSION = '17.1.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -511,7 +511,9 @@ app.get('/api/assets/manifest', (req, res) => {
       map[k] = `${val.urlPath}${val.urlPath.includes('?') ? '&' : '?'}v=${m.version || 145}`;
     }
   });
-  res.json({ ok: true, version: m.version || 145, syncedCount: m.syncedCount || 0, totalCount: m.totalCount || OFFICIAL_ITEMS.length, map, items: m.items || {} });
+  const mlbbHeroes = loadMlbbHeroCatalog().map((h) => ({ ...h, image: withAssetVersion(h.image, m.version || 171) }));
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, version: m.version || 171, syncedCount: m.syncedCount || 0, totalCount: m.totalCount || OFFICIAL_ITEMS.length, map, items: m.items || {}, mlbbHeroes });
 });
 
 app.post('/api/admin/sync-official-assets', requireAdmin, async (req, res) => {
@@ -525,6 +527,45 @@ app.post('/api/admin/sync-official-assets', requireAdmin, async (req, res) => {
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message });
   }
+});
+
+
+// SITE-WIDE CONTEXTUAL TIVO AI ASSISTANT (USER ALL SCREENS + ADMIN COPILOT)
+app.post('/api/ai/assist', requireAuth, async (req, res) => {
+  const { text = '', page = 'store', lang = 'my', history = [] } = req.body || {};
+  if (!String(text || '').trim()) return res.status(400).json({ ok: false, error: 'မေးခွန်း ရေးထည့်ပါ။' });
+  const discountedPackages = [];
+  (db.games || []).filter((g) => g.active !== false).forEach((g) => {
+    (g.packages || []).forEach((p) => {
+      if (Number(p.discountPct || 0) > 0) {
+        discountedPackages.push({ game: g.shortName, title: p.title, priceMmk: p.priceMmk, discountPct: p.discountPct, finalPriceMmk: calcFinalPrice(p) });
+      }
+    });
+  });
+  const ctx = {
+    userName: req.authUser.name,
+    walletBalanceMmk: req.authUser.walletBalanceMmk || 0,
+    gamesText: (db.games || []).filter((g) => g.active !== false).map((g) => g.shortName).join(', '),
+    discountedPackages,
+    exchangeRates: db.exchangeRates,
+    tournaments: (db.tournaments || []).filter((t) => t.active !== false),
+    openWagersCount: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
+  };
+  const out = await groqAi.generateContextualAiReply({
+    userText: String(text).trim().slice(0, 600),
+    history: Array.isArray(history) ? history.slice(-6) : [],
+    page: String(page || 'store'),
+    userName: req.authUser.name,
+    lang: ['my', 'en', 'th'].includes(lang) ? lang : (req.authUser.lang || 'my'),
+    ctx,
+  }, getEnvRuntime());
+  res.json({ ok: true, reply: out.text, provider: out.provider });
+});
+
+app.post('/api/admin/ai/generate', requireAdmin, async (req, res) => {
+  const { task = 'tournament_rules', gameKey = 'mlbb', context = '' } = req.body || {};
+  const out = await groqAi.generateAdminDraft({ task, gameKey, context }, getEnvRuntime());
+  res.json({ ok: true, text: out.text, provider: out.provider });
 });
 
 app.get('/api/about', (req, res) => {
@@ -653,11 +694,20 @@ app.post('/api/notifications/read', requireAuth, (req, res) => { (req.authUser.i
 
 // BOOTSTRAP, WALLET & ORDERS
 app.get('/api/bootstrap', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const env = getEnvRuntime();
-  const v = loadManifest().version || 12;
+  const v = loadManifest().version || 171;
+  const socialLogos = {
+    facebook: withAssetVersion('/assets/images/social-facebook.svg', v),
+    tiktok: withAssetVersion('/assets/images/social-tiktok.svg', v),
+    telegram: withAssetVersion('/assets/images/social-telegram.svg', v),
+    messenger: withAssetVersion('/assets/images/social-messenger.svg', v),
+    youtube: withAssetVersion('/assets/images/social-youtube.svg', v),
+    viber: withAssetVersion('/assets/images/social-viber.svg', v),
+  };
   res.json({
     ok: true, version: APP_VERSION, googleClientId: env.googleClientId || '', stripeEnabled: Boolean(env.stripeSecretKey),
-    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls: db.socialLinks,
+    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls: db.socialLinks, socialLogos,
     gameEvents: (db.gameEvents || []).filter((e) => e.active !== false),
     games: (db.games || []).filter((g) => g.active !== false).map((g) => ({
       ...g, logo: withAssetVersion(g.logo, v), heroIcon: withAssetVersion(g.heroIcon, v),
@@ -859,9 +909,10 @@ app.get('/api/orders/track', requireAuth, (req, res) => {
 
 // TOURNAMENTS & WAGERS
 app.get('/api/tournaments', (req, res) => {
-  const v = loadManifest().version || 12;
+  res.setHeader('Cache-Control', 'no-store');
+  const v = loadManifest().version || 171;
   const gF = String(req.query.game || 'all').toLowerCase();
-  const activeAll = (db.tournaments || []).filter((t) => t.active).map((t) => {
+  const activeAll = (db.tournaments || []).filter((t) => t.active !== false).map((t) => {
     const gk = String(t.gameKey || '').toLowerCase();
     const gObj = (db.games || []).find((g) => g.key === gk);
     return {
@@ -1648,22 +1699,53 @@ app.post('/api/admin/events', requireAdmin, (req, res) => {
 app.delete('/api/admin/events/:id', requireAdmin, (req, res) => { db.gameEvents = (db.gameEvents || []).filter((e) => e.id !== req.params.id); saveDB(); res.json({ ok: true }); });
 
 app.post('/api/admin/pricing/package', requireAdmin, (req, res) => {
-  const { gameKey, id, title, amount, bonus, priceMmk, discountPct, badge, badgeTone, supplierSku } = req.body || {};
+  const { gameKey, id, title, amount, bonus, priceMmk, salePriceMmk, discountPct, badge, badgeTone, supplierSku } = req.body || {};
   const g = db.games.find((x) => x.key === gameKey);
-  if (!g) return res.status(404).json({ ok: false });
+  if (!g) return res.status(404).json({ ok: false, error: 'Game not found' });
+  const basePrice = Math.max(0, Number(priceMmk) || 0);
+  let calcDisc = Math.min(80, Math.max(0, Number(discountPct) || 0));
+  if (salePriceMmk !== undefined && salePriceMmk !== '' && Number(salePriceMmk) > 0 && basePrice > Number(salePriceMmk)) {
+    calcDisc = Math.min(80, Math.max(0, Math.round(((basePrice - Number(salePriceMmk)) / basePrice) * 100)));
+  }
   let p = id ? g.packages.find((x) => x.id === id) : null;
   if (p) {
     if (title !== undefined) p.title = String(title).trim();
     if (amount !== undefined) p.amount = String(amount).trim();
-    if (priceMmk !== undefined) p.priceMmk = Math.max(0, Number(priceMmk) || 0);
-    if (discountPct !== undefined) p.discountPct = Math.min(80, Math.max(0, Number(discountPct) || 0));
+    if (bonus !== undefined) p.bonus = String(bonus).trim();
+    if (priceMmk !== undefined) p.priceMmk = basePrice;
+    p.discountPct = calcDisc;
     if (badge !== undefined) p.badge = String(badge).trim();
+    if (badgeTone !== undefined) p.badgeTone = String(badgeTone).trim() || 'blue';
     if (supplierSku !== undefined) p.supplierSku = String(supplierSku).trim();
+    if (!p.badge && p.discountPct > 0) { p.badge = `-${p.discountPct}% OFF`; p.badgeTone = 'red'; }
   } else {
-    p = { id: `${gameKey}-${Date.now().toString().slice(-5)}`, supplierSku: String(supplierSku || `${gameKey}_sku`).trim(), title: String(title || 'New Pack').trim(), amount: String(amount || 'Direct').trim(), bonus: String(bonus || 'Instant').trim(), priceMmk: Math.max(0, Number(priceMmk) || 0), discountPct: Math.min(80, Math.max(0, Number(discountPct) || 0)), badge: String(badge || '').trim(), badgeTone: String(badgeTone || 'blue').trim(), icon: g.heroIcon || '/assets/images/item-dia.svg' };
+    const autoBadge = String(badge || (calcDisc > 0 ? `-${calcDisc}% OFF` : '')).trim();
+    p = { id: `${gameKey}-${Date.now().toString().slice(-5)}`, supplierSku: String(supplierSku || `${gameKey}_sku`).trim(), title: String(title || 'New Pack').trim(), amount: String(amount || 'Direct').trim(), bonus: String(bonus || 'Instant').trim(), priceMmk: basePrice, discountPct: calcDisc, badge: autoBadge, badgeTone: badgeTone || (calcDisc > 0 ? 'red' : 'blue'), icon: g.heroIcon || g.logo };
     g.packages.push(p);
   }
-  saveDB(); res.json({ ok: true, pkg: p });
+  saveDB(); io.emit('assets:updated'); res.json({ ok: true, pkg: { ...p, finalPriceMmk: calcFinalPrice(p) } });
+});
+
+app.post('/api/admin/pricing/bulk-discount', requireAdmin, (req, res) => {
+  const { gameKey, discountPct = 0, badgePrefix = '' } = req.body || {};
+  const pct = Math.min(80, Math.max(0, Math.round(Number(discountPct) || 0)));
+  const targets = gameKey === 'all' ? (db.games || []) : (db.games || []).filter((g) => g.key === gameKey);
+  if (!targets.length) return res.status(404).json({ ok: false, error: 'Game not found' });
+  let count = 0;
+  targets.forEach((g) => {
+    (g.packages || []).forEach((p) => {
+      p.discountPct = pct;
+      if (pct > 0) {
+        p.badge = badgePrefix ? `${badgePrefix} -${pct}%` : `-${pct}% OFF`;
+        p.badgeTone = 'red';
+      } else if (String(p.badge || '').includes('%')) {
+        p.badge = '';
+      }
+      count += 1;
+    });
+  });
+  saveDB(); io.emit('assets:updated');
+  res.json({ ok: true, updatedCount: count, discountPct: pct });
 });
 app.delete('/api/admin/pricing/package/:gameKey/:pkgId', requireAdmin, (req, res) => { const g = db.games.find((x) => x.key === req.params.gameKey); if (g) { g.packages = g.packages.filter((p) => p.id !== req.params.pkgId); saveDB(); } res.json({ ok: true }); });
 app.post('/api/admin/exchange-rates', requireAdmin, (req, res) => { if (Number(req.body?.thbToMmk) > 0) db.exchangeRates.thbToMmk = Number(req.body.thbToMmk); if (Number(req.body?.usdToMmk) > 0) db.exchangeRates.usdToMmk = Number(req.body.usdToMmk); saveDB(); res.json({ ok: true, exchangeRates: db.exchangeRates }); });
@@ -1679,7 +1761,7 @@ app.post('/api/admin/banks', requireAdmin, (req, res) => {
   if (qrBase64) { const u = saveBase64Image(qrBase64, `qr-${key}`); if (u) b.qrUrl = u; }
   saveDB(); res.json({ ok: true, bank: b });
 });
-app.post('/api/admin/social-links', requireAdmin, (req, res) => { ['telegram', 'facebook', 'tiktok', 'viber'].forEach((k) => { if (req.body?.[k] !== undefined) db.socialLinks[k] = String(req.body[k]).trim(); }); saveDB(); res.json({ ok: true }); });
+app.post('/api/admin/social-links', requireAdmin, (req, res) => { ['telegram', 'facebook', 'tiktok', 'messenger', 'youtube', 'viber'].forEach((k) => { if (req.body?.[k] !== undefined) db.socialLinks[k] = String(req.body[k]).trim(); }); saveDB(); io.emit('social:updated', db.socialLinks); res.json({ ok: true, socialLinks: db.socialLinks }); });
 
 app.post('/api/admin/regular-live', requireAdmin, (req, res) => {
   const b = req.body || {}; const rl = db.regularLive; const wasLive = rl.isLive;
@@ -2161,7 +2243,7 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 server.listen(PORT, () => {
   console.log(`TIVO Gaming Shop v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
   const m = loadManifest();
-  if (m.syncTag !== 'v17.0' || (m.syncedCount || 0) < 75) {
+  if (m.syncTag !== 'v17.1' || (m.mlbbHeroCount || 0) < 100) {
     syncAllOfficialAssets().then(() => {
       cachedManifest = loadManifest();
       cachedManifestAt = Date.now();

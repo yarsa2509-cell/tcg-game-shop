@@ -1,0 +1,1074 @@
+[
+  {
+    "key": "aamon",
+    "name": "Aamon",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Magic Damage",
+    "image": "/assets/images/official/hero-aamon.png"
+  },
+  {
+    "key": "akai",
+    "name": "Akai",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Guard • Crowd Control",
+    "image": "/assets/images/official/hero-akai.png"
+  },
+  {
+    "key": "aldous",
+    "name": "Aldous",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Burst • Support",
+    "image": "/assets/images/official/hero-aldous.png"
+  },
+  {
+    "key": "alice",
+    "name": "Alice",
+    "role": "Tank / Mage",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Charge • Regen",
+    "image": "/assets/images/official/hero-alice.png"
+  },
+  {
+    "key": "alpha",
+    "name": "Alpha",
+    "role": "Fighter",
+    "lane": "Jungling / Exp Lane",
+    "detail": "Charge • Damage",
+    "image": "/assets/images/official/hero-alpha.png"
+  },
+  {
+    "key": "alucard",
+    "name": "Alucard",
+    "role": "Fighter / Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-alucard.png"
+  },
+  {
+    "key": "angela",
+    "name": "Angela",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Guard • Support",
+    "image": "/assets/images/official/hero-angela.png"
+  },
+  {
+    "key": "argus",
+    "name": "Argus",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Charge • Burst",
+    "image": "/assets/images/official/hero-argus.png"
+  },
+  {
+    "key": "arlott",
+    "name": "Arlott",
+    "role": "Fighter / Assassin",
+    "lane": "Exp Lane",
+    "detail": "Charge • Burst",
+    "image": "/assets/images/official/hero-arlott.png"
+  },
+  {
+    "key": "atlas",
+    "name": "Atlas",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Crowd Control • Initiator",
+    "image": "/assets/images/official/hero-atlas.png"
+  },
+  {
+    "key": "aulus",
+    "name": "Aulus",
+    "role": "Fighter",
+    "lane": "Jungling / Exp Lane",
+    "detail": "Damage • Charge",
+    "image": "/assets/images/official/hero-aulus.png"
+  },
+  {
+    "key": "aurora",
+    "name": "Aurora",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Crowd Control • Poke",
+    "image": "/assets/images/official/hero-aurora.png"
+  },
+  {
+    "key": "badang",
+    "name": "Badang",
+    "role": "Fighter",
+    "lane": "Roaming / Exp Lane",
+    "detail": "Charge • Burst",
+    "image": "/assets/images/official/hero-badang.png"
+  },
+  {
+    "key": "balmond",
+    "name": "Balmond",
+    "role": "Fighter",
+    "lane": "Jungling",
+    "detail": "Damage • Regen",
+    "image": "/assets/images/official/hero-balmond.png"
+  },
+  {
+    "key": "bane",
+    "name": "Bane",
+    "role": "Fighter / Mage",
+    "lane": "Jungling / Exp Lane",
+    "detail": "Push • Burst",
+    "image": "/assets/images/official/hero-bane.png"
+  },
+  {
+    "key": "barats",
+    "name": "Barats",
+    "role": "Tank / Fighter",
+    "lane": "Exp Lane",
+    "detail": "Damage • Crowd Control",
+    "image": "/assets/images/official/hero-barats.png"
+  },
+  {
+    "key": "baxia",
+    "name": "Baxia",
+    "role": "Tank",
+    "lane": "Jungling",
+    "detail": "Support • Damage",
+    "image": "/assets/images/official/hero-baxia.png"
+  },
+  {
+    "key": "beatrix",
+    "name": "Beatrix",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-beatrix.png"
+  },
+  {
+    "key": "belerick",
+    "name": "Belerick",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Crowd Control • Regen",
+    "image": "/assets/images/official/hero-belerick.png"
+  },
+  {
+    "key": "benedetta",
+    "name": "Benedetta",
+    "role": "Assassin / Fighter",
+    "lane": "Exp Lane",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-benedetta.png"
+  },
+  {
+    "key": "brody",
+    "name": "Brody",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Burst • Finisher",
+    "image": "/assets/images/official/hero-brody.png"
+  },
+  {
+    "key": "bruno",
+    "name": "Bruno",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Burst",
+    "image": "/assets/images/official/hero-bruno.png"
+  },
+  {
+    "key": "carmilla",
+    "name": "Carmilla",
+    "role": "Support / Tank",
+    "lane": "Roaming",
+    "detail": "Crowd Control • Damage",
+    "image": "/assets/images/official/hero-carmilla.png"
+  },
+  {
+    "key": "cecilion",
+    "name": "Cecilion",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Burst",
+    "image": "/assets/images/official/hero-cecilion.png"
+  },
+  {
+    "key": "change",
+    "name": "Chang'e",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Burst",
+    "image": "/assets/images/official/hero-change.png"
+  },
+  {
+    "key": "chip",
+    "name": "Chip",
+    "role": "Support / Tank",
+    "lane": "Roaming",
+    "detail": "Support • Crowd Control",
+    "image": "/assets/images/official/hero-chip.png"
+  },
+  {
+    "key": "chou",
+    "name": "Chou",
+    "role": "Fighter",
+    "lane": "Exp Lane / Roaming",
+    "detail": "Chase • Control",
+    "image": "/assets/images/official/hero-chou.png"
+  },
+  {
+    "key": "cici",
+    "name": "Cici",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Damage • Regen",
+    "image": "/assets/images/official/hero-cici.png"
+  },
+  {
+    "key": "claude",
+    "name": "Claude",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Burst • Chase",
+    "image": "/assets/images/official/hero-claude.png"
+  },
+  {
+    "key": "clint",
+    "name": "Clint",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Burst",
+    "image": "/assets/images/official/hero-clint.png"
+  },
+  {
+    "key": "cyclops",
+    "name": "Cyclops",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Damage • Control",
+    "image": "/assets/images/official/hero-cyclops.png"
+  },
+  {
+    "key": "diggie",
+    "name": "Diggie",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Guard • Poke",
+    "image": "/assets/images/official/hero-diggie.png"
+  },
+  {
+    "key": "dori",
+    "name": "Dori",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Control",
+    "image": "/assets/images/official/hero-dori.png"
+  },
+  {
+    "key": "dyrroth",
+    "name": "Dyrroth",
+    "role": "Fighter",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Charge • Burst",
+    "image": "/assets/images/official/hero-dyrroth.png"
+  },
+  {
+    "key": "edith",
+    "name": "Edith",
+    "role": "Tank / Marksman",
+    "lane": "Exp Lane",
+    "detail": "Control • Burst",
+    "image": "/assets/images/official/hero-edith.png"
+  },
+  {
+    "key": "esmeralda",
+    "name": "Esmeralda",
+    "role": "Tank / Mage",
+    "lane": "Exp Lane",
+    "detail": "Regen • Mixed Damage",
+    "image": "/assets/images/official/hero-esmeralda.png"
+  },
+  {
+    "key": "estes",
+    "name": "Estes",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Regen • Guard",
+    "image": "/assets/images/official/hero-estes.png"
+  },
+  {
+    "key": "eudora",
+    "name": "Eudora",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Control • Burst",
+    "image": "/assets/images/official/hero-eudora.png"
+  },
+  {
+    "key": "fanny",
+    "name": "Fanny",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Finisher",
+    "image": "/assets/images/official/hero-fanny.png"
+  },
+  {
+    "key": "faramis",
+    "name": "Faramis",
+    "role": "Support / Mage",
+    "lane": "Mid Lane",
+    "detail": "Guard • Charge",
+    "image": "/assets/images/official/hero-faramis.png"
+  },
+  {
+    "key": "floryn",
+    "name": "Floryn",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Poke • Guard",
+    "image": "/assets/images/official/hero-floryn.png"
+  },
+  {
+    "key": "franco",
+    "name": "Franco",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Initiator • Control",
+    "image": "/assets/images/official/hero-franco.png"
+  },
+  {
+    "key": "fredrinn",
+    "name": "Fredrinn",
+    "role": "Tank / Fighter",
+    "lane": "Jungling",
+    "detail": "Damage • Chase",
+    "image": "/assets/images/official/hero-fredrinn.png"
+  },
+  {
+    "key": "freya",
+    "name": "Freya",
+    "role": "Fighter",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-freya.png"
+  },
+  {
+    "key": "gatotkaca",
+    "name": "Gatotkaca",
+    "role": "Tank / Fighter",
+    "lane": "Roaming / Exp Lane",
+    "detail": "Crowd Control • Burst",
+    "image": "/assets/images/official/hero-gatotkaca.png"
+  },
+  {
+    "key": "gloo",
+    "name": "Gloo",
+    "role": "Tank",
+    "lane": "Roaming / Exp Lane",
+    "detail": "Regen • Control",
+    "image": "/assets/images/official/hero-gloo.png"
+  },
+  {
+    "key": "gord",
+    "name": "Gord",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Burst",
+    "image": "/assets/images/official/hero-gord.png"
+  },
+  {
+    "key": "granger",
+    "name": "Granger",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Burst • Finisher",
+    "image": "/assets/images/official/hero-granger.png"
+  },
+  {
+    "key": "grock",
+    "name": "Grock",
+    "role": "Tank / Fighter",
+    "lane": "Roaming",
+    "detail": "Crowd Control • Initiator",
+    "image": "/assets/images/official/hero-grock.png"
+  },
+  {
+    "key": "guinevere",
+    "name": "Guinevere",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Burst • Magic Damage",
+    "image": "/assets/images/official/hero-guinevere.png"
+  },
+  {
+    "key": "gusion",
+    "name": "Gusion",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Burst • Magic Damage",
+    "image": "/assets/images/official/hero-gusion.png"
+  },
+  {
+    "key": "hanabi",
+    "name": "Hanabi",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-hanabi.png"
+  },
+  {
+    "key": "hanzo",
+    "name": "Hanzo",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Poke • Burst",
+    "image": "/assets/images/official/hero-hanzo.png"
+  },
+  {
+    "key": "harith",
+    "name": "Harith",
+    "role": "Mage",
+    "lane": "Gold Lane",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-harith.png"
+  },
+  {
+    "key": "harley",
+    "name": "Harley",
+    "role": "Assassin / Mage",
+    "lane": "Jungling / Mid Lane",
+    "detail": "Burst • Poke",
+    "image": "/assets/images/official/hero-harley.png"
+  },
+  {
+    "key": "hayabusa",
+    "name": "Hayabusa",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-hayabusa.png"
+  },
+  {
+    "key": "helcurt",
+    "name": "Helcurt",
+    "role": "Assassin",
+    "lane": "Jungling / Roaming",
+    "detail": "Push • Burst",
+    "image": "/assets/images/official/hero-helcurt.png"
+  },
+  {
+    "key": "hilda",
+    "name": "Hilda",
+    "role": "Fighter / Tank",
+    "lane": "Roaming / Exp Lane",
+    "detail": "Damage • Regen",
+    "image": "/assets/images/official/hero-hilda.png"
+  },
+  {
+    "key": "hirara",
+    "name": "Hirara",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Finisher",
+    "image": "/assets/images/official/hero-hirara.png"
+  },
+  {
+    "key": "hylos",
+    "name": "Hylos",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Guard • Initiator",
+    "image": "/assets/images/official/hero-hylos.png"
+  },
+  {
+    "key": "irithel",
+    "name": "Irithel",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Burst",
+    "image": "/assets/images/official/hero-irithel.png"
+  },
+  {
+    "key": "ixia",
+    "name": "Ixia",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-ixia.png"
+  },
+  {
+    "key": "jawhead",
+    "name": "Jawhead",
+    "role": "Fighter",
+    "lane": "Exp Lane / Roaming",
+    "detail": "Charge • Burst",
+    "image": "/assets/images/official/hero-jawhead.png"
+  },
+  {
+    "key": "johnson",
+    "name": "Johnson",
+    "role": "Tank / Support",
+    "lane": "Roaming",
+    "detail": "Support • Crowd Control",
+    "image": "/assets/images/official/hero-johnson.png"
+  },
+  {
+    "key": "joy",
+    "name": "Joy",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-joy.png"
+  },
+  {
+    "key": "julian",
+    "name": "Julian",
+    "role": "Assassin / Fighter",
+    "lane": "Jungling",
+    "detail": "Chase • Magic Damage",
+    "image": "/assets/images/official/hero-julian.png"
+  },
+  {
+    "key": "kadita",
+    "name": "Kadita",
+    "role": "Mage / Assassin",
+    "lane": "Mid Lane",
+    "detail": "Burst • Charge",
+    "image": "/assets/images/official/hero-kadita.png"
+  },
+  {
+    "key": "kagura",
+    "name": "Kagura",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Finisher",
+    "image": "/assets/images/official/hero-kagura.png"
+  },
+  {
+    "key": "kaja",
+    "name": "Kaja",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Initiator • Charge",
+    "image": "/assets/images/official/hero-kaja.png"
+  },
+  {
+    "key": "kalea",
+    "name": "Kalea",
+    "role": "Support / Fighter",
+    "lane": "Roaming",
+    "detail": "Control • Regen",
+    "image": "/assets/images/official/hero-kalea.png"
+  },
+  {
+    "key": "karina",
+    "name": "Karina",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Finisher • Magic Damage",
+    "image": "/assets/images/official/hero-karina.png"
+  },
+  {
+    "key": "karrie",
+    "name": "Karrie",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-karrie.png"
+  },
+  {
+    "key": "khaleed",
+    "name": "Khaleed",
+    "role": "Fighter",
+    "lane": "Roaming / Exp Lane",
+    "detail": "Damage • Regen",
+    "image": "/assets/images/official/hero-khaleed.png"
+  },
+  {
+    "key": "khufra",
+    "name": "Khufra",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Initiator • Crowd Control",
+    "image": "/assets/images/official/hero-khufra.png"
+  },
+  {
+    "key": "kimmy",
+    "name": "Kimmy",
+    "role": "Marksman / Mage",
+    "lane": "Mid Lane",
+    "detail": "Damage • Magic Damage",
+    "image": "/assets/images/official/hero-kimmy.png"
+  },
+  {
+    "key": "lancelot",
+    "name": "Lancelot",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-lancelot.png"
+  },
+  {
+    "key": "lapulapu",
+    "name": "Lapu-Lapu",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-lapulapu.png"
+  },
+  {
+    "key": "layla",
+    "name": "Layla",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-layla.png"
+  },
+  {
+    "key": "leomord",
+    "name": "Leomord",
+    "role": "Fighter",
+    "lane": "Jungling",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-leomord.png"
+  },
+  {
+    "key": "lesley",
+    "name": "Lesley",
+    "role": "Marksman / Assassin",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Burst",
+    "image": "/assets/images/official/hero-lesley.png"
+  },
+  {
+    "key": "ling",
+    "name": "Ling",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-ling.png"
+  },
+  {
+    "key": "lolita",
+    "name": "Lolita",
+    "role": "Support / Tank",
+    "lane": "Roaming",
+    "detail": "Guard • Crowd Control",
+    "image": "/assets/images/official/hero-lolita.png"
+  },
+  {
+    "key": "lukas",
+    "name": "Lukas",
+    "role": "Fighter",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Regen • Damage",
+    "image": "/assets/images/official/hero-lukas.png"
+  },
+  {
+    "key": "lunox",
+    "name": "Lunox",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Burst • Damage",
+    "image": "/assets/images/official/hero-lunox.png"
+  },
+  {
+    "key": "luoyi",
+    "name": "Luo Yi",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Support • Crowd Control",
+    "image": "/assets/images/official/hero-luoyi.png"
+  },
+  {
+    "key": "lylia",
+    "name": "Lylia",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Push • Damage",
+    "image": "/assets/images/official/hero-lylia.png"
+  },
+  {
+    "key": "marcel",
+    "name": "Marcel",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Crowd Control • Support",
+    "image": "/assets/images/official/hero-marcel.png"
+  },
+  {
+    "key": "martis",
+    "name": "Martis",
+    "role": "Fighter",
+    "lane": "Jungling / Exp Lane",
+    "detail": "Finisher • Charge",
+    "image": "/assets/images/official/hero-martis.png"
+  },
+  {
+    "key": "masha",
+    "name": "Masha",
+    "role": "Fighter / Tank",
+    "lane": "Exp Lane",
+    "detail": "Push • Damage",
+    "image": "/assets/images/official/hero-masha.png"
+  },
+  {
+    "key": "mathilda",
+    "name": "Mathilda",
+    "role": "Support / Assassin",
+    "lane": "Roaming",
+    "detail": "Initiator • Guard",
+    "image": "/assets/images/official/hero-mathilda.png"
+  },
+  {
+    "key": "melissa",
+    "name": "Melissa",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-melissa.png"
+  },
+  {
+    "key": "minotaur",
+    "name": "Minotaur",
+    "role": "Tank / Support",
+    "lane": "Roaming",
+    "detail": "Crowd Control",
+    "image": "/assets/images/official/hero-minotaur.png"
+  },
+  {
+    "key": "minsitthar",
+    "name": "Minsitthar",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Initiator • Crowd Control",
+    "image": "/assets/images/official/hero-minsitthar.png"
+  },
+  {
+    "key": "miya",
+    "name": "Miya",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-miya.png"
+  },
+  {
+    "key": "moskov",
+    "name": "Moskov",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Chase",
+    "image": "/assets/images/official/hero-moskov.png"
+  },
+  {
+    "key": "nana",
+    "name": "Nana",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Burst",
+    "image": "/assets/images/official/hero-nana.png"
+  },
+  {
+    "key": "natalia",
+    "name": "Natalia",
+    "role": "Assassin",
+    "lane": "Jungling / Roaming",
+    "detail": "Chase • Finisher",
+    "image": "/assets/images/official/hero-natalia.png"
+  },
+  {
+    "key": "natan",
+    "name": "Natan",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Burst • Magic Damage",
+    "image": "/assets/images/official/hero-natan.png"
+  },
+  {
+    "key": "nolan",
+    "name": "Nolan",
+    "role": "Assassin",
+    "lane": "Jungling",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-nolan.png"
+  },
+  {
+    "key": "novaria",
+    "name": "Novaria",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Burst • Poke",
+    "image": "/assets/images/official/hero-novaria.png"
+  },
+  {
+    "key": "obsidia",
+    "name": "Obsidia",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Damage",
+    "image": "/assets/images/official/hero-obsidia.png"
+  },
+  {
+    "key": "odette",
+    "name": "Odette",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Burst • Poke",
+    "image": "/assets/images/official/hero-odette.png"
+  },
+  {
+    "key": "paquito",
+    "name": "Paquito",
+    "role": "Fighter / Assassin",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-paquito.png"
+  },
+  {
+    "key": "pharsa",
+    "name": "Pharsa",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Burst • Poke",
+    "image": "/assets/images/official/hero-pharsa.png"
+  },
+  {
+    "key": "phoveus",
+    "name": "Phoveus",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Regen • Damage",
+    "image": "/assets/images/official/hero-phoveus.png"
+  },
+  {
+    "key": "popolandkupa",
+    "name": "Popol and Kupa",
+    "role": "Marksman",
+    "lane": "Jungling / Gold Lane",
+    "detail": "Control • Burst",
+    "image": "/assets/images/official/hero-popolandkupa.png"
+  },
+  {
+    "key": "rafaela",
+    "name": "Rafaela",
+    "role": "Support",
+    "lane": "Roaming",
+    "detail": "Regen • Guard",
+    "image": "/assets/images/official/hero-rafaela.png"
+  },
+  {
+    "key": "roger",
+    "name": "Roger",
+    "role": "Fighter / Marksman",
+    "lane": "Jungling",
+    "detail": "Finisher • Burst",
+    "image": "/assets/images/official/hero-roger.png"
+  },
+  {
+    "key": "ruby",
+    "name": "Ruby",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Crowd Control • Regen",
+    "image": "/assets/images/official/hero-ruby.png"
+  },
+  {
+    "key": "saber",
+    "name": "Saber",
+    "role": "Assassin",
+    "lane": "Jungling / Roaming",
+    "detail": "Charge • Finisher",
+    "image": "/assets/images/official/hero-saber.png"
+  },
+  {
+    "key": "selena",
+    "name": "Selena",
+    "role": "Assassin / Mage",
+    "lane": "Mid Lane",
+    "detail": "Initiator • Finisher",
+    "image": "/assets/images/official/hero-selena.png"
+  },
+  {
+    "key": "silvanna",
+    "name": "Silvanna",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Initiator • Magic Damage",
+    "image": "/assets/images/official/hero-silvanna.png"
+  },
+  {
+    "key": "sora",
+    "name": "Sora",
+    "role": "Fighter / Assassin",
+    "lane": "Exp Lane",
+    "detail": "Charge • Burst",
+    "image": "/assets/images/official/hero-sora.png"
+  },
+  {
+    "key": "sun",
+    "name": "Sun",
+    "role": "Fighter",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Push • Damage",
+    "image": "/assets/images/official/hero-sun.png"
+  },
+  {
+    "key": "suyou",
+    "name": "Suyou",
+    "role": "Assassin / Fighter",
+    "lane": "Jungling",
+    "detail": "Chase • Burst",
+    "image": "/assets/images/official/hero-suyou.png"
+  },
+  {
+    "key": "terizla",
+    "name": "Terizla",
+    "role": "Fighter / Tank",
+    "lane": "Exp Lane",
+    "detail": "Burst • Crowd Control",
+    "image": "/assets/images/official/hero-terizla.png"
+  },
+  {
+    "key": "thamuz",
+    "name": "Thamuz",
+    "role": "Fighter",
+    "lane": "Exp Lane / Jungling",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-thamuz.png"
+  },
+  {
+    "key": "tigreal",
+    "name": "Tigreal",
+    "role": "Tank",
+    "lane": "Roaming",
+    "detail": "Crowd Control",
+    "image": "/assets/images/official/hero-tigreal.png"
+  },
+  {
+    "key": "uranus",
+    "name": "Uranus",
+    "role": "Tank",
+    "lane": "Exp Lane",
+    "detail": "Regen",
+    "image": "/assets/images/official/hero-uranus.png"
+  },
+  {
+    "key": "vale",
+    "name": "Vale",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Burst • Crowd Control",
+    "image": "/assets/images/official/hero-vale.png"
+  },
+  {
+    "key": "valentina",
+    "name": "Valentina",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Burst • Finisher",
+    "image": "/assets/images/official/hero-valentina.png"
+  },
+  {
+    "key": "valir",
+    "name": "Valir",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Damage • Guard",
+    "image": "/assets/images/official/hero-valir.png"
+  },
+  {
+    "key": "vexana",
+    "name": "Vexana",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Control",
+    "image": "/assets/images/official/hero-vexana.png"
+  },
+  {
+    "key": "wanwan",
+    "name": "Wanwan",
+    "role": "Marksman",
+    "lane": "Gold Lane",
+    "detail": "Finisher • Burst",
+    "image": "/assets/images/official/hero-wanwan.png"
+  },
+  {
+    "key": "xborg",
+    "name": "X.Borg",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Regen • Burst",
+    "image": "/assets/images/official/hero-xborg.png"
+  },
+  {
+    "key": "xavier",
+    "name": "Xavier",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Damage • Burst",
+    "image": "/assets/images/official/hero-xavier.png"
+  },
+  {
+    "key": "yisunshin",
+    "name": "Yi Sun-shin",
+    "role": "Assassin / Marksman",
+    "lane": "Jungling",
+    "detail": "Finisher • Chase",
+    "image": "/assets/images/official/hero-yisunshin.png"
+  },
+  {
+    "key": "yin",
+    "name": "Yin",
+    "role": "Fighter / Assassin",
+    "lane": "Jungling / Exp Lane",
+    "detail": "Burst • Control",
+    "image": "/assets/images/official/hero-yin.png"
+  },
+  {
+    "key": "yuzhong",
+    "name": "Yu Zhong",
+    "role": "Fighter",
+    "lane": "Exp Lane",
+    "detail": "Regen • Damage",
+    "image": "/assets/images/official/hero-yuzhong.png"
+  },
+  {
+    "key": "yve",
+    "name": "Yve",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Poke • Burst",
+    "image": "/assets/images/official/hero-yve.png"
+  },
+  {
+    "key": "zetian",
+    "name": "Zetian",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Damage • Crowd Control",
+    "image": "/assets/images/official/hero-zetian.png"
+  },
+  {
+    "key": "zhask",
+    "name": "Zhask",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-zhask.png"
+  },
+  {
+    "key": "zhuxin",
+    "name": "Zhuxin",
+    "role": "Mage",
+    "lane": "Mid Lane",
+    "detail": "Damage • Crowd Control",
+    "image": "/assets/images/official/hero-zhuxin.png"
+  },
+  {
+    "key": "zilong",
+    "name": "Zilong",
+    "role": "Fighter / Assassin",
+    "lane": "Exp Lane",
+    "detail": "Chase • Damage",
+    "image": "/assets/images/official/hero-zilong.png"
+  }
+]

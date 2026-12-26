@@ -1,9 +1,10 @@
 {
-  "version": 1798270851440,
-  "syncTag": "v17.0",
-  "syncedCount": 84,
-  "totalCount": 90,
-  "updatedAt": "2026-12-26T07:40:51.440Z",
+  "version": 1798273142931,
+  "syncTag": "v17.1",
+  "syncedCount": 183,
+  "totalCount": 189,
+  "mlbbHeroCount": 134,
+  "updatedAt": "2026-12-26T08:19:02.932Z",
   "items": {
     "game-mlbb": {
       "key": "game-mlbb",
@@ -85,8 +86,8 @@
     "bank-kbzpay": {
       "key": "bank-kbzpay",
       "label": "KBZPay",
-      "urlPath": "/assets/images/official/bank-kbzpay.jpg",
-      "source": "App Store Official CDN",
+      "urlPath": "/assets/images/official/bank-kbzpay.png",
+      "source": "Google Play Official CDN",
       "status": "official_real"
     },
     "bank-wavepay": {
@@ -675,6 +676,699 @@
       "label": "PUBG Sanhok",
       "urlPath": "/assets/images/official/pubg-sanhok.jpg",
       "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "social-viber": {
+      "key": "social-viber",
+      "label": "Viber Official",
+      "urlPath": "/assets/images/official/social-viber.jpg",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "pubg-m762": {
+      "key": "pubg-m762",
+      "label": "PUBG Beryl_M762",
+      "urlPath": "/assets/images/official/pubg-m762.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-aug": {
+      "key": "pubg-aug",
+      "label": "PUBG AUG_A3",
+      "urlPath": "/assets/images/official/pubg-aug.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-groza": {
+      "key": "pubg-groza",
+      "label": "PUBG Groza",
+      "urlPath": "/assets/images/official/pubg-groza.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-vector": {
+      "key": "pubg-vector",
+      "label": "PUBG Vector",
+      "urlPath": "/assets/images/official/pubg-vector.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "hero-aamon": {
+      "key": "hero-aamon",
+      "label": "MLBB Aamon",
+      "urlPath": "/assets/images/official/hero-aamon.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-akai": {
+      "key": "hero-akai",
+      "label": "MLBB Akai",
+      "urlPath": "/assets/images/official/hero-akai.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-aldous": {
+      "key": "hero-aldous",
+      "label": "MLBB Aldous",
+      "urlPath": "/assets/images/official/hero-aldous.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-alice": {
+      "key": "hero-alice",
+      "label": "MLBB Alice",
+      "urlPath": "/assets/images/official/hero-alice.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-alpha": {
+      "key": "hero-alpha",
+      "label": "MLBB Alpha",
+      "urlPath": "/assets/images/official/hero-alpha.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-argus": {
+      "key": "hero-argus",
+      "label": "MLBB Argus",
+      "urlPath": "/assets/images/official/hero-argus.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-atlas": {
+      "key": "hero-atlas",
+      "label": "MLBB Atlas",
+      "urlPath": "/assets/images/official/hero-atlas.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-aulus": {
+      "key": "hero-aulus",
+      "label": "MLBB Aulus",
+      "urlPath": "/assets/images/official/hero-aulus.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-aurora": {
+      "key": "hero-aurora",
+      "label": "MLBB Aurora",
+      "urlPath": "/assets/images/official/hero-aurora.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-badang": {
+      "key": "hero-badang",
+      "label": "MLBB Badang",
+      "urlPath": "/assets/images/official/hero-badang.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-balmond": {
+      "key": "hero-balmond",
+      "label": "MLBB Balmond",
+      "urlPath": "/assets/images/official/hero-balmond.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-bane": {
+      "key": "hero-bane",
+      "label": "MLBB Bane",
+      "urlPath": "/assets/images/official/hero-bane.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-barats": {
+      "key": "hero-barats",
+      "label": "MLBB Barats",
+      "urlPath": "/assets/images/official/hero-barats.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-baxia": {
+      "key": "hero-baxia",
+      "label": "MLBB Baxia",
+      "urlPath": "/assets/images/official/hero-baxia.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-belerick": {
+      "key": "hero-belerick",
+      "label": "MLBB Belerick",
+      "urlPath": "/assets/images/official/hero-belerick.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-bruno": {
+      "key": "hero-bruno",
+      "label": "MLBB Bruno",
+      "urlPath": "/assets/images/official/hero-bruno.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-carmilla": {
+      "key": "hero-carmilla",
+      "label": "MLBB Carmilla",
+      "urlPath": "/assets/images/official/hero-carmilla.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-cecilion": {
+      "key": "hero-cecilion",
+      "label": "MLBB Cecilion",
+      "urlPath": "/assets/images/official/hero-cecilion.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-change": {
+      "key": "hero-change",
+      "label": "MLBB Chang'e",
+      "urlPath": "/assets/images/official/hero-change.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-chip": {
+      "key": "hero-chip",
+      "label": "MLBB Chip",
+      "urlPath": "/assets/images/official/hero-chip.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-cici": {
+      "key": "hero-cici",
+      "label": "MLBB Cici",
+      "urlPath": "/assets/images/official/hero-cici.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-cyclops": {
+      "key": "hero-cyclops",
+      "label": "MLBB Cyclops",
+      "urlPath": "/assets/images/official/hero-cyclops.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-diggie": {
+      "key": "hero-diggie",
+      "label": "MLBB Diggie",
+      "urlPath": "/assets/images/official/hero-diggie.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-dori": {
+      "key": "hero-dori",
+      "label": "MLBB Dori",
+      "urlPath": "/assets/images/official/hero-dori.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-dyrroth": {
+      "key": "hero-dyrroth",
+      "label": "MLBB Dyrroth",
+      "urlPath": "/assets/images/official/hero-dyrroth.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-edith": {
+      "key": "hero-edith",
+      "label": "MLBB Edith",
+      "urlPath": "/assets/images/official/hero-edith.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-esmeralda": {
+      "key": "hero-esmeralda",
+      "label": "MLBB Esmeralda",
+      "urlPath": "/assets/images/official/hero-esmeralda.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-estes": {
+      "key": "hero-estes",
+      "label": "MLBB Estes",
+      "urlPath": "/assets/images/official/hero-estes.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-eudora": {
+      "key": "hero-eudora",
+      "label": "MLBB Eudora",
+      "urlPath": "/assets/images/official/hero-eudora.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-faramis": {
+      "key": "hero-faramis",
+      "label": "MLBB Faramis",
+      "urlPath": "/assets/images/official/hero-faramis.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-floryn": {
+      "key": "hero-floryn",
+      "label": "MLBB Floryn",
+      "urlPath": "/assets/images/official/hero-floryn.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-freya": {
+      "key": "hero-freya",
+      "label": "MLBB Freya",
+      "urlPath": "/assets/images/official/hero-freya.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-gatotkaca": {
+      "key": "hero-gatotkaca",
+      "label": "MLBB Gatotkaca",
+      "urlPath": "/assets/images/official/hero-gatotkaca.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-gloo": {
+      "key": "hero-gloo",
+      "label": "MLBB Gloo",
+      "urlPath": "/assets/images/official/hero-gloo.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-gord": {
+      "key": "hero-gord",
+      "label": "MLBB Gord",
+      "urlPath": "/assets/images/official/hero-gord.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-grock": {
+      "key": "hero-grock",
+      "label": "MLBB Grock",
+      "urlPath": "/assets/images/official/hero-grock.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-guinevere": {
+      "key": "hero-guinevere",
+      "label": "MLBB Guinevere",
+      "urlPath": "/assets/images/official/hero-guinevere.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-hanabi": {
+      "key": "hero-hanabi",
+      "label": "MLBB Hanabi",
+      "urlPath": "/assets/images/official/hero-hanabi.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-hanzo": {
+      "key": "hero-hanzo",
+      "label": "MLBB Hanzo",
+      "urlPath": "/assets/images/official/hero-hanzo.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-harley": {
+      "key": "hero-harley",
+      "label": "MLBB Harley",
+      "urlPath": "/assets/images/official/hero-harley.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-helcurt": {
+      "key": "hero-helcurt",
+      "label": "MLBB Helcurt",
+      "urlPath": "/assets/images/official/hero-helcurt.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-hilda": {
+      "key": "hero-hilda",
+      "label": "MLBB Hilda",
+      "urlPath": "/assets/images/official/hero-hilda.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-hirara": {
+      "key": "hero-hirara",
+      "label": "MLBB Hirara",
+      "urlPath": "/assets/images/official/hero-hirara.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-hylos": {
+      "key": "hero-hylos",
+      "label": "MLBB Hylos",
+      "urlPath": "/assets/images/official/hero-hylos.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-irithel": {
+      "key": "hero-irithel",
+      "label": "MLBB Irithel",
+      "urlPath": "/assets/images/official/hero-irithel.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-ixia": {
+      "key": "hero-ixia",
+      "label": "MLBB Ixia",
+      "urlPath": "/assets/images/official/hero-ixia.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-jawhead": {
+      "key": "hero-jawhead",
+      "label": "MLBB Jawhead",
+      "urlPath": "/assets/images/official/hero-jawhead.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-johnson": {
+      "key": "hero-johnson",
+      "label": "MLBB Johnson",
+      "urlPath": "/assets/images/official/hero-johnson.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-kadita": {
+      "key": "hero-kadita",
+      "label": "MLBB Kadita",
+      "urlPath": "/assets/images/official/hero-kadita.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-kaja": {
+      "key": "hero-kaja",
+      "label": "MLBB Kaja",
+      "urlPath": "/assets/images/official/hero-kaja.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-kalea": {
+      "key": "hero-kalea",
+      "label": "MLBB Kalea",
+      "urlPath": "/assets/images/official/hero-kalea.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-karina": {
+      "key": "hero-karina",
+      "label": "MLBB Karina",
+      "urlPath": "/assets/images/official/hero-karina.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-karrie": {
+      "key": "hero-karrie",
+      "label": "MLBB Karrie",
+      "urlPath": "/assets/images/official/hero-karrie.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-khaleed": {
+      "key": "hero-khaleed",
+      "label": "MLBB Khaleed",
+      "urlPath": "/assets/images/official/hero-khaleed.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-kimmy": {
+      "key": "hero-kimmy",
+      "label": "MLBB Kimmy",
+      "urlPath": "/assets/images/official/hero-kimmy.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-leomord": {
+      "key": "hero-leomord",
+      "label": "MLBB Leomord",
+      "urlPath": "/assets/images/official/hero-leomord.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lolita": {
+      "key": "hero-lolita",
+      "label": "MLBB Lolita",
+      "urlPath": "/assets/images/official/hero-lolita.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-luoyi": {
+      "key": "hero-luoyi",
+      "label": "MLBB Luo Yi",
+      "urlPath": "/assets/images/official/hero-luoyi.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lylia": {
+      "key": "hero-lylia",
+      "label": "MLBB Lylia",
+      "urlPath": "/assets/images/official/hero-lylia.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-marcel": {
+      "key": "hero-marcel",
+      "label": "MLBB Marcel",
+      "urlPath": "/assets/images/official/hero-marcel.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-martis": {
+      "key": "hero-martis",
+      "label": "MLBB Martis",
+      "urlPath": "/assets/images/official/hero-martis.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-masha": {
+      "key": "hero-masha",
+      "label": "MLBB Masha",
+      "urlPath": "/assets/images/official/hero-masha.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-mathilda": {
+      "key": "hero-mathilda",
+      "label": "MLBB Mathilda",
+      "urlPath": "/assets/images/official/hero-mathilda.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-melissa": {
+      "key": "hero-melissa",
+      "label": "MLBB Melissa",
+      "urlPath": "/assets/images/official/hero-melissa.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-minotaur": {
+      "key": "hero-minotaur",
+      "label": "MLBB Minotaur",
+      "urlPath": "/assets/images/official/hero-minotaur.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-minsitthar": {
+      "key": "hero-minsitthar",
+      "label": "MLBB Minsitthar",
+      "urlPath": "/assets/images/official/hero-minsitthar.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-nana": {
+      "key": "hero-nana",
+      "label": "MLBB Nana",
+      "urlPath": "/assets/images/official/hero-nana.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-natalia": {
+      "key": "hero-natalia",
+      "label": "MLBB Natalia",
+      "urlPath": "/assets/images/official/hero-natalia.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-natan": {
+      "key": "hero-natan",
+      "label": "MLBB Natan",
+      "urlPath": "/assets/images/official/hero-natan.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-obsidia": {
+      "key": "hero-obsidia",
+      "label": "MLBB Obsidia",
+      "urlPath": "/assets/images/official/hero-obsidia.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-odette": {
+      "key": "hero-odette",
+      "label": "MLBB Odette",
+      "urlPath": "/assets/images/official/hero-odette.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-phoveus": {
+      "key": "hero-phoveus",
+      "label": "MLBB Phoveus",
+      "urlPath": "/assets/images/official/hero-phoveus.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-popolandkupa": {
+      "key": "hero-popolandkupa",
+      "label": "MLBB Popol and Kupa",
+      "urlPath": "/assets/images/official/hero-popolandkupa.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-rafaela": {
+      "key": "hero-rafaela",
+      "label": "MLBB Rafaela",
+      "urlPath": "/assets/images/official/hero-rafaela.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-roger": {
+      "key": "hero-roger",
+      "label": "MLBB Roger",
+      "urlPath": "/assets/images/official/hero-roger.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-ruby": {
+      "key": "hero-ruby",
+      "label": "MLBB Ruby",
+      "urlPath": "/assets/images/official/hero-ruby.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-saber": {
+      "key": "hero-saber",
+      "label": "MLBB Saber",
+      "urlPath": "/assets/images/official/hero-saber.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-silvanna": {
+      "key": "hero-silvanna",
+      "label": "MLBB Silvanna",
+      "urlPath": "/assets/images/official/hero-silvanna.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-sora": {
+      "key": "hero-sora",
+      "label": "MLBB Sora",
+      "urlPath": "/assets/images/official/hero-sora.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-sun": {
+      "key": "hero-sun",
+      "label": "MLBB Sun",
+      "urlPath": "/assets/images/official/hero-sun.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-terizla": {
+      "key": "hero-terizla",
+      "label": "MLBB Terizla",
+      "urlPath": "/assets/images/official/hero-terizla.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-thamuz": {
+      "key": "hero-thamuz",
+      "label": "MLBB Thamuz",
+      "urlPath": "/assets/images/official/hero-thamuz.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-uranus": {
+      "key": "hero-uranus",
+      "label": "MLBB Uranus",
+      "urlPath": "/assets/images/official/hero-uranus.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-vale": {
+      "key": "hero-vale",
+      "label": "MLBB Vale",
+      "urlPath": "/assets/images/official/hero-vale.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-valir": {
+      "key": "hero-valir",
+      "label": "MLBB Valir",
+      "urlPath": "/assets/images/official/hero-valir.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-vexana": {
+      "key": "hero-vexana",
+      "label": "MLBB Vexana",
+      "urlPath": "/assets/images/official/hero-vexana.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-xborg": {
+      "key": "hero-xborg",
+      "label": "MLBB X.Borg",
+      "urlPath": "/assets/images/official/hero-xborg.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-xavier": {
+      "key": "hero-xavier",
+      "label": "MLBB Xavier",
+      "urlPath": "/assets/images/official/hero-xavier.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-yisunshin": {
+      "key": "hero-yisunshin",
+      "label": "MLBB Yi Sun-shin",
+      "urlPath": "/assets/images/official/hero-yisunshin.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-yin": {
+      "key": "hero-yin",
+      "label": "MLBB Yin",
+      "urlPath": "/assets/images/official/hero-yin.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-yve": {
+      "key": "hero-yve",
+      "label": "MLBB Yve",
+      "urlPath": "/assets/images/official/hero-yve.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-zetian": {
+      "key": "hero-zetian",
+      "label": "MLBB Zetian",
+      "urlPath": "/assets/images/official/hero-zetian.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-zhask": {
+      "key": "hero-zhask",
+      "label": "MLBB Zhask",
+      "urlPath": "/assets/images/official/hero-zhask.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-zhuxin": {
+      "key": "hero-zhuxin",
+      "label": "MLBB Zhuxin",
+      "urlPath": "/assets/images/official/hero-zhuxin.png",
+      "source": "Moonton Official MLBB CDN",
       "status": "official_real"
     }
   }

@@ -88,9 +88,18 @@
             <div><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;">ဆုကြေး (PRIZE)</div><div style="font-size:14.5px;font-weight:900;color:var(--warning);">${esc(tr.prizePool || 'TBA')}</div></div>
             <div><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;">ဝင်ကြေး (ENTRY)</div><div style="font-size:14.5px;font-weight:900;color:var(--price-color);">${Number(tr.entryFeeMmk || 0) > 0 ? `${Number(tr.entryFeeMmk).toLocaleString()} MMK` : 'အခမဲ့ (FREE)'}</div></div>
           </div>
-          ${tr.eventDate ? `<div style="font-size:12px;color:var(--accent-light);font-weight:800;">ကျင်းပမည့်ရက်: ${esc(tr.eventDate)}</div>` : ''}
-          ${tr.regDeadline ? `<div style="font-size:11.5px;color:var(--warning);font-weight:800;">စာရင်းပိတ်ရက်: ${esc(tr.regDeadline)}</div>` : ''}
-          ${tr.scheduleText ? `<div style="font-size:12px;color:var(--text-secondary);">${esc(tr.scheduleText)}</div>` : ''}
+          <div class="trn-meta-pills">
+            ${tr.eventDate ? `<span class="trn-meta-chip">ရက်စွဲ: ${esc(tr.eventDate)}</span>` : ''}
+            ${tr.regDeadline ? `<span class="trn-meta-chip warn">ပိတ်ရက်: ${esc(tr.regDeadline)}</span>` : ''}
+            ${tr.scheduleText ? `<span class="trn-meta-chip">${esc(tr.scheduleText)}</span>` : ''}
+          </div>
+          ${(() => {
+            const tpl = CAT.officialTournamentTemplates[tr.gameKey] || CAT.officialTournamentTemplates.mlbb;
+            const rTxt = (tr.rulesText || tpl.rules || '').trim();
+            if (!rTxt) return '';
+            const pts = rTxt.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+            return `<details class="trn-rules-details" open><summary>တရားဝင် စည်းကမ်းချက်များ (${pts.length} ချက်)</summary><ul class="trn-rules-ul">${pts.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul></details>`;
+          })()}
           <button type="button" class="btn btn-primary reg-open-btn" data-tid="${esc(tr.id)}">ပြိုင်ပွဲ စာရင်းပေးသွင်းမည်</button>
         </article>`;
       }).join('');
@@ -404,10 +413,35 @@
   });
   document.getElementById('wfSearchBtn').onclick = loadWagers;
 
-  // ---- POST WAGER FULL ROSTER PICKER (40+ MLBB HEROES OR 14 PUBG ROOMS/WEAPONS) ----
+  // ---- POST WAGER FULL ROSTER PICKER (ALL 134+ MLBB HEROES + 18 PUBG ROOMS/WEAPONS) ----
+  let pwRoleFilter = 'all';
+  function renderPostRoleChips(gameKey) {
+    const wrap = document.getElementById('pwRoleChips');
+    if (!wrap) return;
+    const roles = gameKey === 'pubg'
+      ? [['all', 'အားလုံး'], ['ar', 'AR'], ['sniper', 'Sniper'], ['smg', 'SMG/Shotgun'], ['room', 'Room/Map']]
+      : [['all', 'အားလုံး'], ['assassin', 'Assassin'], ['fighter', 'Fighter'], ['marksman', 'Marksman'], ['mage', 'Mage'], ['tank', 'Tank'], ['support', 'Support']];
+    wrap.innerHTML = roles.map(([k, lbl]) => `<button type="button" class="mode-chip ${pwRoleFilter === k ? 'active' : ''}" data-rf="${k}" style="padding:4px 9px;font-size:11px;">${lbl}</button>`).join('');
+    wrap.querySelectorAll('[data-rf]').forEach((b) => {
+      b.onclick = () => {
+        pwRoleFilter = b.dataset.rf;
+        renderPostRoleChips(gameKey);
+        renderHeroPicker('pwHeroPicker', 'pwSelectedHeroLbl', gameKey, pwSelectedHero, (h) => { pwSelectedHero = h; }, document.getElementById('pwHeroSearch').value);
+      };
+    });
+  }
+
   function renderHeroPicker(containerId, labelId, gameKey, currentObj, onPick, searchQ = '') {
     const low = searchQ.trim().toLowerCase();
-    const list = CAT.getRoster(gameKey).filter((h) => !low || h.name.toLowerCase().includes(low) || h.role.toLowerCase().includes(low) || h.lane.toLowerCase().includes(low));
+    const list = CAT.getRoster(gameKey).filter((h) => {
+      if (containerId === 'pwHeroPicker' && pwRoleFilter !== 'all') {
+        const rl = (h.role || '').toLowerCase();
+        if (pwRoleFilter === 'smg' && !rl.includes('smg') && !rl.includes('shotgun')) return false;
+        else if (pwRoleFilter === 'room' && !rl.includes('room') && !rl.includes('map')) return false;
+        else if (!['smg', 'room'].includes(pwRoleFilter) && !rl.includes(pwRoleFilter)) return false;
+      }
+      return !low || h.name.toLowerCase().includes(low) || h.role.toLowerCase().includes(low) || h.lane.toLowerCase().includes(low);
+    });
     const gt = CAT.getGameTheme(gameKey);
     const box = document.getElementById(containerId);
     const lbl = document.getElementById(labelId);
@@ -447,10 +481,13 @@
   function selectPostGame(gk) {
     document.getElementById('pwGame').value = gk;
     document.querySelectorAll('[data-pwgame]').forEach((b) => b.classList.toggle('active', b.dataset.pwgame === gk));
-    document.getElementById('pwRosterLabel').textContent = gk === 'pubg' ? 'PUBG Room / Map / Weapon ရွေးချယ်ပါ' : 'MLBB Hero ရွေးချယ်ပါ (40+ Official Heroes)';
+    const totalR = CAT.getRoster(gk).length;
+    document.getElementById('pwRosterLabel').textContent = gk === 'pubg' ? `PUBG Weapon & Room (${totalR} မျိုး)` : `MLBB Heroes (${totalR} ကောင်အစုံ)`;
     document.getElementById('pwLaneLabel').textContent = gk === 'pubg' ? 'ကစားမည့် PUBG Room / Map' : 'Lane / Custom Room';
     pwSelectedHero = null;
+    pwRoleFilter = 'all';
     document.getElementById('pwHeroSearch').value = '';
+    renderPostRoleChips(gk);
     renderPostModeChips(gk);
     renderPostLaneChips(gk);
     renderHeroPicker('pwHeroPicker', 'pwSelectedHeroLbl', gk, pwSelectedHero, (h) => { pwSelectedHero = h; }, '');

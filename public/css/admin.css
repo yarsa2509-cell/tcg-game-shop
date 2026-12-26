@@ -114,3 +114,7 @@ body { font-family: 'Inter','Pyidaungsu','Noto Sans Myanmar',system-ui,sans-seri
 .adm-field-lbl { display: block; font-size: 11px; font-weight: 800; color: var(--a-sub); margin-bottom: 4px; }
 @media (max-width: 520px) { .adm-form-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
 @media (max-width: 380px) { .adm-form-grid { grid-template-columns: 1fr; } }
+
+/* v17.1 Detailed Package Pricing Editor & Phone/Tablet Anti-Overflow */
+html, body { max-width: 100%; overflow-x: hidden; }
+.adm-pkg-edit-card { padding: 11px; border-radius: 11px; background: var(--a-card); border: 1px solid var(--a-border); }

@@ -134,15 +134,129 @@ window.TCG = {
     ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
     ov.querySelector('#copyShareLinkBtn').onclick = async () => { try { await navigator.clipboard.writeText(url); } catch (_) {} this.showToast('Link Copied!'); ov.classList.remove('open'); };
   },
-  renderSocialLogos(container, socialUrls) {
-    if (!container || !socialUrls) return;
+  renderSocialLogos(container, socialUrls, socialLogos = {}) {
+    if (!container || !socialUrls) return false;
     const defs = [
-      ['telegram', 'Telegram', '#26A5E4', '/assets/images/social-telegram.svg'],
       ['facebook', 'Facebook', '#1877F2', '/assets/images/social-facebook.svg'],
       ['tiktok', 'TikTok', '#FE2C55', '/assets/images/social-tiktok.svg'],
+      ['telegram', 'Telegram', '#26A5E4', '/assets/images/social-telegram.svg'],
+      ['messenger', 'Messenger', '#0084FF', '/assets/images/social-messenger.svg'],
+      ['youtube', 'YouTube', '#FF0000', '/assets/images/social-youtube.svg'],
       ['viber', 'Viber', '#7360F2', '/assets/images/social-viber.svg'],
     ];
-    container.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:10px;">${defs.filter(([k]) => socialUrls[k]).map(([k, l, c, ico]) => `<a href="${this.escapeHtml(socialUrls[k])}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="border-color:${c};padding:8px 14px;"><img src="${ico}" style="width:22px;height:22px;border-radius:6px;" alt="${l}" /><span>${l}</span></a>`).join('')}</div>`;
+    const active = defs.filter(([k]) => socialUrls[k] && String(socialUrls[k]).trim());
+    if (!active.length) { container.innerHTML = ''; return false; }
+    container.innerHTML = `<div class="official-social-row">${active.map(([k, l, c, fb]) => {
+      const url = String(socialUrls[k]).trim();
+      const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      const ico = (socialLogos && socialLogos[k]) || fb;
+      return `<a href="${this.escapeHtml(href)}" target="_blank" rel="noopener" class="official-social-pill" style="--soc-c:${c};"><img src="${this.escapeHtml(ico)}" alt="${l}" /><span>${l}</span></a>`;
+    }).join('')}</div>`;
+    return true;
+  },
+  _initSiteWideAi(user) {
+    if (!user || document.getElementById('tivoAiFab')) return;
+    const p = location.pathname.toLowerCase();
+    const pageKey = p.includes('wallet') ? 'wallet' : p.includes('arena') ? 'arena' : p.includes('live') ? 'live' : p.includes('profile') ? 'profile' : p.includes('support') ? 'support' : 'store';
+    const quickMap = {
+      store: ['လက်ရှိ လျှော့ဈေး Package များ', 'MLBB / PUBG စိန်ဝယ်နည်း', 'ငွေလဲနှုန်း စစ်မည်'],
+      wallet: ['KBZPay / WavePay ငွေဖြည့်နည်း', 'ထိုင်းဘဏ် / Visa ငွေလဲနှုန်း', 'TIVO Card ဘယ်လိုသုံးရလဲ'],
+      arena: ['ပြိုင်ပွဲဖောင် အဆင့်ဆင့်ဖြည့်နည်း', 'MLBB 1v1 Meta Hero အကြံပြုပါ', 'PUBG TDM လက်နက်အကြံပြုပါ'],
+      live: ['ပြိုင်ပွဲ Live ဘယ်မှာကြည့်ရမလဲ', 'Highlights ဘယ်လိုရှာမလဲ'],
+      profile: ['ပြိုင်ပွဲဖောင်တင်နည်း', 'လက်ရှိ လျှော့ဈေး Package များ'],
+      support: ['လက်ရှိ လျှော့ဈေး Package များ', 'ပြိုင်ပွဲဖောင် အဆင့်ဆင့်ဖြည့်နည်း'],
+    };
+    const quickBtns = quickMap[pageKey] || quickMap.store;
+
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'tivoAiFab';
+    fab.className = 'tivo-ai-fab';
+    fab.innerHTML = `<svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/><path d="M19 16l1 2.2L22 19l-2 1-1 2-1-2-2-1 2-.8L19 16z"/></svg><span>TIVO AI</span>`;
+    document.body.appendChild(fab);
+
+    const drawer = document.createElement('div');
+    drawer.id = 'tivoAiDrawer';
+    drawer.className = 'sheet-overlay';
+    drawer.innerHTML = `<div class="sheet-box" style="max-width:480px;padding:14px;">
+      <div class="section-head sheet-sticky-head" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <img src="/assets/images/tivo-logo.svg" style="width:28px;height:28px;" alt="TIVO" />
+          <div><strong style="font-size:14.5px;display:block;line-height:1.15;">TIVO AI Assistant</strong><span style="font-size:10.5px;color:var(--accent-light);font-weight:800;">၂၄ နာရီ စမတ်အကူအညီ</span></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="tivoAiCloseBtn">✕</button>
+      </div>
+      <div class="mode-chip-row" id="tivoAiQuickRow" style="margin-bottom:10px;">
+        ${quickBtns.map((q) => `<button type="button" class="mode-chip tivo-ai-q" data-q="${this.escapeHtml(q)}" style="font-size:11px;padding:5px 9px;">${this.escapeHtml(q)}</button>`).join('')}
+      </div>
+      <div id="tivoAiMessages" class="tivo-ai-feed">
+        <div class="tivo-ai-msg ai">မင်္ဂလာပါ ${this.escapeHtml(user.name || 'Member')}! TIVO AI ပါ — အပေါ်က Quick ခလုတ်ကိုနှိပ်၍ဖြစ်စေ၊ လိုချင်တာရိုက်မေး၍ဖြစ်စေ ချက်ချင်းမေးနိုင်ပါတယ်။</div>
+      </div>
+      <div id="tivoAiSocialWrap" style="margin-top:8px;"></div>
+      <form id="tivoAiForm" style="display:flex;gap:6px;margin-top:8px;">
+        <input id="tivoAiInp" class="field-input" style="flex:1;padding:8px 11px;font-size:12.5px;" placeholder="TIVO AI ကို မေးမြန်းရန်..." />
+        <button type="submit" class="btn btn-primary btn-sm" id="tivoAiSendBtn">မေးမည်</button>
+      </form>
+    </div>`;
+    document.body.appendChild(drawer);
+
+    const history = [];
+    const feed = drawer.querySelector('#tivoAiMessages');
+    const inp = drawer.querySelector('#tivoAiInp');
+    const sendBtn = drawer.querySelector('#tivoAiSendBtn');
+
+    let socialLoaded = false;
+    fab.onclick = async () => {
+      drawer.classList.add('open');
+      if (!socialLoaded) {
+        socialLoaded = true;
+        try {
+          const b = await (await fetch(this.api('/api/bootstrap'))).json();
+          if (b.socialUrls) this.renderSocialLogos(drawer.querySelector('#tivoAiSocialWrap'), b.socialUrls, b.socialLogos);
+        } catch (_) {}
+      }
+    };
+    drawer.querySelector('#tivoAiCloseBtn').onclick = () => drawer.classList.remove('open');
+    drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove('open'); };
+
+    const askAi = async (txt) => {
+      const q = String(txt || '').trim();
+      if (!q) return;
+      history.push({ role: 'user', text: q });
+      const uEl = document.createElement('div');
+      uEl.className = 'tivo-ai-msg user';
+      uEl.textContent = q;
+      feed.appendChild(uEl);
+      const waitEl = document.createElement('div');
+      waitEl.className = 'tivo-ai-msg ai';
+      waitEl.textContent = 'စဉ်းစားနေသည်...';
+      feed.appendChild(waitEl);
+      feed.scrollTop = feed.scrollHeight;
+      sendBtn.disabled = true;
+      try {
+        const res = await (await fetch(this.api('/api/ai/assist'), {
+          method: 'POST', headers: this.authHeaders(),
+          body: JSON.stringify({ text: q, page: pageKey, lang: window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my', history: history.slice(-6) }),
+        })).json();
+        const ans = res.reply || res.error || 'Error';
+        waitEl.textContent = ans;
+        history.push({ role: 'assistant', text: ans });
+      } catch (_) {
+        waitEl.textContent = 'ချိတ်ဆက်မှု ခဏပြတ်တောက်နေပါသည် — ထပ်မံကြိုးစားပါ။';
+      } finally {
+        sendBtn.disabled = false;
+        feed.scrollTop = feed.scrollHeight;
+      }
+    };
+
+    drawer.querySelectorAll('.tivo-ai-q').forEach((b) => { b.onclick = () => askAi(b.dataset.q); });
+    drawer.querySelector('#tivoAiForm').onsubmit = (e) => {
+      e.preventDefault();
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = '';
+      askAi(v);
+    };
   },
   _urlBase64ToUint8Array(b64) {
     const pad = '='.repeat((4 - (b64.length % 4)) % 4);
@@ -215,6 +329,7 @@ window.TCG = {
         bell.onclick = async () => { const items = await loadInbox(); this._openInboxModal(items); fetch(this.api('/api/notifications/read'), { method: 'POST', headers: this.authHeaders() }).catch(() => {}); if (badge) badge.style.display = 'none'; };
       }
     }
+    if (user) this._initSiteWideAi(user);
     return user;
   },
 };

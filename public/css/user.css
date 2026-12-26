@@ -1332,3 +1332,142 @@ html, body { overflow-x: clip !important; }
   border: 1px solid var(--border);
   border-left: 3.5px solid var(--accent);
 }
+
+
+/* =========================================================================
+   v17.1 OFFICIAL SOCIAL APP LOGOS, SITE-WIDE TIVO AI, TOURNAMENT RULES &
+   CRISP PHONE (360-480px) + TABLET (481-1024px) ANTI-OVERFLOW POLISH
+========================================================================= */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+.official-social-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.official-social-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--soc-c, var(--border));
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.official-social-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+.official-social-pill img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+
+/* Tournament Card Meta Chips & Rules Bullet List */
+.trn-meta-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.trn-meta-chip {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--accent-light);
+}
+.trn-meta-chip.warn { color: var(--warning); border-color: rgba(245,158,11,0.35); }
+.trn-rules-details {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  font-size: 11.5px;
+}
+.trn-rules-details summary {
+  cursor: pointer;
+  font-weight: 900;
+  color: var(--text-primary);
+  list-style: none;
+}
+.trn-rules-ul {
+  margin: 6px 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* Floating Site-Wide TIVO AI Assistant Button & Chat Feed */
+.tivo-ai-fab {
+  position: fixed;
+  right: 14px;
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  z-index: 88;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(147, 197, 253, 0.5);
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.tivo-ai-fab:active { transform: scale(0.95); }
+@media (min-width: 1025px) {
+  .tivo-ai-fab { bottom: 20px; right: 20px; }
+}
+.tivo-ai-feed {
+  max-height: 280px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 11px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.tivo-ai-msg {
+  padding: 8px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+  max-width: 92%;
+}
+.tivo-ai-msg.ai { align-self: flex-start; background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary); }
+.tivo-ai-msg.user { align-self: flex-end; background: var(--accent); color: #FFFFFF; }
+
+/* STRICT PHONE (<= 480px) & TABLET (481-1024px) COMPACT POLISH — NO LONG WRAPPING CLUTTER */
+@media (max-width: 480px) {
+  .topbar-inner { padding: 8px 10px !important; gap: 6px !important; }
+  .brand-text-main { font-size: 15px !important; }
+  .brand-text-sub { font-size: 9px !important; }
+  .theme-switch .theme-lbl { display: none !important; }
+  .theme-btn { padding: 5px 7px !important; }
+  .user-chip span { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; }
+  .section-label { font-size: 14.5px !important; }
+  .arena-split-btn { padding: 8px 10px; gap: 7px; }
+  .asb-title { font-size: 12.5px; white-space: nowrap; }
+  .asb-sub { font-size: 10px; white-space: nowrap; }
+  .trn-stepper { gap: 4px !important; }
+  .trn-step-pill { font-size: 10.5px !important; padding: 6px 5px !important; }
+  .wgp-btn { padding: 8px 9px; gap: 7px; }
+  .wgp-btn img { width: 28px; height: 28px; }
+  .wgp-btn strong { font-size: 12px; }
+  .wgp-btn span { font-size: 9.5px; }
+  .form-grid-2 { grid-template-columns: 1fr !important; gap: 8px !important; }
+  .tivo-ai-fab { padding: 8px 11px; font-size: 11.5px; right: 10px; }
+}
+@media (min-width: 481px) and (max-width: 1024px) {
+  .topbar-inner { padding: 10px 14px !important; }
+  .page-container { max-width: 920px; margin: 0 auto; padding: 14px 16px 96px !important; }
+  .games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .packages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+}

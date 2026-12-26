@@ -38,6 +38,7 @@
   updateWalletUI(walletBal);
 
   socket.on('assets:updated', () => loadBootstrap());
+  socket.on('social:updated', () => loadBootstrap());
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') {
       updateWalletUI(balanceMmk);
@@ -52,7 +53,13 @@
     } catch (_) {}
     updateWalletUI(walletBal);
     renderGames();
-    if (!selectedGame && boot.games?.length) selectGame(boot.games[0].key);
+    if (boot.games?.length) selectGame(selectedGame ? selectedGame.key : boot.games[0].key);
+    const socSec = document.getElementById('storeSocialSection');
+    const socWrap = document.getElementById('storeSocialWrap');
+    if (socSec && socWrap && boot.socialUrls) {
+      const hasAny = window.TCG.renderSocialLogos(socWrap, boot.socialUrls, boot.socialLogos || {});
+      socSec.style.display = hasAny ? 'block' : 'none';
+    }
   }
 
 

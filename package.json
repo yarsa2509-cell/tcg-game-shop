@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "17.0.0",
-  "description": "TIVO Gaming Shop v17.0 — Dedicated Store, Wallet, Viewer-Only Live, Unified Arena (Tournaments with Editable Official Rules/Server + Post-Payment Organizer Chat & MLBB/PUBG Wagers with 40+ Real Moonton Heroes), Auto-Translating Notifications & All-Screen Fixed Bottom Nav",
+  "version": "17.1.0",
+  "description": "TIVO Gaming Shop v17.1 — Full 134+ MLBB Hero Sync, Live Tournament Display & Editable Rules, Detailed Pricing/Discount Manager, Official Social App Logos (FB/TikTok/TG/Messenger/YT/Viber), Site-Wide TIVO AI & Crisp Phone/Tablet UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

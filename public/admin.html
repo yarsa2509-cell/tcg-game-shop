@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=170" />
-  <title>TIVO Admin Command Center v17.0</title>
+  <link rel="stylesheet" href="/css/admin.css?v=171" />
+  <title>TIVO Admin Command Center v17.1</title>
 </head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v17.0</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v17.1</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v17.0</strong>
+      <strong style="font-size:14px;">TIVO Admin v17.1</strong>
       <button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button>
     </div>
 
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v17.0 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v17.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>ခြုံငုံအခြေအနေ</span></span></button>
@@ -232,14 +232,17 @@
               <input id="tServerInfo" class="adm-input" value="SEA / Myanmar Official Custom Server (Tournament Mode)" />
             </div>
             <div style="margin-bottom:10px;">
-              <label class="adm-field-lbl">တရားဝင် ပြိုင်ပွဲစည်းကမ်းချက်များ (ဂိမ်းရွေးသည်နှင့် အလိုအလျောက်ဖြည့်ပေးပြီး Admin စိတ်ကြိုက်ပြန်ပြင်နိုင်သည်)</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                <label class="adm-field-lbl" style="margin:0;">တရားဝင် ပြိုင်ပွဲစည်းကမ်းချက်များ (Admin စိတ်ကြိုက်ပြင်နိုင်)</label>
+                <button type="button" id="tAiRulesBtn" class="adm-btn adm-btn-ghost" style="padding:4px 9px;font-size:11px;color:var(--a-accent);border-color:var(--a-accent);">AI စည်းကမ်းရေးပေးမည်</button>
+              </div>
               <textarea id="tRulesText" rows="4" class="adm-textarea"></textarea>
             </div>
             <div style="margin-bottom:10px;">
               <label class="adm-field-lbl">အပိုမှတ်ချက် / အကျဉ်းချုပ် (Optional)</label>
               <textarea id="tDesc" rows="2" class="adm-textarea" placeholder="ပြိုင်ပွဲအကျဉ်းချုပ်..."></textarea>
             </div>
-            <button type="button" id="tCreateBtn" class="adm-btn adm-btn-primary">+ ပြိုင်ပွဲတင်မည်</button>
+            <input type="hidden" id="tEditId" value="" /><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;"><button type="button" id="tCreateBtn" class="adm-btn adm-btn-primary">+ ပြိုင်ပွဲတင်မည်</button><button type="button" id="tCancelEditBtn" class="adm-btn adm-btn-ghost" style="display:none;">ပြင်ဆင်မှု ပယ်ဖျက်မည်</button></div>
           </div>
           <div class="adm-card">
             <h2 style="font-size:15px;font-weight:900;margin-bottom:10px;">ဖွင့်ထားသော ပြိုင်ပွဲများ</h2>
@@ -251,7 +254,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v17.0 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v17.1 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -355,26 +358,42 @@
               <input id="rateUsd" type="number" class="adm-input" placeholder="1 USD = MMK" />
               <button type="button" id="saveRatesBtn" class="adm-btn adm-btn-primary">ငွေလဲနှုန်းသိမ်းမည်</button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
-              <input id="socTg" class="adm-input" placeholder="Telegram URL" />
-              <input id="socFb" class="adm-input" placeholder="Facebook URL" />
-              <input id="socTt" class="adm-input" placeholder="TikTok URL" />
-              <input id="socVb" class="adm-input" placeholder="Viber URL" />
+            <div class="adm-form-grid">
+              <div><label class="adm-field-lbl">Facebook Official Link</label><input id="socFb" class="adm-input" placeholder="https://facebook.com/..." /></div>
+              <div><label class="adm-field-lbl">TikTok Official Link</label><input id="socTt" class="adm-input" placeholder="https://tiktok.com/@..." /></div>
+              <div><label class="adm-field-lbl">Telegram Official Link</label><input id="socTg" class="adm-input" placeholder="https://t.me/..." /></div>
+              <div><label class="adm-field-lbl">Messenger Link</label><input id="socMs" class="adm-input" placeholder="https://m.me/..." /></div>
+              <div><label class="adm-field-lbl">YouTube Channel Link</label><input id="socYt" class="adm-input" placeholder="https://youtube.com/@..." /></div>
+              <div><label class="adm-field-lbl">Viber Link</label><input id="socVb" class="adm-input" placeholder="https://invite.viber.com/..." /></div>
             </div>
-            <button type="button" id="saveSocBtn" class="adm-btn adm-btn-primary" style="margin-top:10px;">ဆိုရှယ်လင့်ခ်သိမ်းမည်</button>
+            <button type="button" id="saveSocBtn" class="adm-btn adm-btn-primary" style="margin-top:6px;">တရားဝင် ဆိုရှယ်လင့်ခ်များ သိမ်းမည် (App Logo အစစ်ပေါ်မည်)</button>
           </div>
           <div class="adm-card">
-            <h2 style="font-size:15px;font-weight:900;margin-bottom:10px;">ဂိမ်း Package ဈေးနှုန်းထည့်/ပြင်မည်</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;">
-              <select id="pkGameKey" class="adm-select"></select>
-              <input id="pkTitle" class="adm-input" placeholder="Title (e.g. 86 Dia)" />
-              <input id="pkAmount" class="adm-input" placeholder="Subtitle (78+8)" />
-              <input id="pkPrice" type="number" class="adm-input" placeholder="Price MMK" />
-              <input id="pkDisc" type="number" class="adm-input" placeholder="Discount %" value="0" />
-              <input id="pkSku" class="adm-input" placeholder="Supplier SKU" />
+            <h2 style="font-size:15.5px;font-weight:900;margin-bottom:6px;">ဂိမ်း Package ဈေးနှုန်း &amp; လျှော့ဈေး (Discount / Sale Manager)</h2>
+            <p style="font-size:12px;color:var(--a-sub);margin-bottom:10px;">ဂိမ်းရွေးပြီး Package တစ်ခုချင်းစီ၏ မူရင်းဈေး၊ လျှော့ဈေး (%) သို့မဟုတ် Sale ဈေးနှင့် Badge များကို တိုက်ရိုက်ပြင်သိမ်းနိုင်သည်။</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:10px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);margin-bottom:12px;">
+              <div style="flex:1;min-width:160px;"><label class="adm-field-lbl">ဂိမ်းရွေးပါ</label><select id="pkGameKey" class="adm-select"></select></div>
+              <div style="width:110px;"><label class="adm-field-lbl">Bulk Discount %</label><input id="pkBulkPct" type="number" class="adm-input" value="10" min="0" max="80" /></div>
+              <div style="width:135px;"><label class="adm-field-lbl">Sale Badge (Opt)</label><input id="pkBulkBadge" class="adm-input" placeholder="FLASH SALE" /></div>
+              <button type="button" id="pkBulkGameBtn" class="adm-btn adm-btn-amber">ဤဂိမ်းလျှော့ဈေးချမည်</button>
+              <button type="button" id="pkBulkAllBtn" class="adm-btn adm-btn-green">ဂိမ်းအားလုံးချမည်</button>
+              <button type="button" id="pkBulkResetBtn" class="adm-btn adm-btn-ghost">0% ပြန်ဖျက်</button>
             </div>
-            <button type="button" id="pkAddBtn" class="adm-btn adm-btn-primary">+ Package ထည့်မည်</button>
-            <div id="pkListWrap" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;"></div>
+
+            <details style="margin-bottom:12px;padding:10px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);">
+              <summary style="cursor:pointer;font-size:13px;font-weight:900;color:var(--a-accent);">+ Package အသစ် ထပ်ထည့်ရန်</summary>
+              <div class="adm-form-grid" style="margin-top:10px;">
+                <div><label class="adm-field-lbl">Title *</label><input id="pkTitle" class="adm-input" placeholder="e.g. 86 Diamonds" /></div>
+                <div><label class="adm-field-lbl">Subtitle</label><input id="pkAmount" class="adm-input" placeholder="78 + 8 Bonus" /></div>
+                <div><label class="adm-field-lbl">မူရင်းဈေး (MMK) *</label><input id="pkPrice" type="number" class="adm-input" placeholder="5600" /></div>
+                <div><label class="adm-field-lbl">Discount %</label><input id="pkDisc" type="number" class="adm-input" value="0" min="0" max="80" /></div>
+                <div><label class="adm-field-lbl">Badge (Optional)</label><input id="pkBadge" class="adm-input" placeholder="BEST / VIP / -10%" /></div>
+                <div><label class="adm-field-lbl">Supplier SKU</label><input id="pkSku" class="adm-input" placeholder="mlbb_86" /></div>
+              </div>
+              <button type="button" id="pkAddBtn" class="adm-btn adm-btn-primary">+ Package အသစ်သိမ်းမည်</button>
+            </details>
+
+            <div id="pkListWrap" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;"></div>
           </div>
         </section>
 
@@ -420,7 +439,7 @@
             <textarea id="ntBody" rows="2" class="adm-textarea" placeholder="သတိပေးစာသား သို့မဟုတ် အကူအညီစာ..." style="margin-bottom:10px;"></textarea>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
               <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" id="ntAlsoChat" /> Support Chat ထဲသို့ပါ တစ်ခါတည်း ပို့မည်</label>
-              <button type="button" id="ntSendBtn" class="adm-btn adm-btn-primary">နိုတီ ပေးပို့မည်</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" id="ntAiDraftBtn" class="adm-btn adm-btn-ghost" style="color:var(--a-accent);border-color:var(--a-accent);">AI စာသားရေးမည်</button><button type="button" id="ntSendBtn" class="adm-btn adm-btn-primary">နိုတီ ပေးပို့မည်</button></div>
             </div>
           </div>
           <div class="adm-card">
@@ -515,6 +534,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=170"></script><script src="/js/admin.js?v=170"></script>
+  <script src="/js/gameCatalog.js?v=171"></script><script src="/js/admin.js?v=171"></script>
 </body>
 </html>

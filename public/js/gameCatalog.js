@@ -129,6 +129,10 @@ window.TIVO_CATALOG = {
       { key: 'erangel', name: 'Erangel Room', role: 'Classic Map', lane: 'Custom Room', detail: '8x8km Official Tournament Map' },
       { key: 'livik', name: 'Livik Room', role: 'Fast Map', lane: 'Custom Room', detail: '2x2km Fast-Paced Room' },
       { key: 'miramar', name: 'Miramar Room', role: 'Classic Map', lane: 'Custom Room', detail: 'Desert Sniper Tournament Map' },
+      { key: 'm762', name: 'Beryl M762', role: '7.62mm AR', lane: 'TDM / Close', detail: 'High Fire-Rate Close Combat' },
+      { key: 'aug', name: 'AUG A3', role: '5.56mm AR', lane: 'Mid Range', detail: 'Ultra-Stable Spray Rifle' },
+      { key: 'groza', name: 'Groza', role: '7.62mm AR', lane: 'CQC Melt', detail: 'Fastest TTK Assault Rifle' },
+      { key: 'vector', name: 'Vector', role: 'SMG', lane: 'Warehouse Rush', detail: 'Extreme Rate-of-Fire SMG' },
       { key: 'sanhok', name: 'Sanhok Room', role: 'Classic Map', lane: 'Custom Room', detail: '4x4km Jungle Action Room' }
     ],
   },
@@ -138,7 +142,7 @@ window.TIVO_CATALOG = {
     const prefix = k === 'mlbb' ? 'hero' : 'pubg';
     return list.map((item) => {
       const assetKey = `${prefix}-${item.key}`;
-      const realUrl = this.officialMap && this.officialMap[assetKey] && !this.officialMap[assetKey].endsWith('.svg') ? this.officialMap[assetKey] : '';
+      const realUrl = item._syncedImg || (this.officialMap && this.officialMap[assetKey] && !this.officialMap[assetKey].endsWith('.svg') ? this.officialMap[assetKey] : '');
       return { ...item, gameKey: k, assetKey, realImage: realUrl };
     });
   },
@@ -163,6 +167,12 @@ window.TIVO_CATALOG = {
       const base = window.TCG ? window.TCG.api('/api/assets/manifest') : '/api/assets/manifest';
       const d = await (await fetch(base)).json();
       if (d && d.ok && d.map) this.officialMap = d.map;
+      if (d && d.ok && Array.isArray(d.mlbbHeroes) && d.mlbbHeroes.length >= 40) {
+        this.roster.mlbb = d.mlbbHeroes.map((h) => ({
+          key: h.key, name: h.name, role: h.role || 'Hero', lane: h.lane || 'All Lanes', detail: h.detail || 'Official MLBB Hero',
+          _syncedImg: h.image && !String(h.image).endsWith('.svg') ? h.image : '',
+        }));
+      }
     } catch (_) {}
     return this.officialMap;
   }
