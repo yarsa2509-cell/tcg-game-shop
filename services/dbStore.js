@@ -43,7 +43,7 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '21.0.0';
+  merged.appVersion = '22.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.mediaFiles = { ...(raw.mediaFiles || {}) };
@@ -52,6 +52,10 @@ function migrateDB(raw, defaultDb) {
   merged.appUpdate = { ...(defaultDb.appUpdate || {}), ...(raw.appUpdate || {}) };
   merged.appConfig = { ...(defaultDb.appConfig || {}), ...(raw.appConfig || {}) };
   merged.aiConfig = { ...(defaultDb.aiConfig || {}), ...(raw.aiConfig || {}) };
+  merged.paymentConfig = { allBanksEnabled: true, ...(defaultDb.paymentConfig || {}), ...(raw.paymentConfig || {}) };
+  if (raw.vapidKeys && raw.vapidKeys.publicKey && raw.vapidKeys.privateKey) {
+    merged.vapidKeys = { publicKey: raw.vapidKeys.publicKey, privateKey: raw.vapidKeys.privateKey };
+  }
   merged.regularLive = { ...defaultDb.regularLive, ...(raw.regularLive || {}) };
   merged.liveMatch = { ...defaultDb.liveMatch, ...(raw.liveMatch || {}) };
   merged.liveMatch.teamA = { ...defaultDb.liveMatch.teamA, ...(raw.liveMatch?.teamA || {}) };
@@ -65,7 +69,7 @@ function migrateDB(raw, defaultDb) {
   });
 
   const existingBanks = Array.isArray(raw.banks) && raw.banks.length ? deepClone(raw.banks) : deepClone(defaultDb.banks);
-  existingBanks.forEach((b) => { if (!b.currency) b.currency = (b.key === 'krungthai' || b.key === 'truemoney') ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'; });
+  existingBanks.forEach((b) => { if (!b.currency) b.currency = (b.key === 'krungthai' || b.key === 'truemoney') ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'; if (b.enabled === undefined) b.enabled = true; });
   defaultDb.banks.forEach((defB) => { if (!existingBanks.find((x) => x.key === defB.key)) existingBanks.push(deepClone(defB)); });
   merged.banks = existingBanks;
 
@@ -83,6 +87,23 @@ function migrateDB(raw, defaultDb) {
     'reports', 'bans', 'appeals', 'highlights', 'systemLogs'
   ].forEach((k) => {
     merged[k] = Array.isArray(raw[k]) ? raw[k] : (Array.isArray(defaultDb[k]) ? deepClone(defaultDb[k]) : []);
+  });
+
+  // Backfill unique 4-digit regCode & country/customLinks on existing registrations
+  const usedRegCodes = new Set(merged.registrations.map((r) => String(r.regCode || '')).filter((c) => /^\d{4}$/.test(c)));
+  merged.registrations.forEach((r) => {
+    if (!/^\d{4}$/.test(String(r.regCode || ''))) {
+      let code = '';
+      for (let k = 0; k < 500; k++) {
+        const cand = String(1000 + Math.floor(Math.random() * 9000));
+        if (!usedRegCodes.has(cand)) { code = cand; break; }
+      }
+      if (!code) code = String(1000 + (usedRegCodes.size % 9000));
+      usedRegCodes.add(code);
+      r.regCode = code;
+    }
+    if (!r.country) r.country = 'Myanmar';
+    if (!Array.isArray(r.customLinks)) r.customLinks = [];
   });
 
   // Backfill v13 Wager fields without losing existing wagers

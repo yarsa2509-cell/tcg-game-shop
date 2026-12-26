@@ -56,6 +56,7 @@
 
   socket.on('assets:updated', () => loadBootstrap());
   socket.on('social:updated', (p) => { const sec = document.getElementById('storeSocialSection'); const wrap = document.getElementById('storeSocialWrap'); if (sec && wrap && p?.socialUrls) { sec.style.display = window.TCG.renderSocialLogos(wrap, p.socialUrls, p.socialLogos || {}) ? 'block' : 'none'; } else loadBootstrap(); });
+  socket.on('banks:updated', (p) => { if (boot) { if (p?.banks) boot.banks = p.banks; if (p?.paymentConfig) boot.paymentConfig = p.paymentConfig; if (typeof renderCkBanks === 'function') renderCkBanks(); } });
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') {
       updateWalletUI(balanceMmk);
@@ -159,17 +160,32 @@
     return qty > 1 ? `${title} × ${qty}` : title;
   }
 
+  function isBankOpen(b) {
+    if (!b) return false;
+    if (boot?.paymentConfig && boot.paymentConfig.allBanksEnabled === false) return false;
+    return b.enabled !== false;
+  }
+
   function renderBankSelector(listId, detailId, banks, activeKey, onPick) {
     const listEl = document.getElementById(listId);
     const detEl = document.getElementById(detailId);
-    listEl.innerHTML = banks.map((b) => `
-      <button type="button" class="btn ${b.key === activeKey ? 'btn-primary' : 'btn-ghost'} btn-sm" data-bk="${b.key}" style="justify-content:flex-start;">
-        <img src="${window.TCG.escapeHtml(b.logo)}" style="width:24px;height:24px;border-radius:6px;object-fit:cover;" />
-        <span>${window.TCG.escapeHtml(b.name)}</span>
-      </button>`).join('');
+    const subBtn = listId === 'ckBankList' ? document.getElementById('ckSubmitBtn') : null;
+    listEl.innerHTML = banks.map((b) => {
+      const open = isBankOpen(b);
+      return `<button type="button" class="btn ${b.key === activeKey ? 'btn-primary' : 'btn-ghost'} btn-sm ${open ? '' : 'bank-disabled'}" data-bk="${b.key}" style="justify-content:flex-start;">
+        <img src="${window.TCG.escapeHtml(b.logo)}" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex-shrink:0;" />
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">${window.TCG.escapeHtml(b.name)}${open ? '' : '<small class="bank-closed-tag">လောလောဆယ် မရသေးပါ</small>'}</span>
+      </button>`;
+    }).join('');
     listEl.querySelectorAll('button').forEach((btn) => { btn.onclick = () => onPick(btn.dataset.bk); });
     const active = banks.find((b) => b.key === activeKey) || banks[0];
     if (!active) { detEl.innerHTML = ''; return; }
+    if (!isBankOpen(active)) {
+      if (subBtn && payMode !== 'wallet') subBtn.disabled = true;
+      detEl.innerHTML = `<div class="alert alert-danger" style="margin:0;"><strong>${window.TCG.escapeHtml(active.name)} — လောလောဆယ် မရသေးပါ</strong><div style="font-size:12px;margin-top:3px;">${boot?.paymentConfig?.allBanksEnabled === false ? 'ဘဏ်ငွေပေးချေမှုစနစ်ကို ယာယီပိတ်ထားပါသည်။ TIVO Wallet ဖြင့် ပေးချေနိုင်ပါသည်။' : 'ဤဘဏ်ဖြင့် ငွေပေးချေမှု ယာယီပိတ်ထားပါသည်။ တခြားဖွင့်ထားသောဘဏ် (သို့) TIVO Wallet ကို ရွေးချယ်ပါ။'}</div></div>`;
+      return;
+    }
+    if (subBtn) subBtn.disabled = false;
     detEl.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
@@ -244,7 +260,7 @@
   }
 
   function setCkPayMode(mode) {
-    payMode = mode;
+    payMode = mode; const sb = document.getElementById('ckSubmitBtn'); if (sb && mode === 'wallet') sb.disabled = false;
     document.getElementById('ckModeWallet').className = mode === 'wallet' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
     document.getElementById('ckModeBank').className = mode === 'bank' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
     document.getElementById('ckWalletPanel').style.display = mode === 'wallet' ? 'block' : 'none';

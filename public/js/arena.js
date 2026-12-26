@@ -36,13 +36,14 @@
   // =========================================================================
   // PART 1: OFFICIAL TOURNAMENTS + EDITABLE RULES/SERVER + APPROVED CHAT GATE
   // =========================================================================
-  let allTrns = [], banks = [], activeGameTab = 'all';
+  let allTrns = [], banks = [], paymentConfig = { allBanksEnabled: true }, activeGameTab = 'all';
   let regTrn = null, regLogoB64 = null, regSlipB64 = null, regPayMethod = 'wallet';
 
   async function loadTournaments() {
     const d = await (await fetch(window.TCG.api(`/api/tournaments?game=${encodeURIComponent(activeGameTab)}`))).json();
     allTrns = d.tournaments || [];
     banks = d.banks || [];
+    if (d.paymentConfig) paymentConfig = d.paymentConfig;
 
     const lb = document.getElementById('trnLiveBannerWrap');
     if (d.liveMatch) {
@@ -111,6 +112,12 @@
     loadMyRegistrations();
   }
 
+  function isBankOpen(b) {
+    if (!b) return false;
+    if (paymentConfig && paymentConfig.allBanksEnabled === false) return false;
+    return b.enabled !== false;
+  }
+
   async function loadMyRegistrations() {
     const d = await (await fetch(window.TCG.api('/api/tournaments/my-registrations'), { headers: window.TCG.authHeaders() })).json();
     const list = d.registrations || [];
@@ -120,62 +127,54 @@
     sec.style.display = 'block';
     wrap.innerHTML = list.map((r) => {
       const isApproved = r.status === 'APPROVED';
-      const msgs = r.messages || [];
+      const isRejected = r.status === 'REJECTED';
+      const code = esc(r.regCode || '0000');
+      const allLinks = Array.isArray(r.officialLinks) ? r.officialLinks : [];
       return `
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <div><strong>${esc(r.squadName)}</strong> • <span style="font-size:12px;color:var(--text-secondary);">${esc(r.tournamentTitle)}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png')}" onerror="this.src='/assets/images/tivo-logo.png'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong>${esc(r.squadName)}</strong>
+                <span class="reg-code-pill">ID #${code}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${esc(r.tournamentTitle)} • ${esc(r.country || 'Myanmar')}</div>
+            </div>
+          </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <span class="status-pill ${isApproved ? 'pill-green' : r.status === 'REJECTED' ? 'pill-red' : 'pill-amber'}">${isApproved ? 'အတည်ပြုပြီး ✓' : r.status === 'REJECTED' ? 'လက်မခံပါ' : 'စစ်ဆေးနေသည်'}</span>
+            <span class="status-pill ${isApproved ? 'pill-green' : isRejected ? 'pill-red' : 'pill-amber'}">${isApproved ? 'အတည်ပြုပြီး ✓' : isRejected ? 'လက်မခံပါ' : 'စစ်ဆေးနေသည်'}</span>
             <button type="button" class="btn btn-ghost btn-sm myreg-del-btn" data-rid="${esc(r.id)}" style="padding:3px 8px;font-size:11px;color:var(--danger);white-space:nowrap;">ဖျက်မည်</button>
           </div>
         </div>
-        <div style="font-size:12px;color:var(--text-secondary);">ကစားသမားများ: ${(r.players || []).map((p) => esc(p.ign)).join(', ')}</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:6px;">ကစားသမားများ: ${(r.players || []).map((p) => esc(p.ign)).join(', ')}</div>
+        ${!isApproved && !isRejected ? `
+          <div style="padding:9px 11px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);font-size:12px;color:var(--text-secondary);line-height:1.55;">
+            Admin ဘက်မှ <strong>၂၄ နာရီအတွင်း</strong> စစ်ဆေးအကြောင်းပြန်ပေးပါမည်။ Admin ထံ ဆက်သွယ်ရာတွင် စာရင်းနံပါတ် <strong style="color:#38BDF8;">#${code}</strong> ကိုပါ ပေးပို့ပါ။
+          </div>` : ''}
         ${isApproved ? `
-          ${r.matchup && (r.matchup.opponent || r.matchup.roomId) ? `
-            <div style="margin-top:8px;padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);font-size:12.5px;">
+          <div style="padding:9px 11px;border-radius:10px;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.35);font-size:12px;margin-bottom:8px;line-height:1.55;">
+            <strong>ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ ✓</strong> — Admin ထံ ဆက်သွယ်ရာတွင် သင်၏ စာရင်းနံပါတ် ၄ လုံး <strong style="color:#34D399;">#${code}</strong> ကိုပါ ပေးပို့ပါ။
+          </div>
+          ${r.matchup && (r.matchup.opponent || r.matchup.matchTime || r.matchup.roomId) ? `
+            <div style="margin-bottom:8px;padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);font-size:12.5px;display:flex;flex-direction:column;gap:3px;">
               ${r.matchup.opponent ? `<div>ပြိုင်ဘက်: <strong>${esc(r.matchup.opponent)}</strong></div>` : ''}
               ${r.matchup.matchTime ? `<div>ပွဲချိန်: <strong>${esc(r.matchup.matchTime)}</strong></div>` : ''}
               ${r.matchup.roomId ? `<div>Room ID: <strong>${esc(r.matchup.roomId)}</strong> ${r.matchup.roomPass ? `• Pass: <strong>${esc(r.matchup.roomPass)}</strong>` : ''}</div>` : ''}
             </div>` : ''}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            ${(r.officialLinks || []).map((l) => `<a href="${esc(l.url)}" ${l.external ? 'target="_blank" rel="noopener"' : ''} class="${l.external ? 'tivo-blue-link-chip' : 'btn btn-primary btn-sm'}" style="text-decoration:none;">${esc(l.label)} ↗</a>`).join('')}
-          </div>
-          <!-- STRICT POST-PAYMENT APPROVED ORGANIZER CHAT -->
-          <div style="margin-top:12px;padding:10px;border-radius:11px;background:var(--bg-surface);border:1px solid var(--border);">
-            <strong style="font-size:12.5px;display:block;margin-bottom:6px;color:var(--accent-light);">တရားဝင် ပွဲစီစဉ်သူနှင့် တိုက်ရိုက်ဆက်သွယ်ရန် Chat</strong>
-            <div style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
-              ${msgs.length ? msgs.map((m) => `<div style="padding:7px 10px;border-radius:9px;font-size:12px;background:${m.sender === 'official' ? 'rgba(59,130,246,0.16)' : 'var(--bg-card)'};"><strong style="color:${m.sender === 'official' ? 'var(--accent-light)' : 'var(--text-primary)'};">${esc(m.senderName)}</strong>: ${esc(m.text)}</div>`).join('') : '<div style="font-size:11.5px;color:var(--text-muted);">ပွဲစီစဉ်သူထံ မေးမြန်းလိုသည်များ တိုက်ရိုက်ပို့နိုင်ပါသည်။</div>'}
-            </div>
-            <div style="display:flex;gap:6px;">
-              <input class="field-input reg-chat-inp" data-rid="${esc(r.id)}" style="padding:7px 10px;font-size:12.5px;" placeholder="ပွဲစီစဉ်သူထံ စာပို့ရန်..." />
-              <button type="button" class="btn btn-primary btn-sm reg-chat-send" data-rid="${esc(r.id)}">ပို့မည်</button>
-            </div>
-          </div>
-        ` : `<div style="margin-top:8px;font-size:12px;color:var(--warning);">ငွေပေးချေမှုနှင့် စာရင်းကို စစ်ဆေးအတည်ပြုပြီးမှသာ တရားဝင် ပွဲစီစဉ်သူ ဆက်သွယ်ရေး Chat နှင့် Official Group Links များ ပွင့်လာပါမည်။</div>`}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            ${allLinks.map((l) => `<a href="${esc(l.url)}" ${l.external ? 'target="_blank" rel="noopener"' : ''} class="${l.kind === 'custom' ? 'btn btn-gold btn-sm' : l.external ? 'tivo-blue-link-chip' : 'btn btn-primary btn-sm'}" style="text-decoration:none;">${esc(l.label)} ↗</a>`).join('')}
+          </div>` : ''}
+        ${isRejected && r.note ? `<div class="alert alert-danger" style="margin-top:8px;font-size:12px;">${esc(r.note)}</div>` : ''}
       </div>`;
     }).join('');
-
-    wrap.querySelectorAll('.reg-chat-send').forEach((btn) => {
-      btn.onclick = async () => {
-        const rid = btn.dataset.rid;
-        const inp = wrap.querySelector(`.reg-chat-inp[data-rid="${rid}"]`);
-        const text = inp?.value.trim();
-        if (!text) return;
-        const res = await (await fetch(window.TCG.api(`/api/tournaments/registrations/${rid}/chat`), {
-          method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ text }),
-        })).json();
-        if (!res.ok) return window.TCG.showToast(res.error || 'Error');
-        inp.value = '';
-        loadMyRegistrations();
-      };
-    });
     wrap.querySelectorAll('.myreg-del-btn').forEach((btn) => {
       btn.onclick = async () => {
-        if (!(await window.TCG.confirmDialog({ title: 'ပြိုင်ပွဲမှတ်တမ်း ဖျက်မည်', message: 'ဤပြိုင်ပွဲစာရင်းမှတ်တမ်းကို ဖျက်မည်လား?', confirmText: 'ဖျက်မည်', cancelText: 'မလုပ်တော့', danger: true }))) return;
-        await fetch(window.TCG.api(`/api/tournaments/registrations/${btn.dataset.rid}`), { method: 'DELETE', headers: window.TCG.authHeaders() });
-        window.TCG.showToast('ပြိုင်ပွဲမှတ်တမ်း ဖျက်ပြီးပါပြီ');
-        loadMyRegistrations();
+        if (!(await window.TCG.confirm('ဤပြိုင်ပွဲစာရင်းကို ဖျက်မည်လား?', 'စာရင်းဖျက်မည်'))) return;
+        const del = await (await fetch(window.TCG.api(`/api/tournaments/registrations/${btn.dataset.rid}`), { method: 'DELETE', headers: window.TCG.authHeaders() })).json();
+        window.TCG.showToast(del.ok ? 'ပြိုင်ပွဲစာရင်း ဖျက်ပြီးပါပြီ' : (del.error || 'ဖျက်မရပါ'));
+        if (del.ok) loadMyRegistrations();
       };
     });
   }
@@ -238,15 +237,40 @@
         const grid = document.getElementById('rgBankGrid');
         const det = document.getElementById('rgBankDetailBox');
         const hid = document.getElementById('rgBankKey');
-        if (!list.length) { grid.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">ဤငွေကြေးအတွက် ဘဏ်မရှိသေးပါ</div>'; det.innerHTML = ''; return; }
-        if (!list.some((b) => b.key === hid.value)) hid.value = list[0].key;
-        grid.innerHTML = list.map((b) => `
-          <button type="button" class="bank-pick-btn ${b.key === hid.value ? 'active' : ''}" data-rbk="${esc(b.key)}">
+        const closedAlert = document.getElementById('rgBankClosedAlert');
+        const slipFields = document.getElementById('rgSlipFieldsWrap');
+        const submitBtn = document.getElementById('rgSubmitBtn');
+        if (!list.length) {
+          grid.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">ဤငွေကြေးအတွက် ဘဏ်မရှိသေးပါ</div>';
+          det.innerHTML = '';
+          return;
+        }
+        if (!list.some((b) => b.key === hid.value)) hid.value = (list.find((b) => isBankOpen(b)) || list[0]).key;
+        grid.innerHTML = list.map((b) => {
+          const open = isBankOpen(b);
+          return `<button type="button" class="bank-pick-btn ${b.key === hid.value ? 'active' : ''} ${open ? '' : 'bank-disabled'}" data-rbk="${esc(b.key)}">
             <img src="${esc(b.logo)}" alt="${esc(b.name)}" />
-            <span>${esc(b.name)}</span>
-          </button>`).join('');
-        grid.querySelectorAll('[data-rbk]').forEach((btn) => { btn.onclick = () => { hid.value = btn.dataset.rbk; renderRegBanks(); }; });
+            <span>${esc(b.name)}${open ? '' : '<small class="bank-closed-tag">လောလောဆယ် မရသေးပါ</small>'}</span>
+          </button>`;
+        }).join('');
+        grid.querySelectorAll('[data-rbk]').forEach((btn) => {
+          btn.onclick = () => { hid.value = btn.dataset.rbk; renderRegBanks(); };
+        });
         const sel = list.find((b) => b.key === hid.value) || list[0];
+        const selOpen = isBankOpen(sel);
+        if (!selOpen) {
+          det.innerHTML = '';
+          if (closedAlert) {
+            closedAlert.style.display = 'block';
+            closedAlert.textContent = `${sel.name} ဖြင့် ငွေပေးချေမှု လောလောဆယ် မရသေးပါ။ တခြားဖွင့်ထားသောဘဏ် (သို့) TIVO Wallet ဖြင့် ပေးချေနိုင်ပါသည်။`;
+          }
+          if (slipFields) slipFields.style.display = 'none';
+          if (submitBtn && regPayMethod === 'bank') submitBtn.disabled = true;
+          return;
+        }
+        if (closedAlert) closedAlert.style.display = 'none';
+        if (slipFields) slipFields.style.display = 'block';
+        if (submitBtn) submitBtn.disabled = false;
         det.innerHTML = `
           <div class="bank-detail-card">
             <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
@@ -258,11 +282,11 @@
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--bg-surface);border:1px solid var(--border);">
               <strong style="font-size:13.5px;">${esc(sel.accountNumber || '-')}</strong>
-              <button type="button" class="btn btn-primary btn-sm" id="copyRgBankAccBtn" style="white-space:nowrap;">Copy</button>
+              <button type="button" class="btn btn-primary btn-sm" id="copyRgAccBtn">Copy</button>
             </div>
-            ${sel.qrImage ? `<div style="margin-top:9px;text-align:center;"><img src="${esc(sel.qrImage)}" style="max-width:170px;border-radius:9px;border:1px solid var(--border);cursor:zoom-in;" onclick="window.open('${esc(sel.qrImage)}','_blank')" alt="QR" /></div>` : ''}
+            ${sel.qrUrl ? `<div style="margin-top:8px;text-align:center;"><img src="${esc(sel.qrUrl)}" style="max-width:160px;border-radius:10px;background:#FFF;padding:4px;" alt="QR" /></div>` : ''}
           </div>`;
-        document.getElementById('copyRgBankAccBtn')?.addEventListener('click', () => {
+        document.getElementById('copyRgAccBtn')?.addEventListener('click', () => {
           navigator.clipboard?.writeText(sel.accountNumber || '');
           window.TCG.showToast('Account Number Copy ကူးပြီးပါပြီ');
         });
@@ -277,54 +301,116 @@
       renderRegBanks();
       const walBtn = document.getElementById('rgPayWalBtn');
       const bnkBtn = document.getElementById('rgPayBnkBtn');
-      walBtn.onclick = () => { regPayMethod = 'wallet'; walBtn.className = 'btn btn-gold btn-sm'; bnkBtn.className = 'btn btn-ghost btn-sm'; slipArea.style.display = 'none'; };
-      bnkBtn.onclick = () => { regPayMethod = 'bank'; bnkBtn.className = 'btn btn-gold btn-sm'; walBtn.className = 'btn btn-ghost btn-sm'; slipArea.style.display = 'block'; renderRegBanks(); };
+      walBtn.onclick = () => {
+        regPayMethod = 'wallet';
+        walBtn.className = 'btn btn-gold btn-sm';
+        bnkBtn.className = 'btn btn-ghost btn-sm';
+        slipArea.style.display = 'none';
+        document.getElementById('rgSubmitBtn').disabled = false;
+      };
+      bnkBtn.onclick = () => {
+        regPayMethod = 'bank';
+        bnkBtn.className = 'btn btn-gold btn-sm';
+        walBtn.className = 'btn btn-ghost btn-sm';
+        slipArea.style.display = 'block';
+        renderRegBanks();
+      };
     }
+    regLogoB64 = null; regSlipB64 = null;
+    const prevImg = document.getElementById('rgLogoPreview');
+    if (prevImg) prevImg.style.display = 'none';
+    const agreeChk = document.getElementById('rgAgreeRules');
+    if (agreeChk) agreeChk.checked = false;
     setRegStep(1);
     document.getElementById('trnRegModal').classList.add('open');
   }
 
   document.getElementById('closeRegModalBtn').onclick = () => document.getElementById('trnRegModal').classList.remove('open');
   document.getElementById('rgAddPlayerBtn').onclick = () => addPlayerRow();
-  document.getElementById('rgLogoFile').onchange = async (e) => { regLogoB64 = e.target.files?.[0] ? await window.TCG.compressImageFile(e.target.files[0], 600) : null; };
+  document.getElementById('rgLogoFile').onchange = async (e) => {
+    regLogoB64 = e.target.files?.[0] ? await window.TCG.compressImageFile(e.target.files[0], 600) : null;
+    const prev = document.getElementById('rgLogoPreview');
+    if (prev) {
+      if (regLogoB64) { prev.src = regLogoB64; prev.style.display = 'block'; }
+      else { prev.style.display = 'none'; }
+    }
+  };
   document.getElementById('rgSlipFile').onchange = async (e) => { regSlipB64 = e.target.files?.[0] ? await window.TCG.compressImageFile(e.target.files[0], 1200) : null; };
+
   document.getElementById('rgNext1Btn').onclick = () => {
-    if (!document.getElementById('rgSquadName').value.trim() || !document.getElementById('rgTelegram').value.trim() || !document.getElementById('rgPhone').value.trim()) {
-      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">Squad နာမည်၊ Telegram နှင့် ဖုန်းနံပါတ် ထည့်ပါ။</div>';
+    const sq = document.getElementById('rgSquadName').value.trim();
+    const ld = document.getElementById('rgLeaderName').value.trim();
+    const tg = document.getElementById('rgTelegram').value.trim();
+    const ph = document.getElementById('rgPhone').value.trim();
+    const ct = document.getElementById('rgCountry').value.trim();
+    if (!regLogoB64) {
+      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">Squad Logo ပုံ မဖြစ်မနေ တင်ပေးပါ။</div>';
+      return;
+    }
+    if (!sq || !ld || !tg || !ph || !ct) {
+      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">အသင်းအမည်၊ Leader အမည်၊ Telegram Username၊ ဖုန်းနံပါတ်နှင့် နိုင်ငံ အားလုံး မဖြစ်မနေ ဖြည့်သွင်းပါ။</div>';
       return;
     }
     document.getElementById('regModalAlert').innerHTML = '';
     setRegStep(2);
   };
-  document.getElementById('rgPrev2Btn').onclick = () => setRegStep(1);
-  document.getElementById('rgNext2Btn').onclick = () => setRegStep(3);
-  document.getElementById('rgPrev3Btn').onclick = () => setRegStep(2);
+  document.getElementById('rgPrev2Btn').onclick = () => { document.getElementById('regModalAlert').innerHTML = ''; setRegStep(1); };
+
+  document.getElementById('rgNext2Btn').onclick = () => {
+    const players = [...document.querySelectorAll('#rgPlayersList > div')].map((row) => row.querySelector('.rg-p-ign')?.value.trim() || '').filter(Boolean);
+    if (!players.length) {
+      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">အနည်းဆုံး ကစားသမား ၁ ဦး IGN ထည့်သွင်းပါ။</div>';
+      return;
+    }
+    if (!document.getElementById('rgAgreeRules').checked) {
+      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">ပြိုင်ပွဲစည်းကမ်းချက်များကို သဘောတူအမှန်ခြစ်ပြီးမှသာ အဆင့် (၃) သို့ ဆက်သွားနိုင်ပါမည်။</div>';
+      return;
+    }
+    document.getElementById('regModalAlert').innerHTML = '';
+    setRegStep(3);
+  };
+  document.getElementById('rgPrev3Btn').onclick = () => { document.getElementById('regModalAlert').innerHTML = ''; setRegStep(2); };
 
   document.getElementById('rgSubmitBtn').onclick = async () => {
     const players = [...document.querySelectorAll('#rgPlayersList > div')].map((row) => ({
       ign: row.querySelector('.rg-p-ign')?.value.trim() || '',
       gameId: row.querySelector('.rg-p-gid')?.value.trim() || '',
     })).filter((p) => p.ign);
-    const d = await (await fetch(window.TCG.api(`/api/tournaments/${regTrn.id}/register`), {
-      method: 'POST', headers: window.TCG.authHeaders(),
-      body: JSON.stringify({
-        squadName: document.getElementById('rgSquadName').value.trim(),
-        leaderName: document.getElementById('rgLeaderName').value.trim(),
-        leaderTelegram: document.getElementById('rgTelegram').value.trim(),
-        leaderPhone: document.getElementById('rgPhone').value.trim(),
-        squadLogoBase64: regLogoB64,
-        players,
-        payMethod: regPayMethod,
-        bankKey: document.getElementById('rgBankKey')?.value || 'kbzpay',
-        txnId: document.getElementById('rgTxnId')?.value.trim() || '',
-        slipBase64: regSlipB64,
-        agreedRules: document.getElementById('rgAgreeRules').checked,
-      }),
-    })).json();
-    if (!d.ok) { document.getElementById('regModalAlert').innerHTML = `<div class="alert alert-danger">${esc(d.error)}</div>`; return; }
-    document.getElementById('trnRegModal').classList.remove('open');
-    window.TCG.showToast('ပြိုင်ပွဲစာရင်း တင်ပြီးပါပြီ! အတည်ပြုပြီးသည်နှင့် ဆက်သွယ်ရေး Chat ပွင့်လာပါမည်။');
-    loadTournaments();
+    const btn = document.getElementById('rgSubmitBtn');
+    btn.disabled = true;
+    try {
+      const d = await (await fetch(window.TCG.api(`/api/tournaments/${regTrn.id}/register`), {
+        method: 'POST', headers: window.TCG.authHeaders(),
+        body: JSON.stringify({
+          squadName: document.getElementById('rgSquadName').value.trim(),
+          leaderName: document.getElementById('rgLeaderName').value.trim(),
+          leaderTelegram: document.getElementById('rgTelegram').value.trim(),
+          leaderPhone: document.getElementById('rgPhone').value.trim(),
+          country: document.getElementById('rgCountry').value.trim(),
+          squadLogoBase64: regLogoB64,
+          players,
+          payMethod: regPayMethod,
+          bankKey: document.getElementById('rgBankKey')?.value || 'kbzpay',
+          txnId: document.getElementById('rgTxnId')?.value.trim() || '',
+          slipBase64: regSlipB64,
+          agreedRules: document.getElementById('rgAgreeRules').checked,
+        }),
+      })).json();
+      if (!d.ok) { document.getElementById('regModalAlert').innerHTML = `<div class="alert alert-danger">${esc(d.error)}</div>`; return; }
+      document.getElementById('trnRegModal').classList.remove('open');
+      const code = d.regCode || d.registration?.regCode || '0000';
+      const cfModal = document.getElementById('regCodeConfirmModal');
+      document.getElementById('regConfirmCodeVal').textContent = `#${code}`;
+      document.getElementById('copyRegCodeBtn').onclick = () => {
+        navigator.clipboard?.writeText(code);
+        window.TCG.showToast(`စာရင်းနံပါတ် #${code} Copy ကူးပြီးပါပြီ`);
+      };
+      document.getElementById('closeRegConfirmBtn').onclick = () => cfModal.classList.remove('open');
+      cfModal.classList.add('open');
+      loadTournaments();
+    } finally {
+      btn.disabled = false;
+    }
   };
 
   // =========================================================================

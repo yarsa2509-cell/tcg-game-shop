@@ -1,15 +1,122 @@
-async function callEngine(messages, env, maxTokens = 1150, overrideModel = '') {
-  const apiKey = String(env.groqApiKey || '').trim();
-  const model = String(overrideModel || env.groqModel || 'llama-3.3-70b-versatile').trim();
-  if (!apiKey) throw new Error('ENGINE_KEY_MISSING');
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, messages, temperature: 0.45, max_tokens: maxTokens }),
+let _cachedWorkingModel = '';
+let _cachedVisionModel = '';
+
+async function discoverGroqModels(apiKey) {
+  const r = await fetch('https://api.groq.com/openai/v1/models', {
+    headers: { Authorization: `Bearer ${apiKey}` },
   });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-  return data.choices?.[0]?.message?.content?.trim() || '';
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return { text: '', vision: '' };
+  const ids = (d.data || []).map((m) => String(m.id || '')).filter((id) => id && !/(whisper|tts|guard|orpheus|playai|embed|rerank)/i.test(id));
+  const textPrefs = [
+    'llama-3.3-70b-versatile',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'openai/gpt-oss-120b',
+    'openai/gpt-oss-20b',
+    'qwen/qwen3-32b',
+    'llama-3.1-8b-instant',
+    'gemma2-9b-it',
+    'mixtral-8x7b-32768',
+  ];
+  const visionPrefs = [
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'llama-3.2-90b-vision-preview',
+    'llama-3.2-11b-vision-preview',
+  ];
+  const text = textPrefs.find((p) => ids.includes(p)) || ids[0] || '';
+  const vision = visionPrefs.find((p) => ids.includes(p)) || ids.find((id) => /vision|scout|maverick/i.test(id)) || '';
+  if (text) _cachedWorkingModel = text;
+  if (vision) _cachedVisionModel = vision;
+  return { text, vision, all: ids };
+}
+
+async function callGeminiNative(messages, apiKey, maxTokens = 1150) {
+  const parts = [];
+  for (const m of messages) {
+    const roleTag = m.role === 'system' ? '[System]' : m.role === 'assistant' ? '[TIVO AI]' : '[User]';
+    if (typeof m.content === 'string') {
+      parts.push({ text: `${roleTag}
+${m.content}` });
+    } else if (Array.isArray(m.content)) {
+      for (const item of m.content) {
+        if (item.type === 'text' && item.text) parts.push({ text: `${roleTag}
+${item.text}` });
+        if (item.type === 'image_url' && item.image_url?.url) {
+          const match = String(item.image_url.url).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+          if (match) parts.push({ inline_data: { mime_type: match[1], data: match[2] } });
+        }
+      }
+    }
+  }
+  const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
+  let lastErr = 'Gemini API error';
+  for (const gm of models) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { maxOutputTokens: maxTokens, temperature: 0.45 } }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      const txt = d.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('').trim();
+      if (txt) { _cachedWorkingModel = gm; return txt; }
+    } else {
+      lastErr = d.error?.message || `Gemini HTTP ${r.status}`;
+    }
+  }
+  throw new Error(lastErr);
+}
+
+async function callEngine(messages, env, maxTokens = 1150, overrideModel = '') {
+  const apiKey = String(env.groqApiKey || process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY || '').trim();
+  if (!apiKey) throw new Error('ENGINE_KEY_MISSING');
+
+  if (apiKey.startsWith('AIza')) {
+    return callGeminiNative(messages, apiKey, maxTokens);
+  }
+
+  const isOpenRouter = apiKey.startsWith('sk-or-');
+  const baseUrl = isOpenRouter
+    ? 'https://openrouter.ai/api/v1/chat/completions'
+    : 'https://api.groq.com/openai/v1/chat/completions';
+
+  const isVisionReq = messages.some((m) => Array.isArray(m.content));
+  let model = String(
+    overrideModel
+    || (isVisionReq ? _cachedVisionModel : _cachedWorkingModel)
+    || (isOpenRouter ? 'google/gemini-2.0-flash-001' : (env.groqModel || 'llama-3.3-70b-versatile'))
+  ).trim();
+
+  const attempt = async (m) => {
+    const res = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+        ...(isOpenRouter ? { 'HTTP-Referer': 'https://tcg-game-shop.onrender.com', 'X-Title': 'TIVO SHOP' } : {}),
+      },
+      body: JSON.stringify({ model: m, messages, temperature: 0.45, max_tokens: maxTokens }),
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  };
+
+  let out = await attempt(model);
+  if (!out.ok && !isOpenRouter && /(does not exist|not have access|decommissioned|not found|invalid_request|model_not_found)/i.test(String(out.data?.error?.message || ''))) {
+    _cachedWorkingModel = '';
+    const found = await discoverGroqModels(apiKey);
+    const fallbackModel = isVisionReq ? (found.vision || found.text) : found.text;
+    if (fallbackModel && fallbackModel !== model) {
+      model = fallbackModel;
+      out = await attempt(model);
+    }
+  }
+
+  if (!out.ok) throw new Error(out.data?.error?.message || `HTTP ${out.status}`);
+  if (!isVisionReq) _cachedWorkingModel = model;
+  return out.data?.choices?.[0]?.message?.content?.trim() || '';
 }
 
 function sanitizeTivoIdentity(text) {
@@ -233,8 +340,12 @@ async function generateSupportReply({ userText, imageBase64 = '', history, userN
 }
 
 async function testGroqConnection(env) {
-  try { return { ok: true, reply: await callEngine([{ role: 'user', content: 'Reply OK' }], env, 30), model: 'TIVO AI Engine' }; }
-  catch (e) { return { ok: false, error: e.message }; }
+  try {
+    const reply = await callEngine([{ role: 'user', content: 'Reply OK' }], env, 30);
+    return { ok: true, reply, model: _cachedWorkingModel || 'TIVO AI Engine' };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
 }
 
 module.exports = { generateSupportReply, generateContextualAiReply, generateAdminDraft, testGroqConnection };

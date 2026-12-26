@@ -110,12 +110,21 @@
   } catch (_) {}
 
   if (googleClientId) {
-    // Inside Android APK: clicking Google button opens Chrome (which has ALL phone Gmail accounts!) and bounces straight back into APK!
-    if (isNativeApk && window.TivoAndroid && typeof window.TivoAndroid.openChromeAuth === 'function') {
-      googleSelectBtn.onclick = () => {
-        alertEl.innerHTML = '';
-        window.TivoAndroid.openChromeAuth(`${location.origin}/auth.html?apk_login=1`);
+    // Inside Android APK: launch Real Native Android Google Credential Manager Account Picker ("အကောင့် တစ်ခုကို ရွေးပါ")!
+    if (isNativeApk && window.TivoAndroid) {
+      window.__onNativeGoogleIdToken = (idToken) => {
+        if (idToken) finishGoogleLogin({ credential: idToken });
       };
+      const triggerNativePicker = () => {
+        alertEl.innerHTML = '';
+        if (typeof window.TivoAndroid.nativeGoogleSignIn === 'function') {
+          window.TivoAndroid.nativeGoogleSignIn(googleClientId);
+        } else if (typeof window.TivoAndroid.openChromeAuth === 'function') {
+          window.TivoAndroid.openChromeAuth(`${location.origin}/auth.html?apk_login=1`);
+        }
+      };
+      googleSelectBtn.onclick = triggerNativePicker;
+      setTimeout(triggerNativePicker, 450);
       return;
     }
 

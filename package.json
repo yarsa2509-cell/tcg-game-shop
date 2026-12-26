@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "21.0.0",
-  "description": "TIVO SHOP v21.0 — Official Global Store & Esports Platform, Native Chrome-Bridged Google Account Chooser for Android APK, Zero-Warning Direct App Install, Auto-Hide Install Controls Inside App, Universal Phone/Tablet/Desktop UI",
+  "version": "22.0.0",
+  "description": "TIVO SHOP v22.0 — Official Crystal-Gold App Logo, Self-Healing AI Engine, PostgreSQL-Persisted Background Push, Auto-Season Engine, 3-Step Tournament + Unique 4-Digit ID + Custom Links, Master/Per-Bank Controls & Android Native Google Credential Picker",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

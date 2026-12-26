@@ -2,11 +2,10 @@ const fs = require('fs');
 const path = require('path');
 
 const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
-const ver = String(rootPkg.version || '21.0.0').trim();
+const ver = String(rootPkg.version || '22.0.0').trim();
 const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
 const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 
-// 1. Configure Release Signing & Version in build.gradle
 const gradlePath = path.join(__dirname, '..', 'android', 'app', 'build.gradle');
 let g = fs.readFileSync(gradlePath, 'utf8');
 g = g.replace(/versionCode\s+\d+/, `versionCode ${vCode}`);
@@ -28,9 +27,18 @@ if (!g.includes('signingConfigs')) {
   ].join('\n');
   g = g.replace(/buildTypes\s*\{\s*release\s*\{/, signingBlock);
 }
+
+if (!g.includes('androidx.credentials:credentials:')) {
+  const credDeps = [
+    'dependencies {',
+    '    implementation "androidx.credentials:credentials:1.3.0"',
+    '    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"',
+    '    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"',
+  ].join('\n');
+  g = g.replace(/dependencies\s*\{/, credDeps);
+}
 fs.writeFileSync(gradlePath, g, 'utf8');
 
-// 2. Register `tivoshop://auth` Deep Link & singleTask launchMode in AndroidManifest.xml
 const manifestPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let mf = fs.readFileSync(manifestPath, 'utf8');
@@ -48,7 +56,6 @@ if (fs.existsSync(manifestPath)) {
   fs.writeFileSync(manifestPath, mf, 'utf8');
 }
 
-// 3. Ensure strings.xml app_name is officially "TIVO SHOP"
 const stringsPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml');
 if (fs.existsSync(stringsPath)) {
   let st = fs.readFileSync(stringsPath, 'utf8');
@@ -57,10 +64,6 @@ if (fs.existsSync(stringsPath)) {
   fs.writeFileSync(stringsPath, st, 'utf8');
 }
 
-// 4. MainActivity.java:
-//    - Exposes window.TivoAndroid.openChromeAuth(url) -> opens Chrome with ALL phone Gmail accounts!
-//    - Handles tivoshop://auth?token=... deep link -> logs straight into TIVO SHOP APK WebView!
-//    - Smooth Android Back button WebView history navigation!
 const mainActPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'tivogamingshop', 'app', 'MainActivity.java');
 if (fs.existsSync(mainActPath)) {
   const javaCode = `package com.tivogamingshop.app;
@@ -68,9 +71,22 @@ if (fs.existsSync(mainActPath)) {
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
+import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
 import com.getcapacitor.BridgeActivity;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final String BASE_URL = "https://tcg-game-shop.onrender.com";
@@ -96,6 +112,15 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void evalJs(final String js) {
+        runOnUiThread(() -> {
+            WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+            if (wv != null) {
+                wv.evaluateJavascript(js, null);
+            }
+        });
+    }
+
     private void handleAuthDeepLink(Intent intent) {
         if (intent == null) return;
         Uri data = intent.getData();
@@ -114,6 +139,22 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    private void launchChromeUrl(String url) {
+        String safeUrl = (url != null && url.startsWith("https://")) ? url : (BASE_URL + "/auth.html?apk_login=1");
+        try {
+            Intent chromeIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
+            chromeIntent.setPackage("com.android.chrome");
+            chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(chromeIntent);
+        } catch (Exception e) {
+            try {
+                Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(fallback);
+            } catch (Exception ignored) {}
+        }
+    }
+
     public class TivoAuthBridge {
         @JavascriptInterface
         public boolean isNativeApk() {
@@ -121,22 +162,62 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public void openChromeAuth(String url) {
+        public void nativeGoogleSignIn(final String webClientId) {
             runOnUiThread(() -> {
-                String safeUrl = (url != null && url.startsWith("https://")) ? url : (BASE_URL + "/auth.html?apk_login=1");
+                if (webClientId == null || webClientId.trim().isEmpty()) {
+                    launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                    return;
+                }
                 try {
-                    Intent chromeIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
-                    chromeIntent.setPackage("com.android.chrome");
-                    chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(chromeIntent);
-                } catch (Exception e) {
-                    try {
-                        Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
-                        fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(fallback);
-                    } catch (Exception ignored) {}
+                    CredentialManager cm = CredentialManager.create(MainActivity.this);
+                    GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                            .setFilterByAuthorizedAccounts(false)
+                            .setServerClientId(webClientId.trim())
+                            .setAutoSelectEnabled(false)
+                            .build();
+                    GetCredentialRequest req = new GetCredentialRequest.Builder()
+                            .addCredentialOption(googleIdOption)
+                            .build();
+                    cm.getCredentialAsync(
+                            MainActivity.this,
+                            req,
+                            new CancellationSignal(),
+                            ContextCompat.getMainExecutor(MainActivity.this),
+                            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                                @Override
+                                public void onResult(GetCredentialResponse result) {
+                                    try {
+                                        Credential cred = result.getCredential();
+                                        if (cred instanceof CustomCredential &&
+                                            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(cred.getType())) {
+                                            GoogleIdTokenCredential gCred = GoogleIdTokenCredential.createFrom(cred.getData());
+                                            String idToken = gCred.getIdToken();
+                                            String quoted = JSONObject.quote(idToken);
+                                            evalJs("window.__onNativeGoogleIdToken && window.__onNativeGoogleIdToken(" + quoted + ");");
+                                            return;
+                                        }
+                                    } catch (Exception ignored) {}
+                                    launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                                }
+
+                                @Override
+                                public void onError(@NonNull GetCredentialException e) {
+                                    String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
+                                    if (!msg.contains("cancel")) {
+                                        launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                                    }
+                                }
+                            }
+                    );
+                } catch (Exception ex) {
+                    launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void openChromeAuth(final String url) {
+            runOnUiThread(() -> launchChromeUrl(url));
         }
     }
 
@@ -154,4 +235,4 @@ public class MainActivity extends BridgeActivity {
   fs.writeFileSync(mainActPath, javaCode, 'utf8');
 }
 
-console.log(`Configured TIVO SHOP Android Release v${ver} (versionCode ${vCode}) with Deep Link Chrome Auth Bridge!`);
+console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with Native Android Credential Manager Google Picker + Chrome Fallback!`);

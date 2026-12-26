@@ -1,15 +1,15 @@
-const SW_VERSION = 'tivo-sw-v21.0';
-const STATIC_CACHE = 'tivo-static-v21.0';
+const SW_VERSION = 'tivo-sw-v22.0';
+const STATIC_CACHE = 'tivo-static-v22.0';
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',
   '/assets/images/tivo-logo.png',
   '/assets/images/icon-192.png',
   '/assets/images/icon-512.png',
-  '/css/user.css?v=210',
-  '/js/i18n.js?v=210',
-  '/js/config.js?v=210',
-  '/js/motion-engine.js?v=210',
+  '/css/user.css?v=220',
+  '/js/i18n.js?v=220',
+  '/js/config.js?v=220',
+  '/js/motion-engine.js?v=220',
 ];
 
 self.addEventListener('install', (event) => {

@@ -43,21 +43,41 @@
     else hint.textContent = `TIVO Card ထဲ ဝင်မည့်ပမာဏ: ${fmtMmk(amt)} MMK`;
   }
 
+  function isBankOpen(b) {
+    if (!b) return false;
+    if (boot?.paymentConfig && boot.paymentConfig.allBanksEnabled === false) return false;
+    return b.enabled !== false;
+  }
+
   function renderBanks() {
     const banks = (boot?.banks || []).filter((b) => (b.currency || 'MMK') === depCurrency);
     const listEl = document.getElementById('depBankList');
     const detailEl = document.getElementById('depBankDetailBox');
+    const subBtn = document.getElementById('submitDepositBtn');
     if (!banks.length) { listEl.innerHTML = ''; detailEl.innerHTML = ''; return; }
-    if (!banks.some((b) => b.key === depBankKey)) depBankKey = banks[0].key;
-    listEl.innerHTML = banks.map((b) => `
-      <button type="button" class="bank-pick-btn ${b.key === depBankKey ? 'active' : ''}" data-bk="${esc(b.key)}">
+    if (!banks.some((b) => b.key === depBankKey)) depBankKey = (banks.find((b) => isBankOpen(b)) || banks[0]).key;
+    listEl.innerHTML = banks.map((b) => {
+      const open = isBankOpen(b);
+      return `<button type="button" class="bank-pick-btn ${b.key === depBankKey ? 'active' : ''} ${open ? '' : 'bank-disabled'}" data-bk="${esc(b.key)}">
         <img src="${esc(b.logo)}" alt="${esc(b.name)}" />
-        <span>${esc(b.name)}</span>
-      </button>`).join('');
+        <span>${esc(b.name)}${open ? '' : '<small class="bank-closed-tag">လောလောဆယ် မရသေးပါ</small>'}</span>
+      </button>`;
+    }).join('');
     listEl.querySelectorAll('.bank-pick-btn').forEach((btn) => {
       btn.onclick = () => { depBankKey = btn.dataset.bk; renderBanks(); };
     });
     const sel = banks.find((b) => b.key === depBankKey) || banks[0];
+    const open = isBankOpen(sel);
+    if (!open) {
+      if (subBtn) subBtn.disabled = true;
+      detailEl.innerHTML = `
+        <div class="alert alert-danger" style="margin:0;">
+          <strong>${esc(sel.name)} — လောလောဆယ် မရသေးပါ</strong><br/>
+          <span style="font-size:12px;">${boot?.paymentConfig?.allBanksEnabled === false ? 'ဘဏ်ငွေပေးချေမှုစနစ်ကို ယာယီပိတ်ထားပါသည်။' : 'ဤဘဏ်ဖြင့် ငွေဖြည့်ခြင်းကို ယာယီပိတ်ထားပါသည်။ တခြားဖွင့်ထားသောဘဏ်ကို ရွေးချယ်အသုံးပြုနိုင်ပါသည်။'}</span>
+        </div>`;
+      return;
+    }
+    if (subBtn) subBtn.disabled = false;
     detailEl.innerHTML = `
       <div class="bank-detail-card">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -71,7 +91,7 @@
           <strong style="font-size:14px;letter-spacing:0.04em;">${esc(sel.accountNumber || '-')}</strong>
           <button type="button" class="btn btn-primary btn-sm" id="copyDepAccBtn">Copy</button>
         </div>
-        ${sel.qrImage ? `<div style="margin-top:10px;text-align:center;"><img src="${esc(sel.qrImage)}" style="max-width:190px;border-radius:10px;border:1px solid var(--border);" alt="QR" /></div>` : ''}
+        ${sel.qrUrl || sel.qrImage ? `<div style="margin-top:10px;text-align:center;"><img src="${esc(sel.qrUrl || sel.qrImage)}" style="max-width:190px;border-radius:10px;background:#FFF;padding:5px;border:1px solid var(--border);" alt="QR" /></div>` : ''}
       </div>`;
     document.getElementById('copyDepAccBtn')?.addEventListener('click', () => {
       navigator.clipboard?.writeText(sel.accountNumber || '');
@@ -206,6 +226,7 @@
   });
 
   socket.on('social:updated', (p) => { const wSoc = document.getElementById('walletSocialSection'); if (wSoc && p?.socialUrls) { wSoc.style.display = window.TCG.renderSocialLogos(document.getElementById('walletSocialWrap'), p.socialUrls, p.socialLogos || {}) ? 'block' : 'none'; } else loadAll(); });
+  socket.on('banks:updated', (p) => { if (boot) { if (p?.banks) boot.banks = p.banks; if (p?.paymentConfig) boot.paymentConfig = p.paymentConfig; renderBanks(); } });
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') { updateCardUI(balanceMmk); loadAll(); }
   });

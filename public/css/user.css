@@ -2768,3 +2768,61 @@ main, section, article, aside, form,
     height: 40px !important;
   }
 }
+
+/* v22.0 4-Digit Registration ID, Agreement Box & Bank Disabled States */
+.reg-code-hero {
+  display: inline-block;
+  margin: 8px auto 4px;
+  padding: 10px 26px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(16, 185, 129, 0.2));
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  color: #38BDF8;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+.reg-code-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38BDF8;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.trn-agree-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: var(--bg-card);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  font-size: 12.5px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+.trn-agree-box input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #10B981;
+  flex-shrink: 0;
+}
+.bank-disabled {
+  opacity: 0.58;
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  position: relative;
+}
+.bank-closed-tag {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #F87171;
+  margin-top: 1px;
+}

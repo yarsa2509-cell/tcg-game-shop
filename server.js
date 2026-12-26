@@ -23,13 +23,12 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '21.0.0';
+const APP_VERSION = '22.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
 const SESSION_DAYS = 90;
 
-pushService.initPush();
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
 // Built-in Zero-Dependency Gzip Compression for Blazing Fast Mobile Loading
@@ -149,7 +148,7 @@ const POPULAR_GAME_PRESETS = [
 
 const DEFAULT_DB = {
   schemaVersion: 16,
-  seasonConfig: { id: 'winter', name: 'Winter Frost Season', particle: 'snow', mlbbTag: 'MLBB FROST STARLIGHT', pubgTag: 'PUBG WINTER ROYALE', ffTag: 'FF WINTERLANDS', updatedAt: new Date().toISOString() },
+  seasonConfig: { autoMode: true, id: 'winter', name: 'Winter Frost Season', particle: 'snow', mlbbTag: 'MLBB FROST STARLIGHT', pubgTag: 'PUBG WINTER ROYALE', ffTag: 'FF WINTERLANDS', updatedAt: new Date().toISOString() },
   appVersion: APP_VERSION,
   remotePairToken: crypto.randomBytes(6).toString('hex').toUpperCase(),
   socialLinks: { telegram: '', facebook: '', tiktok: '', viber: '' },
@@ -435,6 +434,8 @@ const DEFAULT_DB = {
   appeals: [],
   mediaFiles: {},
   appConfig: { googleClientId: '' },
+  paymentConfig: { allBanksEnabled: true },
+  vapidKeys: null,
   aiConfig: {
     enabled: true,
     visionEnabled: true,
@@ -445,9 +446,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2100',
-    latestVersion: '21.0.0',
-    title: 'TIVO SHOP v21.0.0',
+    releaseId: 'REL-2200',
+    latestVersion: '22.0.0',
+    title: 'TIVO SHOP v22.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -459,7 +460,54 @@ const DEFAULT_DB = {
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
 function saveDB() { dbStore.saveDB(db); }
-dbStore.initCloudSync(db, DEFAULT_DB, (cloudDb) => { db = cloudDb; });
+function syncVapidWithDb() {
+  pushService.initPush(db.vapidKeys || null, (keys) => {
+    if (!db.vapidKeys || db.vapidKeys.publicKey !== keys.publicKey) {
+      db.vapidKeys = keys;
+      saveDB();
+    }
+  });
+}
+syncVapidWithDb();
+dbStore.initCloudSync(db, DEFAULT_DB, (cloudDb) => {
+  db = cloudDb;
+  syncVapidWithDb();
+});
+
+const AUTO_SEASONS = {
+  lunar: { id: 'lunar', name: 'Lunar Gold', particle: 'gold', mlbbTag: 'LUNAR FEST EVENT', pubgTag: 'LUNAR ROYALE PASS', ffTag: 'LUNAR BOOYAH PASS' },
+  blaze: { id: 'blaze', name: 'Summer Blaze', particle: 'ember', mlbbTag: 'SUMMER BLAZE EVENT', pubgTag: 'SUMMER ROYALE PASS', ffTag: 'SUMMER BOOYAH PASS' },
+  cyber: { id: 'cyber', name: 'Cyber Neon', particle: 'neon', mlbbTag: 'CYBER ARENA EVENT', pubgTag: 'CYBER ROYALE PASS', ffTag: 'CYBER BOOYAH PASS' },
+  winter: { id: 'winter', name: 'Winter Frost', particle: 'snow', mlbbTag: 'WINTER GALA EVENT', pubgTag: 'FROST ROYALE PASS', ffTag: 'WINTER BOOYAH PASS' },
+};
+function getEffectiveSeason() {
+  const cfg = db.seasonConfig || DEFAULT_DB.seasonConfig;
+  if (cfg.autoMode !== false) {
+    const m = new Date().getMonth() + 1;
+    const key = (m <= 2) ? 'lunar' : (m <= 5) ? 'blaze' : (m <= 10) ? 'cyber' : 'winter';
+    return { ...AUTO_SEASONS[key], autoMode: true };
+  }
+  return { ...cfg, autoMode: false };
+}
+
+function isBankAvailable(bank) {
+  if (!bank) return false;
+  if (db.paymentConfig && db.paymentConfig.allBanksEnabled === false) return false;
+  return bank.enabled !== false;
+}
+
+function generateUniqueRegCode() {
+  const used = new Set((db.registrations || []).map((r) => String(r.regCode || '')).filter((c) => /^\d{4}$/.test(c)));
+  for (let i = 0; i < 600; i++) {
+    const code = String(1000 + Math.floor(Math.random() * 9000));
+    if (!used.has(code)) return code;
+  }
+  for (let n = 1000; n <= 9999; n++) {
+    const code = String(n);
+    if (!used.has(code)) return code;
+  }
+  return String(1000 + Math.floor(Math.random() * 9000));
+}
 
 const VALID_REACTIONS = ['like', 'love', 'haha', 'wow', 'sad', 'angry'];
 function computeReactionSummary(target) {
@@ -765,24 +813,31 @@ app.post('/api/upload-user-media', requireAuth, (req, res) => {
 });
 
 app.get('/api/season', (req, res) => {
-  res.json({ ok: true, season: db.seasonConfig || DEFAULT_DB.seasonConfig });
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, season: getEffectiveSeason() });
 });
 
 app.post('/api/admin/season', requireAdmin, (req, res) => {
-  const { id = 'winter', name, particle, mlbbTag, pubgTag, ffTag } = req.body || {};
-  db.seasonConfig = {
-    ...(db.seasonConfig || DEFAULT_DB.seasonConfig),
-    id: String(id).trim(),
-    ...(name ? { name: String(name).trim() } : {}),
-    ...(particle ? { particle: String(particle).trim() } : {}),
-    ...(mlbbTag ? { mlbbTag: String(mlbbTag).trim() } : {}),
-    ...(pubgTag ? { pubgTag: String(pubgTag).trim() } : {}),
-    ...(ffTag ? { ffTag: String(ffTag).trim() } : {}),
-    updatedAt: new Date().toISOString(),
-  };
+  const { autoMode, id = 'winter', name, particle, mlbbTag, pubgTag, ffTag } = req.body || {};
+  if (autoMode === true) {
+    db.seasonConfig = { ...(db.seasonConfig || DEFAULT_DB.seasonConfig), autoMode: true, updatedAt: new Date().toISOString() };
+  } else {
+    db.seasonConfig = {
+      ...(db.seasonConfig || DEFAULT_DB.seasonConfig),
+      autoMode: false,
+      id: String(id).trim(),
+      ...(name ? { name: String(name).trim() } : {}),
+      ...(particle ? { particle: String(particle).trim() } : {}),
+      ...(mlbbTag ? { mlbbTag: String(mlbbTag).trim() } : {}),
+      ...(pubgTag ? { pubgTag: String(pubgTag).trim() } : {}),
+      ...(ffTag ? { ffTag: String(ffTag).trim() } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+  }
   saveDB();
-  io.emit('season:updated', db.seasonConfig);
-  res.json({ ok: true, season: db.seasonConfig });
+  const eff = getEffectiveSeason();
+  io.emit('season:updated', eff);
+  res.json({ ok: true, season: eff });
 });
 
 
@@ -1069,10 +1124,11 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
       const translations = await buildNotificationTranslations(ntTitle, ntBody);
       if (cleanMode === 'all') {
         pushToUserInbox(null, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
-        notifyUsersPush({ eventType: 'general', prefKey: 'enabled', ctx: { title: ntTitle, preview: ntBody }, url: '/' }).catch(() => {});
+        notifyUsersPush({ eventType: 'app_update', prefKey: 'enabled', ctx: { version: cleanVer, title: ntTitle, body: ntBody, preview: ntBody }, url: '/' }).catch(() => {});
       } else {
         cleanTargets.forEach((uid) => {
           pushToUserInbox(uid, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
+          notifyUsersPush({ eventType: 'app_update', prefKey: 'enabled', targetUserId: uid, ctx: { version: cleanVer, title: ntTitle, body: ntBody, preview: ntBody }, url: '/' }).catch(() => {});
         });
       }
     }
@@ -1247,7 +1303,7 @@ app.get('/api/bootstrap', (req, res) => {
   const { socialUrls, socialLogos } = getNormalizedSocialPayload(v);
   res.json({
     ok: true, version: APP_VERSION, googleClientId: env.googleClientId || '', stripeEnabled: Boolean(env.stripeSecretKey),
-    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls, socialLogos, aiFlags: { enabled: db.aiConfig?.enabled !== false, visionEnabled: db.aiConfig?.visionEnabled !== false, orderLookup: db.aiConfig?.orderLookup !== false },
+    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, paymentConfig: db.paymentConfig || { allBanksEnabled: true }, socialUrls, socialLogos, aiFlags: { enabled: db.aiConfig?.enabled !== false, visionEnabled: db.aiConfig?.visionEnabled !== false, orderLookup: db.aiConfig?.orderLookup !== false },
     gameEvents: (db.gameEvents || []).filter((e) => e.active !== false),
     games: (db.games || []).filter((g) => g.active !== false).map((g) => ({
       ...g, logo: withAssetVersion(g.logo, v), heroIcon: withAssetVersion(g.heroIcon, v),
@@ -1328,6 +1384,7 @@ app.post('/api/wallet/deposit', requireAuth, (req, res) => {
   if (amount < 3000 || amount > 5000000) return res.status(400).json({ ok: false, error: 'ငွေဖြည့်ပမာဏသည် 3,000 MMK မှ 5,000,000 MMK အတွင်း ဖြစ်ရမည်။' });
   const bank = db.banks.find((b) => b.key === bankKey);
   if (!bank) return res.status(400).json({ ok: false, error: 'ဘဏ်ရွေးချယ်ပါ။' });
+  if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေဖြည့်ခြင်း လောလောဆယ် မရသေးပါ။` });
   if (cur === 'THB' && bank.currency !== 'THB') return res.status(400).json({ ok: false, error: 'THB အတွက် ထိုင်းဘဏ် (Krungthai သို့မဟုတ် TrueMoney) ကို ရွေးချယ်ပါ။' });
   if (cur === 'MMK' && bank.currency !== 'MMK') return res.status(400).json({ ok: false, error: 'MMK အတွက် မြန်မာဘဏ် (KBZPay/Wave/AYA/CB/uabpay) ကို ရွေးချယ်ပါ။' });
   if (cur === 'USD' && bank.key !== 'visa') return res.status(400).json({ ok: false, error: 'USD အတွက် Visa Card ကို ရွေးချယ်ပါ။' });
@@ -1409,6 +1466,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
 
   const bank = db.banks.find((b) => b.key === bankKey);
   if (!bank) return res.status(400).json({ ok: false, error: 'ဘဏ်ရွေးချယ်ပါ။' });
+  if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေပေးချေခြင်း လောလောဆယ် မရသေးပါ။` });
   const orderCur = String(currency || bank.currency || 'MMK').toUpperCase();
   const rates = db.exchangeRates || { thbToMmk: 130, usdToMmk: 4500 };
   const paidDisplay = orderCur === 'THB' ? `${(finalPrice / rates.thbToMmk).toFixed(2)} THB` : orderCur === 'USD' ? `$${(finalPrice / rates.usdToMmk).toFixed(2)} USD` : `${finalPrice.toLocaleString()} MMK`;
@@ -1479,10 +1537,18 @@ app.post('/api/tournaments/:id/register', requireAuth, (req, res) => {
   const t = db.tournaments.find((x) => x.id === req.params.id && x.active);
   if (!t) return res.status(404).json({ ok: false, error: 'ပြိုင်ပွဲ မတွေ့ပါ။' });
   const authUser = req.authUser;
-  const { squadName, squadLogoBase64, leaderName, leaderTelegram, leaderPhone, players, payMethod, bankKey, txnId, slipBase64, agreedRules } = req.body || {};
-  if (!agreedRules) return res.status(400).json({ ok: false, error: 'စည်းကမ်းချက် သဘောတူပါ။' });
-  if (!squadName || !leaderTelegram || !leaderPhone) return res.status(400).json({ ok: false, error: 'Squad နာမည်၊ Telegram နှင့် ဖုန်းနံပါတ် ထည့်ပါ။' });
-  const savedPlayers = (Array.isArray(players) ? players : []).filter((p) => p && String(p.ign || '').trim()).map((p, i) => ({ ign: String(p.ign).trim(), gameId: String(p.gameId || '').trim(), photoUrl: p.photoBase64 ? saveBase64Image(p.photoBase64, `pl-${i + 1}`) : '' }));
+  const { squadName, squadLogoBase64, leaderName, leaderTelegram, leaderPhone, country, players, payMethod, bankKey, txnId, slipBase64, agreedRules } = req.body || {};
+
+  if (!squadLogoBase64) return res.status(400).json({ ok: false, error: 'Squad Logo ပုံ မဖြစ်မနေ တင်ပေးပါ။' });
+  if (!String(squadName || '').trim() || !String(leaderName || '').trim() || !String(leaderTelegram || '').trim() || !String(leaderPhone || '').trim() || !String(country || '').trim()) {
+    return res.status(400).json({ ok: false, error: 'Squad Logo၊ အသင်းအမည်၊ ခေါင်းဆောင်အမည်၊ Telegram Username၊ ဖုန်းနံပါတ်နှင့် နိုင်ငံ အားလုံး မဖြစ်မနေ ဖြည့်သွင်းပါ။' });
+  }
+  if (!agreedRules) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲစည်းကမ်းချက်များကို သဘောတူအမှန်ခြစ်ပေးပါ။' });
+  const savedPlayers = (Array.isArray(players) ? players : []).filter((p) => p && String(p.ign || '').trim()).map((p, i) => ({
+    ign: String(p.ign).trim(),
+    gameId: String(p.gameId || '').trim(),
+    photoUrl: p.photoBase64 ? saveBase64Image(p.photoBase64, `pl-${i + 1}`) : '',
+  }));
   if (!savedPlayers.length) return res.status(400).json({ ok: false, error: 'အနည်းဆုံး ကစားသမား ၁ ဦး IGN ထည့်ပါ။' });
 
   let slipUrl = null, bankName = 'အခမဲ့';
@@ -1497,22 +1563,47 @@ app.post('/api/tournaments/:id/register', requireAuth, (req, res) => {
       io.emit('wallet:updated', { userId: authUser.userId, balanceMmk: authUser.walletBalanceMmk });
     } else {
       const bank = db.banks.find((b) => b.key === bankKey);
-      if (!bank || !txnId || !slipBase64) return res.status(400).json({ ok: false, error: 'ဘဏ်၊ Transaction ID နှင့် ပြေစာတင်ပါ။' });
+      if (!bank) return res.status(400).json({ ok: false, error: 'ဘဏ်ရွေးချယ်ပါ။' });
+      if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေပေးချေခြင်း လောလောဆယ် မရသေးပါ။` });
+      if (!txnId || !slipBase64) return res.status(400).json({ ok: false, error: 'Transaction ID နှင့် ငွေလွှဲပြေစာတင်ပါ။' });
       bankName = bank.name;
       slipUrl = saveBase64Image(slipBase64, 'trn-slip');
     }
   }
+
+  const regCode = generateUniqueRegCode();
+  const cleanTg = String(leaderTelegram).trim().startsWith('@') ? String(leaderTelegram).trim() : `@${String(leaderTelegram).trim()}`;
   const reg = {
-    id: `REG-${Date.now().toString().slice(-6)}`, tournamentId: t.id, tournamentTitle: t.title, gameKey: t.gameKey || 'mlbb', game: t.game,
-    userId: authUser.userId, squadName: String(squadName).trim(), squadLogoUrl: squadLogoBase64 ? saveBase64Image(squadLogoBase64, 'sq-logo') : '/assets/images/team-alpha.svg',
-    leaderName: String(leaderName || authUser.name).trim(), leaderTelegram: String(leaderTelegram).trim().startsWith('@') ? String(leaderTelegram).trim() : `@${String(leaderTelegram).trim()}`,
-    leaderPhone: String(leaderPhone).trim(), players: savedPlayers, entryFeeMmk: entryFee, bankName, txnId: String(txnId || '').trim().toUpperCase(), slipUrl,
-    status: 'PENDING_REVIEW', matchup: null, officialLinks: [], note: 'စာရင်းသွင်းမှု လက်ခံရရှိပါပြီ။ Admin အတည်ပြုပြီးသည်နှင့် တရားဝင်လင့်ခ်များ ဤနေရာတွင် ပေါ်လာပါမည်။', createdAt: new Date().toISOString(),
+    id: `REG-${Date.now().toString().slice(-6)}`,
+    regCode,
+    tournamentId: t.id,
+    tournamentTitle: t.title,
+    gameKey: t.gameKey || 'mlbb',
+    game: t.game,
+    userId: authUser.userId,
+    squadName: String(squadName).trim(),
+    squadLogoUrl: saveBase64Image(squadLogoBase64, 'sq-logo') || '/assets/images/tivo-logo.png',
+    leaderName: String(leaderName).trim(),
+    leaderTelegram: cleanTg,
+    leaderPhone: String(leaderPhone).trim(),
+    country: String(country).trim(),
+    players: savedPlayers,
+    entryFeeMmk: entryFee,
+    bankName,
+    txnId: String(txnId || '').trim().toUpperCase(),
+    slipUrl,
+    status: 'PENDING_REVIEW',
+    matchup: null,
+    officialLinks: [],
+    customLinks: [],
+    note: `စာရင်းသွင်းမှု အောင်မြင်ပါပြီ (စာရင်းနံပါတ် #${regCode})။ Admin ဘက်မှ ၂၄ နာရီအတွင်း စစ်ဆေးအကြောင်းပြန်ပေးပါမည်။`,
+    createdAt: new Date().toISOString(),
   };
-  db.registrations.unshift(reg); saveDB();
-  io.emit('admin:new-registration', reg);
-  notifyAdminsPush({ title: `ပြိုင်ပွဲစာရင်းအသစ်: ${reg.squadName}`, body: `${t.title} • ${reg.leaderTelegram}` });
-  res.json({ ok: true, registration: reg });
+  db.registrations.unshift(reg);
+  saveDB();
+  notifyAdminsPush({ title: `ပြိုင်ပွဲစာရင်းအသစ် #${regCode}: ${reg.squadName}`, body: `${t.title} (${reg.country}) • ${reg.leaderTelegram}`, url: '/admin.html' });
+  io.emit('admin:refresh');
+  res.json({ ok: true, registration: reg, regCode, balanceMmk: authUser.walletBalanceMmk });
 });
 
 app.get('/api/tournaments/my-registrations', requireAuth, (req, res) => {
@@ -2297,15 +2388,27 @@ app.delete('/api/admin/pricing/package/:gameKey/:pkgId', requireAdmin, (req, res
 app.post('/api/admin/exchange-rates', requireAdmin, (req, res) => { if (Number(req.body?.thbToMmk) > 0) db.exchangeRates.thbToMmk = Number(req.body.thbToMmk); if (Number(req.body?.usdToMmk) > 0) db.exchangeRates.usdToMmk = Number(req.body.usdToMmk); saveDB(); res.json({ ok: true, exchangeRates: db.exchangeRates }); });
 app.get('/api/admin/test-groq', requireAdmin, async (req, res) => res.json(await testGroqConnection(getEnvRuntime())));
 app.post('/api/admin/banks', requireAdmin, (req, res) => {
-  const { key, accountName, accountNumber, promptPayId, note, qrBase64 } = req.body || {};
+  const { key, accountName, accountNumber, promptPayId, note, qrBase64, enabled } = req.body || {};
   const b = db.banks.find((x) => x.key === key);
   if (!b) return res.status(404).json({ ok: false });
   if (accountName !== undefined) b.accountName = String(accountName).trim();
   if (accountNumber !== undefined) b.accountNumber = String(accountNumber).trim();
   if (promptPayId !== undefined) b.promptPayId = String(promptPayId).trim();
   if (note !== undefined) b.note = String(note).trim();
+  if (typeof enabled === 'boolean') b.enabled = enabled;
   if (qrBase64) { const u = saveBase64Image(qrBase64, `qr-${key}`); if (u) b.qrUrl = u; }
-  saveDB(); res.json({ ok: true, bank: b });
+  saveDB();
+  io.emit('banks:updated', { banks: db.banks, paymentConfig: db.paymentConfig || { allBanksEnabled: true } });
+  res.json({ ok: true, bank: b });
+});
+
+app.post('/api/admin/banks/master', requireAdmin, (req, res) => {
+  const allBanksEnabled = Boolean(req.body?.allBanksEnabled);
+  db.paymentConfig = { ...(db.paymentConfig || {}), allBanksEnabled };
+  saveDB();
+  io.emit('banks:updated', { banks: db.banks, paymentConfig: db.paymentConfig });
+  addLog('INFO', `Admin ${allBanksEnabled ? 'ENABLED' : 'DISABLED'} all bank payments (Master Switch)`);
+  res.json({ ok: true, paymentConfig: db.paymentConfig });
 });
 app.post('/api/admin/social-links', requireAdmin, (req, res) => {
   ['telegram', 'facebook', 'tiktok', 'messenger', 'youtube', 'viber'].forEach((k) => {
@@ -2440,17 +2543,39 @@ app.post('/api/admin/registrations/:id/chat', requireAdmin, (req, res) => {
 
 
 app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
-  const reg = db.registrations.find((r) => r.id === req.params.id);
-  if (!reg) return res.status(404).json({ ok: false });
-  const { status = 'APPROVED', opponent = '', matchTime = '', roomId = '', roomPass = '', officialLink = '', tgAdminLink = '', officialLinkLabel = '', screenPath = '/live.html#tournament', note = '' } = req.body || {};
+  const reg = db.registrations.find((r) => r.id === req.params.id || String(r.regCode || '') === String(req.params.id || ''));
+  if (!reg) return res.status(404).json({ ok: false, error: 'စာရင်းမတွေ့ပါ' });
+  const {
+    status = 'APPROVED', opponent = '', matchTime = '', roomId = '', roomPass = '',
+    officialLink = '', tgAdminLink = '', customLinks = [], screenPath = '/live.html#tournament', note = ''
+  } = req.body || {};
   reg.status = status === 'REJECTED' ? 'REJECTED' : 'APPROVED';
   if (reg.status === 'APPROVED') {
     const cleanGpLink = normalizeSocialUrl('telegram', officialLink);
     const cleanAdmTg = normalizeSocialUrl('telegram', tgAdminLink);
-    reg.matchup = { opponent: String(opponent).trim(), matchTime: String(matchTime).trim(), roomId: String(roomId).trim(), roomPass: String(roomPass).trim(), tgGroupLink: cleanGpLink, tgAdminLink: cleanAdmTg, updatedAt: new Date().toISOString() };
+    const cleanCustom = (Array.isArray(customLinks) ? customLinks : [])
+      .map((x) => {
+        const title = String(x?.title || x?.label || '').trim();
+        let url = String(x?.url || '').trim();
+        if (url && !/^https?:\/\//i.test(url) && !url.startsWith('/')) {
+          url = url.startsWith('@') ? `https://t.me/${url.slice(1)}` : `https://${url}`;
+        }
+        return title && url ? { title, url } : null;
+      })
+      .filter(Boolean);
+    reg.customLinks = cleanCustom;
+    reg.matchup = {
+      opponent: String(opponent).trim(),
+      matchTime: String(matchTime).trim(),
+      roomId: String(roomId).trim(),
+      roomPass: String(roomPass).trim(),
+      tgGroupLink: cleanGpLink,
+      tgAdminLink: cleanAdmTg,
+      updatedAt: new Date().toISOString(),
+    };
     const links = [];
-    if (cleanGpLink) links.push({ label: String(officialLinkLabel || 'Telegram Group / Channel ဝင်ရန်').trim(), url: cleanGpLink, external: true, kind: 'tg_group' });
-    if (cleanAdmTg) links.push({ label: 'Telegram တရားဝင် စီစဉ်သူ ဆက်သွယ်ရန်', url: cleanAdmTg, external: true, kind: 'tg_admin' });
+    if (cleanGpLink) links.push({ label: 'Telegram Group / Channel ဝင်ရန်', url: cleanGpLink, external: true, kind: 'tg_group' });
+    if (cleanAdmTg) links.push({ label: 'Admin Telegram ဆက်သွယ်ရန်', url: cleanAdmTg, external: true, kind: 'tg_admin' });
     const trn = db.tournaments.find((t) => t.id === reg.tournamentId);
     if (trn?.officialGroupUrl) {
       const tgp = normalizeSocialUrl('telegram', trn.officialGroupUrl);
@@ -2458,19 +2583,37 @@ app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
     }
     if (trn?.adminTelegramUrl) {
       const tadm = normalizeSocialUrl('telegram', trn.adminTelegramUrl);
-      if (tadm && !links.some((l) => l.url === tadm)) links.push({ label: 'Telegram တရားဝင် စီစဉ်သူ ဆက်သွယ်ရန်', url: tadm, external: true, kind: 'tg_admin' });
+      if (tadm && !links.some((l) => l.url === tadm)) links.push({ label: 'Admin Telegram ဆက်သွယ်ရန်', url: tadm, external: true, kind: 'tg_admin' });
     }
-    links.push({ label: 'ပြိုင်ပွဲ Live စခရင်သို့ သွားမည်', url: String(screenPath || '/live.html#tournament').trim(), external: false, kind: 'live' });
+    cleanCustom.forEach((cl) => {
+      links.push({ label: cl.title, url: cl.url, external: !cl.url.startsWith('/'), kind: 'custom' });
+    });
+    links.push({ label: 'ပြိုင်ပွဲ Live ကြည့်မည်', url: String(screenPath || '/live.html#tournament').trim(), external: false, kind: 'live' });
     reg.officialLinks = links;
-    reg.note = note || 'ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ။ တရားဝင်လင့်ခ်များကို နှိပ်ပြီး ဝင်ရောက်နိုင်ပါသည်။';
-    pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး (${reg.squadName})`, body: `${reg.tournamentTitle} • Official Match Pass အဆင်သင့်ဖြစ်ပါပြီ`, url: '/arena.html#tournaments', externalUrl: officialLink || '', type: 'tournament' });
-    notifyUsersPush({ eventType: 'tournament_approved', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, tournamentTitle: reg.tournamentTitle }, url: '/arena.html#tournaments', externalUrl: officialLink || '' });
+    reg.note = note || `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ (ID #${reg.regCode})။ Admin ထံ ဆက်သွယ်ရာတွင် စာရင်းနံပါတ် ၄ လုံး (#${reg.regCode}) ကိုပါ ပေးပို့ပါ။`;
+    pushToUserInbox(reg.userId, {
+      title: `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး #${reg.regCode} (${reg.squadName})`,
+      body: `${reg.tournamentTitle} • Group လင့်ခ်နှင့် Admin ဆက်သွယ်ရန် ရောက်ရှိပါပြီ။ Admin ထံ #${reg.regCode} ကိုပါ ပေးပို့ပါ။`,
+      url: '/arena.html#tournaments',
+      externalUrl: cleanGpLink || '',
+      type: 'tournament',
+    });
+    notifyUsersPush({
+      eventType: 'tournament_approved',
+      prefKey: 'tournaments',
+      targetUserId: reg.userId,
+      ctx: { regCode: reg.regCode, squadName: reg.squadName, tournamentTitle: reg.tournamentTitle },
+      url: '/arena.html#tournaments',
+      externalUrl: cleanGpLink || '',
+    });
   } else {
-    reg.note = note || 'ပြိုင်ပွဲစာရင်းသွင်းမှု ပယ်ချခံရပါသည်။';
-    pushToUserInbox(reg.userId, { title: 'ပြိုင်ပွဲစာရင်း ပယ်ချခံရပါသည်', body: `${reg.squadName}: ${reg.note}`, url: '/arena.html#tournaments', type: 'tournament' });
-    notifyUsersPush({ eventType: 'tournament_rejected', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, reason: reg.note }, url: '/arena.html#tournaments' });
+    reg.note = note || 'စာရင်းအချက်အလက် မပြည့်စုံ၍ လက်မခံနိုင်ပါ။';
+    pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲစာရင်း မအောင်မြင်ပါ #${reg.regCode}`, body: `${reg.squadName}: ${reg.note}`, url: '/arena.html#tournaments', type: 'tournament' });
+    notifyUsersPush({ eventType: 'tournament_rejected', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { regCode: reg.regCode, squadName: reg.squadName, reason: reg.note }, url: '/arena.html#tournaments' });
   }
-  saveDB(); io.emit('tournaments:updated'); res.json({ ok: true, registration: reg });
+  saveDB();
+  io.emit('tournament:registration-updated', { userId: reg.userId, regId: reg.id, regCode: reg.regCode, status: reg.status });
+  res.json({ ok: true, registration: reg });
 });
 
 
