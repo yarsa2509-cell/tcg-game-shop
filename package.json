@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "17.3.0",
-  "description": "TIVO Gaming Shop v17.3 — Fixed Vision TIVO AI, Persistent Image Storage Across Redeploys, 15-Image & 5-Video Compact Galleries, Custom Hidden-URL Links ([နှိပ်ပါ]), TG Group+Admin Approval Links, Full User/Admin Record Deletion & Pure MM/EN Admin Language Switcher",
+  "version": "17.4.0",
+  "description": "TIVO Gaming Shop v17.4 — Living Animated TIVO AI (Zero External AI Leaks, Complete Live Shop Brain & Admin Links), Smart Official Social Link Routing (FB/TikTok/TG/Messenger/YT/Viber Username or URL -> Official Logos)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

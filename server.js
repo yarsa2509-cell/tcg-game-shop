@@ -22,7 +22,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '17.3.0';
+const APP_VERSION = '17.4.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -353,6 +353,55 @@ function withAssetVersion(url, v, overrideKey = '') {
   const ver = v || manifest?.version || '145';
   return `${resolved}${resolved.includes('?') ? '&' : '?'}v=${ver}`;
 }
+function normalizeSocialUrl(kind, raw) {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (kind === 'viber' && /^viber:\/\//i.test(v)) return v;
+  const clean = v.replace(/^@+/, '').replace(/^\/+/, '');
+  if (kind === 'telegram') {
+    if (/^(t\.me|telegram\.me|telegram\.dog)\//i.test(clean)) return `https://${clean}`;
+    return `https://t.me/${clean}`;
+  }
+  if (kind === 'tiktok') {
+    if (/tiktok\.com/i.test(clean)) return `https://${clean}`;
+    return `https://www.tiktok.com/@${clean}`;
+  }
+  if (kind === 'facebook') {
+    if (/(facebook\.com|fb\.com|fb\.me)/i.test(clean)) return `https://${clean}`;
+    return `https://www.facebook.com/${clean}`;
+  }
+  if (kind === 'messenger') {
+    if (/(m\.me|messenger\.com)/i.test(clean)) return `https://${clean}`;
+    return `https://m.me/${clean}`;
+  }
+  if (kind === 'youtube') {
+    if (/(youtube\.com|youtu\.be)/i.test(clean)) return `https://${clean}`;
+    return `https://www.youtube.com/@${clean}`;
+  }
+  if (kind === 'viber') {
+    if (/viber\.com/i.test(clean)) return `https://${clean}`;
+    return `https://invite.viber.com/${clean}`;
+  }
+  return `https://${clean}`;
+}
+function getNormalizedSocialPayload(v) {
+  const ver = v || loadManifest().version || 174;
+  const src = db.socialLinks || {};
+  const socialUrls = {};
+  ['facebook', 'tiktok', 'telegram', 'messenger', 'youtube', 'viber'].forEach((k) => {
+    socialUrls[k] = normalizeSocialUrl(k, src[k] || '');
+  });
+  const socialLogos = {
+    facebook: withAssetVersion('/assets/images/social-facebook.svg', ver),
+    tiktok: withAssetVersion('/assets/images/social-tiktok.svg', ver),
+    telegram: withAssetVersion('/assets/images/social-telegram.svg', ver),
+    messenger: withAssetVersion('/assets/images/social-messenger.svg', ver),
+    youtube: withAssetVersion('/assets/images/social-youtube.svg', ver),
+    viber: withAssetVersion('/assets/images/social-viber.svg', ver),
+  };
+  return { socialUrls, socialLogos };
+}
 function sanitizeUser(u) {
   if (!u) return null;
   return {
@@ -578,21 +627,42 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
     return res.status(400).json({ ok: false, error: 'မေးခွန်း သို့မဟုတ် ပုံ ထည့်ပါ။' });
   }
   const discountedPackages = [];
+  const gamesCatalog = [];
   (db.games || []).filter((g) => g.active !== false).forEach((g) => {
+    const samplePacks = (g.packages || []).slice(0, 4).map((p) => ({
+      title: p.title, priceMmk: p.priceMmk, discountPct: p.discountPct || 0, finalPriceMmk: calcFinalPrice(p),
+    }));
+    gamesCatalog.push({ key: g.key, name: g.name, shortName: g.shortName, samplePacks });
     (g.packages || []).forEach((p) => {
       if (Number(p.discountPct || 0) > 0) {
         discountedPackages.push({ game: g.shortName, title: p.title, priceMmk: p.priceMmk, discountPct: p.discountPct, finalPriceMmk: calcFinalPrice(p) });
       }
     });
   });
+  const { socialUrls, socialLogos } = getNormalizedSocialPayload();
+  const activeTrns = (db.tournaments || []).filter((t) => t.active !== false);
+  const openWagers = (db.wagers || []).filter((w) => w.status === 'OPEN').slice(0, 8);
+  const userOrders = (db.orders || []).filter((o) => o.userId === req.authUser.userId).slice(0, 6);
   const ctx = {
     userName: req.authUser.name,
     walletBalanceMmk: req.authUser.walletBalanceMmk || 0,
-    gamesText: (db.games || []).filter((g) => g.active !== false).map((g) => g.shortName).join(', '),
+    gamesText: gamesCatalog.map((g) => g.shortName).join(', '),
+    gamesCatalog,
     discountedPackages,
+    banks: (db.banks || []).map((b) => ({ name: b.name, currency: b.currency || 'MMK', accountName: b.accountName, accountNumber: b.accountNumber })),
     exchangeRates: db.exchangeRates,
-    tournaments: (db.tournaments || []).filter((t) => t.active !== false),
-    openWagersCount: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
+    socialLinks: socialUrls,
+    tournaments: activeTrns,
+    openWagers,
+    openWagersCount: openWagers.length,
+    liveStatus: {
+      regLive: Boolean(db.regularLive?.isLive),
+      regTitle: db.regularLive?.title || '',
+      trnLive: Boolean(db.liveMatch?.isLive),
+      trnTitle: db.liveMatch?.matchTitle || '',
+      highlightsCount: (db.highlights || []).length,
+    },
+    userOrders,
   };
   try {
     const out = await groqAi.generateContextualAiReply({
@@ -604,9 +674,9 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
       lang: ['my', 'en', 'th'].includes(lang) ? lang : (req.authUser.lang || 'my'),
       ctx,
     }, getEnvRuntime());
-    return res.json({ ok: true, reply: out.text, provider: out.provider });
-  } catch (e) {
-    return res.json({ ok: true, reply: 'TIVO AI မှ ကြိုဆိုပါတယ်။ ယခုမေးခွန်းအတွက် အသေးစိတ်ထပ်မံမေးမြန်းနိုင်ပါသည်။', provider: 'fallback', warn: e.message });
+    return res.json({ ok: true, reply: out.text, socialUrls, socialLogos });
+  } catch (_) {
+    return res.json({ ok: true, reply: 'TIVO AI မှ ကြိုဆိုပါတယ်။ စတိုး၊ ငွေဖြည့်၊ ပြိုင်ပွဲနှင့် ကြေးပွဲအကြောင်း အသေးစိတ် ထပ်မံမေးမြန်းနိုင်ပါသည်။', socialUrls, socialLogos });
   }
 });
 
@@ -745,17 +815,10 @@ app.get('/api/bootstrap', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const env = getEnvRuntime();
   const v = loadManifest().version || 171;
-  const socialLogos = {
-    facebook: withAssetVersion('/assets/images/social-facebook.svg', v),
-    tiktok: withAssetVersion('/assets/images/social-tiktok.svg', v),
-    telegram: withAssetVersion('/assets/images/social-telegram.svg', v),
-    messenger: withAssetVersion('/assets/images/social-messenger.svg', v),
-    youtube: withAssetVersion('/assets/images/social-youtube.svg', v),
-    viber: withAssetVersion('/assets/images/social-viber.svg', v),
-  };
+  const { socialUrls, socialLogos } = getNormalizedSocialPayload(v);
   res.json({
     ok: true, version: APP_VERSION, googleClientId: env.googleClientId || '', stripeEnabled: Boolean(env.stripeSecretKey),
-    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls: db.socialLinks, socialLogos,
+    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls, socialLogos,
     gameEvents: (db.gameEvents || []).filter((e) => e.active !== false),
     games: (db.games || []).filter((g) => g.active !== false).map((g) => ({
       ...g, logo: withAssetVersion(g.logo, v), heroIcon: withAssetVersion(g.heroIcon, v),
@@ -1815,25 +1878,14 @@ app.post('/api/admin/banks', requireAdmin, (req, res) => {
   if (qrBase64) { const u = saveBase64Image(qrBase64, `qr-${key}`); if (u) b.qrUrl = u; }
   saveDB(); res.json({ ok: true, bank: b });
 });
-function normalizeSocialUrl(kind, raw) {
-  const v = String(raw || '').trim();
-  if (!v) return '';
-  if (/^https?:\/\//i.test(v)) return v;
-  const clean = v.replace(/^@+/, '');
-  if (kind === 'telegram') return `https://t.me/${clean}`;
-  if (kind === 'tiktok') return v.includes('tiktok.com') ? `https://${v}` : `https://www.tiktok.com/@${clean}`;
-  if (kind === 'facebook') return v.includes('facebook.com') || v.includes('fb.com') ? `https://${v}` : `https://www.facebook.com/${clean}`;
-  if (kind === 'messenger') return v.includes('m.me') || v.includes('messenger.com') ? `https://${v}` : `https://m.me/${clean}`;
-  if (kind === 'youtube') return v.includes('youtube.com') || v.includes('youtu.be') ? `https://${v}` : `https://www.youtube.com/@${clean}`;
-  return `https://${v}`;
-}
 app.post('/api/admin/social-links', requireAdmin, (req, res) => {
   ['telegram', 'facebook', 'tiktok', 'messenger', 'youtube', 'viber'].forEach((k) => {
     if (req.body?.[k] !== undefined) db.socialLinks[k] = normalizeSocialUrl(k, req.body[k]);
   });
   saveDB();
-  io.emit('social:updated', db.socialLinks);
-  res.json({ ok: true, socialLinks: db.socialLinks });
+  const payload = getNormalizedSocialPayload();
+  io.emit('social:updated', payload);
+  res.json({ ok: true, socialLinks: payload.socialUrls, ...payload });
 });
 
 app.post('/api/admin/regular-live', requireAdmin, (req, res) => {

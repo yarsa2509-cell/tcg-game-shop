@@ -38,7 +38,7 @@
   updateWalletUI(walletBal);
 
   socket.on('assets:updated', () => loadBootstrap());
-  socket.on('social:updated', () => loadBootstrap());
+  socket.on('social:updated', (p) => { const sec = document.getElementById('storeSocialSection'); const wrap = document.getElementById('storeSocialWrap'); if (sec && wrap && p?.socialUrls) { sec.style.display = window.TCG.renderSocialLogos(wrap, p.socialUrls, p.socialLogos || {}) ? 'block' : 'none'; } else loadBootstrap(); });
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') {
       updateWalletUI(balanceMmk);

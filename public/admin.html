@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=173" />
-  <title>TIVO Admin Command Center v17.3</title>
+  <link rel="stylesheet" href="/css/admin.css?v=174" />
+  <title>TIVO Admin Command Center v17.4</title>
 </head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v17.3</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v17.4</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v17.3</strong>
+      <strong style="font-size:14px;">TIVO Admin v17.4</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v17.3 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v17.4 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
@@ -236,7 +236,7 @@
               <div><label class="adm-field-lbl">ကျင်းပမည့်ရက် (Event Date)</label><input id="tEventDate" class="adm-input" placeholder="ဥပမာ 2026-12-30" /></div>
               <div><label class="adm-field-lbl">စာရင်းပိတ်ရက် (Reg Deadline)</label><input id="tRegDeadline" class="adm-input" placeholder="ဥပမာ 2026-12-29 6PM" /></div>
               <div><label class="adm-field-lbl">ပြိုင်ပွဲ ကြေညာချက် / Live Link (အပြာရောင်ပေါ်မည်)</label><input id="tPublicLink" class="adm-input" placeholder="https://..." /></div>
-              <div><label class="adm-field-lbl">တရားဝင် Private Group Link (Approve ဖြစ်မှပေါ်မည်)</label><input id="tOfficialUrl" class="adm-input" placeholder="https://t.me/..." /></div>
+              <div><label class="adm-field-lbl">တရားဝင် Private Group Link (Approve ဖြစ်မှပေါ်မည်)</label><input id="tOfficialUrl" class="adm-input" placeholder="@username သို့မဟုတ် https://t.me/..." /></div>
               <div><label class="adm-field-lbl" data-ai18n="lbl_t_admtg">Telegram စီစဉ်သူလင့်ခ် (TG Admin Link)</label><input id="tAdminTgUrl" class="adm-input" placeholder="https://t.me/username သို့မဟုတ် @username" /></div>
               <div>
                 <label class="adm-field-lbl" data-ai18n="lbl_t_imgs">ပြိုင်ပွဲပုံများ (အများဆုံး ၁၅ ပုံ)</label>
@@ -279,7 +279,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v17.3 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v17.4 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -393,11 +393,11 @@
               <button type="button" id="saveRatesBtn" class="adm-btn adm-btn-primary">ငွေလဲနှုန်းသိမ်းမည်</button>
             </div>
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">Facebook Official Link</label><input id="socFb" class="adm-input" placeholder="https://facebook.com/..." /></div>
-              <div><label class="adm-field-lbl">TikTok Official Link</label><input id="socTt" class="adm-input" placeholder="https://tiktok.com/@..." /></div>
-              <div><label class="adm-field-lbl">Telegram Official Link</label><input id="socTg" class="adm-input" placeholder="https://t.me/..." /></div>
-              <div><label class="adm-field-lbl">Messenger Link</label><input id="socMs" class="adm-input" placeholder="https://m.me/..." /></div>
-              <div><label class="adm-field-lbl">YouTube Channel Link</label><input id="socYt" class="adm-input" placeholder="https://youtube.com/@..." /></div>
+              <div><label class="adm-field-lbl">Facebook Official Link</label><input id="socFb" class="adm-input" placeholder="@username သို့မဟုတ် https://facebook.com/..." /></div>
+              <div><label class="adm-field-lbl">TikTok Official Link</label><input id="socTt" class="adm-input" placeholder="@username သို့မဟုတ် https://tiktok.com/@..." /></div>
+              <div><label class="adm-field-lbl">Telegram Official Link</label><input id="socTg" class="adm-input" placeholder="@username သို့မဟုတ် https://t.me/..." /></div>
+              <div><label class="adm-field-lbl">Messenger Link</label><input id="socMs" class="adm-input" placeholder="username သို့မဟုတ် https://m.me/..." /></div>
+              <div><label class="adm-field-lbl">YouTube Channel Link</label><input id="socYt" class="adm-input" placeholder="@channel သို့မဟုတ် https://youtube.com/@..." /></div>
               <div><label class="adm-field-lbl">Viber Link</label><input id="socVb" class="adm-input" placeholder="https://invite.viber.com/..." /></div>
             </div>
             <button type="button" id="saveSocBtn" class="adm-btn adm-btn-primary" style="margin-top:6px;">တရားဝင် ဆိုရှယ်လင့်ခ်များ သိမ်းမည် (App Logo အစစ်ပေါ်မည်)</button>
@@ -607,6 +607,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=173"></script><script src="/js/admin.js?v=173"></script>
+  <script src="/js/gameCatalog.js?v=174"></script><script src="/js/admin.js?v=174"></script>
 </body>
 </html>

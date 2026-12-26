@@ -205,6 +205,7 @@
     };
   });
 
+  socket.on('social:updated', (p) => { const wSoc = document.getElementById('walletSocialSection'); if (wSoc && p?.socialUrls) { wSoc.style.display = window.TCG.renderSocialLogos(document.getElementById('walletSocialWrap'), p.socialUrls, p.socialLogos || {}) ? 'block' : 'none'; } else loadAll(); });
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') { updateCardUI(balanceMmk); loadAll(); }
   });

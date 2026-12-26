@@ -1743,3 +1743,181 @@ html, body { max-width: 100%; overflow-x: hidden; }
   cursor: pointer;
   line-height: 1;
 }
+
+
+/* =========================================================================
+   v17.4 LIVING, ANIMATED, ALIVE TIVO AI ORB & OFFICIAL APP LOGO PILLS
+========================================================================= */
+@keyframes tivoOrbFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes tivoOrbSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes tivoOrbPulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.26); }
+}
+@keyframes tivoSparkBreath {
+  0%, 100% { transform: scale(0.92) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(16deg); }
+}
+@keyframes tivoWaveBar {
+  0%, 100% { height: 5px; opacity: 0.55; }
+  50% { height: 18px; opacity: 1; }
+}
+@keyframes aiMsgPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.tivo-ai-living-fab {
+  padding: 7px 14px 7px 8px !important;
+  gap: 9px !important;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.92)) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.65) !important;
+  box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5), 0 0 18px rgba(56, 189, 248, 0.35) !important;
+  backdrop-filter: blur(12px);
+  animation: tivoOrbFloat 3.2s ease-in-out infinite;
+}
+.tivo-ai-living-fab:hover {
+  border-color: #7DD3FC !important;
+  box-shadow: 0 12px 34px rgba(56, 189, 248, 0.6) !important;
+}
+.tivo-fab-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+.tivo-fab-text strong {
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+}
+.tivo-fab-text small {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #4ADE80;
+}
+
+.tivo-orb-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.tivo-orb-wrap.sm { width: 36px; height: 36px; }
+.tivo-orb-aura {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.65), rgba(139, 92, 246, 0.32), transparent 72%);
+  animation: tivoOrbPulse 2.4s ease-in-out infinite;
+}
+.tivo-orb-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 2px;
+  background: conic-gradient(from 0deg, #38BDF8, #6366F1, #EC4899, #FACC15, #38BDF8);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: tivoOrbSpin 3.6s linear infinite;
+}
+.tivo-orb-core {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #38BDF8, #1D4ED8 60%, #0F172A);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.45);
+}
+.tivo-orb-spark {
+  width: 15px;
+  height: 15px;
+  animation: tivoSparkBreath 2.6s ease-in-out infinite;
+}
+.tivo-orb-live-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22C55E;
+  border: 2px solid #0F172A;
+  box-shadow: 0 0 8px #22C55E;
+}
+
+/* Accelerated energetic animation when TIVO AI is thinking */
+.tivo-orb-wrap.is-thinking .tivo-orb-ring,
+.tivo-ai-living-fab.is-thinking .tivo-orb-ring {
+  animation-duration: 0.85s;
+}
+.tivo-orb-wrap.is-thinking .tivo-orb-aura {
+  animation-duration: 0.9s;
+}
+.tivo-ai-thinking-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7DD3FC;
+}
+.tivo-ai-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+}
+.tivo-ai-wave span {
+  width: 3px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #38BDF8, #818CF8);
+  animation: tivoWaveBar 0.85s ease-in-out infinite;
+}
+.tivo-ai-wave span:nth-child(2) { animation-delay: 0.12s; }
+.tivo-ai-wave span:nth-child(3) { animation-delay: 0.24s; }
+.tivo-ai-wave span:nth-child(4) { animation-delay: 0.36s; }
+.tivo-ai-wave span:nth-child(5) { animation-delay: 0.48s; }
+
+.tivo-ai-msg {
+  animation: aiMsgPop 0.22s ease-out;
+}
+.tivo-ai-sheet {
+  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 24px 70px rgba(2, 6, 23, 0.8), 0 0 28px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* Official Social App Logo Pills (Facebook / TikTok / Telegram / Messenger / YouTube / Viber) */
+.official-social-pill {
+  padding: 7px 13px 7px 8px;
+  gap: 8px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+.official-social-pill img {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #FFF;
+}
+.soc-ext-arr {
+  font-size: 11px;
+  color: #38BDF8;
+  font-weight: 900;
+}
