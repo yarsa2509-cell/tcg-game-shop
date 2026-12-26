@@ -22,7 +22,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '17.5.0';
+const APP_VERSION = '17.6.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
