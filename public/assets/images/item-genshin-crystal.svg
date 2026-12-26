@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><polygon points="64,12 104,54 64,116 24,54" fill="#38BDF8" stroke="#E0F2FE" stroke-width="4"/><polygon points="64,12 84,54 64,116 44,54" fill="#BAE6FD" opacity="0.55"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><linearGradient id="genC" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F5D0FE"/><stop offset="45%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#4338CA"/></linearGradient></defs>
+  <circle cx="64" cy="64" r="52" fill="#0F172A" stroke="#93C5FD" stroke-width="3.5"/>
+  <path d="M64 18L78 50L110 64L78 78L64 110L50 78L18 64L50 50Z" fill="url(#genC)" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="10" fill="#FFFFFF" opacity="0.9"/>
+</svg>

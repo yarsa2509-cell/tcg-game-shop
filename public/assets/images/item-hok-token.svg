@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="52" fill="#D97706" stroke="#FEF08A" stroke-width="6"/><text x="64" y="76" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="32" fill="#FEF9C3">HOK</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><linearGradient id="hokG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FEF08A"/><stop offset="55%" stop-color="#EAB308"/><stop offset="100%" stop-color="#854D0E"/></linearGradient></defs>
+  <polygon points="64,12 112,40 112,88 64,116 16,88 16,40" fill="#1C1917" stroke="url(#hokG)" stroke-width="5"/>
+  <polygon points="64,26 98,46 98,82 64,102 30,82 30,46" fill="url(#hokG)"/>
+  <polygon points="64,40 82,64 64,88 46,64" fill="#1C1917"/>
+</svg>

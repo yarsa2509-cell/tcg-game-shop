@@ -400,6 +400,26 @@
     document.getElementById('rlAutoEnd').checked = rl.autoEndEnabled !== false;
   }
 
+  document.getElementById('lmGoUrlLiveBtn')?.addEventListener('click', async () => {
+    const streamUrl = document.getElementById('lmStreamUrl')?.value.trim();
+    if (!streamUrl) return notifyBanner('YouTube / TikTok / Facebook Live URL ထည့်ပါ။', false);
+    const d = await (await fetch('/api/admin/live', {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({
+        isLive: true, game: lmGame.value, matchTitle: lmTitle.value || 'Official Tournament Live',
+        teamAName: lmTeamA.value || 'Team A', teamBName: lmTeamB.value || 'Team B',
+        teamAScore: Number(lmScoreA.value), teamBScore: Number(lmScoreB.value),
+        streamUrl, autoEndOnStreamFinish: true,
+      }),
+    })).json();
+    notifyBanner(d.ok ? 'ပြိုင်ပွဲ Live (URL) ဖွင့်ပြီးပါပြီ!' : d.error, d.ok);
+    if (d.ok) loadDashboard();
+  });
+  document.getElementById('lmEndUrlLiveBtn')?.addEventListener('click', async () => {
+    await fetch('/api/admin/live', { method: 'POST', headers: hdr(), body: JSON.stringify({ isLive: false }) });
+    notifyBanner('ပြိုင်ပွဲ Live ပိတ်လိုက်ပါပြီ');
+    loadDashboard();
+  });
   document.getElementById('lmSaveScoreBtn').onclick = async () => {
     await fetch('/api/admin/live', { method: 'POST', headers: hdr(), body: JSON.stringify({ game: lmGame.value, matchTitle: lmTitle.value, teamAName: lmTeamA.value, teamBName: lmTeamB.value, teamAScore: Number(lmScoreA.value), teamBScore: Number(lmScoreB.value) }) });
     notifyBanner('Scoreboard updated!');
@@ -613,12 +633,21 @@
   }
   hydrateAdminGamePickerLogos();
 
+  function applyTournamentOfficialRulesTemplate(gk) {
+    const tpl = window.TIVO_CATALOG?.officialTournamentTemplates?.[gk] || window.TIVO_CATALOG?.officialTournamentTemplates?.mlbb;
+    if (!tpl) return;
+    if (document.getElementById('tServerInfo')) document.getElementById('tServerInfo').value = tpl.server;
+    if (document.getElementById('tRulesText')) document.getElementById('tRulesText').value = tpl.rules;
+  }
+  applyTournamentOfficialRulesTemplate('mlbb');
+
   document.querySelectorAll('#tGamePickerCards [data-tgame]').forEach((btn) => {
     btn.onclick = () => {
       const gk = btn.dataset.tgame;
       if (document.getElementById('tGameKey')) document.getElementById('tGameKey').value = gk;
       document.querySelectorAll('#tGamePickerCards [data-tgame]').forEach((b) => b.classList.toggle('active', b === btn));
       if (document.getElementById('tFormat')) document.getElementById('tFormat').value = gk === 'pubg' ? '4vs4 Squad' : '5vs5';
+      applyTournamentOfficialRulesTemplate(gk);
     };
   });
 
@@ -640,7 +669,7 @@
         entryFeeMmk: Number(tFee.value), scheduleText: tSchedule.value,
         eventDate: document.getElementById('tEventDate')?.value || '',
         regDeadline: document.getElementById('tRegDeadline')?.value || '',
-        officialGroupUrl: tOfficialUrl.value, description: tDesc.value, posterBase64,
+        serverInfo: document.getElementById('tServerInfo')?.value || '', rulesText: document.getElementById('tRulesText')?.value || '', officialGroupUrl: tOfficialUrl.value, description: tDesc.value, posterBase64,
       }),
     })).json();
     notifyBanner(d.ok ? 'တရားဝင် ပြိုင်ပွဲ တင်ပြီးပါပြီ!' : d.error, d.ok);
@@ -935,7 +964,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v16.8-${Date.now()}.json`;
+    a.download = `tivo-backup-v17.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

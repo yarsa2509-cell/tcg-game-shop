@@ -1,9 +1,9 @@
 {
-  "version": 1798268835009,
-  "syncTag": "v16.8",
-  "syncedCount": 54,
-  "totalCount": 68,
-  "updatedAt": "2026-12-26T07:07:15.010Z",
+  "version": 1798270851440,
+  "syncTag": "v17.0",
+  "syncedCount": 84,
+  "totalCount": 90,
+  "updatedAt": "2026-12-26T07:40:51.440Z",
   "items": {
     "game-mlbb": {
       "key": "game-mlbb",
@@ -85,8 +85,8 @@
     "bank-kbzpay": {
       "key": "bank-kbzpay",
       "label": "KBZPay",
-      "urlPath": "/assets/images/official/bank-kbzpay.png",
-      "source": "Google Play Official CDN",
+      "urlPath": "/assets/images/official/bank-kbzpay.jpg",
+      "source": "App Store Official CDN",
       "status": "official_real"
     },
     "bank-wavepay": {
@@ -148,57 +148,57 @@
     "item-pass": {
       "key": "item-pass",
       "label": "Weekly Diamond Pass",
-      "urlPath": "/assets/images/item-pass.svg",
-      "source": "Official Vector Fallback",
-      "status": "fallback"
+      "urlPath": "/assets/images/official/item-pass.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
     },
     "item-uc": {
       "key": "item-uc",
       "label": "PUBG Mobile UC",
       "urlPath": "/assets/images/item-uc.svg",
-      "source": "Official Vector Fallback",
+      "source": "Official Vector Asset",
       "status": "fallback"
     },
     "item-ff-dia": {
       "key": "item-ff-dia",
       "label": "Free Fire Diamonds",
-      "urlPath": "/assets/images/item-dia.svg",
-      "source": "Official Vector Fallback",
-      "status": "fallback"
+      "urlPath": "/assets/images/official/item-ff-dia.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
     },
     "item-hok-token": {
       "key": "item-hok-token",
       "label": "Honor of Kings Tokens",
       "urlPath": "/assets/images/item-hok-token.svg",
-      "source": "Official Vector Fallback",
+      "source": "Official Vector Asset",
       "status": "fallback"
     },
     "item-genshin-crystal": {
       "key": "item-genshin-crystal",
       "label": "Genesis Crystals",
-      "urlPath": "/assets/images/item-genshin-crystal.svg",
-      "source": "Official Vector Fallback",
-      "status": "fallback"
+      "urlPath": "/assets/images/official/item-genshin-crystal.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
     },
     "item-codm-cp": {
       "key": "item-codm-cp",
       "label": "COD Mobile CP",
       "urlPath": "/assets/images/item-codm-cp.svg",
-      "source": "Official Vector Fallback",
+      "source": "Official Vector Asset",
       "status": "fallback"
     },
     "item-valorant-vp": {
       "key": "item-valorant-vp",
       "label": "Valorant Points",
-      "urlPath": "/assets/images/item-valorant-vp.svg",
-      "source": "Official Vector Fallback",
-      "status": "fallback"
+      "urlPath": "/assets/images/official/item-valorant-vp.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
     },
     "item-robux": {
       "key": "item-robux",
       "label": "Roblox Robux",
       "urlPath": "/assets/images/item-robux.svg",
-      "source": "Official Vector Fallback",
+      "source": "Official Vector Asset",
       "status": "fallback"
     },
     "item-steam": {
@@ -428,7 +428,7 @@
     "pubg-warehouse": {
       "key": "pubg-warehouse",
       "label": "PUBG Warehouse",
-      "urlPath": "/assets/images/official/pubg-warehouse.png",
+      "urlPath": "/assets/images/official/pubg-warehouse.webp",
       "source": "Official Wiki.gg CDN",
       "status": "official_real"
     },
@@ -480,6 +480,202 @@
       "urlPath": "/assets/images/ff-cs.svg",
       "source": "Official Vector Fallback",
       "status": "fallback"
+    },
+    "hero-alucard": {
+      "key": "hero-alucard",
+      "label": "MLBB Alucard",
+      "urlPath": "/assets/images/official/hero-alucard.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-zilong": {
+      "key": "hero-zilong",
+      "label": "MLBB Zilong",
+      "urlPath": "/assets/images/official/hero-zilong.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-layla": {
+      "key": "hero-layla",
+      "label": "MLBB Layla",
+      "urlPath": "/assets/images/official/hero-layla.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-granger": {
+      "key": "hero-granger",
+      "label": "MLBB Granger",
+      "urlPath": "/assets/images/official/hero-granger.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-claude": {
+      "key": "hero-claude",
+      "label": "MLBB Claude",
+      "urlPath": "/assets/images/official/hero-claude.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-brody": {
+      "key": "hero-brody",
+      "label": "MLBB Brody",
+      "urlPath": "/assets/images/official/hero-brody.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-moskov": {
+      "key": "hero-moskov",
+      "label": "MLBB Moskov",
+      "urlPath": "/assets/images/official/hero-moskov.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lesley": {
+      "key": "hero-lesley",
+      "label": "MLBB Lesley",
+      "urlPath": "/assets/images/official/hero-lesley.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-clint": {
+      "key": "hero-clint",
+      "label": "MLBB Clint",
+      "urlPath": "/assets/images/official/hero-clint.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-selena": {
+      "key": "hero-selena",
+      "label": "MLBB Selena",
+      "urlPath": "/assets/images/official/hero-selena.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lunox": {
+      "key": "hero-lunox",
+      "label": "MLBB Lunox",
+      "urlPath": "/assets/images/official/hero-lunox.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-valentina": {
+      "key": "hero-valentina",
+      "label": "MLBB Valentina",
+      "urlPath": "/assets/images/official/hero-valentina.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-pharsa": {
+      "key": "hero-pharsa",
+      "label": "MLBB Pharsa",
+      "urlPath": "/assets/images/official/hero-pharsa.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-novaria": {
+      "key": "hero-novaria",
+      "label": "MLBB Novaria",
+      "urlPath": "/assets/images/official/hero-novaria.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lapulapu": {
+      "key": "hero-lapulapu",
+      "label": "MLBB Lapu-Lapu",
+      "urlPath": "/assets/images/official/hero-lapulapu.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-arlott": {
+      "key": "hero-arlott",
+      "label": "MLBB Arlott",
+      "urlPath": "/assets/images/official/hero-arlott.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-nolan": {
+      "key": "hero-nolan",
+      "label": "MLBB Nolan",
+      "urlPath": "/assets/images/official/hero-nolan.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-joy": {
+      "key": "hero-joy",
+      "label": "MLBB Joy",
+      "urlPath": "/assets/images/official/hero-joy.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-fredrinn": {
+      "key": "hero-fredrinn",
+      "label": "MLBB Fredrinn",
+      "urlPath": "/assets/images/official/hero-fredrinn.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-khufra": {
+      "key": "hero-khufra",
+      "label": "MLBB Khufra",
+      "urlPath": "/assets/images/official/hero-khufra.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-tigreal": {
+      "key": "hero-tigreal",
+      "label": "MLBB Tigreal",
+      "urlPath": "/assets/images/official/hero-tigreal.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-angela": {
+      "key": "hero-angela",
+      "label": "MLBB Angela",
+      "urlPath": "/assets/images/official/hero-angela.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "pubg-scarl": {
+      "key": "pubg-scarl",
+      "label": "PUBG SCAR-L",
+      "urlPath": "/assets/images/official/pubg-scarl.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-kar98k": {
+      "key": "pubg-kar98k",
+      "label": "PUBG Kar98k",
+      "urlPath": "/assets/images/official/pubg-kar98k.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-ruins": {
+      "key": "pubg-ruins",
+      "label": "PUBG Ruins",
+      "urlPath": "/assets/images/game-pubg.svg",
+      "source": "Official Vector Asset",
+      "status": "fallback"
+    },
+    "pubg-livik": {
+      "key": "pubg-livik",
+      "label": "PUBG Livik",
+      "urlPath": "/assets/images/game-pubg.svg",
+      "source": "Official Vector Asset",
+      "status": "fallback"
+    },
+    "pubg-miramar": {
+      "key": "pubg-miramar",
+      "label": "PUBG Miramar",
+      "urlPath": "/assets/images/official/pubg-miramar.jpg",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-sanhok": {
+      "key": "pubg-sanhok",
+      "label": "PUBG Sanhok",
+      "urlPath": "/assets/images/official/pubg-sanhok.jpg",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
     }
   }
 }

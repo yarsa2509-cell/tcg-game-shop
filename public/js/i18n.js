@@ -8,7 +8,7 @@ window.TCG_I18N = {
   dict: {
     my: {
       brand_sub_shop: 'GAMING SHOP', brand_sub_live: 'LIVE ARENA', brand_sub_trn: 'ESPORTS & WAGERS', brand_sub_prof: 'PROFILE & SETTINGS', brand_sub_sup: 'SUPPORT CENTER',
-      nav_store: 'စတိုး', nav_live: 'တိုက်ရိုက်', nav_tournaments: 'ပြိုင်ပွဲ', nav_wagers: 'ကြေးပွဲ', brand_sub_wgr: 'WAGER ARENA', nav_profile: 'ပရိုဖိုင်',
+      nav_store: 'စတိုး', nav_wallet: 'ငွေဖြည့်', nav_arena: 'ပြိုင်ပွဲ & ကြေးပွဲ', nav_arena_short: 'ပွဲစဉ်', nav_live: 'တိုက်ရိုက်', nav_tournaments: 'ပြိုင်ပွဲ', nav_wagers: 'ကြေးပွဲ', brand_sub_wgr: 'WAGER ARENA', nav_profile: 'ပရိုဖိုင်',
       theme_light: 'အလင်း', theme_blue: 'အမှောင်', theme_gold: 'ရွှေရောင်',
       appearance_title: 'မျက်နှာပြင် အလင်း/အမှောင် (Appearance)', appearance_desc: 'အလင်း (Light)၊ အမှောင် (Dark Blue) သို့မဟုတ် Gold Mode ပြောင်းလဲနိုင်သည်',
       about_title: 'အက်ပ်အကြောင်း (Official Verified)', about_official_badge: 'တရားဝင်စနစ် အတည်ပြုပြီး ',
@@ -47,7 +47,7 @@ window.TCG_I18N = {
     },
     en: {
       brand_sub_shop: 'GAMING SHOP', brand_sub_live: 'LIVE ARENA', brand_sub_trn: 'ESPORTS & WAGERS', brand_sub_prof: 'PROFILE & SETTINGS', brand_sub_sup: 'SUPPORT CENTER',
-      nav_store: 'Store', nav_live: 'Live', nav_tournaments: 'Tournaments', nav_wagers: 'Wagers', brand_sub_wgr: 'WAGER ARENA', nav_profile: 'Profile',
+      nav_store: 'Store', nav_wallet: 'Wallet', nav_arena: 'Arena', nav_arena_short: 'Arena', nav_live: 'Live', nav_tournaments: 'Tournaments', nav_wagers: 'Wagers', brand_sub_wgr: 'WAGER ARENA', nav_profile: 'Profile',
       theme_light: 'Light', theme_blue: 'Dark', theme_gold: 'Gold',
       appearance_title: 'Display Appearance (Light / Dark)', appearance_desc: 'Switch between Crisp Light Mode, Dark Blue, or Esports Gold',
       about_title: 'About App (Official Verified)', about_official_badge: 'Official Verified Platform ',
@@ -86,7 +86,7 @@ window.TCG_I18N = {
     },
     th: {
       brand_sub_shop: 'GAMING SHOP', brand_sub_live: 'LIVE ARENA', brand_sub_trn: 'ทัวร์นาเมนต์ & อารีน่า', brand_sub_prof: 'โปรไฟล์และการตั้งค่า', brand_sub_sup: 'ศูนย์ช่วยเหลือ',
-      nav_store: 'ร้านค้า', nav_live: 'ถ่ายทอดสด', nav_tournaments: 'ทัวร์นาเมนต์', nav_wagers: 'แมตช์เดิมพัน', brand_sub_wgr: 'WAGER ARENA', nav_profile: 'โปรไฟล์',
+      nav_store: 'ร้านค้า', nav_wallet: 'เติมเงิน', nav_arena: 'แข่ง & อารีน่า', nav_arena_short: 'อารีน่า', nav_live: 'ถ่ายทอดสด', nav_tournaments: 'ทัวร์นาเมนต์', nav_wagers: 'แมตช์เดิมพัน', brand_sub_wgr: 'WAGER ARENA', nav_profile: 'โปรไฟล์',
       theme_light: 'สว่าง', theme_blue: 'มืด', theme_gold: 'ทอง',
       appearance_title: 'โหมดหน้าจอ สว่าง / มืด', appearance_desc: 'สลับระหว่างโหมดสว่าง, โหมดมืด หรือโหมดสีทอง',
       about_title: 'เกี่ยวกับแอป (ระบบทางการ)', about_official_badge: 'ยืนยันแพลตฟอร์มทางการแล้ว ',

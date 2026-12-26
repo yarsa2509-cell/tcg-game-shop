@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "16.8.0",
-  "description": "TIVO Gaming Shop v16.8 — Authentic Official Logos & Moonton/Wiki.gg Hero Portraits Auto-Sync, Admin-Only Tournament Live Broadcast (Zero User Broadcast), Clean Multi-Game Store, Wagers & All-Screen Responsive UI",
+  "version": "17.0.0",
+  "description": "TIVO Gaming Shop v17.0 — Dedicated Store, Wallet, Viewer-Only Live, Unified Arena (Tournaments with Editable Official Rules/Server + Post-Payment Organizer Chat & MLBB/PUBG Wagers with 40+ Real Moonton Heroes), Auto-Translating Notifications & All-Screen Fixed Bottom Nav",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

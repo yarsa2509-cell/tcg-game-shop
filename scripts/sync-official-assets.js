@@ -8,7 +8,7 @@ const MANIFEST_PATH = path.join(IMG_DIR, 'assets-manifest.json');
 fs.mkdirSync(OFFICIAL_DIR, { recursive: true });
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
-const WIKI_UA = 'TIVOGamingShop/16.8 (https://tcg-game-shop.onrender.com; official-asset-sync)';
+const WIKI_UA = 'TIVOGamingShop/17.0 (https://tcg-game-shop.onrender.com; official-asset-sync)';
 
 const OFFICIAL_ITEMS = [
   // ---- 11 OFFICIAL GLOBAL GAME & DIGITAL STORE LOGOS ----
@@ -18,11 +18,11 @@ const OFFICIAL_ITEMS = [
   { key: 'game-hok', fallback: 'game-hok.svg', label: 'Honor of Kings', type: 'app', playId: 'com.levelinfinite.sgameGlobal', itunesTerm: 'Honor of Kings' },
   { key: 'game-genshin', fallback: 'game-genshin.svg', label: 'Genshin Impact', type: 'app', playId: 'com.miHoYo.GenshinImpact', itunesId: '1517783697', itunesTerm: 'Genshin Impact' },
   { key: 'game-codm', fallback: 'game-codm.svg', label: 'Call of Duty: Mobile', type: 'app', playId: 'com.activision.callofduty.shooter', itunesId: '1287282214', itunesTerm: 'Call of Duty Mobile' },
-  { key: 'game-valorant', fallback: 'game-valorant.svg', label: 'Valorant', type: 'app', playId: 'com.riotgames.mobile.leagueconnect', itunesId: '1077150310', itunesTerm: 'Riot Mobile', directUrls: ['https://www.google.com/s2/favicons?domain=playvalorant.com&sz=256', 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/512px-Valorant_logo_-_pink_color_version.svg.png'] },
+  { key: 'game-valorant', fallback: 'game-valorant.svg', label: 'Valorant', type: 'app', playId: 'com.riotgames.mobile.leagueconnect', itunesId: '1077150310', itunesTerm: 'Riot Mobile', directUrls: ['https://www.google.com/s2/favicons?domain=playvalorant.com&sz=256'] },
   { key: 'game-roblox', fallback: 'game-roblox.svg', label: 'Roblox', type: 'app', playId: 'com.roblox.client', itunesId: '431946152', itunesTerm: 'Roblox' },
-  { key: 'game-steam', fallback: 'game-steam.svg', label: 'Steam Wallet', type: 'app', playId: 'com.valvesoftware.android.steam.community', itunesId: '495369748', itunesTerm: 'Steam Mobile', directUrls: ['https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=256', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Steam_icon_logo.svg/512px-Steam_icon_logo.svg.png'] },
-  { key: 'game-telegram', fallback: 'game-telegram.svg', label: 'Telegram Stars & Premium', type: 'app', playId: 'org.telegram.messenger', itunesId: '686449807', itunesTerm: 'Telegram Messenger', directUrls: ['https://telegram.org/img/t_logo_2x.png', 'https://telegram.org/img/t_logo.png', 'https://www.google.com/s2/favicons?domain=telegram.org&sz=256'] },
-  { key: 'game-gplay', fallback: 'game-gplay.svg', label: 'Google Play Gift Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=play.google.com&sz=256', 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_Play_2022_icon.svg/512px-Google_Play_2022_icon.svg.png'] },
+  { key: 'game-steam', fallback: 'game-steam.svg', label: 'Steam Wallet', type: 'app', playId: 'com.valvesoftware.android.steam.community', itunesId: '495369748', itunesTerm: 'Steam Mobile', directUrls: ['https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=256'] },
+  { key: 'game-telegram', fallback: 'game-telegram.svg', label: 'Telegram Stars & Premium', type: 'app', playId: 'org.telegram.messenger', itunesId: '686449807', itunesTerm: 'Telegram Messenger', directUrls: ['https://telegram.org/img/t_logo_2x.png'] },
+  { key: 'game-gplay', fallback: 'game-gplay.svg', label: 'Google Play Gift Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=play.google.com&sz=256'] },
 
   // ---- 8 OFFICIAL REGIONAL & GLOBAL PAYMENT LOGOS ----
   { key: 'bank-kbzpay', fallback: 'bank-kbzpay.svg', label: 'KBZPay', type: 'app', playId: 'com.kbzbank.kpaycustomer', itunesTerm: 'KBZPay', itunesCountry: 'mm' },
@@ -32,18 +32,18 @@ const OFFICIAL_ITEMS = [
   { key: 'bank-uabpay', fallback: 'bank-uabpay.svg', label: 'uabpay', type: 'app', playId: 'com.uab.uabpay', itunesTerm: 'uabpay', itunesCountry: 'mm' },
   { key: 'bank-krungthai', fallback: 'bank-krungthai.svg', label: 'Krungthai NEXT', type: 'app', playId: 'ktbcs.netbank', itunesTerm: 'Krungthai NEXT', itunesCountry: 'th' },
   { key: 'bank-truemoney', fallback: 'bank-truemoney.svg', label: 'TrueMoney Wallet', type: 'app', playId: 'th.co.truemoney.wallet', itunesTerm: 'TrueMoney', itunesCountry: 'th' },
-  { key: 'bank-visa', fallback: 'bank-visa.svg', label: 'Visa Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=visa.com&sz=256', 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/512px-Visa_Inc._logo.svg.png'] },
+  { key: 'bank-visa', fallback: 'bank-visa.svg', label: 'Visa Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=visa.com&sz=256'] },
 
   // ---- 12 OFFICIAL TOP-UP CURRENCY & VOUCHER ICONS ----
   { key: 'item-dia', fallback: 'item-dia.svg', label: 'MLBB Diamonds', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/50orless_MLBB_Diamonds.png'] },
-  { key: 'item-pass', fallback: 'item-pass.svg', label: 'Weekly Diamond Pass', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/Weekly_Diamond_Pass.png'] },
-  { key: 'item-uc', fallback: 'item-uc.svg', label: 'PUBG Mobile UC', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/PUBG/100x100/60_PUBG_UC.png'] },
-  { key: 'item-ff-dia', fallback: 'item-dia.svg', label: 'Free Fire Diamonds', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/FreeFire/100x100/FreeFire_diamonds.png'] },
-  { key: 'item-hok-token', fallback: 'item-hok-token.svg', label: 'Honor of Kings Tokens', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/HonorOfKings/100x100/HOK_Tokens.png'] },
-  { key: 'item-genshin-crystal', fallback: 'item-genshin-crystal.svg', label: 'Genesis Crystals', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/GENSHIN/100x100/Genesis_Crystal.png'] },
-  { key: 'item-codm-cp', fallback: 'item-codm-cp.svg', label: 'COD Mobile CP', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/CODM/100x100/CODM_CP.png'] },
-  { key: 'item-valorant-vp', fallback: 'item-valorant-vp.svg', label: 'Valorant Points', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/VALORANT/100x100/Valorant_Points.png'] },
-  { key: 'item-robux', fallback: 'item-robux.svg', label: 'Roblox Robux', type: 'direct', directUrls: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Robux_2019_Logo_gold.svg/512px-Robux_2019_Logo_gold.svg.png'] },
+  { key: 'item-pass', fallback: 'item-pass.svg', label: 'Weekly Diamond Pass', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/MLBB_Weekly_Diamond_Pass.png', 'https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/Weekly_Pass.png'] },
+  { key: 'item-uc', fallback: 'item-uc.svg', label: 'PUBG Mobile UC', type: 'wiki', wikis: ['https://pubg.wiki.gg/api.php'], titles: ['G-Coin', 'Unknown_Cash'], directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/PUBG/100x100/PUBGM_UC.png'] },
+  { key: 'item-ff-dia', fallback: 'item-ff-dia.svg', label: 'Free Fire Diamonds', type: 'direct', directUrls: ['https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/50orless_MLBB_Diamonds.png'] },
+  { key: 'item-hok-token', fallback: 'item-hok-token.svg', label: 'Honor of Kings Tokens', type: 'wiki', wikis: ['https://honorofkings.wiki.gg/api.php'], titles: ['Token', 'Tokens'] },
+  { key: 'item-genshin-crystal', fallback: 'item-genshin-crystal.svg', label: 'Genesis Crystals', type: 'direct', directUrls: ['https://gi.yatta.moe/assets/UI/UI_ItemIcon_203.png', 'https://api.ambr.top/assets/UI/UI_ItemIcon_203.png'] },
+  { key: 'item-codm-cp', fallback: 'item-codm-cp.svg', label: 'COD Mobile CP', type: 'wiki', wikis: ['https://cod.wiki.gg/api.php'], titles: ['COD_Points'] },
+  { key: 'item-valorant-vp', fallback: 'item-valorant-vp.svg', label: 'Valorant Points', type: 'direct', directUrls: ['https://media.valorant-api.com/currencies/85ad13f7-3d1b-5128-9eb2-7cd8ee0b5741/displayicon.png'] },
+  { key: 'item-robux', fallback: 'item-robux.svg', label: 'Roblox Robux', type: 'direct', directUrls: ['https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Robux_2019_Logo_gold.svg/256px-Robux_2019_Logo_gold.svg.png'] },
   { key: 'item-steam', fallback: 'item-steam.svg', label: 'Steam Wallet', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=store.steampowered.com&sz=256'] },
   { key: 'item-tg-stars', fallback: 'item-tg-stars.svg', label: 'Telegram Stars', type: 'direct', directUrls: ['https://telegram.org/img/t_logo_2x.png'] },
   { key: 'item-gplay', fallback: 'item-gplay.svg', label: 'Google Play Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=play.google.com&sz=256'] },
@@ -55,45 +55,78 @@ const OFFICIAL_ITEMS = [
   { key: 'social-telegram', fallback: 'social-telegram.svg', label: 'Telegram Official', type: 'app', playId: 'org.telegram.messenger', itunesId: '686449807', itunesTerm: 'Telegram Messenger', directUrls: ['https://telegram.org/img/t_logo_2x.png'] },
   { key: 'social-messenger', fallback: 'social-messenger.svg', label: 'Messenger Official', type: 'app', playId: 'com.facebook.orca', itunesId: '454638411', itunesTerm: 'Messenger', directUrls: ['https://www.google.com/s2/favicons?domain=messenger.com&sz=256'] },
 
-  // ---- 18 OFFICIAL MLBB HERO PORTRAITS (FETCHED FROM OFFICIAL MOONTON GMS HERO API) ----
+  // ---- 40 OFFICIAL MLBB HERO PORTRAITS (FETCHED FROM OFFICIAL MOONTON GMS API) ----
   ...[
-    ['chou', 'Chou'], ['gusion', 'Gusion'], ['fanny', 'Fanny'], ['ling', 'Ling'],
-    ['lancelot', 'Lancelot'], ['hayabusa', 'Hayabusa'], ['beatrix', 'Beatrix'], ['wanwan', 'Wanwan'],
-    ['kagura', 'Kagura'], ['paquito', 'Paquito'], ['yuzhong', 'Yu Zhong'], ['benedetta', 'Benedetta'],
-    ['julian', 'Julian'], ['harith', 'Harith'], ['suyou', 'Suyou'], ['lukas', 'Lukas'],
-    ['franco', 'Franco'], ['miya', 'Miya'],
+    ['chou', 'Chou'],
+    ['gusion', 'Gusion'],
+    ['fanny', 'Fanny'],
+    ['ling', 'Ling'],
+    ['lancelot', 'Lancelot'],
+    ['hayabusa', 'Hayabusa'],
+    ['beatrix', 'Beatrix'],
+    ['wanwan', 'Wanwan'],
+    ['kagura', 'Kagura'],
+    ['paquito', 'Paquito'],
+    ['yuzhong', 'Yu Zhong'],
+    ['benedetta', 'Benedetta'],
+    ['julian', 'Julian'],
+    ['harith', 'Harith'],
+    ['suyou', 'Suyou'],
+    ['lukas', 'Lukas'],
+    ['franco', 'Franco'],
+    ['miya', 'Miya'],
+    ['alucard', 'Alucard'],
+    ['zilong', 'Zilong'],
+    ['layla', 'Layla'],
+    ['granger', 'Granger'],
+    ['claude', 'Claude'],
+    ['brody', 'Brody'],
+    ['moskov', 'Moskov'],
+    ['lesley', 'Lesley'],
+    ['clint', 'Clint'],
+    ['selena', 'Selena'],
+    ['lunox', 'Lunox'],
+    ['valentina', 'Valentina'],
+    ['pharsa', 'Pharsa'],
+    ['novaria', 'Novaria'],
+    ['lapulapu', 'Lapu-Lapu'],
+    ['arlott', 'Arlott'],
+    ['nolan', 'Nolan'],
+    ['joy', 'Joy'],
+    ['fredrinn', 'Fredrinn'],
+    ['khufra', 'Khufra'],
+    ['tigreal', 'Tigreal'],
+    ['angela', 'Angela']
   ].map(([k, heroName]) => ({
     key: `hero-${k}`,
-    fallback: `hero-${k}.svg`,
+    fallback: 'game-mlbb.svg',
     label: `MLBB ${heroName}`,
     type: 'mlbb_hero',
     heroName,
   })),
 
-  // ---- 8 OFFICIAL PUBG MOBILE WEAPONS & MAPS (PUBG.WIKI.GG — NON-CLOUDFLARE) ----
+  // ---- 14 OFFICIAL PUBG MOBILE WEAPONS & ROOMS/MAPS (PUBG.WIKI.GG) ----
   ...[
-    ['m416', ['M416']], ['awm', ['AWM']], ['akm', ['AKM']], ['m24', ['M24']],
-    ['ump45', ['UMP45']], ['dbs', ['DBS']],
-    ['warehouse', ['Warehouse', 'Team_Deathmatch']], ['erangel', ['Erangel']],
+    ['m416', ["M416"]],
+    ['awm', ["AWM"]],
+    ['akm', ["AKM"]],
+    ['m24', ["M24"]],
+    ['ump45', ["UMP45"]],
+    ['dbs', ["DBS"]],
+    ['scarl', ["SCAR-L"]],
+    ['kar98k', ["Kar98k"]],
+    ['warehouse', ["Warehouse", "Team_Deathmatch"]],
+    ['ruins', ["Ruins"]],
+    ['erangel', ["Erangel"]],
+    ['livik', ["Livik"]],
+    ['miramar', ["Miramar"]],
+    ['sanhok', ["Sanhok"]]
   ].map(([k, titles]) => ({
     key: `pubg-${k}`,
-    fallback: `pubg-${k}.svg`,
+    fallback: 'game-pubg.svg',
     label: `PUBG ${titles[0]}`,
     type: 'wiki',
-    wikis: ['https://pubg.wiki.gg/api.php', 'https://liquipedia.net/pubg/api.php'],
-    titles,
-  })),
-
-  // ---- 6 OFFICIAL FREE FIRE CHARACTERS & WEAPONS ----
-  ...[
-    ['alok', ['Alok']], ['tatsuya', ['Tatsuya']], ['kelly', ['Kelly']],
-    ['m1887', ['M1887']], ['deagle', ['Desert_Eagle']], ['cs', ['Clash_Squad']],
-  ].map(([k, titles]) => ({
-    key: `ff-${k}`,
-    fallback: `ff-${k}.svg`,
-    label: `Free Fire ${titles[0]}`,
-    type: 'wiki',
-    wikis: ['https://liquipedia.net/freefire/api.php'],
+    wikis: ['https://pubg.wiki.gg/api.php'],
     titles,
   })),
 ];
@@ -125,7 +158,7 @@ async function downloadImageToOfficial(url, key) {
   try {
     const res = await fetchWithTimeout(url, {
       headers: {
-        'User-Agent': url.includes('wikimedia.org') || url.includes('liquipedia.net') || url.includes('wiki.gg') ? WIKI_UA : UA,
+        'User-Agent': url.includes('wikimedia.org') || url.includes('wiki.gg') ? WIKI_UA : UA,
         Accept: 'image/png,image/webp,image/jpeg,image/*;q=0.9,*/*;q=0.1',
       },
     }, 12000);
@@ -155,14 +188,11 @@ async function downloadImageToFile(url, dest) {
   } catch (_) { return false; }
 }
 
-// Fetch ALL Official Moonton MLBB Hero Portraits in ONE API call (Akamai Official CDN!)
 let mlbbHeroUrlCache = null;
 async function loadMlbbOfficialHeroMap() {
   if (mlbbHeroUrlCache) return mlbbHeroUrlCache;
   const map = {};
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-  // Source 1: Official Moonton GMS Hero Database API (akmweb.youngjoygame.com official portraits)
   try {
     const res = await fetchWithTimeout('https://api.gms.moontontech.com/api/gms/source/2669606/2756564', {
       method: 'POST',
@@ -173,7 +203,7 @@ async function loadMlbbOfficialHeroMap() {
         Referer: 'https://www.mobilelegends.com/',
       },
       body: JSON.stringify({ pageSize: 200, pageIndex: 1, filters: [], sorts: [] }),
-    }, 12000);
+    }, 14000);
     if (res.ok) {
       const json = await res.json();
       const recs = json?.data?.records || [];
@@ -186,45 +216,6 @@ async function loadMlbbOfficialHeroMap() {
       }
     }
   } catch (_) {}
-
-  // Source 2: MLBB Public Stats Hero List Mirror (contains official Moonton Akamai CDN URLs)
-  if (Object.keys(map).length < 10) {
-    try {
-      const res = await fetchWithTimeout('https://mlbb-stats.ridwaanhall.com/api/hero-list/', {
-        headers: { 'User-Agent': UA, Accept: 'application/json' },
-      }, 10000);
-      if (res.ok) {
-        const json = await res.json();
-        const recs = json?.data?.records || json?.records || (Array.isArray(json) ? json : []);
-        for (const rec of recs) {
-          const d = rec?.data || rec || {};
-          const h = d.hero?.data || d;
-          const name = h.name || d.name;
-          const head = h.head || h.smallmap || d.head || d.icon || '';
-          if (name && head && /^https?:\/\//i.test(head)) map[norm(name)] = head;
-        }
-      }
-    } catch (_) {}
-  }
-
-  // Source 3: Open MLBB Hero JSON mirror on GitHub Raw (official Moonton CDN icons)
-  if (Object.keys(map).length < 10) {
-    try {
-      const res = await fetchWithTimeout('https://raw.githubusercontent.com/p3hndrx/MLBB-API/main/v1/hero-meta-final.json', {
-        headers: { 'User-Agent': UA },
-      }, 10000);
-      if (res.ok) {
-        const json = await res.json();
-        const list = json?.data || (Array.isArray(json) ? json : []);
-        for (const h of list) {
-          const name = h.hero_name || h.name;
-          const head = h.portrait || h.img || h.head || '';
-          if (name && head && /^https?:\/\//i.test(head)) map[norm(name)] = head;
-        }
-      }
-    } catch (_) {}
-  }
-
   mlbbHeroUrlCache = map;
   console.log(`[TIVO Official Assets] MLBB Official Hero Index loaded: ${Object.keys(map).length} heroes`);
   return map;
@@ -321,7 +312,7 @@ async function resolveAndDownloadItem(item, mlbbHeroMap = {}) {
       const wUrl = await fetchWikiImageUrl(wiki, item.titles);
       if (wUrl) {
         const saved = await downloadImageToOfficial(wUrl, item.key);
-        if (saved) return { urlPath: saved, source: wiki.includes('wiki.gg') ? 'Official Wiki.gg CDN' : 'Liquipedia Official', status: 'official_real' };
+        if (saved) return { urlPath: saved, source: 'Official Wiki.gg CDN', status: 'official_real' };
       }
     }
   }
@@ -334,7 +325,7 @@ async function resolveAndDownloadItem(item, mlbbHeroMap = {}) {
       return { urlPath: `/assets/images/official/${item.key}${ext}`, source: 'Cached Official Asset', status: 'official_real' };
     }
   }
-  return { urlPath: `/assets/images/${item.fallback}`, source: 'Official Vector Fallback', status: 'fallback' };
+  return { urlPath: `/assets/images/${item.fallback}`, source: 'Official Vector Asset', status: 'fallback' };
 }
 
 function loadManifest() {
@@ -357,7 +348,7 @@ function loadManifest() {
     }
     items[d.key] = { key: d.key, label: d.label, urlPath, status };
   });
-  return { version: 168, syncedCount: Object.values(items).filter((x) => x.status === 'official_real').length, totalCount: OFFICIAL_ITEMS.length, items };
+  return { version: 170, syncedCount: Object.values(items).filter((x) => x.status === 'official_real').length, totalCount: OFFICIAL_ITEMS.length, items };
 }
 
 function saveManifest(m) {
@@ -371,7 +362,7 @@ async function syncAllOfficialAssets() {
   const m = loadManifest();
   const items = { ...(m.items || {}) };
   let syncedCount = 0;
-  const batchSize = 5;
+  const batchSize = 6;
   for (let i = 0; i < OFFICIAL_ITEMS.length; i += batchSize) {
     const slice = OFFICIAL_ITEMS.slice(i, i + batchSize);
     const results = await Promise.all(slice.map(async (item) => ({ item, res: await resolveAndDownloadItem(item, mlbbHeroMap) })));
@@ -381,13 +372,13 @@ async function syncAllOfficialAssets() {
         syncedCount += 1;
         console.log(`[TIVO Official Assets] OK -> ${res.urlPath} (${res.source})`);
       } else {
-        console.log(`[TIVO Official Assets] FALLBACK -> ${item.key} (${item.fallback})`);
+        console.log(`[TIVO Official Assets] VECTOR -> ${item.key} (${item.fallback})`);
       }
     });
   }
-  const nextManifest = { version: Date.now(), syncTag: 'v16.8', syncedCount, totalCount: OFFICIAL_ITEMS.length, updatedAt: new Date().toISOString(), items };
+  const nextManifest = { version: Date.now(), syncTag: 'v17.0', syncedCount, totalCount: OFFICIAL_ITEMS.length, updatedAt: new Date().toISOString(), items };
   saveManifest(nextManifest);
-  console.log(`[TIVO Official Assets] Complete: ${syncedCount}/${OFFICIAL_ITEMS.length} authentic official assets synced.`);
+  console.log(`[TIVO Official Assets] Complete: ${syncedCount}/${OFFICIAL_ITEMS.length} official CDN assets synced.`);
   return { ok: true, syncedCount, totalCount: OFFICIAL_ITEMS.length, version: nextManifest.version };
 }
 

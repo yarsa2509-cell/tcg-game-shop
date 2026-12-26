@@ -30,7 +30,13 @@ window.TCG = {
     try { const s = JSON.parse(localStorage.getItem('tcg_user_profile') || 'null'); if (s && s.userId && this.getToken()) return { ...s, isLoggedIn: true }; } catch (_) {}
     return { userId: '', name: '', avatar: '/assets/images/tivo-logo.svg', isLoggedIn: false };
   },
-  saveUser(p) { localStorage.setItem('tcg_user_profile', JSON.stringify(p)); },
+  saveUser(p) {
+    localStorage.setItem('tcg_user_profile', JSON.stringify(p));
+    const av = document.getElementById('headerUserAvatar');
+    const nm = document.getElementById('headerUserName');
+    if (av && p?.avatar) av.src = p.avatar.startsWith('data:') ? p.avatar : `${p.avatar}${p.avatar.includes('?') ? '&' : '?'}t=${Date.now()}`;
+    if (nm && p?.name) nm.textContent = p.name;
+  },
   getTheme() {
     const s = localStorage.getItem('tcg_theme');
     if (s && ['light', 'blue', 'gold'].includes(s)) return s;
@@ -200,7 +206,7 @@ window.TCG = {
       if (bell) {
         const loadInbox = async () => {
           try {
-            const d = await (await fetch(this.api('/api/notifications'), { headers: this.authHeaders() })).json();
+            const d = await (await fetch(this.api(`/api/notifications?lang=${encodeURIComponent(window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my')}`), { headers: this.authHeaders() })).json();
             if (d.ok && badge) { badge.style.display = d.unread > 0 ? 'flex' : 'none'; badge.textContent = d.unread > 9 ? '9+' : String(d.unread); }
             return d.items || [];
           } catch (_) { return []; }

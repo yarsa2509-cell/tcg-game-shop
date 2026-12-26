@@ -22,7 +22,7 @@
 
   const updateWalletUI = (bal) => {
     walletBal = Number(bal || 0);
-    const valEl = document.getElementById('walletBalanceVal');
+    const valEl = document.getElementById('walletBalanceVal'); const ckBal = document.getElementById('ckWalletAvail'); if (ckBal) ckBal.textContent = `${fmtMmk(walletBal)} MMK`;
     if (valEl) valEl.textContent = fmtMmk(walletBal);
     const r = getRates();
     const fxEl = document.getElementById('walletFxPreview');
@@ -362,92 +362,6 @@
         }
     } finally { btn.disabled = false; }
   };
-
-  // Deposit Sheet (Separated MMK / THB / USD Visa Tabs)
-  function refreshDepBanks() {
-    document.getElementById('depCurrency').value = depCurrency;
-    document.querySelectorAll('#depCurTabs [data-dep-cur]').forEach((b) => b.classList.toggle('active', b.dataset.depCur === depCurrency));
-    const lbl = document.getElementById('depAmountLabel');
-    lbl.textContent = depCurrency === 'THB' ? 'ငွေဖြည့်ပမာဏ (THB - ထိုင်းဘတ်)' : depCurrency === 'USD' ? 'ငွေဖြည့်ပမာဏ (USD - Visa Card)' : 'ငွေဖြည့်ပမာဏ (MMK - မြန်မာကျပ်)';
-    const avail = (boot.banks || []).filter((b) => b.currency === depCurrency);
-    if (!avail.some((b) => b.key === depBankKey)) depBankKey = avail[0]?.key || 'kbzpay';
-    renderBankSelector('depBankList', 'depBankDetailBox', avail, depBankKey, (k) => { depBankKey = k; refreshDepBanks(); });
-    const isVisa = depCurrency === 'USD';
-    document.getElementById('depVisaFields').style.display = isVisa ? 'block' : 'none';
-    document.getElementById('depSlipWrap').style.display = isVisa ? 'none' : 'block';
-    updateDepConverted();
-  }
-  function updateDepConverted() {
-    const val = Number(document.getElementById('depAmount').value) || 0;
-    const r = getRates();
-    const hint = document.getElementById('depConvertedHint');
-    if (depCurrency === 'THB') hint.textContent = `TIVO Card ထဲ ဝင်မည့်ပမာဏ: ≈ ${fmtMmk(Math.round(val * r.thbToMmk))} MMK (1 THB = ${r.thbToMmk} MMK)`;
-    else if (depCurrency === 'USD') hint.textContent = `TIVO Card ထဲ ဝင်မည့်ပမာဏ: ≈ ${fmtMmk(Math.round(val * r.usdToMmk))} MMK (1 USD = ${r.usdToMmk} MMK)`;
-    else hint.textContent = `အနည်းဆုံး 3,000 MMK မှ 5,000,000 MMK အတွင်း ဖြည့်သွင်းနိုင်သည်`;
-  }
-  document.querySelectorAll('#depCurTabs [data-dep-cur]').forEach((b) => {
-    b.onclick = () => {
-      depCurrency = b.dataset.depCur;
-      document.getElementById('depAmount').value = depCurrency === 'THB' ? 200 : depCurrency === 'USD' ? 10 : 20000;
-      refreshDepBanks();
-    };
-  });
-  document.getElementById('depAmount').oninput = updateDepConverted;
-  document.getElementById('openDepositBtn').onclick = () => {
-    depSlipB64 = null;
-    document.getElementById('depAlert').innerHTML = '';
-    document.getElementById('depTxnId').value = '';
-    document.getElementById('depSenderName').value = user.name || '';
-    document.getElementById('depSlipInput').value = '';
-    refreshDepBanks();
-    document.getElementById('depositSheet').classList.add('open');
-  };
-  document.getElementById('closeDepBtn').onclick = () => document.getElementById('depositSheet').classList.remove('open');
-  document.getElementById('depSlipInput').onchange = async (e) => { if (e.target.files?.[0]) depSlipB64 = await window.TCG.fileToBase64(e.target.files[0]); };
-
-  document.getElementById('depSubmitBtn').onclick = async () => {
-    const rawAmt = Number(document.getElementById('depAmount').value) || 0;
-    const isVisa = depCurrency === 'USD';
-    const cardDigits = String(document.getElementById('depVisaNum')?.value || '').replace(/\D/g, '');
-    const txnVal = document.getElementById('depTxnId').value.trim() || (isVisa && cardDigits.length >= 4 ? `VISA${cardDigits.slice(-4)}${Date.now().toString().slice(-4)}` : '');
-    const d = await (await fetch(window.TCG.api('/api/wallet/deposit'), {
-      method: 'POST', headers: window.TCG.authHeaders(),
-      body: JSON.stringify({
-        currency: depCurrency,
-        amountMmk: depCurrency === 'MMK' ? rawAmt : 0,
-        paidAmount: depCurrency !== 'MMK' ? rawAmt : 0,
-        bankKey: depBankKey,
-        txnId: txnVal,
-        senderName: document.getElementById('depSenderName').value.trim() || user.name,
-        slipBase64: isVisa ? null : depSlipB64,
-        cardLast4: isVisa ? cardDigits.slice(-4) : '',
-      }),
-    })).json();
-    if (!d.ok) {
-      document.getElementById('depAlert').innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(d.error)}</div>`;
-      return;
-    }
-    document.getElementById('depositSheet').classList.remove('open');
-    if (window.TIVO_MOTION) window.TIVO_MOTION.clashBurst();
-    document.getElementById('storeAlert').innerHTML = `<div class="alert ${d.flagged ? 'alert-warning' : 'alert-success'}">${window.TCG.escapeHtml(d.flagged ? window.TCG_I18N.t('flagged_notice') : `ငွေဖြည့်ပြေစာ ${d.deposit.id} ပေးပို့ပြီးပါပြီ — စစ်ဆေးနေသည်`)}</div>`;
-  };
-
-  // History Sheet
-  document.getElementById('openHistoryBtn').onclick = async () => {
-    const [ws, ordRes] = await Promise.all([
-      fetch(window.TCG.api('/api/wallet/summary'), { headers: window.TCG.authHeaders() }).then((r) => r.json()).catch(() => ({})),
-      fetch(window.TCG.api('/api/orders/track'), { headers: window.TCG.authHeaders() }).then((r) => r.json()).catch(() => ({})),
-    ]);
-    const wrap = document.getElementById('historyContent');
-    const items = [];
-    const labelMap = { DELIVERED: 'အောင်မြင်သည် ✓', PENDING_VERIFICATION: 'စစ်ဆေးနေသည်', FLAGGED_SUSPICIOUS: 'စစ်ဆေးနေသည်', REJECTED: 'ပယ်ချခံရသည်' };
-    (ordRes.orders || []).slice(0, 15).forEach((o) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><strong>${window.TCG.escapeHtml(o.id)} • ${window.TCG.escapeHtml(o.gameName)}</strong><span class="status-pill ${o.status === 'DELIVERED' ? 'pill-green' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${labelMap[o.status] || o.status}</span></div><div style="font-size:12px;font-weight:800;margin-top:3px;">${window.TCG.escapeHtml(o.packageTitle)} • ${window.TCG.escapeHtml(o.paidDisplay || `${fmtMmk(o.priceMmk)} MMK`)}</div><div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">ID: ${window.TCG.escapeHtml(o.gameId)}${o.serverId ? ` (${window.TCG.escapeHtml(o.serverId)})` : ''} • ${window.TCG.escapeHtml(o.statusNote || '')}</div></div>`));
-    (ws.deposits || []).forEach((d) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong>${window.TCG.escapeHtml(d.id)} • ${window.TCG.escapeHtml(d.paidDisplay)}</strong><span class="status-pill ${d.status === 'APPROVED' ? 'pill-green' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${window.TCG.escapeHtml(d.status)}</span></div><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${window.TCG.escapeHtml(d.statusNote || '')}</div></div>`));
-    (ws.history || []).forEach((h) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12.5px;font-weight:800;">${window.TCG.escapeHtml(h.note)}</div><div style="font-size:11px;color:var(--text-muted);">${window.TCG.timeAgo(h.createdAt)}</div></div><strong style="color:${h.type === 'CREDIT' ? 'var(--success)' : 'var(--danger)'};">${h.type === 'CREDIT' ? '+' : '-'}${fmtMmk(h.amountMmk)}</strong></div>`));
-    wrap.innerHTML = items.length ? items.join('') : `<div style="text-align:center;padding:20px;color:var(--text-secondary);">ငွေစာရင်းနှင့် အော်ဒါမှတ်တမ်း မရှိသေးပါ။</div>`;
-    document.getElementById('historySheet').classList.add('open');
-  };
-  document.getElementById('closeHistBtn').onclick = () => document.getElementById('historySheet').classList.remove('open');
 
 
   await loadBootstrap();

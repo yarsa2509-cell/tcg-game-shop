@@ -21,7 +21,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '16.8.0';
+const APP_VERSION = '17.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -51,9 +51,8 @@ function getEnvRuntime() {
 }
 
 const WAGER_MODES_BY_GAME = {
-  mlbb: ['1vs1', '1vs2', '1vs3', '1vs4', '1vs5', '2vs2', '2vs3', '2vs4', '3vs3', '4vs4', '5vs5'],
-  pubg: ['1vs1', '1vs2', '1vs3', '1vs4', '2vs2', '2vs3', '3vs2', '3vs3', '4vs4'],
-  freefire: ['1vs1', '1vs2', '1vs4', '2vs2', '3vs3', '4vs4'],
+  mlbb: ['1vs1', '2vs2', '3vs3', '4vs4', '5vs5'],
+  pubg: ['1vs1', '2vs2', '3vs3', '4vs4'],
 };
 
 function sanitizeWagerMode(raw) {
@@ -362,12 +361,44 @@ function requireAdmin(req, res, next) {
   if (String(pin) === String(ADMIN_PIN) || (remote && String(remote).toUpperCase() === String(db.remotePairToken).toUpperCase())) return next();
   return res.status(401).json({ ok: false, error: 'Admin PIN မမှန်ကန်ပါ။' });
 }
+async function translateTextSimple(text, targetLang) {
+  const clean = String(text || '').trim();
+  if (!clean) return '';
+  try {
+    const tl = targetLang === 'my' ? 'my' : targetLang === 'th' ? 'th' : 'en';
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${tl}&dt=t&q=${encodeURIComponent(clean)}`;
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 5000);
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(tmr);
+    if (!res.ok) return clean;
+    const data = await res.json();
+    const out = Array.isArray(data?.[0]) ? data[0].map((seg) => seg?.[0] || '').join('') : '';
+    return out.trim() || clean;
+  } catch (_) {
+    return clean;
+  }
+}
+
+async function buildNotificationTranslations(title, body) {
+  const langs = ['my', 'en', 'th'];
+  const translations = {};
+  await Promise.all(langs.map(async (lg) => {
+    const [tTr, bTr] = await Promise.all([
+      translateTextSimple(title, lg),
+      translateTextSimple(body, lg),
+    ]);
+    translations[lg] = { title: tTr || title, body: bTr || body };
+  }));
+  return translations;
+}
+
 function pushToUserInbox(targetUserId, item) {
   const entry = {
     id: `inb-${Date.now()}-${Math.floor(Math.random() * 999)}`,
     title: item.title || 'TIVO Gaming Shop', body: item.body || '',
     url: item.url || '/', externalUrl: item.externalUrl || '',
-    type: item.type || 'info', read: false, createdAt: new Date().toISOString(),
+    type: item.type || 'info', translations: item.translations || null, read: false, createdAt: new Date().toISOString(),
   };
   let count = 0;
   const targets = targetUserId ? (db.users || []).filter((u) => u.userId === targetUserId) : (db.users || []);
@@ -610,7 +641,12 @@ app.post('/api/push/unsubscribe', (req, res) => {
   res.json({ ok: true });
 });
 app.get('/api/notifications', requireAuth, (req, res) => {
-  const list = (req.authUser.inbox || []).slice(0, 40);
+  const reqLang = String(req.query.lang || req.authUser.lang || 'my').toLowerCase();
+  const lg = ['my', 'en', 'th'].includes(reqLang) ? reqLang : 'my';
+  const list = (req.authUser.inbox || []).slice(0, 40).map((item) => {
+    const tr = item.translations && item.translations[lg];
+    return tr ? { ...item, title: tr.title || item.title, body: tr.body || item.body } : item;
+  });
   res.json({ ok: true, items: list, unread: list.filter((x) => !x.read).length });
 });
 app.post('/api/notifications/read', requireAuth, (req, res) => { (req.authUser.inbox || []).forEach((x) => (x.read = true)); saveDB(); res.json({ ok: true }); });
@@ -832,6 +868,7 @@ app.get('/api/tournaments', (req, res) => {
       ...t,
       gameKey: gk,
       gameShort: t.gameShort || gObj?.shortName || t.game,
+      officialGroupUrl: '',
       gameLogo: withAssetVersion(gObj?.logo || t.gameLogo || '/assets/images/tivo-logo.svg', v),
     };
   });
@@ -936,6 +973,8 @@ app.post('/api/wagers', requireAuth, (req, res) => {
     autoJoin = true, heroA = null, posterBase64 = '', videoBase64 = '', uploadedVideoUrl = ''
   } = req.body || {};
 
+  const normGk = String(gameKey || 'mlbb').toLowerCase();
+  if (!['mlbb', 'pubg'].includes(normGk)) return res.status(400).json({ ok: false, error: 'ကြေးပွဲစနစ်တွင် Mobile Legends နှင့် PUBG Mobile ကိုသာ ဖွင့်ထားပါသည်။' });
   const cleanMode = sanitizeWagerMode(mode);
   const stake = Math.round(Number(stakeMmk) || 0);
   if (stake < 1000) return res.status(400).json({ ok: false, error: 'ကြေးပမာဏ အနည်းဆုံး 1,000 MMK ထည့်ပါ။' });
@@ -1058,7 +1097,7 @@ function handleWagerJoin(req, res) {
     pushToUserInbox(w.creatorUserId, {
       title: `သင့်ကြေးပွဲ (${w.gameName} ${w.mode}) တွင် ပြိုင်ဘက်ဝင်လာပါပြီ!`,
       body: `${u.name} (${ch.ign}${normHeroB.name ? ` • ${normHeroB.name}` : ''}) — Match Room ဖွင့်ပြီး စကားပြောနိုင်ပါပြီ`,
-      url: '/wagers.html',
+      url: '/arena.html#wagers',
       type: 'wager',
     });
     notifyUsersPush({
@@ -1066,7 +1105,7 @@ function handleWagerJoin(req, res) {
       prefKey: 'tournaments',
       targetUserId: w.creatorUserId,
       ctx: { game: w.gameName, mode: w.mode, preview: `${u.name} (${ch.ign}) မှ ${w.stakeMmk.toLocaleString()} MMK ကြေးပွဲသို့ Auto-Join ဝင်လာပါပြီ။` },
-      url: '/wagers.html',
+      url: '/arena.html#wagers',
     });
   }
   notifyAdminsPush({ title: `ကြေးပွဲ Match (${w.id})`, body: `${w.creatorName} vs ${u.name} • ${w.gameName} ${w.mode} (${w.stakeMmk.toLocaleString()} MMK)` });
@@ -1245,7 +1284,7 @@ app.post('/api/wagers/:id/p2p-pay', requireAuth, (req, res) => {
   io.emit('wallet:updated', { userId: receiver.userId, balanceMmk: receiver.walletBalanceMmk });
   io.emit(`wager:chat:${w.id}`, msg);
   io.emit(`wager:room:${w.id}`, { wager: w });
-  pushToUserInbox(receiver.userId, { title: `ကြေးပွဲငွေဝင် (+${amount.toLocaleString()} MMK)`, body: `${sender.name} မှ ${w.gameName} ${w.mode} အတွက် ပေးချေလိုက်ပါသည်`, url: '/wagers.html', type: 'wager' });
+  pushToUserInbox(receiver.userId, { title: `ကြေးပွဲငွေဝင် (+${amount.toLocaleString()} MMK)`, body: `${sender.name} မှ ${w.gameName} ${w.mode} အတွက် ပေးချေလိုက်ပါသည်`, url: '/arena.html#wagers', type: 'wager' });
   res.json({ ok: true, balanceMmk: sender.walletBalanceMmk, wager: w });
 });
 
@@ -1695,19 +1734,67 @@ app.post('/api/admin/live/comment', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
-  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', description = '', officialGroupUrl = '', posterBase64 = '' } = req.body || {};
+  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', serverInfo = '', rulesText = '', description = '', officialGroupUrl = '', posterBase64 = '' } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။' });
   const cleanGameKey = String(gameKey || 'mlbb').trim().toLowerCase();
   const gObj = db.games.find((x) => x.key === cleanGameKey);
   const bannerUrl = posterBase64 ? (saveBase64Image(posterBase64, `trn-${cleanGameKey}`) || '') : '';
-  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), description: String(description).trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
+  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesText: String(rulesText || '').trim(), description: String(description).trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
   db.tournaments.unshift(trn); saveDB(); io.emit('tournaments:updated');
-  pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/tournaments.html', type: 'tournament' });
-  notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/tournaments.html' });
+  pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/arena.html#tournaments', type: 'tournament' });
+  notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/arena.html#tournaments' });
   res.json({ ok: true, tournament: trn });
 });
 app.post('/api/admin/tournaments/:id/toggle', requireAdmin, (req, res) => { const t = db.tournaments.find((x) => x.id === req.params.id); if (t) { t.active = !t.active; saveDB(); io.emit('tournaments:updated'); } res.json({ ok: true }); });
 app.delete('/api/admin/tournaments/:id', requireAdmin, (req, res) => { db.tournaments = db.tournaments.filter((x) => x.id !== req.params.id); saveDB(); io.emit('tournaments:updated'); res.json({ ok: true }); });
+app.put('/api/admin/tournaments/:id', requireAdmin, (req, res) => {
+  const t = (db.tournaments || []).find((x) => x.id === req.params.id);
+  if (!t) return res.status(404).json({ ok: false, error: 'Tournament not found' });
+  const { title, format, prizePool, entryFeeMmk, scheduleText, eventDate, regDeadline, serverInfo, rulesText, description, officialGroupUrl } = req.body || {};
+  if (title !== undefined) t.title = String(title).trim();
+  if (format !== undefined) t.format = String(format).trim();
+  if (prizePool !== undefined) t.prizePool = String(prizePool).trim();
+  if (entryFeeMmk !== undefined) t.entryFeeMmk = Math.max(0, Number(entryFeeMmk) || 0);
+  if (scheduleText !== undefined) t.scheduleText = String(scheduleText).trim();
+  if (eventDate !== undefined) t.eventDate = String(eventDate).trim();
+  if (regDeadline !== undefined) t.regDeadline = String(regDeadline).trim();
+  if (serverInfo !== undefined) t.serverInfo = String(serverInfo).trim();
+  if (rulesText !== undefined) t.rulesText = String(rulesText).trim();
+  if (description !== undefined) t.description = String(description).trim();
+  if (officialGroupUrl !== undefined) t.officialGroupUrl = String(officialGroupUrl).trim();
+  saveDB(); io.emit('tournaments:updated');
+  res.json({ ok: true, tournament: t });
+});
+
+// Strict Post-Payment Approved Organizer Chat (ONLY APPROVED paying squads can message!)
+app.post('/api/tournaments/registrations/:id/chat', requireAuth, (req, res) => {
+  const reg = (db.registrations || []).find((r) => r.id === req.params.id && r.userId === req.authUser.userId);
+  if (!reg) return res.status(404).json({ ok: false, error: 'စာရင်းမတွေ့ပါ။' });
+  if (reg.status !== 'APPROVED') return res.status(403).json({ ok: false, error: 'ငွေပေးချေမှုနှင့် ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးမှသာ တရားဝင် ပွဲစီစဉ်သူနှင့် ဆက်သွယ်နိုင်ပါမည်။' });
+  const text = String(req.body?.text || '').trim().slice(0, 400);
+  if (!text) return res.status(400).json({ ok: false, error: 'စာသားရေးပါ။' });
+  reg.messages = reg.messages || [];
+  const msg = { id: `rc-${Date.now()}`, sender: 'user', senderName: req.authUser.name, text, createdAt: new Date().toISOString() };
+  reg.messages.push(msg);
+  saveDB();
+  io.emit('tournaments:updated');
+  res.json({ ok: true, message: msg, messages: reg.messages });
+});
+
+app.post('/api/admin/registrations/:id/chat', requireAdmin, (req, res) => {
+  const reg = (db.registrations || []).find((r) => r.id === req.params.id);
+  if (!reg) return res.status(404).json({ ok: false, error: 'Registration not found' });
+  const text = String(req.body?.text || '').trim().slice(0, 400);
+  if (!text) return res.status(400).json({ ok: false, error: 'စာသားရေးပါ။' });
+  reg.messages = reg.messages || [];
+  const msg = { id: `rc-adm-${Date.now()}`, sender: 'official', senderName: 'TIVO Official Organizer', text, createdAt: new Date().toISOString() };
+  reg.messages.push(msg);
+  saveDB();
+  pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲစီစဉ်သူမှ စာပို့ထားသည် (${reg.squadName})`, body: text, url: '/arena.html#tournaments', type: 'tournament' });
+  io.emit('tournaments:updated');
+  res.json({ ok: true, message: msg, messages: reg.messages });
+});
+
 
 app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
   const reg = db.registrations.find((r) => r.id === req.params.id);
@@ -1723,12 +1810,12 @@ app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
     links.push({ label: 'သက်ဆိုင်ရာ ပြိုင်ပွဲ Live စခရင်သို့ တန်းသွားမည်', url: String(screenPath || '/live.html#tournament').trim(), external: false });
     reg.officialLinks = links;
     reg.note = note || 'ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ။ တရားဝင်လင့်ခ်များကို နှိပ်ပြီး ဝင်ရောက်နိုင်ပါသည်။';
-    pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး (${reg.squadName})`, body: `${reg.tournamentTitle} • Official Match Pass အဆင်သင့်ဖြစ်ပါပြီ`, url: '/tournaments.html', externalUrl: officialLink || '', type: 'tournament' });
-    notifyUsersPush({ eventType: 'tournament_approved', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, tournamentTitle: reg.tournamentTitle }, url: '/tournaments.html', externalUrl: officialLink || '' });
+    pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး (${reg.squadName})`, body: `${reg.tournamentTitle} • Official Match Pass အဆင်သင့်ဖြစ်ပါပြီ`, url: '/arena.html#tournaments', externalUrl: officialLink || '', type: 'tournament' });
+    notifyUsersPush({ eventType: 'tournament_approved', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, tournamentTitle: reg.tournamentTitle }, url: '/arena.html#tournaments', externalUrl: officialLink || '' });
   } else {
     reg.note = note || 'ပြိုင်ပွဲစာရင်းသွင်းမှု ပယ်ချခံရပါသည်။';
-    pushToUserInbox(reg.userId, { title: 'ပြိုင်ပွဲစာရင်း ပယ်ချခံရပါသည်', body: `${reg.squadName}: ${reg.note}`, url: '/tournaments.html', type: 'tournament' });
-    notifyUsersPush({ eventType: 'tournament_rejected', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, reason: reg.note }, url: '/tournaments.html' });
+    pushToUserInbox(reg.userId, { title: 'ပြိုင်ပွဲစာရင်း ပယ်ချခံရပါသည်', body: `${reg.squadName}: ${reg.note}`, url: '/arena.html#tournaments', type: 'tournament' });
+    notifyUsersPush({ eventType: 'tournament_rejected', prefKey: 'tournaments', targetUserId: reg.userId, ctx: { squadName: reg.squadName, reason: reg.note }, url: '/arena.html#tournaments' });
   }
   saveDB(); io.emit('tournaments:updated'); res.json({ ok: true, registration: reg });
 });
@@ -1803,8 +1890,8 @@ app.post('/api/admin/wagers', requireAdmin, (req, res) => {
   db.wagers.unshift(wager);
   saveDB();
   io.emit('wagers:updated');
-  pushToUserInbox(null, { title: `Admin ကြေးပွဲအသစ် — ${wager.gameName} ${wager.mode}`, body: `${stake.toLocaleString()} MMK • ${wager.title}`, url: '/wagers.html', type: 'wager' });
-  notifyUsersPush({ eventType: 'wager_update', prefKey: 'tournaments', ctx: { game: wager.gameName, mode: wager.mode, preview: `${wager.title} (${stake.toLocaleString()} MMK)` }, url: '/wagers.html' });
+  pushToUserInbox(null, { title: `Admin ကြေးပွဲအသစ် — ${wager.gameName} ${wager.mode}`, body: `${stake.toLocaleString()} MMK • ${wager.title}`, url: '/arena.html#wagers', type: 'wager' });
+  notifyUsersPush({ eventType: 'wager_update', prefKey: 'tournaments', ctx: { game: wager.gameName, mode: wager.mode, preview: `${wager.title} (${stake.toLocaleString()} MMK)` }, url: '/arena.html#wagers' });
   res.json({ ok: true, wager });
 });
 
@@ -1876,7 +1963,7 @@ app.post('/api/admin/wager-requests/:id/publish', requireAdmin, (req, res) => {
   db.wagers.unshift(wager);
   saveDB();
   io.emit('wagers:updated');
-  pushToUserInbox(r.userId, { title: 'သင့်ကြေးပွဲတောင်းဆိုမှုကို Admin တင်ပေးလိုက်ပါပြီ!', body: wager.title, url: '/wagers.html', type: 'wager' });
+  pushToUserInbox(r.userId, { title: 'သင့်ကြေးပွဲတောင်းဆိုမှုကို Admin တင်ပေးလိုက်ပါပြီ!', body: wager.title, url: '/arena.html#wagers', type: 'wager' });
   res.json({ ok: true, wager });
 });
 
@@ -1910,6 +1997,7 @@ app.post('/api/admin/notify-user', requireAdmin, async (req, res) => {
   const cleanTitle = String(title || 'TIVO Gaming Shop').trim();
   const cleanBody = String(body).trim();
   const cleanUrl = String(url || '/').trim();
+  const translations = await buildNotificationTranslations(cleanTitle, cleanBody);
   const idList = Array.isArray(targetUserIds) && targetUserIds.length
     ? targetUserIds.map((x) => String(x).trim()).filter(Boolean)
     : (targetUserId && String(targetUserId).trim() ? [String(targetUserId).trim()] : []);
@@ -1918,7 +2006,8 @@ app.post('/api/admin/notify-user', requireAdmin, async (req, res) => {
   let pushSent = 0;
   if (idList.length) {
     for (const uid of idList) {
-      inboxDelivered += pushToUserInbox(uid, { title: cleanTitle, body: cleanBody, url: cleanUrl, type: 'admin' });
+      const uObj = (db.users || []).find((x) => x.userId === uid); const uLg = ['my','en','th'].includes(uObj?.lang) ? uObj.lang : 'my';
+      inboxDelivered += pushToUserInbox(uid, { title: translations[uLg]?.title || cleanTitle, body: translations[uLg]?.body || cleanBody, translations, url: cleanUrl, type: 'admin' });
       pushSent += await notifyUsersPush({ eventType: 'support_reply', prefKey: 'enabled', targetUserId: uid, ctx: { preview: `${cleanTitle}: ${cleanBody}` }, url: cleanUrl });
       if (sendToSupportChat) {
         const u = (db.users || []).find((x) => x.userId === uid);
@@ -1933,7 +2022,7 @@ app.post('/api/admin/notify-user', requireAdmin, async (req, res) => {
     }
     if (sendToSupportChat) saveDB();
   } else {
-    inboxDelivered = pushToUserInbox(null, { title: cleanTitle, body: cleanBody, url: cleanUrl, type: 'admin' });
+    inboxDelivered = pushToUserInbox(null, { title: cleanTitle, body: cleanBody, translations, url: cleanUrl, type: 'admin' });
     pushSent = await notifyUsersPush({ eventType: 'support_reply', prefKey: 'enabled', targetUserId: null, ctx: { preview: `${cleanTitle}: ${cleanBody}` }, url: cleanUrl });
   }
   res.json({ ok: true, inboxDelivered, pushSent });
@@ -2058,9 +2147,11 @@ io.on('connection', (socket) => {
   });
 });
 
+app.get('/wallet', (req, res) => res.sendFile(path.join(__dirname, 'public', 'wallet.html')));
 app.get('/live', (req, res) => res.sendFile(path.join(__dirname, 'public', 'live.html')));
-app.get('/tournaments', (req, res) => res.sendFile(path.join(__dirname, 'public', 'tournaments.html')));
-app.get('/wagers', (req, res) => res.sendFile(path.join(__dirname, 'public', 'wagers.html')));
+app.get('/arena', (req, res) => res.sendFile(path.join(__dirname, 'public', 'arena.html')));
+app.get('/tournaments', (req, res) => res.redirect('/arena.html#tournaments'));
+app.get('/wagers', (req, res) => res.redirect('/arena.html#wagers'));
 app.get('/highlights', (req, res) => res.redirect('/live.html#highlights'));
 app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'public', 'profile.html')));
 app.get('/support', (req, res) => res.sendFile(path.join(__dirname, 'public', 'support.html')));
@@ -2070,7 +2161,7 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 server.listen(PORT, () => {
   console.log(`TIVO Gaming Shop v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
   const m = loadManifest();
-  if (m.syncTag !== 'v16.8' || (m.syncedCount || 0) < 55) {
+  if (m.syncTag !== 'v17.0' || (m.syncedCount || 0) < 75) {
     syncAllOfficialAssets().then(() => {
       cachedManifest = loadManifest();
       cachedManifestAt = Date.now();

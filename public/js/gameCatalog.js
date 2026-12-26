@@ -4,37 +4,51 @@ window.TIVO_CATALOG = {
       key: 'mlbb', name: 'Mobile Legends: Bang Bang', shortName: 'MLBB',
       logoFallback: '/assets/images/game-mlbb.svg',
       accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.45)',
-      tag: 'MLBB OFFICIAL ARENA', modeHint: '1vs1 – 5vs5',
+      tag: 'MLBB OFFICIAL ARENA',
     },
     pubg: {
       key: 'pubg', name: 'PUBG Mobile', shortName: 'PUBG Mobile',
       logoFallback: '/assets/images/game-pubg.svg',
       accent: '#F59E0B', accentBg: 'rgba(245,158,11,0.14)', border: 'rgba(245,158,11,0.48)',
-      tag: 'PUBG MOBILE ARENA', modeHint: '1vs1 – 4vs4',
+      tag: 'PUBG MOBILE ARENA',
     },
     freefire: {
       key: 'freefire', name: 'Free Fire', shortName: 'Free Fire',
       logoFallback: '/assets/images/game-freefire.svg',
       accent: '#EF4444', accentBg: 'rgba(239,68,68,0.14)', border: 'rgba(239,68,68,0.45)',
-      tag: 'FREE FIRE ARENA', modeHint: '1vs1 – 4vs4',
+      tag: 'FREE FIRE TOURNAMENT',
     },
     hok: {
       key: 'hok', name: 'Honor of Kings', shortName: 'Honor of Kings',
       logoFallback: '/assets/images/game-hok.svg',
       accent: '#EAB308', accentBg: 'rgba(234,179,8,0.14)', border: 'rgba(234,179,8,0.45)',
-      tag: 'HOK ARENA', modeHint: '1vs1 – 5vs5',
+      tag: 'HOK TOURNAMENT',
     },
     codm: {
       key: 'codm', name: 'Call of Duty: Mobile', shortName: 'COD Mobile',
       logoFallback: '/assets/images/game-codm.svg',
       accent: '#10B981', accentBg: 'rgba(16,185,129,0.14)', border: 'rgba(16,185,129,0.45)',
-      tag: 'CODM ARENA', modeHint: '1vs1 – 5vs5',
+      tag: 'CODM TOURNAMENT',
     },
     valorant: {
       key: 'valorant', name: 'Valorant', shortName: 'Valorant',
       logoFallback: '/assets/images/game-valorant.svg',
       accent: '#F43F5E', accentBg: 'rgba(244,63,94,0.14)', border: 'rgba(244,63,94,0.45)',
-      tag: 'VALORANT ARENA', modeHint: '1vs1 – 5vs5',
+      tag: 'VALORANT TOURNAMENT',
+    },
+  },
+  officialTournamentTemplates: {
+    mlbb: {
+      server: 'SEA / Myanmar Official Custom Server (Tournament Mode)',
+      rules: '၁။ MLBB Official Draft Pick (Custom Tournament Mode) ဖြင့် ယှဉ်ပြိုင်ရမည်။\n၂။ Skin / Emblem အကန့်အသတ်မရှိ — သို့သော် Map Hack, Script, Bug Abuse နှင့် Toxic စကားလုံးများ လုံးဝတားမြစ်သည်။\n၃။ ပွဲမစမီ ၁၅ မိနစ်အလို Custom Lobby ထဲ အချိန်မီဝင်ရောက်ရမည် (၁၀ မိနစ်နောက်ကျပါက Walkover ရှုံးသတ်မှတ်မည်)။\n၄။ Pause တစ်သင်းလျှင် အများဆုံး ၂ ကြိမ် (စုစုပေါင်း ၅ မိနစ်) သာ ခွင့်ပြုပြီး တရားဝင်ဒိုင်၏ ဆုံးဖြတ်ချက်သာ အတည်ဖြစ်သည်။',
+    },
+    pubg: {
+      server: 'Asia Official Server (TPP / FPP Custom Room)',
+      rules: '၁။ PUBG Mobile Asia Official Custom Room တွင် ဖုန်း/တက်ဘလက် Device ဖြင့်သာ ယှဉ်ပြိုင်ရမည် (Emulator, Config, ESP, Aimbot လုံးဝတားမြစ်)။\n၂။ Room ID နှင့် Password ကို ပွဲမစမီ ၁၅ မိနစ်အလို Official Match Pass မှတစ်ဆင့် ထုတ်ပြန်ပေးမည်။\n၃။ Teaming လုပ်ခြင်း၊ Bug Glitch အသုံးပြုခြင်း တွေ့ရှိပါက တစ်သင်းလုံး ချက်ချင်းထုတ်ပယ်မည်။\n၄။ ပွဲအပြီး Result Screenshot ကို အသင်းခေါင်းဆောင်မှ ပေးပို့အတည်ပြုရမည်။',
+    },
+    freefire: {
+      server: 'Singapore / Asia Official Custom Room',
+      rules: '၁။ Free Fire Official Custom Room (Clash Squad / Battle Royale) စည်းကမ်းအတိုင်း ယှဉ်ပြိုင်ရမည်။\n၂။ PC Emulator, Panel, Macro, Regedit နှင့် Cheat App များ လုံးဝတားမြစ်သည်။\n၃။ ပွဲချိန်မတိုင်မီ ၁၅ မိနစ်အလို Room ထဲ အချိန်မီဝင်ရောက်ရမည်။\n၄။ တရားဝင်ဒိုင်၏ အမှတ်ပေးစနစ်နှင့် ဆုံးဖြတ်ချက်သာ အတည်ဖြစ်သည်။',
     },
   },
   getGameTheme(gameKey) {
@@ -43,25 +57,20 @@ window.TIVO_CATALOG = {
       key: k, name: k.toUpperCase(), shortName: k.toUpperCase(),
       logoFallback: '/assets/images/tivo-logo.svg',
       accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.4)',
-      tag: 'TIVO OFFICIAL', modeHint: '1vs1 – 5vs5',
+      tag: 'TIVO OFFICIAL',
     };
     const officialLogo = (this.officialMap && this.officialMap[`game-${k}`]) || t.logoFallback;
     return { ...t, logo: officialLogo };
   },
   modePresets: {
-    mlbb: ['1vs1', '1vs2', '1vs3', '1vs4', '1vs5', '2vs2', '2vs3', '2vs4', '3vs3', '4vs4', '5vs5'],
-    pubg: ['1vs1', '1vs2', '1vs3', '1vs4', '2vs2', '2vs3', '3vs2', '3vs3', '4vs4'],
-    freefire: ['1vs1', '1vs2', '1vs4', '2vs2', '3vs3', '4vs4'],
-    hok: ['1vs1', '2vs2', '3vs3', '5vs5'],
-    codm: ['1vs1', '2vs2', '5vs5'],
-    valorant: ['1vs1', '2vs2', '5vs5'],
+    mlbb: ['1vs1', '2vs2', '3vs3', '4vs4', '5vs5'],
+    pubg: ['1vs1', '2vs2', '3vs3', '4vs4'],
     default: ['1vs1', '2vs2', '3vs3', '4vs4', '5vs5'],
   },
   laneMapPresets: {
-    mlbb: ['Mid Lane Only', 'Gold Lane', 'EXP Lane', 'Jungle', 'Roam', 'All Lanes / Custom 5v5'],
-    pubg: ['TDM Warehouse', 'TDM Ruins', 'Santorini 8v8', 'Erangel Custom', 'Livik Custom', 'M416 / Sniper Only'],
-    freefire: ['Clash Squad', 'Lone Wolf 1v1', 'Bermuda Custom', 'One-Tap Desert Eagle'],
-    default: ['Standard Match', 'Custom Room'],
+    mlbb: ['Mid Lane', 'Gold Lane', 'EXP Lane', 'Jungle', 'Roam', 'All Lanes (Custom)'],
+    pubg: ['TDM Warehouse', 'TDM Ruins', 'Erangel Custom', 'Livik Custom', 'Miramar Custom', 'Sanhok Custom'],
+    default: ['Custom Room'],
   },
   roster: {
     mlbb: [
@@ -70,7 +79,7 @@ window.TIVO_CATALOG = {
       { key: 'fanny', name: 'Fanny', role: 'Assassin', lane: 'Jungle', detail: 'Steel Cable Mobility' },
       { key: 'ling', name: 'Ling', role: 'Assassin', lane: 'Jungle', detail: 'Wall-Run Crit Assassin' },
       { key: 'lancelot', name: 'Lancelot', role: 'Assassin', lane: 'Jungle', detail: 'Dash Immunity & Burst' },
-      { key: 'hayabusa', name: 'Hayabusa', role: 'Assassin', lane: 'Jungle', detail: 'Quad Shadow 1v1 Outplay' },
+      { key: 'hayabusa', name: 'Hayabusa', role: 'Assassin', lane: 'Jungle', detail: 'Quad Shadow Outplay' },
       { key: 'beatrix', name: 'Beatrix', role: 'Marksman', lane: 'Gold Lane', detail: '4-Weapon Tactical Sniper' },
       { key: 'wanwan', name: 'Wanwan', role: 'Marksman', lane: 'Gold Lane', detail: 'Weakness Purify Mobility' },
       { key: 'kagura', name: 'Kagura', role: 'Mage', lane: 'Mid Lane', detail: 'Umbrella Burst & Purify' },
@@ -83,6 +92,28 @@ window.TIVO_CATALOG = {
       { key: 'lukas', name: 'Lukas', role: 'Fighter', lane: 'EXP / Jungle', detail: 'Sacred Beast Transform' },
       { key: 'franco', name: 'Franco', role: 'Tank', lane: 'Roam', detail: 'Iron Hook & Suppress' },
       { key: 'miya', name: 'Miya', role: 'Marksman', lane: 'Gold Lane', detail: 'Late-Game Attack Speed' },
+      { key: 'alucard', name: 'Alucard', role: 'Fighter', lane: 'Jungle / EXP', detail: 'Lifesteal Chase Burst' },
+      { key: 'zilong', name: 'Zilong', role: 'Fighter', lane: 'EXP Lane', detail: 'Spear Flip Split Push' },
+      { key: 'layla', name: 'Layla', role: 'Marksman', lane: 'Gold Lane', detail: 'Long-Range Crit Cannon' },
+      { key: 'granger', name: 'Granger', role: 'Marksman', lane: 'Gold / Jungle', detail: 'Rhapsody Crit Sniper' },
+      { key: 'claude', name: 'Claude', role: 'Marksman', lane: 'Gold Lane', detail: 'Blazing Duet Mobility' },
+      { key: 'brody', name: 'Brody', role: 'Marksman', lane: 'Gold Lane', detail: 'Abyss Mark Heavy Burst' },
+      { key: 'moskov', name: 'Moskov', role: 'Marksman', lane: 'Gold Lane', detail: 'Spear Pin Attack Speed' },
+      { key: 'lesley', name: 'Lesley', role: 'Marksman', lane: 'Gold Lane', detail: 'True-Damage Sniper' },
+      { key: 'clint', name: 'Clint', role: 'Marksman', lane: 'Gold Lane', detail: 'Quick Draw Burst Poke' },
+      { key: 'selena', name: 'Selena', role: 'Assassin / Mage', lane: 'Mid / Roam', detail: 'Abyssal Arrow Stun' },
+      { key: 'lunox', name: 'Lunox', role: 'Mage', lane: 'Mid / Gold', detail: 'Chaos & Order Penetrate' },
+      { key: 'valentina', name: 'Valentina', role: 'Mage', lane: 'Mid Lane', detail: 'Ultimate Copy & Dash' },
+      { key: 'pharsa', name: 'Pharsa', role: 'Mage', lane: 'Mid Lane', detail: 'Feathered Air Strike' },
+      { key: 'novaria', name: 'Novaria', role: 'Mage', lane: 'Mid / Roam', detail: 'Astral Recall Sniper' },
+      { key: 'lapulapu', name: 'Lapu-Lapu', role: 'Fighter', lane: 'EXP Lane', detail: 'Heavy Sword Teamfight' },
+      { key: 'arlott', name: 'Arlott', role: 'Fighter', lane: 'EXP / Roam', detail: 'Final Slash Dash Reset' },
+      { key: 'nolan', name: 'Nolan', role: 'Assassin', lane: 'Jungle', detail: 'Cosmic Rift Fast Clear' },
+      { key: 'joy', name: 'Joy', role: 'Assassin', lane: 'Jungle / EXP', detail: 'Rhythm Dash Immunity' },
+      { key: 'fredrinn', name: 'Fredrinn', role: 'Tank / Fighter', lane: 'Jungle / EXP', detail: 'Appraiser Wrath Counter' },
+      { key: 'khufra', name: 'Khufra', role: 'Tank', lane: 'Roam', detail: 'Bouncing Ball Anti-Dash' },
+      { key: 'tigreal', name: 'Tigreal', role: 'Tank', lane: 'Roam', detail: 'Implosion Crowd Control' },
+      { key: 'angela', name: 'Angela', role: 'Support', lane: 'Roam', detail: 'Heartguard Global Shield' }
     ],
     pubg: [
       { key: 'm416', name: 'M416', role: '5.56mm AR', lane: 'TDM / Classic', detail: 'Full-Auto Spray • Red Dot / 3x' },
@@ -91,22 +122,20 @@ window.TIVO_CATALOG = {
       { key: 'm24', name: 'M24', role: 'TDM Sniper', lane: 'Warehouse 1v1', detail: 'Quick-Scope Bolt Sniper' },
       { key: 'ump45', name: 'UMP45', role: 'SMG', lane: 'CQC Rush', detail: '.45 ACP Laser Hip-Fire' },
       { key: 'dbs', name: 'DBS', role: 'Shotgun', lane: 'Close Combat', detail: 'Double-Barrel Burst Rush' },
-      { key: 'warehouse', name: 'Warehouse', role: 'Arena Map', lane: 'TDM 1v1–4v4', detail: 'Fast Respawn Close-Quarters' },
-      { key: 'erangel', name: 'Erangel', role: 'Classic Map', lane: 'Custom Room', detail: '8x8km Tactical Battle Royale' },
-    ],
-    freefire: [
-      { key: 'alok', name: 'Alok', role: 'Support', lane: 'Clash Squad', detail: 'Drop the Beat Speed + Heal' },
-      { key: 'tatsuya', name: 'Tatsuya', role: 'Rusher', lane: '1v1 / CS', detail: 'Rebel Rush Rapid Dash' },
-      { key: 'kelly', name: 'Kelly', role: 'Agility', lane: 'All Modes', detail: 'Deadly Velocity Sprint' },
-      { key: 'm1887', name: 'M1887', role: 'Shotgun', lane: 'One-Tap', detail: 'Double-Shot High Armor Pierce' },
-      { key: 'deagle', name: 'Desert Eagle', role: 'Pistol', lane: 'Headshot Only', detail: 'One-Tap Precision Match' },
-      { key: 'cs', name: 'Clash Squad', role: '4vs4 Room', lane: 'Custom 7 Rounds', detail: 'Competitive Economy Mode' },
+      { key: 'scarl', name: 'SCAR-L', role: '5.56mm AR', lane: 'Mid Range', detail: 'Low Recoil Tactical Rifle' },
+      { key: 'kar98k', name: 'Kar98k', role: 'Bolt Sniper', lane: 'Sniper Room', detail: 'Classic 7.62mm Sniper' },
+      { key: 'warehouse', name: 'Warehouse (TDM)', role: 'TDM Room', lane: '1vs1 – 4vs4', detail: 'Fast Respawn Close-Quarters Arena' },
+      { key: 'ruins', name: 'Ruins (TDM)', role: 'TDM Room', lane: '1vs1 – 4vs4', detail: 'Vertical Temple TDM Arena' },
+      { key: 'erangel', name: 'Erangel Room', role: 'Classic Map', lane: 'Custom Room', detail: '8x8km Official Tournament Map' },
+      { key: 'livik', name: 'Livik Room', role: 'Fast Map', lane: 'Custom Room', detail: '2x2km Fast-Paced Room' },
+      { key: 'miramar', name: 'Miramar Room', role: 'Classic Map', lane: 'Custom Room', detail: 'Desert Sniper Tournament Map' },
+      { key: 'sanhok', name: 'Sanhok Room', role: 'Classic Map', lane: 'Custom Room', detail: '4x4km Jungle Action Room' }
     ],
   },
   getRoster(gameKey) {
-    const k = String(gameKey || 'mlbb').toLowerCase();
+    const k = String(gameKey || 'mlbb').toLowerCase() === 'pubg' ? 'pubg' : 'mlbb';
     const list = this.roster[k] || this.roster.mlbb;
-    const prefix = k === 'mlbb' ? 'hero' : k === 'pubg' ? 'pubg' : 'ff';
+    const prefix = k === 'mlbb' ? 'hero' : 'pubg';
     return list.map((item) => {
       const assetKey = `${prefix}-${item.key}`;
       const realUrl = this.officialMap && this.officialMap[assetKey] && !this.officialMap[assetKey].endsWith('.svg') ? this.officialMap[assetKey] : '';
