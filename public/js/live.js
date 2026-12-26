@@ -220,6 +220,8 @@
   function renderMatch(lm) {
     curMatch = lm;
     const off = document.getElementById('liveOfflineCard'), act = document.getElementById('liveActiveWrap');
+    const trnDot = document.getElementById('trnTabLiveDot');
+    if (trnDot) trnDot.style.display = (lm && lm.isLive) ? 'inline-block' : 'none';
     if (!lm || !lm.isLive) {
       off.style.display = 'block'; act.style.display = 'none'; trnCurUrl = null;
       document.getElementById('unmuteLiveBtn').style.display = 'none';
@@ -391,7 +393,7 @@
 
   socket.on('live:viewers', (n) => { ['regViewerCount', 'regChatWatching', 'viewerCount', 'chatWatching'].forEach((id) => { const e = document.getElementById(id); if (e) e.textContent = Math.max(1, n); }); });
   socket.on('regular-live:updated', renderRegularLive);
-  socket.on('live:match-updated', renderMatch);
+  socket.on('live:match-updated', (lm) => { renderMatch(lm); if (lm?.isLive && !curReg?.isLive) setPane('tournament'); });
   socket.on('live:reactions-updated', ({ channel, likes, reactions, actorId, actorReaction }) => {
     if (actorId === user.userId) myReactions[channel] = actorReaction;
     reactData[channel] = { likes, reactions };
@@ -417,81 +419,5 @@
     if (publishedHighlight) { loadHighlights(); window.TCG.showToast('▶ Live Highlight Published!'); }
   });
 
-  // Direct User Screen Record / Camera Live Broadcast (Cross-Phone Live Viewing)
-  let userRec = null, userStreams = [], userAudioCtx = null;
-  async function startUserDirectLive(mode) {
-    try {
-      let vStream = null, mStream = null;
-      if (mode === 'screen') {
-        if (!navigator.mediaDevices?.getDisplayMedia) {
-          window.TCG.alertDialog({ title: 'Screen Live', message: 'ဤ Browser တွင် Screen Capture မပံ့ပိုးပါ — Camera Live သုံးနိုင်သည် သို့မဟုတ် Chrome Desktop/Android ဖြင့် ဖွင့်ပါ။' });
-          return;
-        }
-        vStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
-        try { mStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch (_) {}
-      } else {
-        vStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
-      }
-      userStreams = [vStream, mStream].filter(Boolean);
-      userAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = userAudioCtx.createMediaStreamDestination();
-      let hasAud = false;
-      userStreams.forEach((s) => { if (s.getAudioTracks().length) { userAudioCtx.createMediaStreamSource(s).connect(dest); hasAud = true; } });
-      const combined = new MediaStream([...vStream.getVideoTracks(), ...(hasAud ? dest.stream.getAudioTracks() : [])]);
-      const mimeType = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
-      const title = document.getElementById('userLiveTitleInp').value.trim() || `${user.name} — MLBB Direct Live`;
-
-      socket.emit('user:record-live-start', { token: window.TCG.getToken(), game: 'MLBB / Gaming', title, mimeType, hasAudio: hasAud }, (ack) => {
-        if (!ack?.ok) { stopUserDirectLive(false); window.TCG.alertDialog({ title: 'Direct Live', message: ack?.error || 'Failed to start live' }); return; }
-        setPane('regular');
-        document.getElementById('regOfflineCard').style.display = 'none';
-        document.getElementById('regActiveWrap').style.display = 'grid';
-        document.getElementById('regPlayerContainer').innerHTML = '<video id="selfLivePreview" autoplay muted playsinline style="width:100%;height:100%;background:#000;object-fit:contain;"></video>';
-        document.getElementById('selfLivePreview').srcObject = vStream;
-        userRec = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 1200000, audioBitsPerSecond: 96000 });
-        userRec.ondataavailable = async (ev) => {
-          if (ev.data && ev.data.size > 0) socket.emit('user:record-live-chunk', { chunk: await ev.data.arrayBuffer() });
-        };
-        userRec.start(1000);
-        document.getElementById('userLiveStatusText').textContent = 'LIVE ထုတ်လွှင့်နေပါပြီ — တခြားဖုန်းများမှ တိုက်ရိုက်ကြည့်ရှုပြီး Comment ရေးနိုင်ပါပြီ!';
-        document.getElementById('userGoScreenLiveBtn').style.display = 'none';
-        document.getElementById('userGoCamLiveBtn').style.display = 'none';
-        document.getElementById('userStopLiveBtn').style.display = 'inline-flex';
-        window.TCG.showToast('Direct Live စတင်နေပါပြီ!');
-      });
-      vStream.getVideoTracks()[0].onended = () => stopUserDirectLive(true);
-    } catch (e) { window.TCG.showToast(`Live cancelled: ${e.message}`); }
-  }
-  function stopUserDirectLive(askHighlight = true) {
-    if (userRec && userRec.state !== 'inactive') { try { userRec.stop(); } catch (_) {} }
-    userRec = null;
-    userStreams.forEach((s) => s.getTracks().forEach((tr) => tr.stop()));
-    userStreams = [];
-    if (userAudioCtx) { try { userAudioCtx.close(); } catch (_) {} userAudioCtx = null; }
-    socket.emit('user:record-live-stop', { saveAsHighlight: Boolean(askHighlight) }, (ack) => {
-      if (ack?.publishedHighlight?.videoUrl) {
-        const pv = document.getElementById('postLiveHlPreview');
-        if (pv) pv.src = ack.publishedHighlight.videoUrl;
-        const md = document.getElementById('postLiveHlModal');
-        if (md) md.classList.add('open');
-        loadHighlights();
-      }
-      document.getElementById('userLiveStatusText').textContent = 'ဂိမ်းဆော့နေစဉ် Screen Record ဖမ်းပြီး တခြားဖုန်းများမှ တိုက်ရိုက်ကြည့်ရှု Comment ပေးနိုင်သည်';
-      document.getElementById('userGoScreenLiveBtn').style.display = 'inline-flex';
-      document.getElementById('userGoCamLiveBtn').style.display = 'inline-flex';
-      document.getElementById('userStopLiveBtn').style.display = 'none';
-      window.TCG.showToast('Direct Live ရပ်လိုက်ပါပြီ');
-    });
-  }
-  document.getElementById('userGoScreenLiveBtn').onclick = () => startUserDirectLive('screen');
-  document.getElementById('userGoCamLiveBtn').onclick = () => startUserDirectLive('camera');
-  document.getElementById('userStopLiveBtn').onclick = async () => {
-    const pub = await window.TCG.confirmDialog({ title: 'Live ရပ်မည်', message: 'Live ပြီးဆုံးပြီးသည်နှင့် YouTube-Style Highlight Video အဖြစ် တစ်ခါတည်း တင်မည်လား?', confirmText: 'Highlight တင်မည်', cancelText: 'ရပ်ရုံသာ' });
-    stopUserDirectLive(pub);
-  };
-  const closePl = () => document.getElementById('postLiveHlModal')?.classList.remove('open');
-  document.getElementById('closePostLiveHlBtn')?.addEventListener('click', closePl);
-  document.getElementById('postLiveDismissBtn')?.addEventListener('click', closePl);
-  document.getElementById('postLiveGoHlBtn')?.addEventListener('click', () => { closePl(); setPane('highlights'); loadHighlights(); });
   socket.on('highlights:updated', () => loadHighlights(document.getElementById('liveHlSearch').value.trim()));
 })();

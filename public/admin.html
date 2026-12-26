@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="my" data-admin-theme="dark">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=167" />
-  <title>TIVO Admin Command Center v16.7</title>
+  <link rel="stylesheet" href="/css/admin.css?v=168" />
+  <title>TIVO Admin Command Center v16.8</title>
 </head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v16.7</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v16.8</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v16.7</strong>
+      <strong style="font-size:14px;">TIVO Admin v16.8</strong>
       <button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button>
     </div>
 
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v16.7 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v16.8 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>ခြုံငုံအခြေအနေ</span></span></button>
@@ -235,7 +235,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v16.7 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v16.8 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -499,6 +499,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=167"></script><script src="/js/admin.js?v=167"></script>
+  <script src="/js/gameCatalog.js?v=168"></script><script src="/js/admin.js?v=168"></script>
 </body>
 </html>

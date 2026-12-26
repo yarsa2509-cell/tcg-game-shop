@@ -1187,3 +1187,16 @@ html, body { overflow-x: clip !important; }
   .arena-real-logo-stack img { width: 30px; height: 30px; max-width: 30px; max-height: 30px; border-radius: 8px; }
   .chip-logo, .mode-chip img { width: 16px; height: 16px; max-width: 16px; max-height: 16px; }
 }
+
+/* v16.8 Distinct Esports Role Emblem Fallback (when hero portrait hasn't synced yet) */
+.role-emblem-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+.role-emblem-box.hd-img { width: 34px; height: 34px; }
+.role-emblem-box.hdc-thumb { width: 28px; height: 28px; border-radius: 7px; }
+.role-emblem-box .ui-ico { width: 17px; height: 17px; }

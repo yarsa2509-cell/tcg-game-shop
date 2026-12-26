@@ -21,7 +21,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '16.7.0';
+const APP_VERSION = '16.8.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -2037,77 +2037,9 @@ io.on('connection', (socket) => {
   });
 
 
-  // Authenticated User Direct Screen/Camera Record-to-Live Broadcast (Cross-Phone Live Viewing)
-  socket.on('user:record-live-start', ({ token, game = 'Mobile Legends: Bang Bang', title = '', mimeType, hasAudio = true } = {}, ack) => {
-    const sess = (db.sessions || []).find((s) => s.token === String(token || '').trim() && new Date(s.expiresAt).getTime() > Date.now());
-    const authU = sess ? (db.users || []).find((u) => u.userId === sess.userId) : null;
-    if (!authU) return ack && ack({ ok: false, error: 'Live လွှင့်ရန် အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်။' });
-    const fname = `user-live-${Date.now()}.webm`;
-    activeRecordLiveStream = {
-      socketId: socket.id,
-      channel: 'regular',
-      broadcasterName: authU.name,
-      broadcasterId: authU.userId,
-      mimeType: mimeType || 'video/webm; codecs="vp8, opus"',
-      hasAudio: Boolean(hasAudio),
-      initChunk: null,
-      fileUrl: `/uploads/${fname}`,
-      fileStream: fs.createWriteStream(path.join(UPLOAD_DIR, fname)),
-      startedMs: Date.now(),
-    };
-    db.regularLive.isLive = true;
-    db.regularLive.recordLiveActive = true;
-    db.regularLive.recordHasAudio = Boolean(hasAudio);
-    db.regularLive.activePlatform = 'direct';
-    db.regularLive.title = stripRawUrls(title, `${authU.name} — ${game} Direct Live`);
-    db.regularLive.description = `${authU.name} မှ ${game} တိုက်ရိုက် Live ထုတ်လွှင့်နေပါသည်`;
-    db.regularLive.updatedAt = new Date().toISOString();
-    saveDB();
-    computeReactionSummary(db.regularLive);
-    const safeRl = { ...db.regularLive }; delete safeRl.userReactions;
-    io.emit('regular-live:updated', safeRl);
-    io.emit('live:record-started', { channel: 'regular', broadcasterName: authU.name, mimeType: activeRecordLiveStream.mimeType, hasAudio: activeRecordLiveStream.hasAudio });
-    notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game, title: db.regularLive.title }, url: '/live.html#live' });
-    ack && ack({ ok: true, fileUrl: activeRecordLiveStream.fileUrl, title: db.regularLive.title });
-  });
-
-  socket.on('user:record-live-chunk', ({ chunk } = {}) => {
-    if (!activeRecordLiveStream || activeRecordLiveStream.socketId !== socket.id || !chunk) return;
-    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-    if (!activeRecordLiveStream.initChunk) activeRecordLiveStream.initChunk = buf;
-    try { activeRecordLiveStream.fileStream?.write(buf); } catch (_) {}
-    socket.broadcast.emit('live:record-chunk', { channel: activeRecordLiveStream.channel || 'regular', chunk: buf, mimeType: activeRecordLiveStream.mimeType, hasAudio: activeRecordLiveStream.hasAudio });
-  });
-
-  socket.on('user:record-live-stop', ({ saveAsHighlight = false } = {}, ack) => {
-    if (!activeRecordLiveStream || activeRecordLiveStream.socketId !== socket.id) return ack && ack({ ok: true });
-    const savedUrl = activeRecordLiveStream.fileUrl;
-    const bName = activeRecordLiveStream.broadcasterName || 'TIVO Player';
-    const durSec = Math.max(1, Math.round((Date.now() - activeRecordLiveStream.startedMs) / 1000));
-    const durFmt = `${Math.floor(durSec / 60)}:${String(durSec % 60).padStart(2, '0')}`;
-    try { activeRecordLiveStream.fileStream?.end(); } catch (_) {}
-    activeRecordLiveStream = null;
-    db.regularLive.recordLiveActive = false;
-    db.regularLive.isLive = false;
-    db.regularLive.updatedAt = new Date().toISOString();
-    let publishedHighlight = null;
-    if (saveAsHighlight && savedUrl) {
-      publishedHighlight = {
-        id: `hl-${Date.now()}`, type: 'highlight', game: 'MLBB / Gaming Live',
-        title: db.regularLive.title || `${bName} Live Replay`,
-        summary: `${bName} Direct Live Recording (${durFmt})`,
-        videoUrl: savedUrl, duration: durFmt, isUploadedFile: true,
-        thumbnail: '/assets/images/tivo-logo.svg', views: 0, likes: 0, likedBy: [],
-        createdAt: new Date().toISOString(),
-      };
-      db.highlights.unshift(publishedHighlight);
-      io.emit('highlights:updated', publishedHighlight);
-    }
-    saveDB();
-    const safeRl = { ...db.regularLive }; delete safeRl.userReactions;
-    io.emit('regular-live:updated', safeRl);
-    io.emit('live:record-stopped', { channel: 'regular', savedUrl, duration: durFmt, publishedHighlight });
-    ack && ack({ ok: true, savedUrl, duration: durFmt, publishedHighlight });
+  // Live Broadcasting is strictly Admin-Only (appears on Tournament Live for users)
+  socket.on('user:record-live-start', (_payload, ack) => {
+    ack && ack({ ok: false, error: 'တိုက်ရိုက် Live ထုတ်လွှင့်မှုကို TIVO Official Admin မှသာ လွှင့်ခွင့်ရှိပါသည်။' });
   });
 
   socket.on('disconnect', () => {
@@ -2138,7 +2070,7 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 server.listen(PORT, () => {
   console.log(`TIVO Gaming Shop v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
   const m = loadManifest();
-  if ((m.syncedCount || 0) < 40) {
+  if (m.syncTag !== 'v16.8' || (m.syncedCount || 0) < 55) {
     syncAllOfficialAssets().then(() => {
       cachedManifest = loadManifest();
       cachedManifestAt = Date.now();

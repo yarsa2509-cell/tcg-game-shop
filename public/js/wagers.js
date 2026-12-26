@@ -35,6 +35,20 @@
   }
 
 
+  function roleAvatarHtml(h, gt, cls = 'hd-img') {
+    if (h.realImage) {
+      return `<img src="${esc(h.realImage)}" class="${cls}" alt="${esc(h.name)}" loading="lazy" />`;
+    }
+    const r = String(h.role || '').toLowerCase();
+    let ico = '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'; // Fighter/Melee
+    if (r.includes('assassin') || r.includes('rush')) ico = '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>';
+    else if (r.includes('marksman') || r.includes('sniper') || r.includes('ar') || r.includes('shotgun') || r.includes('smg') || r.includes('pistol')) ico = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>';
+    else if (r.includes('mage')) ico = '<path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z"/>';
+    else if (r.includes('tank') || r.includes('support')) ico = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>';
+    else if (r.includes('map') || r.includes('room')) ico = '<polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>';
+    return `<span class="role-emblem-box ${cls}" style="color:${gt.accent};background:${gt.accentBg};border-color:${gt.border};"><svg class="ui-ico" viewBox="0 0 24 24">${ico}</svg></span>`;
+  }
+
   function renderVsStrip(w) {
     const ch = (w.challengers || [])[0] || null;
     const gt = CAT.getGameTheme(w.gameKey);
@@ -180,7 +194,7 @@
     lbl.textContent = currentObj?.name ? `${currentObj.name} (${currentObj.role || ''})` : 'None';
     box.innerHTML = list.map((h) => `
       <button type="button" class="hero-detail-chip ${currentObj?.key === h.key ? 'active' : ''}" data-hkey="${h.key}" style="--gt-accent:${gt.accent};">
-        <img src="${esc(h.realImage || gt.logo)}" class="hdc-thumb ${h.realImage ? '' : 'is-game-logo'}" alt="${esc(h.name)}" />
+        ${roleAvatarHtml(h, gt, 'hdc-thumb')}
         <div class="hdc-info">
           <div class="hdc-name">${esc(h.name)}</div>
           <div class="hdc-role">${esc(h.role)} • ${esc(h.lane)}</div>
@@ -243,7 +257,7 @@
     row.innerHTML = list.map((h) => `
       <button type="button" class="hero-detail-card" style="border-color:${gt.border};" data-sc-game="${esc(showcaseGame)}" data-sc-hero="${esc(h.key)}">
         <div class="hd-top">
-          <img src="${esc(h.realImage || gt.logo)}" class="hd-img ${h.realImage ? '' : 'is-game-logo'}" alt="${esc(h.name)}" />
+          ${roleAvatarHtml(h, gt, 'hd-img')}
           <div style="min-width:0;">
             <div class="hd-name">${esc(h.name)}</div>
             <div class="hd-role" style="color:${gt.accent};">${esc(h.role)}</div>
@@ -563,6 +577,12 @@
   };
 
   socket.on('wagers:updated', loadWagers);
+  socket.on('assets:updated', async () => {
+    await CAT.hydrateOfficialAssets();
+    applyOfficialGameLogos();
+    renderHeroShowcase(showcaseGame);
+    loadWagers();
+  });
   socket.on('season:updated', applySeasonUI);
   socket.on('assets:updated', async () => { await CAT.hydrateOfficialAssets();
   function applyOfficialGameLogos() {

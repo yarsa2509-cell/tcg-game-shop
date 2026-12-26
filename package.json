@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "16.7.0",
-  "description": "TIVO Gaming Shop v16.7 — Restored Official Multi-Game Store (All Games + Diamonds/UC), Fixed Wager Arena Sizing & Match Room Modals, Unified Admin Color-Coded Slip Center, Auto-Resubscribe Web Push & All-Screen Responsive UI",
+  "version": "16.8.0",
+  "description": "TIVO Gaming Shop v16.8 — Authentic Official Logos & Moonton/Wiki.gg Hero Portraits Auto-Sync, Admin-Only Tournament Live Broadcast (Zero User Broadcast), Clean Multi-Game Store, Wagers & All-Screen Responsive UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

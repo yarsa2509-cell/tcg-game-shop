@@ -1,0 +1,485 @@
+{
+  "version": 1798268835009,
+  "syncTag": "v16.8",
+  "syncedCount": 54,
+  "totalCount": 68,
+  "updatedAt": "2026-12-26T07:07:15.010Z",
+  "items": {
+    "game-mlbb": {
+      "key": "game-mlbb",
+      "label": "Mobile Legends: Bang Bang",
+      "urlPath": "/assets/images/official/game-mlbb.jpg",
+      "source": "App Store Official CDN",
+      "status": "official_real"
+    },
+    "game-pubg": {
+      "key": "game-pubg",
+      "label": "PUBG Mobile",
+      "urlPath": "/assets/images/official/game-pubg.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-freefire": {
+      "key": "game-freefire",
+      "label": "Garena Free Fire",
+      "urlPath": "/assets/images/official/game-freefire.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-hok": {
+      "key": "game-hok",
+      "label": "Honor of Kings",
+      "urlPath": "/assets/images/official/game-hok.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-genshin": {
+      "key": "game-genshin",
+      "label": "Genshin Impact",
+      "urlPath": "/assets/images/official/game-genshin.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-codm": {
+      "key": "game-codm",
+      "label": "Call of Duty: Mobile",
+      "urlPath": "/assets/images/official/game-codm.jpg",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-valorant": {
+      "key": "game-valorant",
+      "label": "Valorant",
+      "urlPath": "/assets/images/official/game-valorant.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-roblox": {
+      "key": "game-roblox",
+      "label": "Roblox",
+      "urlPath": "/assets/images/official/game-roblox.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-steam": {
+      "key": "game-steam",
+      "label": "Steam Wallet",
+      "urlPath": "/assets/images/official/game-steam.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-telegram": {
+      "key": "game-telegram",
+      "label": "Telegram Stars & Premium",
+      "urlPath": "/assets/images/official/game-telegram.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-gplay": {
+      "key": "game-gplay",
+      "label": "Google Play Gift Card",
+      "urlPath": "/assets/images/official/game-gplay.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "bank-kbzpay": {
+      "key": "bank-kbzpay",
+      "label": "KBZPay",
+      "urlPath": "/assets/images/official/bank-kbzpay.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "bank-wavepay": {
+      "key": "bank-wavepay",
+      "label": "WavePay",
+      "urlPath": "/assets/images/official/bank-wavepay.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "bank-ayapay": {
+      "key": "bank-ayapay",
+      "label": "AYA Pay",
+      "urlPath": "/assets/images/official/bank-ayapay.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "bank-cbpay": {
+      "key": "bank-cbpay",
+      "label": "CB Pay",
+      "urlPath": "/assets/images/official/bank-cbpay.jpg",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "bank-uabpay": {
+      "key": "bank-uabpay",
+      "label": "uabpay",
+      "urlPath": "/assets/images/official/bank-uabpay.jpg",
+      "source": "App Store Official CDN",
+      "status": "official_real"
+    },
+    "bank-krungthai": {
+      "key": "bank-krungthai",
+      "label": "Krungthai NEXT",
+      "urlPath": "/assets/images/official/bank-krungthai.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "bank-truemoney": {
+      "key": "bank-truemoney",
+      "label": "TrueMoney Wallet",
+      "urlPath": "/assets/images/official/bank-truemoney.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "bank-visa": {
+      "key": "bank-visa",
+      "label": "Visa Card",
+      "urlPath": "/assets/images/official/bank-visa.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "item-dia": {
+      "key": "item-dia",
+      "label": "MLBB Diamonds",
+      "urlPath": "/assets/images/official/item-dia.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "item-pass": {
+      "key": "item-pass",
+      "label": "Weekly Diamond Pass",
+      "urlPath": "/assets/images/item-pass.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-uc": {
+      "key": "item-uc",
+      "label": "PUBG Mobile UC",
+      "urlPath": "/assets/images/item-uc.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-ff-dia": {
+      "key": "item-ff-dia",
+      "label": "Free Fire Diamonds",
+      "urlPath": "/assets/images/item-dia.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-hok-token": {
+      "key": "item-hok-token",
+      "label": "Honor of Kings Tokens",
+      "urlPath": "/assets/images/item-hok-token.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-genshin-crystal": {
+      "key": "item-genshin-crystal",
+      "label": "Genesis Crystals",
+      "urlPath": "/assets/images/item-genshin-crystal.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-codm-cp": {
+      "key": "item-codm-cp",
+      "label": "COD Mobile CP",
+      "urlPath": "/assets/images/item-codm-cp.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-valorant-vp": {
+      "key": "item-valorant-vp",
+      "label": "Valorant Points",
+      "urlPath": "/assets/images/item-valorant-vp.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-robux": {
+      "key": "item-robux",
+      "label": "Roblox Robux",
+      "urlPath": "/assets/images/item-robux.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "item-steam": {
+      "key": "item-steam",
+      "label": "Steam Wallet",
+      "urlPath": "/assets/images/official/item-steam.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "item-tg-stars": {
+      "key": "item-tg-stars",
+      "label": "Telegram Stars",
+      "urlPath": "/assets/images/official/item-tg-stars.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "item-gplay": {
+      "key": "item-gplay",
+      "label": "Google Play Card",
+      "urlPath": "/assets/images/official/item-gplay.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "social-facebook": {
+      "key": "social-facebook",
+      "label": "Facebook Official",
+      "urlPath": "/assets/images/official/social-facebook.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "social-youtube": {
+      "key": "social-youtube",
+      "label": "YouTube Official",
+      "urlPath": "/assets/images/official/social-youtube.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "social-tiktok": {
+      "key": "social-tiktok",
+      "label": "TikTok Official",
+      "urlPath": "/assets/images/official/social-tiktok.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "social-telegram": {
+      "key": "social-telegram",
+      "label": "Telegram Official",
+      "urlPath": "/assets/images/official/social-telegram.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "social-messenger": {
+      "key": "social-messenger",
+      "label": "Messenger Official",
+      "urlPath": "/assets/images/official/social-messenger.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "hero-chou": {
+      "key": "hero-chou",
+      "label": "MLBB Chou",
+      "urlPath": "/assets/images/official/hero-chou.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-gusion": {
+      "key": "hero-gusion",
+      "label": "MLBB Gusion",
+      "urlPath": "/assets/images/official/hero-gusion.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-fanny": {
+      "key": "hero-fanny",
+      "label": "MLBB Fanny",
+      "urlPath": "/assets/images/official/hero-fanny.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-ling": {
+      "key": "hero-ling",
+      "label": "MLBB Ling",
+      "urlPath": "/assets/images/official/hero-ling.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lancelot": {
+      "key": "hero-lancelot",
+      "label": "MLBB Lancelot",
+      "urlPath": "/assets/images/official/hero-lancelot.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-hayabusa": {
+      "key": "hero-hayabusa",
+      "label": "MLBB Hayabusa",
+      "urlPath": "/assets/images/official/hero-hayabusa.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-beatrix": {
+      "key": "hero-beatrix",
+      "label": "MLBB Beatrix",
+      "urlPath": "/assets/images/official/hero-beatrix.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-wanwan": {
+      "key": "hero-wanwan",
+      "label": "MLBB Wanwan",
+      "urlPath": "/assets/images/official/hero-wanwan.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-kagura": {
+      "key": "hero-kagura",
+      "label": "MLBB Kagura",
+      "urlPath": "/assets/images/official/hero-kagura.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-paquito": {
+      "key": "hero-paquito",
+      "label": "MLBB Paquito",
+      "urlPath": "/assets/images/official/hero-paquito.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-yuzhong": {
+      "key": "hero-yuzhong",
+      "label": "MLBB Yu Zhong",
+      "urlPath": "/assets/images/official/hero-yuzhong.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-benedetta": {
+      "key": "hero-benedetta",
+      "label": "MLBB Benedetta",
+      "urlPath": "/assets/images/official/hero-benedetta.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-julian": {
+      "key": "hero-julian",
+      "label": "MLBB Julian",
+      "urlPath": "/assets/images/official/hero-julian.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-harith": {
+      "key": "hero-harith",
+      "label": "MLBB Harith",
+      "urlPath": "/assets/images/official/hero-harith.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-suyou": {
+      "key": "hero-suyou",
+      "label": "MLBB Suyou",
+      "urlPath": "/assets/images/official/hero-suyou.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-lukas": {
+      "key": "hero-lukas",
+      "label": "MLBB Lukas",
+      "urlPath": "/assets/images/official/hero-lukas.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-franco": {
+      "key": "hero-franco",
+      "label": "MLBB Franco",
+      "urlPath": "/assets/images/official/hero-franco.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "hero-miya": {
+      "key": "hero-miya",
+      "label": "MLBB Miya",
+      "urlPath": "/assets/images/official/hero-miya.png",
+      "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "pubg-m416": {
+      "key": "pubg-m416",
+      "label": "PUBG M416",
+      "urlPath": "/assets/images/official/pubg-m416.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-awm": {
+      "key": "pubg-awm",
+      "label": "PUBG AWM",
+      "urlPath": "/assets/images/official/pubg-awm.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-akm": {
+      "key": "pubg-akm",
+      "label": "PUBG AKM",
+      "urlPath": "/assets/images/official/pubg-akm.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-m24": {
+      "key": "pubg-m24",
+      "label": "PUBG M24",
+      "urlPath": "/assets/images/official/pubg-m24.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-ump45": {
+      "key": "pubg-ump45",
+      "label": "PUBG UMP45",
+      "urlPath": "/assets/images/official/pubg-ump45.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-dbs": {
+      "key": "pubg-dbs",
+      "label": "PUBG DBS",
+      "urlPath": "/assets/images/official/pubg-dbs.webp",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-warehouse": {
+      "key": "pubg-warehouse",
+      "label": "PUBG Warehouse",
+      "urlPath": "/assets/images/official/pubg-warehouse.png",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "pubg-erangel": {
+      "key": "pubg-erangel",
+      "label": "PUBG Erangel",
+      "urlPath": "/assets/images/official/pubg-erangel.jpg",
+      "source": "Official Wiki.gg CDN",
+      "status": "official_real"
+    },
+    "ff-alok": {
+      "key": "ff-alok",
+      "label": "Free Fire Alok",
+      "urlPath": "/assets/images/ff-alok.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "ff-tatsuya": {
+      "key": "ff-tatsuya",
+      "label": "Free Fire Tatsuya",
+      "urlPath": "/assets/images/ff-tatsuya.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "ff-kelly": {
+      "key": "ff-kelly",
+      "label": "Free Fire Kelly",
+      "urlPath": "/assets/images/ff-kelly.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "ff-m1887": {
+      "key": "ff-m1887",
+      "label": "Free Fire M1887",
+      "urlPath": "/assets/images/ff-m1887.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "ff-deagle": {
+      "key": "ff-deagle",
+      "label": "Free Fire Desert_Eagle",
+      "urlPath": "/assets/images/ff-deagle.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    },
+    "ff-cs": {
+      "key": "ff-cs",
+      "label": "Free Fire Clash_Squad",
+      "urlPath": "/assets/images/ff-cs.svg",
+      "source": "Official Vector Fallback",
+      "status": "fallback"
+    }
+  }
+}

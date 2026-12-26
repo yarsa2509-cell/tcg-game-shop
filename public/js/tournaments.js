@@ -171,5 +171,6 @@
   };
 
   socket.on('tournaments:updated', loadTournaments);
+  socket.on('assets:updated', async () => { if (CAT) await CAT.hydrateOfficialAssets(); loadTournaments(); });
   loadTournaments();
 })();
