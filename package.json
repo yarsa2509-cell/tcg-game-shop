@@ -1,6 +1,6 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "17.6.0",
+  "version": "17.7.0",
   "description": "TIVO Gaming Shop v17.5 — Clean Clutter-Free Topbar, Dedicated Profile Sub-Screens (Edit Profile, Appearance, Language, Notifications, Password, About), Fixed Camera-Only Avatar Upload, Unified Outline Icon System & Gorgeous Aurora Starlight Motion Background",
   "main": "server.js",
   "scripts": {
