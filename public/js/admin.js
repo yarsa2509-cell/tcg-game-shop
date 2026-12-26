@@ -1219,68 +1219,145 @@
     if (d.ok) { evTitle.value = ''; loadDashboard(); }
   };
 
+  let updTargetMode = 'all';
+  let updSelectedIds = new Set();
+
+  function renderUpdUserChecklist() {
+    const box = document.getElementById('updUserChecklist');
+    if (!box) return;
+    const q = String(document.getElementById('updUserSearch')?.value || '').trim().toLowerCase();
+    const list = (dash?.users || []).filter((u) => !q || String(u.name || '').toLowerCase().includes(q) || String(u.userId || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q));
+    box.innerHTML = list.map((u) => `
+      <label class="user-pick-item">
+        <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png')}" onerror="this.src='/assets/images/tivo-logo.png'" alt="" />
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
+      </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
+    box.querySelectorAll('.upd-u-chk').forEach((chk) => {
+      chk.onchange = () => { if (chk.checked) updSelectedIds.add(chk.value); else updSelectedIds.delete(chk.value); };
+    });
+  }
+
+  function setUpdTargetMode(mode) {
+    updTargetMode = mode === 'selected' ? 'selected' : 'all';
+    document.getElementById('updModeAllBtn')?.classList.toggle('active', updTargetMode === 'all');
+    document.getElementById('updModeSelBtn')?.classList.toggle('active', updTargetMode === 'selected');
+    const wrap = document.getElementById('updUserPickerWrap');
+    if (wrap) wrap.style.display = updTargetMode === 'selected' ? 'block' : 'none';
+    if (updTargetMode === 'selected') renderUpdUserChecklist();
+  }
+  document.getElementById('updModeAllBtn')?.addEventListener('click', () => setUpdTargetMode('all'));
+  document.getElementById('updModeSelBtn')?.addEventListener('click', () => setUpdTargetMode('selected'));
+  document.getElementById('updUserSearch')?.addEventListener('input', renderUpdUserChecklist);
+
   function renderAppUpdateForm() {
     const u = dash?.appUpdate;
     if (u) {
-      if (document.getElementById('admCurrentUpdBadge')) document.getElementById('admCurrentUpdBadge').textContent = `Live v${u.latestVersion || '18.1.0'}`;
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '18.1.0';
+      const bdg = document.getElementById('admCurrentUpdBadge');
+      if (bdg) {
+        const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '19.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '19.0.0'}`;
+        bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
+      }
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '19.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updApkUrl')) document.getElementById('updApkUrl').value = u.apkUrl || '/api/app-apk';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
+      updSelectedIds = new Set(Array.isArray(u.targetUserIds) ? u.targetUserIds : []);
+      setUpdTargetMode(u.targetMode || 'all');
     }
     const apkLine = document.getElementById('admApkStatusLine');
     if (apkLine) {
       const m = dash?.apkMeta;
       apkLine.innerHTML = m?.exists
-        ? `<span style="color:var(--a-green);font-weight:800;">✓ Android APK အဆင်သင့်ရှိနေပါသည် (${esc(m.sizeMb)} MB • /api/app-apk)</span>`
-        : `<span style="color:var(--a-amber);">Android APK ဖိုင်ကို GitHub Actions မှ Build လုပ်နေဆဲ — လက်ရှိတွင် Play Store ပုံစံ Web App Install အပြည့်အဝ အလုပ်လုပ်နေပါသည်</span>`;
+        ? `<span style="color:var(--a-green);font-weight:800;">✓ Android APK ဖိုင် အဆင်သင့်ရှိနေပါသည် (${esc(m.sizeMb)} MB)</span>`
+        : `<span style="color:var(--a-sub);">Android APK ဖိုင်ကို GitHub Actions မှ Build ပြီးသည်နှင့် အလိုအလျောက် ချိတ်ဆက်ပေးပါမည်</span>`;
     }
     const cid = dash?.appConfig?.googleClientId || '';
+    const fromEnv = Boolean(dash?.appConfig?.googleFromEnv);
     const gInp = document.getElementById('admGoogleClientId');
     const gBdg = document.getElementById('admGoogleStatusBadge');
     if (gInp && !gInp.value) gInp.value = cid;
-    if (gBdg) { gBdg.textContent = cid ? 'Connected ✓' : 'Not Set'; gBdg.className = `slip-pill ${cid ? 'green' : 'yellow'}`; }
+    if (gBdg) {
+      gBdg.textContent = fromEnv ? 'Render Connected ✓' : (cid ? 'Connected ✓' : 'Not Set');
+      gBdg.className = `slip-pill ${cid ? 'green' : 'yellow'}`;
+    }
   }
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '18.1.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '19.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
     if (vEl) vEl.value = nextV;
-    if (tEl) tEl.value = `TIVO Gaming Shop v${nextV}`;
+    if (tEl) tEl.value = `TIVO v${nextV}`;
   });
   document.getElementById('saveGoogleCidBtn')?.addEventListener('click', async () => {
     const googleClientId = document.getElementById('admGoogleClientId')?.value.trim() || '';
     const d = await (await fetch('/api/admin/google-auth-config', { method: 'POST', headers: hdr(), body: JSON.stringify({ googleClientId }) })).json();
-    notifyBanner(d.ok ? 'Google Login Client ID သိမ်းဆည်းပြီးပါပြီ!' : (d.error || 'Error'), d.ok);
+    notifyBanner(d.ok ? 'Google Login ချိတ်ဆက်မှု သိမ်းဆည်းပြီးပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('updPublishBtn')?.addEventListener('click', async () => {
     const ver = document.getElementById('updVersion')?.value.trim();
-    if (!ver) return notifyBanner('Version နံပါတ် ထည့်ပါ', false);
-    if (!(await admConfirm(`TIVO v${ver} အပ်ဒိတ်ကို အတည်ပြုပြီး အသုံးပြုသူအားလုံးဆီ ချက်ချင်းပေးပို့မည်လား?`, 'အပ်ဒိတ် အတည်ပြုမည်', false))) return;
+    if (!ver) return notifyBanner('ဗားရှင်းနံပါတ် ထည့်ပါ', false);
+    const targetIds = [...updSelectedIds];
+    if (updTargetMode === 'selected' && !targetIds.length) return notifyBanner('အပ်ဒိတ်ပေးမည့် အသုံးပြုသူ အနည်းဆုံး ၁ ဦး ရွေးပါ', false);
+    const tgtDesc = updTargetMode === 'selected' ? `ရွေးချယ်ထားသူ ${targetIds.length} ဦး` : 'အသုံးပြုသူအားလုံး';
+    if (!(await admConfirm(`TIVO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးမည်လား?`, 'အပ်ဒိတ် ဖွင့်ပေးမည်', false))) return;
     const btn = document.getElementById('updPublishBtn');
-    btn.disabled = true; btn.textContent = 'အပ်ဒိတ် ပေးပို့နေသည်...';
+    btn.disabled = true; btn.textContent = 'ဖွင့်ပေးနေသည်...';
     try {
       const d = await (await fetch('/api/admin/app-update', {
         method: 'POST', headers: hdr(),
         body: JSON.stringify({
+          enabled: true,
           latestVersion: ver,
-          title: document.getElementById('updTitle')?.value.trim() || `TIVO Gaming Shop v${ver}`,
+          title: document.getElementById('updTitle')?.value.trim() || `TIVO v${ver}`,
           apkUrl: document.getElementById('updApkUrl')?.value.trim() || '',
           changelog: document.getElementById('updChangelog')?.value.trim() || '',
           forceUpdate: Boolean(document.getElementById('updForceChk')?.checked),
+          targetMode: updTargetMode,
+          targetUserIds: targetIds,
           notifyAll: Boolean(document.getElementById('updNotifyAllChk')?.checked),
         }),
       })).json();
-      notifyBanner(d.ok ? `TIVO v${ver} အပ်ဒိတ်ကို အသုံးပြုသူအားလုံးဆီ အောင်မြင်စွာ ပေးပို့ပြီးပါပြီ!` : (d.error || 'Error'), d.ok);
+      notifyBanner(d.ok ? `TIVO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
       if (d.ok) loadDashboard();
     } finally {
-      btn.disabled = false; btn.textContent = 'အပ်ဒိတ် အတည်ပြုပြီး အသုံးပြုသူအားလုံးဆီ ပို့မည်';
+      btn.disabled = false; btn.textContent = 'အပ်ဒိတ် ဖွင့်ပေးမည်';
     }
+  });
+  document.getElementById('updDisableBtn')?.addEventListener('click', async () => {
+    if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
+    const d = await (await fetch('/api/admin/app-update', {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '19.0.0', notifyAll: false }),
+    })).json();
+    notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
+    if (d.ok) loadDashboard();
+  });
+  document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
+    if (!inspectedUser) return;
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '19.0.0';
+    if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
+    const d = await (await fetch('/api/admin/app-update', {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({
+        enabled: true,
+        latestVersion: ver,
+        title: document.getElementById('updTitle')?.value.trim() || `TIVO v${ver}`,
+        changelog: document.getElementById('updChangelog')?.value.trim() || 'စနစ်အဆင့်မြှင့်တင်မှုအသစ် အဆင်သင့်ဖြစ်ပါပြီ။',
+        forceUpdate: false,
+        targetMode: 'selected',
+        targetUserIds: [inspectedUser.userId],
+        notifyAll: true,
+      }),
+    })).json();
+    notifyBanner(d.ok ? `${inspectedUser.name} ထံ အပ်ဒိတ် ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
+    if (d.ok) loadDashboard();
   });
 
   // 8. BANKS, RATES, SOCIAL & PRICING
@@ -1507,7 +1584,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v18.1-${Date.now()}.json`;
+    a.download = `tivo-backup-v19.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

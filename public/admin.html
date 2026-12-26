@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=181" />
-  <title>TIVO Admin Command Center v18.1</title>
+  <link rel="stylesheet" href="/css/admin.css?v=190" />
+  <title>TIVO Admin Command Center v19.0</title>
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" /></head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.png" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v18.1</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v19.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v18.1</strong>
+      <strong style="font-size:14px;">TIVO Admin v19.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.png" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v18.1 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v19.0 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
@@ -279,7 +279,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v18.1 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v19.0 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -484,30 +484,49 @@
 
         <!-- PANEL: ZERO-DATA-LOSS BACKUP / RESTORE -->
         <section class="adm-panel" id="panel-backup" style="display:none;">
-          <div class="adm-card" style="border-color:rgba(56,189,248,0.5);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="adm-card adm-card-accent">
+            <div class="adm-card-head">
               <div>
-                <h2 style="font-size:15.5px;font-weight:900;color:#38BDF8;">App / Website အပ်ဒိတ်ထုတ်ပြန်စနစ် (Official Update &amp; APK Broadcast)</h2>
-                <div style="font-size:12px;color:var(--a-sub);margin-top:2px;">အတည်ပြုလိုက်သည်နှင့် အသုံးပြုသူအားလုံးထံ ချက်ချင်းရောက်ရှိပြီး ဝဘ်ဆိုက်/App ထဲဝင်သည်နှင့် 0% မှ 100% Update UI ပေါ်လာပါမည်။</div>
+                <h2 class="adm-card-title">အပ်ဒိတ် ထိန်းချုပ်ရေးစင်တာ (App Update)</h2>
+                <div class="adm-card-sub">အပ်ဒိတ်ဖွင့်ပေးလိုက်သည်နှင့် ရွေးချယ်ထားသော အသုံးပြုသူများထံ ချက်ချင်းပေါ်လာပါမည်</div>
               </div>
-              <span id="admCurrentUpdBadge" class="slip-pill green">v18.1.0</span>
+              <span id="admCurrentUpdBadge" class="slip-pill yellow">ပိတ်ထားသည်</span>
             </div>
+
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">Version အသစ် * (ဥပမာ 18.1.0)</label><input id="updVersion" class="adm-input" value="18.0.0" placeholder="18.1.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO Gaming Shop v18.1.0" placeholder="TIVO Gaming Shop Update" /></div>
-              <div><label class="adm-field-lbl">Android APK Download Link</label><input id="updApkUrl" class="adm-input" placeholder="https://github.com/.../TIVO-Gaming-Shop.apk" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="19.0.0" placeholder="19.1.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v19.0.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">APK လင့်ခ် (Optional)</label><input id="updApkUrl" class="adm-input" value="/api/app-apk" placeholder="/api/app-apk" /></div>
             </div>
+
             <div style="margin-bottom:10px;">
-              <label class="adm-field-lbl">အပ်ဒိတ်တွင် ပါဝင်သော အသစ်ပြင်ဆင်ချက်များ (Changelog)</label>
-              <textarea id="updChangelog" rows="3" class="adm-textarea" placeholder="• စနစ်အသစ်နှင့် UI အဆင့်မြှင့်တင်မှုများ..."></textarea>
+              <label class="adm-field-lbl">အသစ်ပြင်ဆင်ချက်များ (Changelog)</label>
+              <textarea id="updChangelog" rows="2" class="adm-textarea" placeholder="• စွမ်းဆောင်ရည်နှင့် ဝန်ဆောင်မှုအသစ်များ..."></textarea>
             </div>
-            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-              <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" id="updForceChk" /> <strong>မဖြစ်မနေ မြှင့်ခိုင်းမည် (Force Update)</strong> — ဖြုတ်ထားပါက မမြှင့်ဘဲ ကျော်နိုင်သည်</label>
-              <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;"><input type="checkbox" id="updNotifyAllChk" checked /> <strong>User အားလုံးဆီ နိုတီပို့မည်</strong></label>
+
+            <div class="adm-upd-target-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <label class="adm-field-lbl" style="margin:0;">အပ်ဒိတ်ဖွင့်ပေးမည့် ပစ်မှတ်</label>
+                <div class="slip-filter-bar" style="margin:0;">
+                  <button type="button" class="slip-filter-btn active" id="updModeAllBtn" data-umode="all">အသုံးပြုသူအားလုံး</button>
+                  <button type="button" class="slip-filter-btn" id="updModeSelBtn" data-umode="selected">တစ်ဦးချင်း ရွေးမည်</button>
+                </div>
+              </div>
+              <div id="updUserPickerWrap" style="display:none;">
+                <input id="updUserSearch" class="adm-input" style="margin-bottom:8px;" placeholder="အမည် / ID / Email ဖြင့် ရှာရန်..." />
+                <div id="updUserChecklist" class="user-pick-checklist"></div>
+              </div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <button type="button" id="updBumpBtn" class="adm-btn adm-btn-ghost">+0.0.1 Version တိုးမည်</button>
-              <button type="button" id="updPublishBtn" class="adm-btn adm-btn-green">အပ်ဒိတ် အတည်ပြုပြီး အသုံးပြုသူအားလုံးဆီ ပို့မည်</button>
+
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0 12px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;"><input type="checkbox" id="updForceChk" /><span>မဖြစ်မနေ မြှင့်ခိုင်းမည် (Force)</span></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;"><input type="checkbox" id="updNotifyAllChk" checked /><span>သတိပေးစာပါ ပို့မည်</span></label>
+            </div>
+
+            <div class="adm-action-row">
+              <button type="button" id="updBumpBtn" class="adm-btn adm-btn-ghost">+0.0.1 တိုးမည်</button>
+              <button type="button" id="updPublishBtn" class="adm-btn adm-btn-green">အပ်ဒိတ် ဖွင့်ပေးမည်</button>
+              <button type="button" id="updDisableBtn" class="adm-btn adm-btn-red">အပ်ဒိတ် ပိတ်မည်</button>
             </div>
             <div id="admApkStatusLine" style="font-size:11.5px;color:var(--a-sub);margin-top:8px;"></div>
           </div>
@@ -587,6 +606,7 @@
           <button type="button" id="uiTempBlockBtn" class="adm-btn adm-btn-amber">ယာယီ Block မည်</button>
           <button type="button" id="uiPermBlockBtn" class="adm-btn adm-btn-red">အမြဲတမ်း Block မည်</button>
           <button type="button" id="uiUnblockBtn" class="adm-btn adm-btn-green">Unblock ဖြည်မည်</button>
+          <button type="button" id="uiSendUpdateBtn" class="adm-btn adm-btn-primary">အပ်ဒိတ် ဖွင့်ပေးမည်</button>
           <button type="button" id="uiDeleteUserBtn" class="adm-btn adm-btn-ghost" style="color:#EF4444;border-color:rgba(239,68,68,0.45);margin-left:auto;">အကောင့်ဖျက်မည်</button>
         </div>
       </div>
@@ -648,6 +668,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=181"></script><script src="/js/admin.js?v=181"></script>
+  <script src="/js/gameCatalog.js?v=190"></script><script src="/js/admin.js?v=190"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '18.1.0';
+const APP_VERSION = '19.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -291,6 +291,115 @@ const DEFAULT_DB = {
         { id: 'gp-25', supplierSku: 'gplay_25', title: 'Google Play $25 USD', amount: 'US Region Code', bonus: 'Best Value', priceMmk: 118000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-gplay.svg' },
       ],
     },
+    {
+      key: 'chatgpt', name: 'ChatGPT Plus & Pro', shortName: 'ChatGPT', category: 'ai', active: true,
+      eventTag: 'OFFICIAL AI PLAN', eventTitle: 'ChatGPT Plus & Pro Global Subscription', eventSubtitle: 'တရားဝင် အကောင့် Upgrade • ၂၄ နာရီ ဝန်ဆောင်မှု',
+      logo: '/assets/images/ai-chatgpt.svg', heroIcon: '/assets/images/item-ai-pro.svg', currencyName: 'AI Plan',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'OpenAI / ChatGPT အီးမေးလ်', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'ai-gpt-1m-s', supplierSku: 'chatgpt_plus_1m_shared', title: 'ChatGPT Plus (1 Month)', amount: 'Shared Plan', bonus: 'Popular', priceMmk: 22000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-gpt-1m-p', supplierSku: 'chatgpt_plus_1m_private', title: 'ChatGPT Plus (1M Private)', amount: 'Personal Account', bonus: 'Official', priceMmk: 88000, discountPct: 0, badge: 'OFFICIAL', badgeTone: 'gold', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-gpt-3m', supplierSku: 'chatgpt_plus_3m', title: 'ChatGPT Plus (3 Months)', amount: 'Private Upgrade', bonus: 'Save', priceMmk: 255000, discountPct: 5, badge: '-5% OFF', badgeTone: 'red', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-gpt-pro', supplierSku: 'chatgpt_pro_1m', title: 'ChatGPT Pro (1 Month)', amount: 'Unlimited Pro', bonus: 'VIP', priceMmk: 880000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'gemini-ai', name: 'Google Gemini AI Pro', shortName: 'Gemini AI', category: 'ai', active: true,
+      eventTag: 'GOOGLE AI PRO', eventTitle: 'Google One AI Pro + 2TB Storage', eventSubtitle: 'Gemini Advanced နှင့် 2TB Cloud • တရားဝင် Upgrade',
+      logo: '/assets/images/ai-gemini.svg', heroIcon: '/assets/images/item-ai-pro.svg', currencyName: 'AI Plan',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Google Account အီးမေးလ်', idPlaceholder: 'yourname@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'ai-gem-1m', supplierSku: 'gemini_pro_1m', title: 'Gemini AI Pro (1 Month)', amount: 'Pro + 2TB', bonus: 'Official', priceMmk: 85000, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-gem-3m', supplierSku: 'gemini_pro_3m', title: 'Gemini AI Pro (3 Months)', amount: 'Pro + 2TB', bonus: 'Best Value', priceMmk: 245000, discountPct: 5, badge: '-5% OFF', badgeTone: 'red', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-gem-1y', supplierSku: 'gemini_pro_1y', title: 'Gemini AI Pro (1 Year)', amount: 'Annual Plan', bonus: 'VIP', priceMmk: 890000, discountPct: 0, badge: 'ANNUAL', badgeTone: 'gold', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'claude-ai', name: 'Claude Pro AI', shortName: 'Claude AI', category: 'ai', active: true,
+      eventTag: 'CODING & WRITING AI', eventTitle: 'Claude Pro Official Plan', eventSubtitle: 'Coding နှင့် အသေးစိတ် ရေးသားမှုအတွက် Pro AI',
+      logo: '/assets/images/ai-claude.svg', heroIcon: '/assets/images/item-ai-pro.svg', currencyName: 'AI Plan',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Claude Account အီးမေးလ်', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'ai-cld-1m', supplierSku: 'claude_pro_1m', title: 'Claude Pro (1 Month)', amount: 'Private Plan', bonus: 'Official', priceMmk: 92000, discountPct: 0, badge: 'PRO', badgeTone: 'blue', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-cld-3m', supplierSku: 'claude_pro_3m', title: 'Claude Pro (3 Months)', amount: 'Private Plan', bonus: 'Save', priceMmk: 268000, discountPct: 0, badge: 'SAVE', badgeTone: 'gold', icon: '/assets/images/item-ai-pro.svg' },
+      ],
+    },
+    {
+      key: 'midjourney', name: 'Midjourney AI', shortName: 'Midjourney', category: 'ai', active: true,
+      eventTag: 'AI ART STUDIO', eventTitle: 'Midjourney Official Subscription', eventSubtitle: 'အရည်အသွေးမြင့် AI ပုံဖန်တီးမှု Plan များ',
+      logo: '/assets/images/ai-midjourney.svg', heroIcon: '/assets/images/item-ai-pro.svg', currencyName: 'AI Plan',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Discord / Midjourney အီးမေးလ်', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'ai-mj-basic', supplierSku: 'mj_basic_1m', title: 'Basic Plan (1 Month)', amount: '3.3h Fast GPU', bonus: 'Starter', priceMmk: 48000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-mj-std', supplierSku: 'mj_std_1m', title: 'Standard Plan (1M)', amount: '15h Fast GPU', bonus: 'Popular', priceMmk: 138000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-ai-pro.svg' },
+        { id: 'ai-mj-pro', supplierSku: 'mj_pro_1m', title: 'Pro Plan (1 Month)', amount: '30h Fast GPU', bonus: 'Pro', priceMmk: 272000, discountPct: 0, badge: 'PRO', badgeTone: 'gold', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'capcut', name: 'CapCut Pro', shortName: 'CapCut Pro', category: 'apps', active: true,
+      eventTag: 'VIDEO EDITING PRO', eventTitle: 'CapCut Pro Official Upgrade', eventSubtitle: 'Watermark မပါ • Pro Effects နှင့် AI Tools အစုံ',
+      logo: '/assets/images/app-capcut.svg', heroIcon: '/assets/images/item-sub-crown.svg', currencyName: 'Pro Plan',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'CapCut Account အီးမေးလ်', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'app-cc-1m', supplierSku: 'capcut_1m', title: 'CapCut Pro (1 Month)', amount: '30 Days Pro', bonus: 'Fast', priceMmk: 14500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-cc-3m', supplierSku: 'capcut_3m', title: 'CapCut Pro (3 Months)', amount: '90 Days Pro', bonus: 'Save', priceMmk: 39000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-cc-1y', supplierSku: 'capcut_1y', title: 'CapCut Pro (1 Year)', amount: '365 Days Pro', bonus: 'Best Value', priceMmk: 135000, discountPct: 5, badge: '-5% OFF', badgeTone: 'red', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'canva', name: 'Canva Pro', shortName: 'Canva Pro', category: 'apps', active: true,
+      eventTag: 'DESIGN STUDIO PRO', eventTitle: 'Canva Pro Official Access', eventSubtitle: 'Premium Templates • Background Remover • Brand Kit',
+      logo: '/assets/images/app-canva.svg', heroIcon: '/assets/images/item-sub-crown.svg', currencyName: 'Pro Plan',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Canva Account အီးမေးလ်', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'app-cnv-1m', supplierSku: 'canva_1m', title: 'Canva Pro (1 Month)', amount: 'Full Pro Access', bonus: 'Instant', priceMmk: 7500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-cnv-1y', supplierSku: 'canva_1y', title: 'Canva Pro (1 Year)', amount: '365 Days Pro', bonus: 'Popular', priceMmk: 55000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'yt-premium', name: 'YouTube Premium', shortName: 'YouTube', category: 'apps', active: true,
+      eventTag: 'AD-FREE STREAMING', eventTitle: 'YouTube Premium + YT Music', eventSubtitle: 'ကြော်ငြာမပါ • Background Play နှင့် YT Music',
+      logo: '/assets/images/app-youtube.svg', heroIcon: '/assets/images/item-sub-crown.svg', currencyName: 'Premium',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'YouTube Gmail လိပ်စာ', idPlaceholder: 'yourname@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'app-yt-1m', supplierSku: 'yt_1m', title: 'YouTube Premium (1M)', amount: '30 Days', bonus: 'Fast', priceMmk: 9500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-yt-3m', supplierSku: 'yt_3m', title: 'YouTube Premium (3M)', amount: '90 Days', bonus: 'Save', priceMmk: 26500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-yt-1y', supplierSku: 'yt_1y', title: 'YouTube Premium (1Y)', amount: '365 Days', bonus: 'Best Value', priceMmk: 95000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'spotify', name: 'Spotify Premium', shortName: 'Spotify', category: 'apps', active: true,
+      eventTag: 'MUSIC STREAMING', eventTitle: 'Spotify Premium Official Plan', eventSubtitle: 'ကြော်ငြာမပါ • Offline Download • အသံကြည်လင်',
+      logo: '/assets/images/app-spotify.svg', heroIcon: '/assets/images/item-sub-crown.svg', currencyName: 'Premium',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Spotify Account အီးမေးလ်', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'app-sp-1m', supplierSku: 'spotify_1m', title: 'Spotify Premium (1M)', amount: 'Individual', bonus: 'Instant', priceMmk: 11000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-sp-3m', supplierSku: 'spotify_3m', title: 'Spotify Premium (3M)', amount: '90 Days', bonus: 'Save', priceMmk: 31000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/item-sub-crown.svg' },
+        { id: 'app-sp-1y', supplierSku: 'spotify_1y', title: 'Spotify Premium (1Y)', amount: '365 Days', bonus: 'Best Value', priceMmk: 112000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/item-sub-crown.svg' },
+      ],
+    },
+    {
+      key: 'playstation', name: 'PlayStation Store Card', shortName: 'PlayStation', category: 'voucher', active: true,
+      eventTag: 'GLOBAL PSN CODE', eventTitle: 'PlayStation Store Gift Cards (US)', eventSubtitle: 'PS4 / PS5 ဂိမ်းနှင့် PS Plus ဝယ်ယူရန် တရားဝင် Code',
+      logo: '/assets/images/game-playstation.svg', heroIcon: '/assets/images/game-playstation.svg', currencyName: 'PSN Code',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Code လက်ခံမည့် အီးမေးလ် / Telegram', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'psn-10', supplierSku: 'psn_10_usd', title: 'PSN $10 Gift Card', amount: 'US Region Code', bonus: 'Instant', priceMmk: 46500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-playstation.svg' },
+        { id: 'psn-25', supplierSku: 'psn_25_usd', title: 'PSN $25 Gift Card', amount: 'US Region Code', bonus: 'Popular', priceMmk: 114500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-playstation.svg' },
+        { id: 'psn-50', supplierSku: 'psn_50_usd', title: 'PSN $50 Gift Card', amount: 'US Region Code', bonus: 'Fast', priceMmk: 227000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-playstation.svg' },
+      ],
+    },
+    {
+      key: 'apple-card', name: 'Apple Gift Card', shortName: 'Apple Card', category: 'voucher', active: true,
+      eventTag: 'APP STORE & ICLOUD', eventTitle: 'Apple Gift Card (US Global)', eventSubtitle: 'App Store, iCloud+ နှင့် In-App ဝယ်ယူမှုများအတွက်',
+      logo: '/assets/images/game-apple.svg', heroIcon: '/assets/images/game-apple.svg', currencyName: 'Gift Code',
+      requiresServerId: false, skipGameVerify: true, accountLabel: 'Code လက်ခံမည့် အီးမေးလ် / Telegram', idPlaceholder: 'example@gmail.com', serverPlaceholder: '',
+      packages: [
+        { id: 'apl-10', supplierSku: 'apple_10_usd', title: 'Apple $10 Gift Card', amount: 'US Code', bonus: 'Instant', priceMmk: 46500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-apple.svg' },
+        { id: 'apl-25', supplierSku: 'apple_25_usd', title: 'Apple $25 Gift Card', amount: 'US Code', bonus: 'Popular', priceMmk: 114500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-apple.svg' },
+        { id: 'apl-50', supplierSku: 'apple_50_usd', title: 'Apple $50 Gift Card', amount: 'US Code', bonus: 'Fast', priceMmk: 227000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-apple.svg' },
+      ],
+    },
   ],
   regularLive: {
     isLive: false, title: '', description: '', activePlatform: 'youtube', youtubeUrl: '', facebookUrl: '', tiktokUrl: '',
@@ -315,11 +424,14 @@ const DEFAULT_DB = {
   mediaFiles: {},
   appConfig: { googleClientId: '' },
   appUpdate: {
-    releaseId: 'REL-1810',
-    latestVersion: '18.1.0',
-    title: 'TIVO Gaming Shop v18.0.0',
-    changelog: '• တရားဝင် App Icon အပြည့်အသစ်နှင့် Android APK ထည့်သွင်းစနစ်\n• 0% မှ 100% တိုက်ရိုက် Update စနစ်နှင့် ပိုမိုသွက်လက်သော Speed Engine\n• TIVO AI သီးသန့်စခရင်နှင့် ဖုန်း/တက်ဘလက် UI အဆင့်မြှင့်တင်မှု',
+    enabled: false,
+    releaseId: 'REL-1900',
+    latestVersion: '19.0.0',
+    title: 'TIVO v19.0.0',
+    changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
+    targetMode: 'all',
+    targetUserIds: [],
     apkUrl: '/api/app-apk',
     publishedAt: new Date().toISOString(),
   }, highlights: [], systemLogs: [],
@@ -779,7 +891,7 @@ app.get('/api/app-apk/status', async (req, res) => {
       }
     } catch (_) {}
   }
-  return res.json({ ok: true, available: false, source: 'pending', downloadUrl: '', sizeMb: '0' });
+  return res.json({ ok: true, available: false, source: 'pending', downloadUrl: '', sizeMb: '' });
 });
 
 app.get('/api/app-apk', (req, res) => {
@@ -796,17 +908,27 @@ app.get('/api/app-apk', (req, res) => {
 app.get('/api/app-update', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const u = db.appUpdate || {};
+  const authUser = getAuthUser(req);
+  const uid = authUser ? authUser.userId : '';
+  const enabled = Boolean(u.enabled);
+  const targetMode = u.targetMode === 'selected' ? 'selected' : 'all';
+  const targetUserIds = Array.isArray(u.targetUserIds) ? u.targetUserIds : [];
+  const eligible = enabled && (targetMode === 'all' || (Boolean(uid) && targetUserIds.includes(uid)));
   const localApk = getLocalApkMeta();
   const apkUrl = localApk.exists ? '/api/app-apk' : (String(u.apkUrl || '').trim().startsWith('http') ? String(u.apkUrl).trim() : '');
   res.json({
     ok: true,
     serverVersion: APP_VERSION,
     apkAvailable: localApk.exists,
-    apkSizeMb: localApk.exists ? localApk.sizeMb : '0',
+    apkSizeMb: localApk.exists ? localApk.sizeMb : '',
+    eligible,
     update: {
+      enabled,
+      targetMode,
+      targetUserIds,
       releaseId: String(u.releaseId || `REL-${APP_VERSION}`).trim(),
       latestVersion: String(u.latestVersion || APP_VERSION).trim(),
-      title: String(u.title || `TIVO Gaming Shop v${APP_VERSION}`).trim(),
+      title: String(u.title || `TIVO v${APP_VERSION}`).trim(),
       changelog: String(u.changelog || '').trim(),
       forceUpdate: Boolean(u.forceUpdate),
       apkUrl,
@@ -816,29 +938,60 @@ app.get('/api/app-update', (req, res) => {
 });
 
 app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
-  const { latestVersion, title, changelog, forceUpdate = false, apkUrl = '', notifyAll = true } = req.body || {};
-  const cleanVer = String(latestVersion || APP_VERSION).trim().replace(/^v/i, '');
-  if (!cleanVer) return res.status(400).json({ ok: false, error: 'Version နံပါတ် ထည့်ပါ (ဥပမာ 18.2.0)' });
+  const {
+    enabled = true,
+    latestVersion,
+    title,
+    changelog,
+    forceUpdate = false,
+    targetMode = 'all',
+    targetUserIds = [],
+    apkUrl = '',
+    notifyAll = true
+  } = req.body || {};
+  const cleanVer = String(latestVersion || db.appUpdate?.latestVersion || APP_VERSION).trim().replace(/^v/i, '');
+  if (!cleanVer) return res.status(400).json({ ok: false, error: 'Version နံပါတ် ထည့်ပါ' });
+  const cleanMode = targetMode === 'selected' ? 'selected' : 'all';
+  const cleanTargets = cleanMode === 'selected'
+    ? [...new Set((Array.isArray(targetUserIds) ? targetUserIds : []).map((x) => String(x || '').trim()).filter(Boolean))]
+    : [];
+  if (enabled && cleanMode === 'selected' && !cleanTargets.length) {
+    return res.status(400).json({ ok: false, error: 'အပ်ဒိတ်ဖွင့်ပေးမည့် အသုံးပြုသူ အနည်းဆုံး ၁ ဦး ရွေးချယ်ပါ' });
+  }
   const localApk = getLocalApkMeta();
   db.appUpdate = {
+    enabled: Boolean(enabled),
     releaseId: `REL-${Date.now()}`,
     latestVersion: cleanVer,
-    title: String(title || `TIVO Gaming Shop v${cleanVer}`).trim(),
-    changelog: String(changelog || 'စွမ်းဆောင်ရည်နှင့် UI အဆင့်မြှင့်တင်မှုများ ပါဝင်ပါသည်။').trim(),
+    title: String(title || `TIVO v${cleanVer}`).trim(),
+    changelog: String(changelog || 'စွမ်းဆောင်ရည်နှင့် ဝန်ဆောင်မှု အဆင့်မြှင့်တင်မှုများ ပါဝင်ပါသည်။').trim(),
     forceUpdate: Boolean(forceUpdate),
+    targetMode: cleanMode,
+    targetUserIds: cleanTargets,
     apkUrl: String(apkUrl || (localApk.exists ? '/api/app-apk' : '')).trim(),
     publishedAt: new Date().toISOString(),
   };
   saveDB();
-  io.emit('app:update-available', db.appUpdate);
-  if (notifyAll) {
-    const ntTitle = `အပ်ဒိတ်အသစ် ရောက်ရှိပါပြီ (v${cleanVer})`;
-    const ntBody = `${db.appUpdate.title} — 0% မှ 100% အပ်ဒိတ်မြှင့်တင်နိုင်ပါပြီ။`;
-    const translations = await buildNotificationTranslations(ntTitle, ntBody);
-    pushToUserInbox(null, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
-    notifyUsersPush({ eventType: 'general', prefKey: 'enabled', ctx: { title: ntTitle, preview: ntBody }, url: '/' }).catch(() => {});
+
+  if (db.appUpdate.enabled) {
+    io.emit('app:update-available', { ...db.appUpdate, apkAvailable: localApk.exists, apkSizeMb: localApk.exists ? localApk.sizeMb : '' });
+    if (notifyAll) {
+      const ntTitle = `TIVO v${cleanVer} အပ်ဒိတ်အသစ်`;
+      const ntBody = `${db.appUpdate.title} — စနစ်အသစ်သို့ အပ်ဒိတ်တင်နိုင်ပါပြီ။`;
+      const translations = await buildNotificationTranslations(ntTitle, ntBody);
+      if (cleanMode === 'all') {
+        pushToUserInbox(null, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
+        notifyUsersPush({ eventType: 'general', prefKey: 'enabled', ctx: { title: ntTitle, preview: ntBody }, url: '/' }).catch(() => {});
+      } else {
+        cleanTargets.forEach((uid) => {
+          pushToUserInbox(uid, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
+        });
+      }
+    }
+  } else {
+    io.emit('app:update-disabled');
   }
-  addLog('INFO', `Admin published official app update v${cleanVer} (${db.appUpdate.releaseId}, force=${Boolean(forceUpdate)})`);
+  addLog('INFO', `Admin ${db.appUpdate.enabled ? 'enabled' : 'disabled'} app update v${cleanVer} (${cleanMode}${cleanTargets.length ? ':' + cleanTargets.length : ''})`);
   res.json({ ok: true, update: db.appUpdate });
 });
 

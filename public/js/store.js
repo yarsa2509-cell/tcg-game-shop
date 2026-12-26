@@ -6,6 +6,7 @@
   let boot = null;
   let selectedGame = null;
   let activeCategory = 'all';
+  let displayCur = localStorage.getItem('tivo_display_cur') || 'MMK';
   let selectedPkg = null;
   let verifiedProfile = null;
   let payMode = 'wallet';
@@ -18,6 +19,22 @@
   let walletBal = Number(user.walletBalanceMmk || 0);
 
   const fmtMmk = (n) => Number(n || 0).toLocaleString();
+  function fmtDisplayPrice(mmk) {
+    const val = Number(mmk || 0);
+    const r = getRates();
+    if (displayCur === 'THB') return `${(val / (r.thbToMmk || 130)).toFixed(2)} ฿`;
+    if (displayCur === 'USD') return `$${(val / (r.usdToMmk || 4500)).toFixed(2)}`;
+    return `${fmtMmk(val)} MMK`;
+  }
+  document.querySelectorAll('#storeDisplayCur [data-dcur]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.dcur === displayCur);
+    btn.onclick = () => {
+      displayCur = btn.dataset.dcur;
+      localStorage.setItem('tivo_display_cur', displayCur);
+      document.querySelectorAll('#storeDisplayCur [data-dcur]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (selectedGame) selectGame(selectedGame.key);
+    };
+  });
   const getRates = () => boot?.exchangeRates || { thbToMmk: 130, usdToMmk: 4500 };
 
   const updateWalletUI = (bal) => {
@@ -77,7 +94,7 @@
     const list = (boot.games || []).filter((g) => {
       const cat = g.category || 'mobile';
       const catMatch = activeCategory === 'all'
-        || (activeCategory === 'mobile' && ['mobile', 'moba', 'br'].includes(cat))
+        || (activeCategory === 'games' && ['mobile', 'moba', 'br', 'pc'].includes(cat))
         || cat === activeCategory;
       if (!catMatch) return false;
       return !q || g.name.toLowerCase().includes(q) || g.shortName.toLowerCase().includes(q) ||
@@ -115,8 +132,8 @@
           <div class="pkg-sub">${window.TCG.escapeHtml(p.amount || '')}</div>
         </div>
         <div style="margin-top:6px;display:flex;align-items:baseline;justify-content:space-between;">
-          <span class="pkg-price">${fmtMmk(p.finalPriceMmk)} <span style="font-size:11px;">MMK</span></span>
-          ${p.discountPct > 0 ? `<span style="font-size:11px;text-decoration:line-through;color:var(--text-muted);">${fmtMmk(p.priceMmk)}</span>` : ''}
+          <span class="pkg-price">${fmtDisplayPrice(p.finalPriceMmk)}</span>
+          ${p.discountPct > 0 ? `<span style="font-size:11px;text-decoration:line-through;color:var(--text-muted);">${fmtDisplayPrice(p.priceMmk)}</span>` : ''}
         </div>
       </div>`).join('');
     grid.querySelectorAll('.pkg-card').forEach((c) => {
@@ -183,10 +200,15 @@
     const vNum = document.getElementById('ckVisaNum'); if (vNum) vNum.value = '';
     document.getElementById('ckPkgIcon').src = pkg.icon || selectedGame.heroIcon || '/assets/images/item-dia.svg';
     const srvInp = document.getElementById('ckServerId');
+    const isNonGame = Boolean(selectedGame.skipGameVerify || ['ai', 'apps', 'voucher'].includes(selectedGame.category));
     srvInp.style.display = selectedGame.requiresServerId ? 'block' : 'none';
     document.getElementById('ckIdGrid').style.gridTemplateColumns = selectedGame.requiresServerId ? '1fr 112px' : '1fr';
-    document.getElementById('ckGameId').placeholder = selectedGame.idPlaceholder || 'Player ID';
+    document.getElementById('ckGameId').placeholder = selectedGame.idPlaceholder || (isNonGame ? 'example@gmail.com' : 'Player ID');
     srvInp.placeholder = selectedGame.serverPlaceholder || 'Server ID';
+    const accLbl = document.getElementById('ckAccountLabel');
+    if (accLbl) accLbl.textContent = selectedGame.accountLabel || (isNonGame ? 'အကောင့် အီးမေးလ် / ဆက်သွယ်ရန်' : 'ဂိမ်း ID (Player ID)');
+    const verBtn = document.getElementById('ckVerifyBtn');
+    if (verBtn) verBtn.style.display = isNonGame ? 'none' : 'inline-flex';
     refreshCkTotals();
     setCkPayMode('wallet');
     document.getElementById('checkoutSheet').classList.add('open');

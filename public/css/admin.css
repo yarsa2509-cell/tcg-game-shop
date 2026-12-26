@@ -147,3 +147,61 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-a
 .adm-grid-kpi { grid-template-columns: repeat(auto-fit, minmax(min(100%, 138px), 1fr)) !important; }
 .adm-form-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 168px), 1fr)) !important; }
 .adm-btn { min-height: 36px; white-space: nowrap; }
+
+
+/* =========================================================================
+   v19.0 DECLUTTERED, EXECUTIVE-QUALITY ADMIN PANEL UI
+========================================================================= */
+.adm-card {
+  border-radius: 15px !important;
+  padding: clamp(14px, 2.2vw, 20px) !important;
+  margin-bottom: 14px !important;
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.25);
+}
+.adm-card-accent {
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.94)) !important;
+}
+[data-admin-theme="light"] .adm-card-accent {
+  background: #FFFFFF !important;
+}
+.adm-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--a-border);
+}
+.adm-card-title { font-size: 15px; font-weight: 900; line-height: 1.35; }
+.adm-card-sub { font-size: 12px; color: var(--a-sub); margin-top: 2px; line-height: 1.45; }
+.adm-upd-target-box {
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: var(--a-card);
+  border: 1px solid var(--a-border);
+}
+.adm-action-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.slip-filter-bar {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+  gap: 6px !important;
+  padding-bottom: 2px;
+}
+.slip-filter-bar::-webkit-scrollbar { display: none; }
+.slip-filter-btn { flex: 0 0 auto; white-space: nowrap; }
+.adm-nav-btn { line-height: 1.35; }
+.adm-nav-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.adm-btn { line-height: 1.3; }
+@media (max-width: 600px) {
+  .adm-action-row .adm-btn { flex: 1 1 auto; }
+}
