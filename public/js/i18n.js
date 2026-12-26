@@ -41,8 +41,8 @@ window.TCG_I18N = {
       wager_hero_title: 'TIVO ကြေးပွဲစနစ် (Wager Arena)', wager_hero_sub: 'MLBB (1vs1 – 5vs5) • PUBG Mobile (1vs1 – 4vs4) — ဘယ်လောက်ကြေးဆော့ချင်တယ် ရှာပေးပါ သို့မဟုတ် ကိုယ်တိုင်တင်ပါ',
       wager_find_btn: 'ကြေးပွဲ ရှာပေးပါ', wager_post_btn: '+ ကိုယ်တိုင် ကြေးပွဲတင်မည်', wager_min_lbl: 'အနည်းဆုံးကြေး (MMK)', wager_max_lbl: 'အများဆုံးကြေး (MMK)', wager_mode_lbl: 'ဆော့မည့် Mode', wager_challenge_btn: 'စိန်ခေါ်မည် / ဆက်သွယ်မည်', wager_empty: 'ကိုက်ညီသော ကြေးပွဲ မတွေ့သေးပါ။ ကိုယ်တိုင် ကြေးပွဲအသစ် တင်နိုင်ပါသည်။',
       help_btn: 'အကူအညီတောင်းရန်', logout_btn: 'အကောင့်ထွက်မည်', prof_name: 'အမည်', prof_phone: 'ဖုန်းနံပါတ်', save_btn: 'သိမ်းဆည်းမည်',
-      notif_title: 'နိုတီနှင့် ဘာသာစကားစနစ်', notif_master: 'Background Push နိုတီ (ဖုန်းပိတ်ထားလည်း ပေါ်မည်)', notif_live: 'Live စတင်မှုနှင့် Highlight သတိပေးချက်', notif_orders: 'ငွေစစ်ဆေးမှု အောင်မြင်/မအောင်မြင် & ဝယ်ယူမှု နိုတီ', notif_trn: 'ပြိုင်ပွဲလင့်ခ်နှင့် ကြေးပွဲ သတိပေးချက်',
-      lang_label: 'ဘာသာစကား (တစ်ခုမကျန် ပြောင်းလဲမည်)', pass_title: 'Password ပြောင်းရန်', pass_btn: 'Password ပြောင်းမည်', social_contact: 'တရားဝင် ဆက်သွယ်ရန်',
+      notif_title: 'နိုတီနှင့် ဘာသာစကားစနစ်', notif_master: 'အသိပေးချက် (Push Notifications)', notif_live: 'Live စတင်မှုနှင့် Highlight သတိပေးချက်', notif_orders: 'ငွေစစ်ဆေးမှု အောင်မြင်/မအောင်မြင် & ဝယ်ယူမှု နိုတီ', notif_trn: 'ပြိုင်ပွဲလင့်ခ်နှင့် ကြေးပွဲ သတိပေးချက်',
+      lang_label: 'ဘာသာစကား ရွေးချယ်ရန်', pass_title: 'Password ပြောင်းရန်', pass_btn: 'Password ပြောင်းမည်', social_contact: 'တရားဝင် ဆက်သွယ်ရန်',
       inbox_title: 'သတိပေးချက်များ', inbox_empty: 'သတိပေးချက်အသစ် မရှိသေးပါ။', sup_title: 'TIVO AI & ဝန်ဆောင်မှုအဖွဲ့', sup_ph: 'မေးမြန်းလိုသည်ကို ရေးပို့ပါ...',
     },
     en: {

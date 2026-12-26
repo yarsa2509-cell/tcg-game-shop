@@ -43,7 +43,7 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '19.0.0';
+  merged.appVersion = '20.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.mediaFiles = { ...(raw.mediaFiles || {}) };
@@ -51,6 +51,7 @@ function migrateDB(raw, defaultDb) {
   merged.seasonConfig = { ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
   merged.appUpdate = { ...(defaultDb.appUpdate || {}), ...(raw.appUpdate || {}) };
   merged.appConfig = { ...(defaultDb.appConfig || {}), ...(raw.appConfig || {}) };
+  merged.aiConfig = { ...(defaultDb.aiConfig || {}), ...(raw.aiConfig || {}) };
   merged.regularLive = { ...defaultDb.regularLive, ...(raw.regularLive || {}) };
   merged.liveMatch = { ...defaultDb.liveMatch, ...(raw.liveMatch || {}) };
   merged.liveMatch.teamA = { ...defaultDb.liveMatch.teamA, ...(raw.liveMatch?.teamA || {}) };

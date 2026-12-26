@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '19.0.0';
+const APP_VERSION = '20.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -73,6 +73,18 @@ app.get('/sitemap.xml', (req, res) => {
     `\n</urlset>`;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.send(xml);
+});
+
+
+// Android Play Store Digital Asset Links Verification
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const sha = String(process.env.ANDROID_SHA256_FINGERPRINT || '').trim();
+  const list = sha ? [{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: 'com.tivogamingshop.app', sha256_cert_fingerprints: [sha] },
+  }] : [];
+  res.setHeader('Content-Type', 'application/json');
+  res.json(list);
 });
 
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -423,11 +435,19 @@ const DEFAULT_DB = {
   appeals: [],
   mediaFiles: {},
   appConfig: { googleClientId: '' },
+  aiConfig: {
+    enabled: true,
+    visionEnabled: true,
+    supportAutoReply: true,
+    adminCopilot: true,
+    orderLookup: true,
+    customKnowledge: '',
+  },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-1900',
-    latestVersion: '19.0.0',
-    title: 'TIVO v19.0.0',
+    releaseId: 'REL-2000',
+    latestVersion: '20.0.0',
+    title: 'TIVO v20.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -795,8 +815,16 @@ app.post('/api/admin/sync-official-assets', requireAdmin, async (req, res) => {
 
 // SITE-WIDE CONTEXTUAL TIVO AI ASSISTANT (USER ALL SCREENS + ADMIN COPILOT)
 app.post('/api/ai/assist', requireAuth, async (req, res) => {
+  const aiCfg = db.aiConfig || { enabled: true, visionEnabled: true, orderLookup: true, customKnowledge: '' };
+  if (aiCfg.enabled === false) {
+    return res.status(503).json({ ok: false, error: 'TIVO AI ဝန်ဆောင်မှုကို ယာယီပိတ်ထားပါသည်။' });
+  }
   const { text = '', imageBase64 = '', page = 'store', lang = 'my', history = [] } = req.body || {};
-  if (!String(text || '').trim() && !String(imageBase64 || '').startsWith('data:image/')) {
+  const hasImg = String(imageBase64 || '').startsWith('data:image/');
+  if (hasImg && aiCfg.visionEnabled === false) {
+    return res.status(403).json({ ok: false, error: 'ပုံဖတ်စနစ်ကို ယာယီပိတ်ထားပါသည်။ စာသားဖြင့် မေးမြန်းနိုင်ပါသည်။' });
+  }
+  if (!String(text || '').trim() && !hasImg) {
     return res.status(400).json({ ok: false, error: 'မေးခွန်း သို့မဟုတ် ပုံ ထည့်ပါ။' });
   }
   const discountedPackages = [];
@@ -815,7 +843,10 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
   const { socialUrls, socialLogos } = getNormalizedSocialPayload();
   const activeTrns = (db.tournaments || []).filter((t) => t.active !== false);
   const openWagers = (db.wagers || []).filter((w) => w.status === 'OPEN').slice(0, 8);
-  const userOrders = (db.orders || []).filter((o) => o.userId === req.authUser.userId).slice(0, 6);
+  const uid = req.authUser.userId;
+  const userOrders = aiCfg.orderLookup !== false ? (db.orders || []).filter((o) => o.userId === uid).slice(0, 6) : [];
+  const userDeposits = aiCfg.orderLookup !== false ? (db.deposits || []).filter((d) => d.userId === uid).slice(0, 4) : [];
+  const userRegistrations = aiCfg.orderLookup !== false ? (db.registrations || []).filter((r) => r.userId === uid).slice(0, 4) : [];
   const ctx = {
     userName: req.authUser.name,
     walletBalanceMmk: req.authUser.walletBalanceMmk || 0,
@@ -836,11 +867,15 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
       highlightsCount: (db.highlights || []).length,
     },
     userOrders,
+    userDeposits,
+    userRegistrations,
+    orderLookupEnabled: aiCfg.orderLookup !== false,
+    customKnowledge: aiCfg.customKnowledge || '',
   };
   try {
     const out = await groqAi.generateContextualAiReply({
       userText: String(text).trim().slice(0, 1000),
-      imageBase64: String(imageBase64 || '').startsWith('data:image/') ? imageBase64 : '',
+      imageBase64: hasImg ? imageBase64 : '',
       history: Array.isArray(history) ? history.slice(-6) : [],
       page: String(page || 'store'),
       userName: req.authUser.name,
@@ -849,14 +884,51 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
     }, getEnvRuntime());
     return res.json({ ok: true, reply: out.text, socialUrls, socialLogos });
   } catch (_) {
-    return res.json({ ok: true, reply: 'TIVO AI မှ ကြိုဆိုပါတယ်။ စတိုး၊ ငွေဖြည့်၊ ပြိုင်ပွဲနှင့် ကြေးပွဲအကြောင်း အသေးစိတ် ထပ်မံမေးမြန်းနိုင်ပါသည်။', socialUrls, socialLogos });
+    return res.json({ ok: true, reply: 'TIVO AI မှ ကြိုဆိုပါတယ်။ စတိုး၊ ငွေဖြည့်နှင့် ပြိုင်ပွဲအကြောင်း မေးမြန်းနိုင်ပါသည်။', socialUrls, socialLogos });
   }
 });
 
 app.post('/api/admin/ai/generate', requireAdmin, async (req, res) => {
+  if (db.aiConfig?.adminCopilot === false) {
+    return res.status(403).json({ ok: false, error: 'Admin AI စာရေးအကူကို ပိတ်ထားပါသည်။ AI ထိန်းချုပ်မှုတွင် ပြန်ဖွင့်နိုင်သည်။' });
+  }
   const { task = 'tournament_rules', gameKey = 'mlbb', context = '' } = req.body || {};
   const out = await groqAi.generateAdminDraft({ task, gameKey, context }, getEnvRuntime());
   res.json({ ok: true, text: out.text, provider: out.provider });
+});
+
+app.post('/api/admin/ai-config', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  db.aiConfig = {
+    enabled: typeof b.enabled === 'boolean' ? b.enabled : (db.aiConfig?.enabled !== false),
+    visionEnabled: typeof b.visionEnabled === 'boolean' ? b.visionEnabled : (db.aiConfig?.visionEnabled !== false),
+    supportAutoReply: typeof b.supportAutoReply === 'boolean' ? b.supportAutoReply : (db.aiConfig?.supportAutoReply !== false),
+    adminCopilot: typeof b.adminCopilot === 'boolean' ? b.adminCopilot : (db.aiConfig?.adminCopilot !== false),
+    orderLookup: typeof b.orderLookup === 'boolean' ? b.orderLookup : (db.aiConfig?.orderLookup !== false),
+    customKnowledge: b.customKnowledge !== undefined ? String(b.customKnowledge).trim().slice(0, 3000) : (db.aiConfig?.customKnowledge || ''),
+  };
+  saveDB();
+  const publicFlags = { enabled: db.aiConfig.enabled, visionEnabled: db.aiConfig.visionEnabled, orderLookup: db.aiConfig.orderLookup };
+  io.emit('ai:config-updated', publicFlags);
+  addLog('INFO', `Admin updated AI Config (enabled=${db.aiConfig.enabled}, vision=${db.aiConfig.visionEnabled}, support=${db.aiConfig.supportAutoReply})`);
+  res.json({ ok: true, aiConfig: db.aiConfig, aiFlags: publicFlags });
+});
+
+app.post('/api/admin/upload-apk', requireAdmin, (req, res) => {
+  const { apkBase64 = '' } = req.body || {};
+  const raw = String(apkBase64 || '').replace(/^data:[^;]+;base64,/, '').trim();
+  if (!raw) return res.status(400).json({ ok: false, error: 'APK ဖိုင် ရွေးချယ်ပါ' });
+  try {
+    const buf = Buffer.from(raw, 'base64');
+    if (buf.length < 100 * 1024) return res.status(400).json({ ok: false, error: 'APK ဖိုင် မမှန်ကန်ပါ' });
+    fs.mkdirSync(path.dirname(LOCAL_APK_PATH), { recursive: true });
+    fs.writeFileSync(LOCAL_APK_PATH, buf);
+    const meta = getLocalApkMeta();
+    addLog('INFO', `Admin uploaded official APK (${meta.sizeMb} MB)`);
+    res.json({ ok: true, apkMeta: meta });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || 'APK upload error' });
+  }
 });
 
 
@@ -1159,7 +1231,7 @@ app.get('/api/bootstrap', (req, res) => {
   const { socialUrls, socialLogos } = getNormalizedSocialPayload(v);
   res.json({
     ok: true, version: APP_VERSION, googleClientId: env.googleClientId || '', stripeEnabled: Boolean(env.stripeSecretKey),
-    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls, socialLogos,
+    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, socialUrls, socialLogos, aiFlags: { enabled: db.aiConfig?.enabled !== false, visionEnabled: db.aiConfig?.visionEnabled !== false, orderLookup: db.aiConfig?.orderLookup !== false },
     gameEvents: (db.gameEvents || []).filter((e) => e.active !== false),
     games: (db.games || []).filter((g) => g.active !== false).map((g) => ({
       ...g, logo: withAssetVersion(g.logo, v), heroIcon: withAssetVersion(g.heroIcon, v),
@@ -1888,8 +1960,8 @@ app.post('/api/support/message', requireAuth, async (req, res) => {
   thread.messages.push({ id: `m-u-${Date.now()}`, sender: 'user', senderName: u.name, text, imageUrl, createdAt: new Date().toISOString() });
   thread.unreadByAdmin = (thread.unreadByAdmin || 0) + 1; thread.updatedAt = new Date().toISOString();
   if (/(admin|လူ|မရောက်|ပျောက်|ပြေစာ|slip|refund|မဝင်)/i.test(text)) { thread.escalated = true; notifyAdminsPush({ title: `Support: ${u.name}`, body: text.slice(0, 120), url: '/admin.html' }); }
-  if (thread.aiEnabled) {
-    const aiResp = await generateSupportReply({ userText: text || 'ဤပုံကို ကြည့်ပြီး ကူညီပေးပါ။', imageBase64, history: thread.messages, userName: u.name, lang: u.lang || 'my', dbSummary: { games: db.games.map((g) => g.shortName).join(', ') } }, getEnvRuntime());
+  if (thread.aiEnabled && db.aiConfig?.enabled !== false && db.aiConfig?.supportAutoReply !== false) {
+    const aiResp = await generateSupportReply({ userText: text || 'ဤပုံကို ကြည့်ပြီး ကူညီပေးပါ။', imageBase64, history: thread.messages, userName: u.name, lang: u.lang || 'my', dbSummary: { games: db.games.map((g) => g.shortName).join(', '), exchangeRates: db.exchangeRates, tournaments: (db.tournaments || []).filter((t) => t.active !== false), socialLinks: db.socialLinks, customKnowledge: db.aiConfig?.customKnowledge || '' } }, getEnvRuntime());
     thread.messages.push({ id: `m-ai-${Date.now() + 1}`, sender: 'ai', senderName: 'TIVO AI Assistant', text: aiResp.text, createdAt: new Date().toISOString() });
   }
   saveDB(); io.emit(`support:thread:${thread.id}`, { thread }); io.emit('admin:support-update', thread);

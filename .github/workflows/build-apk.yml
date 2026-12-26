@@ -1,4 +1,4 @@
-name: Build Official TIVO Android APK
+name: Build Official TIVO Android APK & Play Store AAB
 
 on:
   push:
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 jobs:
-  build-android-apk:
+  build-android-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -26,16 +26,36 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java 21 (Android Gradle)
+      - name: Setup Java 17 (Capacitor 6 & Android Gradle 8 Compatible)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Capacitor & Generate Full-Bleed Android Icons
+      - name: Prepare Signing Keystore (Play Store & Direct APK Ready)
+        working-directory: android-apk
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > tivo-release.jks
+            echo "STORE_PASS=${KS_PASS}" >> $GITHUB_ENV
+            echo "ALIAS_NAME=${KEY_ALIAS}" >> $GITHUB_ENV
+            echo "ALIAS_PASS=${KEY_PASS}" >> $GITHUB_ENV
+          else
+            keytool -genkeypair -v -keystore tivo-release.jks -alias tivo-release -keyalg RSA -keysize 2048 -validity 10000 -storepass tivoStore2026 -keypass tivoStore2026 -dname "CN=TIVO Official, OU=Mobile, O=TIVO, L=Yangon, ST=Yangon, C=MM"
+            echo "STORE_PASS=tivoStore2026" >> $GITHUB_ENV
+            echo "ALIAS_NAME=tivo-release" >> $GITHUB_ENV
+            echo "ALIAS_PASS=tivoStore2026" >> $GITHUB_ENV
+          fi
+
+      - name: Install Capacitor, Generate Full-Bleed Icons & Configure Release Signing
         working-directory: android-apk
         run: |
           npm install
@@ -43,42 +63,72 @@ jobs:
           npx cap add android
           npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#080C28' --iconBackgroundColorDark '#080C28' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
           npx cap sync android
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('../package.json', 'utf8'));
+            const ver = String(pkg.version || '20.0.0');
+            const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
+            const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
+            let g = fs.readFileSync('android/app/build.gradle', 'utf8');
+            g = g.replace(/versionCode\s+\d+/, 'versionCode ' + vCode);
+            g = g.replace(/versionName\s+"[^"]+"/, 'versionName "' + ver + '"');
+            const signingBlock = \`
+    signingConfigs {
+        release {
+            storeFile file('../../tivo-release.jks')
+            storePassword System.getenv('STORE_PASS')
+            keyAlias System.getenv('ALIAS_NAME')
+            keyPassword System.getenv('ALIAS_PASS')
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release\`;
+            g = g.replace(/buildTypes\s*\{\s*release\s*\{/, signingBlock);
+            fs.writeFileSync('android/app/build.gradle', g, 'utf8');
+            console.log('Configured Android Release v' + ver + ' (code ' + vCode + ')');
+          "
 
-      - name: Build Installable Android APK
+      - name: Build Signed Release APK & Google Play Store AAB
         working-directory: android-apk/android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
           mkdir -p ../../public/downloads
-          cp app/build/outputs/apk/debug/app-debug.apk ../../public/downloads/TIVO-Gaming-Shop.apk
-          cp app/build/outputs/apk/debug/app-debug.apk ../../TIVO-Gaming-Shop.apk
-          ls -lh ../../public/downloads/TIVO-Gaming-Shop.apk
+          cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-Gaming-Shop.apk
+          cp app/build/outputs/apk/release/app-release.apk ../../TIVO-Gaming-Shop.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../../TIVO-PlayStore.aab
+          ls -lh ../../TIVO-Gaming-Shop.apk ../../TIVO-PlayStore.aab
 
-      - name: Commit Built APK to Server Downloads (Zero-404 Direct Download)
+      - name: Commit Signed Release APK to Server Downloads
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f public/downloads/TIVO-Gaming-Shop.apk
           if ! git diff --cached --quiet; then
-            git commit -m "chore: publish built TIVO-Gaming-Shop.apk [skip ci]"
+            git commit -m "chore: update signed release TIVO-Gaming-Shop.apk [skip ci]"
             git pull --rebase origin main || true
             git push origin main
           fi
 
-      - name: Upload APK Artifact
+      - name: Upload APK & Play Store AAB Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: TIVO-Gaming-Shop-APK
-          path: TIVO-Gaming-Shop.apk
+          name: TIVO-Android-Release-APK-and-AAB
+          path: |
+            TIVO-Gaming-Shop.apk
+            TIVO-PlayStore.aab
 
-      - name: Publish Latest APK to GitHub Releases
+      - name: Publish Release APK & Play Store AAB to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: TIVO Official Android APK
+          name: TIVO Official Android Release (APK + Play Store AAB)
           body: |
-            Official TIVO Android APK with full-bleed launcher icon and direct install support.
-          files: TIVO-Gaming-Shop.apk
+            Signed Android Release APK (`TIVO-Gaming-Shop.apk`) and Google Play Store App Bundle (`TIVO-PlayStore.aab`).
+          files: |
+            TIVO-Gaming-Shop.apk
+            TIVO-PlayStore.aab
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

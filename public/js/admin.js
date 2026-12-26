@@ -306,6 +306,7 @@
     renderGamesAndEvents();
     renderBanksAndPricing();
     renderAppUpdateForm();
+    renderAiControlForm();
     renderHighlights();
     renderSupport();
   }
@@ -1250,6 +1251,75 @@
   document.getElementById('updModeSelBtn')?.addEventListener('click', () => setUpdTargetMode('selected'));
   document.getElementById('updUserSearch')?.addEventListener('input', renderUpdUserChecklist);
 
+  function renderAiControlForm() {
+    const c = dash?.aiConfig || { enabled: true, visionEnabled: true, supportAutoReply: true, adminCopilot: true, orderLookup: true, customKnowledge: '' };
+    const setC = (id, v) => { const el = document.getElementById(id); if (el) el.checked = v !== false; };
+    setC('aiCfgEnabled', c.enabled);
+    setC('aiCfgVision', c.visionEnabled);
+    setC('aiCfgSupport', c.supportAutoReply);
+    setC('aiCfgCopilot', c.adminCopilot);
+    setC('aiCfgOrderLookup', c.orderLookup);
+    const kn = document.getElementById('aiCfgKnowledge');
+    if (kn && document.activeElement !== kn) kn.value = c.customKnowledge || '';
+    const bdg = document.getElementById('admAiMasterBadge');
+    if (bdg) {
+      bdg.textContent = c.enabled !== false ? 'ဖွင့်ထားသည်' : 'ပိတ်ထားသည်';
+      bdg.className = `slip-pill ${c.enabled !== false ? 'green' : 'red'}`;
+    }
+    const apkPill = document.getElementById('admApkReadyPill');
+    if (apkPill) {
+      const m = dash?.apkMeta;
+      apkPill.textContent = m?.exists ? `APK Ready (${m.sizeMb} MB)` : 'Building...';
+      apkPill.className = `slip-pill ${m?.exists ? 'green' : 'yellow'}`;
+    }
+  }
+  document.getElementById('saveAiCfgBtn')?.addEventListener('click', async () => {
+    const payload = {
+      enabled: Boolean(document.getElementById('aiCfgEnabled')?.checked),
+      visionEnabled: Boolean(document.getElementById('aiCfgVision')?.checked),
+      supportAutoReply: Boolean(document.getElementById('aiCfgSupport')?.checked),
+      adminCopilot: Boolean(document.getElementById('aiCfgCopilot')?.checked),
+      orderLookup: Boolean(document.getElementById('aiCfgOrderLookup')?.checked),
+      customKnowledge: document.getElementById('aiCfgKnowledge')?.value || '',
+    };
+    const d = await (await fetch('/api/admin/ai-config', { method: 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
+    notifyBanner(d.ok ? 'TIVO AI စက်တင်များ သိမ်းဆည်းပြီးပါပြီ' : (d.error || 'Error'), d.ok);
+    if (d.ok) loadDashboard();
+  });
+  document.getElementById('testAiEngineBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('testAiEngineBtn');
+    btn.disabled = true; btn.textContent = 'စစ်ဆေးနေသည်...';
+    try {
+      const d = await (await fetch('/api/admin/test-groq', { headers: hdr() })).json();
+      notifyBanner(d.ok ? 'TIVO AI Engine ချိတ်ဆက်မှု ကောင်းမွန်ပါသည် ✓' : `AI ချိတ်ဆက်မှု စစ်ဆေးရန်: ${d.error || 'Key missing'}`, d.ok);
+    } finally {
+      btn.disabled = false; btn.textContent = 'AI ချိတ်ဆက်မှု စစ်မည်';
+    }
+  });
+
+  let pickedApkFile = null;
+  document.getElementById('admPickApkBtn')?.addEventListener('click', () => document.getElementById('admApkFileInp')?.click());
+  document.getElementById('admApkFileInp')?.addEventListener('change', (e) => {
+    pickedApkFile = e.target.files?.[0] || null;
+    const lbl = document.getElementById('admApkFileName');
+    const upBtn = document.getElementById('admUploadApkBtn');
+    if (lbl) lbl.textContent = pickedApkFile ? `${pickedApkFile.name} (${(pickedApkFile.size / (1024 * 1024)).toFixed(2)} MB)` : '';
+    if (upBtn) upBtn.disabled = !pickedApkFile;
+  });
+  document.getElementById('admUploadApkBtn')?.addEventListener('click', async () => {
+    if (!pickedApkFile) return;
+    const btn = document.getElementById('admUploadApkBtn');
+    btn.disabled = true; btn.textContent = 'တင်နေသည်...';
+    try {
+      const apkBase64 = await fileToB64(pickedApkFile);
+      const d = await (await fetch('/api/admin/upload-apk', { method: 'POST', headers: hdr(), body: JSON.stringify({ apkBase64 }) })).json();
+      notifyBanner(d.ok ? `APK တင်ပြီးပါပြီ (${d.apkMeta?.sizeMb || ''} MB)` : (d.error || 'Error'), d.ok);
+      if (d.ok) { pickedApkFile = null; document.getElementById('admApkFileName').textContent = ''; loadDashboard(); }
+    } finally {
+      btn.disabled = !pickedApkFile; btn.textContent = 'APK တင်မည်';
+    }
+  });
+
   function renderAppUpdateForm() {
     const u = dash?.appUpdate;
     if (u) {
@@ -1584,7 +1654,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v19.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v20.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {
