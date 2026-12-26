@@ -112,8 +112,7 @@ import androidx.credentials.exceptions.GetCredentialException;
 import com.getcapacitor.BridgeActivity;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.List;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
@@ -210,31 +209,40 @@ public class MainActivity extends BridgeActivity {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return;
         String url = rawUrl.trim();
         try {
-            // 1. Private Telegram Group Invite: https://t.me/+HASH or https://t.me/joinchat/HASH
-            Matcher invM = Pattern.compile("^https?://(?:www\\.)?(?:t\\.me|telegram\\.me|telegram\\.dog)/(?:\\+|joinchat/)([A-Za-z0-9_\\-]+)", Pattern.CASE_INSENSITIVE).matcher(url);
-            if (invM.find()) {
-                String hash = invM.group(1);
-                try {
-                    Intent tgInv = new Intent(Intent.ACTION_VIEW, Uri.parse("tg://join?invite=" + Uri.encode(hash)));
-                    tgInv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(tgInv);
-                    return;
-                } catch (Exception ignored) {}
+            Uri parsed = Uri.parse(url);
+            String host = parsed.getHost() != null ? parsed.getHost().toLowerCase() : "";
+            if (host.equals("t.me") || host.equals("www.t.me") || host.equals("telegram.me") || host.equals("www.telegram.me") || host.equals("telegram.dog")) {
+                List<String> segs = parsed.getPathSegments();
+                if (segs != null && !segs.isEmpty()) {
+                    String first = segs.get(0);
+                    if (first.startsWith("+") && first.length() > 1) {
+                        String hash = first.substring(1);
+                        try {
+                            Intent tgInv = new Intent(Intent.ACTION_VIEW, Uri.parse("tg://join?invite=" + Uri.encode(hash)));
+                            tgInv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(tgInv);
+                            return;
+                        } catch (Exception ignored) {}
+                    } else if (first.equalsIgnoreCase("joinchat") && segs.size() >= 2) {
+                        String hash = segs.get(1);
+                        try {
+                            Intent tgInv = new Intent(Intent.ACTION_VIEW, Uri.parse("tg://join?invite=" + Uri.encode(hash)));
+                            tgInv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(tgInv);
+                            return;
+                        } catch (Exception ignored) {}
+                    } else if (first.length() >= 3) {
+                        String post = (segs.size() >= 2 && segs.get(1).matches("[0-9]+")) ? segs.get(1) : null;
+                        String tgDeep = "tg://resolve?domain=" + Uri.encode(first) + (post != null ? "&post=" + post : "");
+                        try {
+                            Intent tgPub = new Intent(Intent.ACTION_VIEW, Uri.parse(tgDeep));
+                            tgPub.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(tgPub);
+                            return;
+                        } catch (Exception ignored) {}
+                    }
+                }
             }
-            // 2. Public Telegram Group / Channel / Admin Username: https://t.me/USERNAME or /USERNAME/123
-            Matcher pubM = Pattern.compile("^https?://(?:www\\.)?(?:t\\.me|telegram\\.me|telegram\\.dog)/([A-Za-z0-9_]{3,})(?:/(\\d+))?", Pattern.CASE_INSENSITIVE).matcher(url);
-            if (pubM.find()) {
-                String domain = pubM.group(1);
-                String post = pubM.group(2);
-                String tgDeep = "tg://resolve?domain=" + Uri.encode(domain) + (post != null ? "&post=" + post : "");
-                try {
-                    Intent tgPub = new Intent(Intent.ACTION_VIEW, Uri.parse(tgDeep));
-                    tgPub.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(tgPub);
-                    return;
-                } catch (Exception ignored) {}
-            }
-            // 3. Generic external URL (Facebook, TikTok, YouTube, Viber, etc.)
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
