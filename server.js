@@ -11,7 +11,8 @@ const { Server } = require('socket.io');
 const dbStore = require('./services/dbStore');
 const { analyzePaymentSubmission } = require('./services/paymentVerifier');
 const { deliverTopUpOrder } = require('./services/topupSupplier');
-const { generateSupportReply, testGroqConnection } = require('./services/groqAi');
+const groqAi = require('./services/groqAi');
+const { generateSupportReply, testGroqConnection } = groqAi;
 const pushService = require('./services/pushService');
 const liveStatusMonitor = require('./services/liveStatusMonitor');
 const multistreamRelay = require('./services/multistreamRelay');
@@ -21,7 +22,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '17.2.0';
+const APP_VERSION = '17.3.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -29,8 +30,23 @@ const SESSION_DAYS = 90;
 
 pushService.initPush();
 app.use(cors());
-app.use(express.json({ limit: '35mb' }));
+app.use(express.json({ limit: '65mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/uploads/:filename', (req, res) => {
+  const fname = path.basename(String(req.params.filename || ''));
+  const diskPath = path.join(UPLOAD_DIR, fname);
+  if (fs.existsSync(diskPath)) return res.sendFile(diskPath);
+  const dataUrl = db.mediaFiles && db.mediaFiles[fname];
+  if (dataUrl && typeof dataUrl === 'string' && dataUrl.startsWith('data:')) {
+    const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+    if (m) {
+      res.setHeader('Content-Type', m[1]);
+      res.setHeader('Cache-Control', 'public, max-age=2592000');
+      return res.send(Buffer.from(m[2], 'base64'));
+    }
+  }
+  return res.status(404).end();
+});
 
 const UPLOAD_DIR = path.join(__dirname, 'public', 'uploads');
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -244,7 +260,8 @@ const DEFAULT_DB = {
   },
   tournaments: [], registrations: [], wagers: [], wagerRequests: [], orders: [], deposits: [], suspiciousQueue: [],
   users: [], sessions: [], pushSubscriptions: [], supportThreads: [], comments: [], reports: [], bans: [],
-  appeals: [], highlights: [], systemLogs: [],
+  appeals: [],
+  mediaFiles: {}, highlights: [], systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -278,8 +295,30 @@ function saveBase64Media(base64Str, prefix) {
   if (ext === 'jpeg') ext = 'jpg';
   if (ext === 'quicktime') ext = 'mov';
   const filename = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
-  fs.writeFileSync(path.join(UPLOAD_DIR, filename), Buffer.from(match[3], 'base64'));
+  const buf = Buffer.from(match[3], 'base64');
+  fs.writeFileSync(path.join(UPLOAD_DIR, filename), buf);
+  if (kind === 'image' && buf.length <= 360 * 1024) {
+    db.mediaFiles = db.mediaFiles || {};
+    db.mediaFiles[filename] = base64Str;
+    const keys = Object.keys(db.mediaFiles);
+    while (keys.length > 160) {
+      const oldest = keys.shift();
+      delete db.mediaFiles[oldest];
+    }
+  }
   return { kind, url: `/uploads/${filename}` };
+}
+function saveMediaBatch(arr, prefix, kindFilter, maxCount) {
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  for (const item of arr.slice(0, maxCount)) {
+    if (typeof item === 'string' && item.startsWith('/uploads/')) { out.push(item); continue; }
+    if (typeof item === 'string' && item.startsWith(`data:${kindFilter}/`)) {
+      const r = saveBase64Media(item, prefix);
+      if (r && r.url) out.push(r.url);
+    }
+  }
+  return out;
 }
 function saveBase64Image(base64Str, prefix) {
   if (!base64Str || !base64Str.startsWith('data:image/')) return null;
@@ -555,16 +594,20 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
     tournaments: (db.tournaments || []).filter((t) => t.active !== false),
     openWagersCount: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
   };
-  const out = await groqAi.generateContextualAiReply({
-    userText: String(text).trim().slice(0, 1000),
-    imageBase64: String(imageBase64 || '').startsWith('data:image/') ? imageBase64 : '',
-    history: Array.isArray(history) ? history.slice(-6) : [],
-    page: String(page || 'store'),
-    userName: req.authUser.name,
-    lang: ['my', 'en', 'th'].includes(lang) ? lang : (req.authUser.lang || 'my'),
-    ctx,
-  }, getEnvRuntime());
-  res.json({ ok: true, reply: out.text, provider: out.provider });
+  try {
+    const out = await groqAi.generateContextualAiReply({
+      userText: String(text).trim().slice(0, 1000),
+      imageBase64: String(imageBase64 || '').startsWith('data:image/') ? imageBase64 : '',
+      history: Array.isArray(history) ? history.slice(-6) : [],
+      page: String(page || 'store'),
+      userName: req.authUser.name,
+      lang: ['my', 'en', 'th'].includes(lang) ? lang : (req.authUser.lang || 'my'),
+      ctx,
+    }, getEnvRuntime());
+    return res.json({ ok: true, reply: out.text, provider: out.provider });
+  } catch (e) {
+    return res.json({ ok: true, reply: 'TIVO AI မှ ကြိုဆိုပါတယ်။ ယခုမေးခွန်းအတွက် အသေးစိတ်ထပ်မံမေးမြန်းနိုင်ပါသည်။', provider: 'fallback', warn: e.message });
+  }
 });
 
 app.post('/api/admin/ai/generate', requireAdmin, async (req, res) => {
@@ -1026,7 +1069,7 @@ app.post('/api/wagers', requireAuth, (req, res) => {
   const {
     gameKey = 'mlbb', mode = '1vs1', stakeMmk, currency = 'MMK', title, ign, gameId,
     contactTelegram, contactPhone, rulesNote, directLink, scheduleTime, laneOrMap = '',
-    autoJoin = true, heroA = null, posterBase64 = '', videoBase64 = '', uploadedVideoUrl = ''
+    autoJoin = true, heroA = null, posterBase64 = '', videoBase64 = '', uploadedVideoUrl = '', imagesBase64 = [], videosBase64 = []
   } = req.body || {};
 
   const normGk = String(gameKey || 'mlbb').toLowerCase();
@@ -1038,11 +1081,13 @@ app.post('/api/wagers', requireAuth, (req, res) => {
     return res.status(400).json({ ok: false, error: 'ဂိမ်းနာမည် (IGN) နှင့် ဆက်သွယ်ရန် Telegram သို့မဟုတ် ဖုန်းနံပါတ် ထည့်ပါ။' });
   }
   const gObj = db.games.find((g) => g.key === gameKey);
-  const posterUrl = posterBase64 ? (saveBase64Image(posterBase64, 'wgr-img') || '') : '';
-  let videoUrl = String(uploadedVideoUrl || '').trim();
+  const images = saveMediaBatch(imagesBase64, 'wgr-img', 'image', 15);
+  const videos = saveMediaBatch(videosBase64, 'wgr-vid', 'video', 5);
+  const posterUrl = posterBase64 ? (saveBase64Image(posterBase64, 'wgr-img') || '') : (images[0] || '');
+  let videoUrl = String(uploadedVideoUrl || '').trim() || videos[0] || '';
   if (!videoUrl && videoBase64) {
     const vid = saveBase64Media(videoBase64, 'wgr-vid');
-    if (vid) videoUrl = vid.url;
+    if (vid) { videoUrl = vid.url; if (!videos.includes(vid.url)) videos.unshift(vid.url); }
   }
 
   const normHeroA = heroA && typeof heroA === 'object'
@@ -1072,6 +1117,8 @@ app.post('/api/wagers', requireAuth, (req, res) => {
     laneOrMap: String(laneOrMap || '').trim(),
     posterUrl,
     videoUrl,
+    images,
+    videos,
     autoJoin: autoJoin !== false,
     rulesNote: String(rulesNote || 'တစ်ဖက်နှင့်တစ်ဖက် တိုက်ရိုက်စာပို့ညှိနှိုင်းပြီး Admin ကြားခံစနစ်ဖြင့် စိတ်ချစွာ ယှဉ်ပြိုင်နိုင်ပါသည်။').trim(),
     status: 'OPEN',
@@ -1768,7 +1815,26 @@ app.post('/api/admin/banks', requireAdmin, (req, res) => {
   if (qrBase64) { const u = saveBase64Image(qrBase64, `qr-${key}`); if (u) b.qrUrl = u; }
   saveDB(); res.json({ ok: true, bank: b });
 });
-app.post('/api/admin/social-links', requireAdmin, (req, res) => { ['telegram', 'facebook', 'tiktok', 'messenger', 'youtube', 'viber'].forEach((k) => { if (req.body?.[k] !== undefined) db.socialLinks[k] = String(req.body[k]).trim(); }); saveDB(); io.emit('social:updated', db.socialLinks); res.json({ ok: true, socialLinks: db.socialLinks }); });
+function normalizeSocialUrl(kind, raw) {
+  const v = String(raw || '').trim();
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  const clean = v.replace(/^@+/, '');
+  if (kind === 'telegram') return `https://t.me/${clean}`;
+  if (kind === 'tiktok') return v.includes('tiktok.com') ? `https://${v}` : `https://www.tiktok.com/@${clean}`;
+  if (kind === 'facebook') return v.includes('facebook.com') || v.includes('fb.com') ? `https://${v}` : `https://www.facebook.com/${clean}`;
+  if (kind === 'messenger') return v.includes('m.me') || v.includes('messenger.com') ? `https://${v}` : `https://m.me/${clean}`;
+  if (kind === 'youtube') return v.includes('youtube.com') || v.includes('youtu.be') ? `https://${v}` : `https://www.youtube.com/@${clean}`;
+  return `https://${v}`;
+}
+app.post('/api/admin/social-links', requireAdmin, (req, res) => {
+  ['telegram', 'facebook', 'tiktok', 'messenger', 'youtube', 'viber'].forEach((k) => {
+    if (req.body?.[k] !== undefined) db.socialLinks[k] = normalizeSocialUrl(k, req.body[k]);
+  });
+  saveDB();
+  io.emit('social:updated', db.socialLinks);
+  res.json({ ok: true, socialLinks: db.socialLinks });
+});
 
 app.post('/api/admin/regular-live', requireAdmin, (req, res) => {
   const b = req.body || {}; const rl = db.regularLive; const wasLive = rl.isLive;
@@ -1823,12 +1889,14 @@ app.post('/api/admin/live/comment', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
-  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', serverInfo = '', rulesText = '', description = '', publicLink = '', officialGroupUrl = '', posterBase64 = '' } = req.body || {};
+  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', serverInfo = '', rulesText = '', description = '', publicLink = '', officialGroupUrl = '', adminTelegramUrl = '', posterBase64 = '', imagesBase64 = [], videosBase64 = [] } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။' });
   const cleanGameKey = String(gameKey || 'mlbb').trim().toLowerCase();
   const gObj = db.games.find((x) => x.key === cleanGameKey);
-  const bannerUrl = posterBase64 ? (saveBase64Image(posterBase64, `trn-${cleanGameKey}`) || '') : '';
-  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesText: String(rulesText || '').trim(), description: String(description).trim(), publicLink: String(publicLink || '').trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
+  const images = saveMediaBatch(imagesBase64, `trn-img-${cleanGameKey}`, 'image', 15);
+  const videos = saveMediaBatch(videosBase64, `trn-vid-${cleanGameKey}`, 'video', 5);
+  const bannerUrl = posterBase64 ? (saveBase64Image(posterBase64, `trn-${cleanGameKey}`) || '') : (images[0] || '');
+  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, images, videos, adminTelegramUrl: normalizeSocialUrl('telegram', adminTelegramUrl), format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesText: String(rulesText || '').trim(), description: String(description).trim(), publicLink: String(publicLink || '').trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
   db.tournaments.unshift(trn); saveDB(); io.emit('tournaments:updated');
   pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/arena.html#tournaments', type: 'tournament' });
   notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/arena.html#tournaments' });
@@ -1839,7 +1907,7 @@ app.delete('/api/admin/tournaments/:id', requireAdmin, (req, res) => { db.tourna
 app.put('/api/admin/tournaments/:id', requireAdmin, (req, res) => {
   const t = (db.tournaments || []).find((x) => x.id === req.params.id);
   if (!t) return res.status(404).json({ ok: false, error: 'Tournament not found' });
-  const { title, format, prizePool, entryFeeMmk, scheduleText, eventDate, regDeadline, serverInfo, rulesText, description, publicLink, officialGroupUrl, posterBase64 } = req.body || {};
+  const { title, format, prizePool, entryFeeMmk, scheduleText, eventDate, regDeadline, serverInfo, rulesText, description, publicLink, officialGroupUrl, adminTelegramUrl, posterBase64, imagesBase64, videosBase64 } = req.body || {};
   if (title !== undefined) t.title = String(title).trim();
   if (format !== undefined) t.format = String(format).trim();
   if (prizePool !== undefined) t.prizePool = String(prizePool).trim();
@@ -1852,7 +1920,10 @@ app.put('/api/admin/tournaments/:id', requireAdmin, (req, res) => {
   if (description !== undefined) t.description = String(description).trim();
   if (publicLink !== undefined) t.publicLink = String(publicLink).trim();
   if (officialGroupUrl !== undefined) t.officialGroupUrl = String(officialGroupUrl).trim();
+  if (adminTelegramUrl !== undefined) t.adminTelegramUrl = normalizeSocialUrl('telegram', adminTelegramUrl);
   if (posterBase64) { const bu = saveBase64Image(posterBase64, `trn-${t.gameKey || 'mlbb'}`); if (bu) t.bannerUrl = bu; }
+  if (Array.isArray(imagesBase64) && imagesBase64.length) { t.images = saveMediaBatch(imagesBase64, `trn-img-${t.gameKey || 'mlbb'}`, 'image', 15); if (!t.bannerUrl && t.images[0]) t.bannerUrl = t.images[0]; }
+  if (Array.isArray(videosBase64) && videosBase64.length) { t.videos = saveMediaBatch(videosBase64, `trn-vid-${t.gameKey || 'mlbb'}`, 'video', 5); }
   saveDB(); io.emit('tournaments:updated');
   res.json({ ok: true, tournament: t });
 });
@@ -1890,15 +1961,25 @@ app.post('/api/admin/registrations/:id/chat', requireAdmin, (req, res) => {
 app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
   const reg = db.registrations.find((r) => r.id === req.params.id);
   if (!reg) return res.status(404).json({ ok: false });
-  const { status = 'APPROVED', opponent = '', matchTime = '', roomId = '', roomPass = '', officialLink = '', officialLinkLabel = '', screenPath = '/live.html#tournament', note = '' } = req.body || {};
+  const { status = 'APPROVED', opponent = '', matchTime = '', roomId = '', roomPass = '', officialLink = '', tgAdminLink = '', officialLinkLabel = '', screenPath = '/live.html#tournament', note = '' } = req.body || {};
   reg.status = status === 'REJECTED' ? 'REJECTED' : 'APPROVED';
   if (reg.status === 'APPROVED') {
-    reg.matchup = { opponent: String(opponent).trim(), matchTime: String(matchTime).trim(), roomId: String(roomId).trim(), roomPass: String(roomPass).trim(), updatedAt: new Date().toISOString() };
+    const cleanGpLink = normalizeSocialUrl('telegram', officialLink);
+    const cleanAdmTg = normalizeSocialUrl('telegram', tgAdminLink);
+    reg.matchup = { opponent: String(opponent).trim(), matchTime: String(matchTime).trim(), roomId: String(roomId).trim(), roomPass: String(roomPass).trim(), tgGroupLink: cleanGpLink, tgAdminLink: cleanAdmTg, updatedAt: new Date().toISOString() };
     const links = [];
-    if (officialLink && String(officialLink).trim()) links.push({ label: String(officialLinkLabel || 'တရားဝင် Group / Lobby လင့်ခ်').trim(), url: String(officialLink).trim(), external: true });
+    if (cleanGpLink) links.push({ label: String(officialLinkLabel || 'Telegram Group / Channel ဝင်ရန်').trim(), url: cleanGpLink, external: true, kind: 'tg_group' });
+    if (cleanAdmTg) links.push({ label: 'Telegram တရားဝင် စီစဉ်သူ ဆက်သွယ်ရန်', url: cleanAdmTg, external: true, kind: 'tg_admin' });
     const trn = db.tournaments.find((t) => t.id === reg.tournamentId);
-    if (trn?.officialGroupUrl && !links.some((l) => l.url === trn.officialGroupUrl)) links.push({ label: 'Official Tournament Channel', url: trn.officialGroupUrl, external: true });
-    links.push({ label: 'သက်ဆိုင်ရာ ပြိုင်ပွဲ Live စခရင်သို့ တန်းသွားမည်', url: String(screenPath || '/live.html#tournament').trim(), external: false });
+    if (trn?.officialGroupUrl) {
+      const tgp = normalizeSocialUrl('telegram', trn.officialGroupUrl);
+      if (tgp && !links.some((l) => l.url === tgp)) links.push({ label: 'Telegram Group / Channel ဝင်ရန်', url: tgp, external: true, kind: 'tg_group' });
+    }
+    if (trn?.adminTelegramUrl) {
+      const tadm = normalizeSocialUrl('telegram', trn.adminTelegramUrl);
+      if (tadm && !links.some((l) => l.url === tadm)) links.push({ label: 'Telegram တရားဝင် စီစဉ်သူ ဆက်သွယ်ရန်', url: tadm, external: true, kind: 'tg_admin' });
+    }
+    links.push({ label: 'ပြိုင်ပွဲ Live စခရင်သို့ သွားမည်', url: String(screenPath || '/live.html#tournament').trim(), external: false, kind: 'live' });
     reg.officialLinks = links;
     reg.note = note || 'ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီးပါပြီ။ တရားဝင်လင့်ခ်များကို နှိပ်ပြီး ဝင်ရောက်နိုင်ပါသည်။';
     pushToUserInbox(reg.userId, { title: `ပြိုင်ပွဲဝင်ခွင့် အတည်ပြုပြီး (${reg.squadName})`, body: `${reg.tournamentTitle} • Official Match Pass အဆင်သင့်ဖြစ်ပါပြီ`, url: '/arena.html#tournaments', externalUrl: officialLink || '', type: 'tournament' });
@@ -1911,18 +1992,63 @@ app.post('/api/admin/registrations/:id/approve', requireAdmin, (req, res) => {
   saveDB(); io.emit('tournaments:updated'); res.json({ ok: true, registration: reg });
 });
 
+
+// FULL RECORD DELETION (ADMIN REGISTRATIONS + USER OWN REGISTRATIONS, ORDERS, DEPOSITS, WAGERS)
+app.delete('/api/admin/registrations/:id', requireAdmin, (req, res) => {
+  db.registrations = (db.registrations || []).filter((r) => r.id !== req.params.id);
+  saveDB(); io.emit('tournaments:updated');
+  res.json({ ok: true });
+});
+
+app.delete('/api/tournaments/registrations/:id', requireAuth, (req, res) => {
+  const before = (db.registrations || []).length;
+  db.registrations = (db.registrations || []).filter((r) => !(r.id === req.params.id && r.userId === req.authUser.userId));
+  if (db.registrations.length < before) { saveDB(); io.emit('tournaments:updated'); }
+  res.json({ ok: true });
+});
+
+app.delete('/api/orders/:id', requireAuth, (req, res) => {
+  const before = (db.orders || []).length;
+  db.orders = (db.orders || []).filter((o) => !(o.id === req.params.id && o.userId === req.authUser.userId));
+  if (db.orders.length < before) saveDB();
+  res.json({ ok: true });
+});
+
+app.delete('/api/wallet/deposits/:id', requireAuth, (req, res) => {
+  const before = (db.deposits || []).length;
+  db.deposits = (db.deposits || []).filter((d) => !(d.id === req.params.id && d.userId === req.authUser.userId));
+  if (db.deposits.length < before) saveDB();
+  res.json({ ok: true });
+});
+
+app.delete('/api/wagers/:id/my-record', requireAuth, (req, res) => {
+  const w = (db.wagers || []).find((x) => x.id === req.params.id);
+  if (!w) return res.json({ ok: true });
+  const uid = req.authUser.userId;
+  if (w.creatorUserId === uid) {
+    db.wagers = (db.wagers || []).filter((x) => x.id !== req.params.id);
+  } else {
+    w.challengers = (w.challengers || []).filter((c) => c.userId !== uid);
+  }
+  saveDB(); io.emit('wagers:updated');
+  res.json({ ok: true });
+});
+
 app.post('/api/admin/wagers', requireAdmin, (req, res) => {
   const {
     gameKey = 'mlbb', mode = '1vs1', stakeMmk, title, playerAName = '', playerBName = '',
     heroA = null, heroB = null, scheduleTime = '', laneOrMap = '', contactTelegram = '', contactPhone = '',
-    officialLink = '', rulesNote = '', autoJoin = true, posterBase64 = '', videoBase64 = ''
+    officialLink = '', rulesNote = '', autoJoin = true, posterBase64 = '', videoBase64 = '', imagesBase64 = [], videosBase64 = []
   } = req.body || {};
   const stake = Math.round(Number(stakeMmk) || 0);
   if (stake < 1000) return res.status(400).json({ ok: false, error: 'ကြေးပမာဏ ထည့်ပါ။' });
   const cleanMode = sanitizeWagerMode(mode);
   const gObj = db.games.find((g) => g.key === gameKey);
-  const posterUrl = posterBase64 ? (saveBase64Image(posterBase64, 'adm-wgr') || '') : '';
+  const images = saveMediaBatch(imagesBase64, 'adm-wgr-img', 'image', 15);
+  const videos = saveMediaBatch(videosBase64, 'adm-wgr-vid', 'video', 5);
+  const posterUrl = posterBase64 ? (saveBase64Image(posterBase64, 'adm-wgr') || '') : (images[0] || '');
   const vidRes = videoBase64 ? saveBase64Media(videoBase64, 'adm-wgr-vid') : null;
+  if (vidRes?.url && !videos.includes(vidRes.url)) videos.unshift(vidRes.url);
   const normA = heroA && typeof heroA === 'object' ? { key: String(heroA.key || ''), name: String(heroA.name || '').trim(), role: String(heroA.role || '').trim(), image: String(heroA.image || '').trim() } : { key: '', name: '', role: '', image: '' };
   const normB = heroB && typeof heroB === 'object' ? { key: String(heroB.key || ''), name: String(heroB.name || '').trim(), role: String(heroB.role || '').trim(), image: String(heroB.image || '').trim() } : { key: '', name: '', role: '', image: '' };
 

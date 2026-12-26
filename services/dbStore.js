@@ -43,9 +43,10 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '17.2.0';
+  merged.appVersion = '17.3.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
+  merged.mediaFiles = { ...(raw.mediaFiles || {}) };
   merged.exchangeRates = { ...defaultDb.exchangeRates, ...(raw.exchangeRates || {}) };
   merged.seasonConfig = { ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
   merged.regularLive = { ...defaultDb.regularLive, ...(raw.regularLive || {}) };

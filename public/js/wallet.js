@@ -89,7 +89,7 @@
         html: `<div style="padding:10px 12px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border);">
           <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
             <strong>${esc(o.id)} • ${esc(o.gameName)}</strong>
-            <span class="status-pill ${o.status === 'DELIVERED' ? 'pill-green' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${labelMap[o.status] || esc(o.status)}</span>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="status-pill ${o.status === 'DELIVERED' ? 'pill-green' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${labelMap[o.status] || esc(o.status)}</span><button type="button" class="btn btn-ghost btn-sm wh-del-ord" data-id="${esc(o.id)}" style="padding:3px 7px;font-size:11px;color:var(--danger);">ဖျက်</button></div>
           </div>
           <div style="font-size:12.5px;font-weight:800;margin-top:3px;">${esc(o.packageTitle)} • ${esc(o.paidDisplay || `${fmtMmk(o.priceMmk)} MMK`)}</div>
           <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">ID: ${esc(o.gameId)}${o.serverId ? ` (${esc(o.serverId)})` : ''} • ${window.TCG.timeAgo(o.createdAt)}</div>
@@ -102,7 +102,7 @@
         html: `<div style="padding:10px 12px;border-radius:11px;background:var(--bg-card);border:1px solid var(--border);">
           <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
             <strong>${esc(d.id)} • ${esc(d.paidDisplay)}</strong>
-            <span class="status-pill ${d.status === 'APPROVED' ? 'pill-green' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${esc(d.status)}</span>
+            <div style="display:flex;align-items:center;gap:6px;"><span class="status-pill ${d.status === 'APPROVED' ? 'pill-green' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${esc(d.status)}</span><button type="button" class="btn btn-ghost btn-sm wh-del-dep" data-id="${esc(d.id)}" style="padding:3px 7px;font-size:11px;color:var(--danger);">ဖျက်</button></div>
           </div>
           <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${esc(d.bankName || '')} • ${esc(d.statusNote || '')}</div>
         </div>`,
@@ -119,6 +119,22 @@
     }
     items.sort((a, b) => b.ts - a.ts);
     wrap.innerHTML = items.length ? items.map((x) => x.html).join('') : '<div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">မှတ်တမ်း မရှိသေးပါ။</div>';
+    wrap.querySelectorAll('.wh-del-ord').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!(await window.TCG.confirmDialog({ title: 'အော်ဒါမှတ်တမ်း ဖျက်မည်', message: 'ဤအော်ဒါမှတ်တမ်းကို ဖျက်မည်လား?', confirmText: 'ဖျက်မည်', cancelText: 'မလုပ်တော့', danger: true }))) return;
+        await fetch(window.TCG.api(`/api/orders/${btn.dataset.id}`), { method: 'DELETE', headers: window.TCG.authHeaders() });
+        window.TCG.showToast('မှတ်တမ်း ဖျက်ပြီးပါပြီ');
+        loadAll();
+      };
+    });
+    wrap.querySelectorAll('.wh-del-dep').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!(await window.TCG.confirmDialog({ title: 'ငွေဖြည့်မှတ်တမ်း ဖျက်မည်', message: 'ဤငွေဖြည့်မှတ်တမ်းကို ဖျက်မည်လား?', confirmText: 'ဖျက်မည်', cancelText: 'မလုပ်တော့', danger: true }))) return;
+        await fetch(window.TCG.api(`/api/wallet/deposits/${btn.dataset.id}`), { method: 'DELETE', headers: window.TCG.authHeaders() });
+        window.TCG.showToast('မှတ်တမ်း ဖျက်ပြီးပါပြီ');
+        loadAll();
+      };
+    });
   }
 
   async function loadAll() {
@@ -137,6 +153,8 @@
     updateDepHint();
     renderBanks();
     renderHistory();
+    const wSoc = document.getElementById('walletSocialSection');
+    if (wSoc && boot?.socialUrls && window.TCG.renderSocialLogos(document.getElementById('walletSocialWrap'), boot.socialUrls, boot.socialLogos || {})) wSoc.style.display = 'block';
   }
 
   document.querySelectorAll('#depCurTabs [data-dep-cur]').forEach((btn) => {

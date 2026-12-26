@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "17.2.0",
-  "description": "TIVO Gaming Shop v17.2 — Dedicated Ban/Appeal Screen, ChatGPT-Style Vision TIVO AI, Zero Native Browser Dialogs, Full Bank Cards & Live Image Previews Everywhere, Rich Admin Registration Review & Blue Clickable Announcement Links",
+  "version": "17.3.0",
+  "description": "TIVO Gaming Shop v17.3 — Fixed Vision TIVO AI, Persistent Image Storage Across Redeploys, 15-Image & 5-Video Compact Galleries, Custom Hidden-URL Links ([နှိပ်ပါ]), TG Group+Admin Approval Links, Full User/Admin Record Deletion & Pure MM/EN Admin Language Switcher",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

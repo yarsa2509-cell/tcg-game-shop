@@ -81,7 +81,7 @@
             </div>
             <span class="vs-badge-live">${esc(tr.format || '5vs5')}</span>
           </div>
-          ${tr.bannerUrl ? `<div class="wager-media-box"><img src="${esc(tr.bannerUrl)}" alt="${esc(tr.title)}" /></div>` : ''}
+          ${window.TCG.renderCompactGallery(tr.images && tr.images.length ? tr.images : (tr.bannerUrl ? [tr.bannerUrl] : []), tr.videos || [])}
           <h3 style="font-size:16px;font-weight:900;line-height:1.3;">${esc(tr.title)}</h3>
           ${tr.description ? `<div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">${window.TCG.linkify(tr.description)}</div>` : ''}
           ${tr.publicLink ? `<a href="${esc(/^https?:\/\//i.test(tr.publicLink) ? tr.publicLink : 'https://' + tr.publicLink)}" target="_blank" rel="noopener" class="tivo-blue-link-chip">တရားဝင် ပြိုင်ပွဲလင့်ခ် ဖွင့်မည် ↗</a>` : ''}
@@ -125,7 +125,10 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div><strong>${esc(r.squadName)}</strong> • <span style="font-size:12px;color:var(--text-secondary);">${esc(r.tournamentTitle)}</span></div>
-          <span class="status-pill ${isApproved ? 'pill-green' : r.status === 'REJECTED' ? 'pill-red' : 'pill-amber'}">${isApproved ? 'အတည်ပြုပြီး ✓' : r.status === 'REJECTED' ? 'ပယ်ချခံရသည်' : 'ငွေပေးချေမှု စစ်ဆေးနေသည်'}</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="status-pill ${isApproved ? 'pill-green' : r.status === 'REJECTED' ? 'pill-red' : 'pill-amber'}">${isApproved ? 'အတည်ပြုပြီး ✓' : r.status === 'REJECTED' ? 'လက်မခံပါ' : 'စစ်ဆေးနေသည်'}</span>
+            <button type="button" class="btn btn-ghost btn-sm myreg-del-btn" data-rid="${esc(r.id)}" style="padding:3px 8px;font-size:11px;color:var(--danger);white-space:nowrap;">ဖျက်မည်</button>
+          </div>
         </div>
         <div style="font-size:12px;color:var(--text-secondary);">ကစားသမားများ: ${(r.players || []).map((p) => esc(p.ign)).join(', ')}</div>
         ${isApproved ? `
@@ -136,7 +139,7 @@
               ${r.matchup.roomId ? `<div>Room ID: <strong>${esc(r.matchup.roomId)}</strong> ${r.matchup.roomPass ? `• Pass: <strong>${esc(r.matchup.roomPass)}</strong>` : ''}</div>` : ''}
             </div>` : ''}
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            ${(r.officialLinks || []).map((l) => `<a href="${esc(l.url)}" ${l.external ? 'target="_blank" rel="noopener"' : ''} class="btn btn-primary btn-sm" style="text-decoration:none;">${esc(l.label)} ↗</a>`).join('')}
+            ${(r.officialLinks || []).map((l) => `<a href="${esc(l.url)}" ${l.external ? 'target="_blank" rel="noopener"' : ''} class="${l.external ? 'tivo-blue-link-chip' : 'btn btn-primary btn-sm'}" style="text-decoration:none;">${esc(l.label)} ↗</a>`).join('')}
           </div>
           <!-- STRICT POST-PAYMENT APPROVED ORGANIZER CHAT -->
           <div style="margin-top:12px;padding:10px;border-radius:11px;background:var(--bg-surface);border:1px solid var(--border);">
@@ -164,6 +167,14 @@
         })).json();
         if (!res.ok) return window.TCG.showToast(res.error || 'Error');
         inp.value = '';
+        loadMyRegistrations();
+      };
+    });
+    wrap.querySelectorAll('.myreg-del-btn').forEach((btn) => {
+      btn.onclick = async () => {
+        if (!(await window.TCG.confirmDialog({ title: 'ပြိုင်ပွဲမှတ်တမ်း ဖျက်မည်', message: 'ဤပြိုင်ပွဲစာရင်းမှတ်တမ်းကို ဖျက်မည်လား?', confirmText: 'ဖျက်မည်', cancelText: 'မလုပ်တော့', danger: true }))) return;
+        await fetch(window.TCG.api(`/api/tournaments/registrations/${btn.dataset.rid}`), { method: 'DELETE', headers: window.TCG.authHeaders() });
+        window.TCG.showToast('ပြိုင်ပွဲမှတ်တမ်း ဖျက်ပြီးပါပြီ');
         loadMyRegistrations();
       };
     });
@@ -320,12 +331,10 @@
   // PART 2: WAGER ARENA (STRICTLY MLBB & PUBG MOBILE ONLY — 40+ HEROES & ROOMS)
   // =========================================================================
   let allWagers = [], pwSelectedHero = null, jwSelectedHero = null;
-  let pwPosterB64 = '', pwVideoB64 = '', activeJoinWager = null, activeRoomWager = null;
+  let pwImagesB64 = [], pwVideosB64 = [], activeJoinWager = null, activeRoomWager = null;
   let roomChatImgB64 = '', roomPaySlipB64 = '';
 
-  function linkify(text) {
-    return esc(text).replace(/(https?:\/\/[^\s<]+)/gi, (u) => `<a href="${u}" target="_blank" rel="noopener" style="color:#38BDF8;text-decoration:underline;font-weight:800;">${u} ↗</a>`);
-  }
+  function linkify(text) { return window.TCG.linkify(text); }
 
   function roleAvatarHtml(h, gt, cls = 'hdc-thumb') {
     if (h.realImage) return `<img src="${esc(h.realImage)}" class="${cls}" alt="${esc(h.name)}" loading="lazy" />`;
@@ -383,8 +392,7 @@
             <span class="status-pill ${w.status === 'OPEN' ? 'pill-green' : w.status === 'MATCHED' ? 'pill-amber' : 'pill-blue'}">${esc(w.status)}</span>
           </div>
         </div>
-        ${w.posterUrl ? `<div class="wager-media-box"><img src="${esc(w.posterUrl)}" alt="${esc(w.title)}" /></div>` : ''}
-        ${w.videoUrl ? `<div class="wager-media-box"><video src="${esc(w.videoUrl)}" controls playsinline preload="metadata"></video></div>` : ''}
+        ${window.TCG.renderCompactGallery(w.images && w.images.length ? w.images : (w.posterUrl ? [w.posterUrl] : []), w.videos && w.videos.length ? w.videos : (w.videoUrl ? [w.videoUrl] : []))}
         <div>
           <div style="font-size:15px;font-weight:900;line-height:1.3;">${esc(w.title)}</div>
           ${w.scheduleTime ? `<div style="font-size:11.5px;color:var(--warning);font-weight:800;margin-top:2px;">ပွဲချိန်: ${esc(w.scheduleTime)}</div>` : ''}
@@ -394,13 +402,13 @@
           <span style="font-size:11px;color:var(--text-muted);">${(w.messages || []).length} msg • ${window.TCG.timeAgo(w.createdAt)}</span>
         </div>
         ${renderVsStrip(w)}
-        ${(w.contactTelegram || w.contactPhone || w.rulesNote) ? `<div style="font-size:12px;color:var(--text-secondary);background:var(--bg-card);padding:8px 10px;border-radius:10px;">${w.contactTelegram ? `<div>Telegram: <strong>${esc(w.contactTelegram)}</strong></div>` : ''}${w.contactPhone ? `<div>Phone: <strong>${esc(w.contactPhone)}</strong></div>` : ''}${w.rulesNote ? `<div style="margin-top:3px;color:var(--text-muted);">${linkify(w.rulesNote)}</div>` : ''}</div>` : ''}
+        ${(w.contactTelegram || w.contactPhone || w.rulesNote) ? `<div style="font-size:12px;color:var(--text-secondary);background:var(--bg-card);padding:8px 10px;border-radius:10px;">${w.contactTelegram ? `<div>Telegram: <a href="${esc(window.TCG.tgHref(w.contactTelegram))}" target="_blank" rel="noopener" class="tivo-blue-link">${esc(w.contactTelegram)} ↗</a></div>` : ''}${w.contactPhone ? `<div>Phone: <strong>${esc(w.contactPhone)}</strong></div>` : ''}${w.rulesNote ? `<div style="margin-top:3px;color:var(--text-muted);">${linkify(w.rulesNote)}</div>` : ''}</div>` : ''}
         ${linkUrl ? `<a href="${esc(linkUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">တိုက်ရိုက်လင့်ခ် ဖွင့်မည် ↗</a>` : ''}
         ${w.winner ? `<div class="alert alert-success" style="margin:0;padding:8px 10px;font-size:12px;">Winner: ${esc(w.winner)}</div>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
           ${w.status === 'OPEN' && !isMine ? `<button type="button" class="btn btn-primary btn-sm wgr-join-btn" style="flex:1;" data-wid="${w.id}">Auto-Join &amp; ဆော့မည်</button>` : ''}
           <button type="button" class="btn ${isParticipant ? 'btn-gold' : 'btn-ghost'} btn-sm wgr-room-btn" style="flex:1;" data-wid="${w.id}">Match Room (${(w.messages || []).length})</button>
-          ${isMine && w.status === 'OPEN' ? `<button type="button" class="btn btn-danger btn-sm wgr-cancel-btn" data-wid="${w.id}">ဖျက်မည်</button>` : ''}
+          ${isParticipant ? `<button type="button" class="btn btn-danger btn-sm wgr-del-rec-btn" data-wid="${w.id}">ဖျက်မည်</button>` : ''}
         </div>
       </article>`;
   }
@@ -438,10 +446,11 @@
 
     document.querySelectorAll('.wgr-join-btn').forEach((b) => { b.onclick = () => openJoinModal(allWagers.find((x) => x.id === b.dataset.wid)); });
     document.querySelectorAll('.wgr-room-btn').forEach((b) => { b.onclick = () => openMatchRoom(b.dataset.wid); });
-    document.querySelectorAll('.wgr-cancel-btn').forEach((b) => {
+    document.querySelectorAll('.wgr-del-rec-btn').forEach((b) => {
       b.onclick = async () => {
-        if (await window.TCG.confirmDialog({ title: 'Cancel Wager', message: 'ဤကြေးပွဲကို ပယ်ဖျက်မည်လား?', danger: true })) {
-          await fetch(window.TCG.api(`/api/wagers/${b.dataset.wid}/cancel`), { method: 'POST', headers: window.TCG.authHeaders() });
+        if (await window.TCG.confirmDialog({ title: 'ကြေးပွဲမှတ်တမ်း ဖျက်မည်', message: 'ဤကြေးပွဲမှတ်တမ်းကို ဖျက်မည်လား?', confirmText: 'ဖျက်မည်', cancelText: 'မလုပ်တော့', danger: true })) {
+          await fetch(window.TCG.api(`/api/wagers/${b.dataset.wid}/my-record`), { method: 'DELETE', headers: window.TCG.authHeaders() });
+          window.TCG.showToast('ကြေးပွဲမှတ်တမ်း ဖျက်ပြီးပါပြီ');
           loadWagers();
         }
       };
@@ -544,7 +553,7 @@
   };
 
   document.getElementById('openPostWagerBtn').onclick = () => {
-    pwPosterB64 = ''; pwVideoB64 = ''; pwSelectedHero = null;
+    pwImagesB64 = []; pwVideosB64 = []; pwSelectedHero = null; renderPwImgPreviews();
     document.getElementById('pwAlert').innerHTML = '';
     document.getElementById('pwIgn').value = user.name || '';
     document.getElementById('pwPhone').value = user.phone || '';
@@ -554,8 +563,34 @@
     document.getElementById('postWagerModal').classList.add('open');
   };
   document.getElementById('closePostWagerBtn').onclick = () => document.getElementById('postWagerModal').classList.remove('open');
-  document.getElementById('pwPosterFile').onchange = async (e) => { if (e.target.files?.[0]) pwPosterB64 = await window.TCG.fileToBase64(e.target.files[0]); };
-  document.getElementById('pwVideoFile').onchange = async (e) => { if (e.target.files?.[0]) pwVideoB64 = await window.TCG.fileToBase64(e.target.files[0]); };
+  function renderPwImgPreviews() {
+    const lbl = document.getElementById('pwImgsLbl');
+    const prev = document.getElementById('pwImgsPrev');
+    if (lbl) lbl.textContent = `ပုံရွေးမည် (${pwImagesB64.length}/15)`;
+    if (!prev) return;
+    if (!pwImagesB64.length) { prev.style.display = 'none'; prev.innerHTML = ''; return; }
+    prev.style.display = 'flex';
+    prev.innerHTML = pwImagesB64.map((src, i) => `<div class="tivo-mini-thumb"><img src="${src}" /><button type="button" data-rm-i="${i}">✕</button></div>`).join('');
+    prev.querySelectorAll('[data-rm-i]').forEach((b) => { b.onclick = () => { pwImagesB64.splice(Number(b.dataset.rmI), 1); renderPwImgPreviews(); }; });
+  }
+  document.getElementById('pwPickImgsBtn').onclick = () => document.getElementById('pwPosterFile').click();
+  document.getElementById('pwPosterFile').onchange = async (e) => {
+    const files = [...(e.target.files || [])].slice(0, Math.max(0, 15 - pwImagesB64.length));
+    for (const f of files) {
+      const b64 = await window.TCG.compressImageFile(f, 1080);
+      if (b64) pwImagesB64.push(b64);
+    }
+    e.target.value = '';
+    renderPwImgPreviews();
+  };
+  document.getElementById('pwVideoFile').onchange = async (e) => {
+    pwVideosB64 = [];
+    const files = [...(e.target.files || [])].slice(0, 5);
+    for (const f of files) {
+      if (f.size <= 14 * 1024 * 1024) pwVideosB64.push(await window.TCG.fileToBase64(f));
+    }
+  };
+  document.getElementById('pwAddLinkBtn').onclick = () => window.TCG.openLinkBuilder(document.getElementById('pwRules'));
 
   document.getElementById('pwSubmitBtn').onclick = async () => {
     const btn = document.getElementById('pwSubmitBtn');
@@ -579,7 +614,7 @@
           directLink: document.getElementById('pwDirectLink').value,
           rulesNote: document.getElementById('pwRules').value,
           autoJoin: document.getElementById('pwAutoJoin').checked,
-          heroA: heroPayload, posterBase64: pwPosterB64, videoBase64: pwVideoB64,
+          heroA: heroPayload, posterBase64: pwImagesB64[0] || '', imagesBase64: pwImagesB64, videosBase64: pwVideosB64,
         }),
       })).json();
       if (!d.ok) { document.getElementById('pwAlert').innerHTML = `<div class="alert alert-danger">${esc(d.error)}</div>`; return; }

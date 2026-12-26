@@ -51,16 +51,141 @@ window.TCG = {
     document.querySelectorAll('[data-theme-btn]').forEach((b) => b.classList.toggle('active', b.dataset.themeBtn === t));
   },
   escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); },
+  tgHref(handleOrUrl) {
+    const v = String(handleOrUrl || '').trim();
+    if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    return `https://t.me/${v.replace(/^@+/, '')}`;
+  },
   linkify(text) {
     const safe = this.escapeHtml(text || '');
-    return safe.replace(/(https?:\/\/[^\s<]+)/gi, (u) => `<a href="${u}" target="_blank" rel="noopener" class="tivo-blue-link">${u} ↗</a>`);
+    const tokens = [];
+    // 1. Custom hidden-URL links: [Custom Text](https://...) -> shows ONLY custom text in vibrant blue!
+    let out = safe.replace(/\[([^\]]{1,80})\]\((https?:\/\/[^\s)]+|t\.me\/[^\s)]+)\)/gi, (_, lbl, rawUrl) => {
+      const href = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      const idx = tokens.length;
+      tokens.push(`<a href="${href}" target="_blank" rel="noopener" class="tivo-custom-link-btn">${lbl} ↗</a>`);
+      return `__TIVO_LNK_${idx}__`;
+    });
+    // 2. Bare URLs -> vibrant blue clickable links
+    out = out.replace(/(https?:\/\/[^\s<)]+)/gi, (u) => {
+      const idx = tokens.length;
+      tokens.push(`<a href="${u}" target="_blank" rel="noopener" class="tivo-blue-link">${u} ↗</a>`);
+      return `__TIVO_LNK_${idx}__`;
+    });
+    // 3. Telegram @username -> vibrant blue direct Telegram link
+    out = out.replace(/(^|[\s(])@([a-zA-Z0-9_]{4,32})\b/g, (m, pre, user) => {
+      const idx = tokens.length;
+      tokens.push(`${pre}<a href="https://t.me/${user}" target="_blank" rel="noopener" class="tivo-blue-link">@${user} ↗</a>`);
+      return `__TIVO_LNK_${idx}__`;
+    });
+    return out.replace(/__TIVO_LNK_(\d+)__/g, (_, i) => tokens[Number(i)] || '');
   },
   formatAiMarkdown(text) {
-    let html = this.escapeHtml(text || '');
-    html = html.replace(/(https?:\/\/[^\s<]+)/gi, (u) => `<a href="${u}" target="_blank" rel="noopener" class="tivo-blue-link">${u} ↗</a>`);
+    let html = this.linkify(text || '');
     html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
     html = html.replace(/`([^`\n]+)`/g, '<code style="background:rgba(59,130,246,0.16);padding:1px 5px;border-radius:5px;font-size:11.5px;">$1</code>');
     return html;
+  },
+  renderCompactGallery(images = [], videos = [], fallbackPoster = '') {
+    const imgs = (Array.isArray(images) ? images : []).filter(Boolean);
+    if (!imgs.length && fallbackPoster) imgs.push(fallbackPoster);
+    const vids = (Array.isArray(videos) ? videos : []).filter(Boolean);
+    if (!imgs.length && !vids.length) return '';
+    const galId = `gal-${Math.random().toString(36).slice(2, 9)}`;
+    window._tivoGalleries = window._tivoGalleries || {};
+    window._tivoGalleries[galId] = imgs;
+    let html = '';
+    if (imgs.length === 1) {
+      html += `<div class="wager-media-box" style="cursor:zoom-in;" onclick="window.TCG.openLightbox('${galId}',0)"><img src="${this.escapeHtml(imgs[0])}" onerror="this.parentElement.style.display='none'" alt="Media" /></div>`;
+    } else if (imgs.length > 1) {
+      const show = imgs.slice(0, 4);
+      const extra = imgs.length - show.length;
+      html += `<div class="compact-media-grid">${show.map((u, idx) => `
+        <button type="button" class="cmg-tile" onclick="window.TCG.openLightbox('${galId}',${idx})">
+          <img src="${this.escapeHtml(u)}" onerror="this.style.opacity='0.2'" alt="Photo ${idx + 1}" />
+          ${idx === 3 && extra > 0 ? `<span class="cmg-more">+${extra}</span>` : ''}
+        </button>`).join('')}</div>`;
+    }
+    if (vids.length) {
+      html += `<div class="compact-video-row">${vids.map((v, i) => `
+        <button type="button" class="cvr-chip" onclick="window.TCG.openVideoModal('${this.escapeHtml(v)}')">
+          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span>Video ${i + 1}</span>
+        </button>`).join('')}</div>`;
+    }
+    return html;
+  },
+  openLightbox(galId, startIdx = 0) {
+    const imgs = (window._tivoGalleries && window._tivoGalleries[galId]) || [];
+    if (!imgs.length) return;
+    let cur = Math.max(0, Math.min(imgs.length - 1, Number(startIdx) || 0));
+    let ov = document.getElementById('tivoLightboxModal');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoLightboxModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
+    const draw = () => {
+      ov.innerHTML = `<div class="sheet-box" style="max-width:740px;padding:12px;text-align:center;">
+        <div class="section-head" style="margin-bottom:8px;">
+          <strong style="font-size:13px;">ပုံ (${cur + 1} / ${imgs.length})</strong>
+          <button type="button" class="btn btn-ghost btn-sm" id="lbCloseBtn">✕</button>
+        </div>
+        <img src="${this.escapeHtml(imgs[cur])}" style="max-width:100%;max-height:70dvh;border-radius:10px;object-fit:contain;background:#000;" />
+        ${imgs.length > 1 ? `<div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="lbPrevBtn">← ရှေ့ပုံ</button>
+          <button type="button" class="btn btn-primary btn-sm" id="lbNextBtn">နောက်ပုံ →</button>
+        </div>` : ''}
+      </div>`;
+      ov.querySelector('#lbCloseBtn').onclick = () => ov.classList.remove('open');
+      ov.querySelector('#lbPrevBtn')?.addEventListener('click', () => { cur = (cur - 1 + imgs.length) % imgs.length; draw(); });
+      ov.querySelector('#lbNextBtn')?.addEventListener('click', () => { cur = (cur + 1) % imgs.length; draw(); });
+    };
+    draw();
+    ov.classList.add('open');
+    ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
+  },
+  openVideoModal(url) {
+    let ov = document.getElementById('tivoVideoPopModal');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoVideoPopModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="sheet-box" style="max-width:720px;padding:12px;">
+      <div class="section-head" style="margin-bottom:8px;"><strong style="font-size:13.5px;">Video Player</strong><button type="button" class="btn btn-ghost btn-sm" id="vpCloseBtn">✕</button></div>
+      <video src="${this.escapeHtml(url)}" controls autoplay playsinline style="width:100%;max-height:72dvh;border-radius:10px;background:#000;"></video>
+    </div>`;
+    ov.classList.add('open');
+    const close = () => { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('open'); };
+    ov.querySelector('#vpCloseBtn').onclick = close;
+    ov.onclick = (e) => { if (e.target === ov) close(); };
+  },
+  async openLinkBuilder(targetEl) {
+    let ov = document.getElementById('tivoLinkBuilderModal');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoLinkBuilderModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="sheet-box" style="max-width:440px;">
+      <div class="section-head" style="margin-bottom:10px;"><strong class="section-label">လင့်ခ် ထည့်သွင်းမည် (Link Builder)</strong><button type="button" class="btn btn-ghost btn-sm" id="lbldClose">✕</button></div>
+      <div style="margin-bottom:10px;"><label class="field-label">လင့်ခ် URL *</label><input id="lbldUrl" class="field-input" placeholder="https://t.me/... သို့မဟုတ် https://..." /></div>
+      <div style="margin-bottom:10px;"><label class="field-label">ပေါ်စေချင်သော စာသား (ဗလာထားလျှင် Link အပြည့်ပေါ်မည်)</label><input id="lbldLabel" class="field-input" placeholder="ဥပမာ - နှိပ်ပါ / Group ဝင်ရန် / ဆက်သွယ်ရန်" /></div>
+      <div class="mode-chip-row" style="margin-bottom:12px;">
+        <button type="button" class="mode-chip lbld-q" data-txt="နှိပ်ပါ">နှိပ်ပါ</button>
+        <button type="button" class="mode-chip lbld-q" data-txt="Group ဝင်ရန်">Group ဝင်ရန်</button>
+        <button type="button" class="mode-chip lbld-q" data-txt="Telegram ဆက်သွယ်ရန်">Telegram ဆက်သွယ်ရန်</button>
+      </div>
+      <button type="button" class="btn btn-primary" style="width:100%;" id="lbldInsertBtn">စာသားထဲသို့ လင့်ခ်ထည့်မည်</button>
+    </div>`;
+    ov.classList.add('open');
+    ov.querySelector('#lbldClose').onclick = () => ov.classList.remove('open');
+    ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
+    ov.querySelectorAll('.lbld-q').forEach((b) => { b.onclick = () => { ov.querySelector('#lbldLabel').value = b.dataset.txt; }; });
+    ov.querySelector('#lbldInsertBtn').onclick = () => {
+      const rawUrl = ov.querySelector('#lbldUrl').value.trim();
+      if (!rawUrl) return this.showToast('URL ထည့်ပါ');
+      const fullUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+      const lbl = ov.querySelector('#lbldLabel').value.trim();
+      const snippet = lbl ? `[${lbl}](${fullUrl})` : fullUrl;
+      if (targetEl) {
+        targetEl.value = (targetEl.value ? `${targetEl.value.trim()}
+` : '') + snippet;
+        targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      ov.classList.remove('open');
+      this.showToast('လင့်ခ် ထည့်ပြီးပါပြီ!');
+    };
   },
   compressImageFile(file, maxW = 1280) {
     return new Promise((resolve) => {
@@ -134,8 +259,38 @@ window.TCG = {
       reader.readAsDataURL(f);
     });
   },
+  enhanceVideoInput(input) {
+    if (!input || input.dataset.tivoEnhanced || input.style.display === 'none') return;
+    input.dataset.tivoEnhanced = '1';
+    const isMulti = input.hasAttribute('multiple');
+    const wrap = document.createElement('div');
+    wrap.className = 'tivo-upload-wrap';
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'tivo-upload-drop';
+    trigger.innerHTML = `<svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>${isMulti ? 'ဗီဒီယိုများ ရွေးရန် (အများဆုံး ၅ ပုဒ်)' : 'ဗီဒီယို ရွေးချယ်ရန် နှိပ်ပါ'}</span>`;
+    const listBox = document.createElement('div');
+    listBox.className = 'tivo-multi-prev-row';
+    listBox.style.display = 'none';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    wrap.appendChild(trigger);
+    wrap.appendChild(listBox);
+    input.classList.add('tivo-hidden-file-inp');
+    trigger.onclick = () => input.click();
+    input.addEventListener('change', () => {
+      const files = [...(input.files || [])].slice(0, 5);
+      if (!files.length) { listBox.style.display = 'none'; listBox.innerHTML = ''; return; }
+      listBox.style.display = 'flex';
+      listBox.innerHTML = files.map((f, i) => `<span class="cvr-chip">Video ${i + 1}: ${this.escapeHtml(f.name.slice(0, 14))}</span>`).join('') + `<button type="button" class="btn btn-danger btn-sm tivo-vclr" style="padding:3px 7px;font-size:11px;">ဖျက်</button>`;
+      listBox.querySelector('.tivo-vclr').onclick = () => { input.value = ''; listBox.style.display = 'none'; input.dispatchEvent(new Event('change', { bubbles: true })); };
+    });
+  },
   enhanceAllImageInputs() {
-    document.querySelectorAll('input[type="file"][accept*="image"]').forEach((el) => this.enhanceImageInput(el));
+    document.querySelectorAll('input[type="file"][accept*="image"]').forEach((el) => {
+      if (!el.hasAttribute('multiple')) this.enhanceImageInput(el);
+    });
+    document.querySelectorAll('input[type="file"][accept*="video"]').forEach((el) => this.enhanceVideoInput(el));
   },
   cleanPublicText(s, fb = '') { return String(s || '').replace(/https?:\/\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim() || fb; },
   timeAgo(iso) {
@@ -236,7 +391,7 @@ window.TCG = {
       const url = String(socialUrls[k]).trim();
       const href = /^https?:\/\//i.test(url) ? url : `https://${url}`;
       const ico = (socialLogos && socialLogos[k]) || fb;
-      return `<a href="${this.escapeHtml(href)}" target="_blank" rel="noopener" class="official-social-pill" style="--soc-c:${c};"><img src="${this.escapeHtml(ico)}" alt="${l}" /><span>${l}</span></a>`;
+      return `<a href="${this.escapeHtml(href)}" target="_blank" rel="noopener" class="official-social-pill" style="--soc-c:${c};"><img src="${this.escapeHtml(ico)}" onerror="this.src='${fb}'" alt="${l}" /><span>${l}</span></a>`;
     }).join('')}</div>`;
     return true;
   },
