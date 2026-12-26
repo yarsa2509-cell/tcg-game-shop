@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "18.0.0",
-  "description": "TIVO Gaming Shop v18.0 — Official Installable PWA & Android APK Builder, Admin-Broadcast 0-100% Update Center, Full-Bleed Official App Logo, Google Chrome SEO, Gzip Speed Engine, Pure TIVO AI & Universal Fluid UI",
+  "version": "18.1.0",
+  "description": "TIVO Gaming Shop v18.1 — Play Store-Style Direct Install (0-100% Ring), Zero-404 Self-Hosted APK Engine, Controlled Non-Auto Update UI (0-100%), Real Google One Tap & Account Chooser (Web + APK)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -574,15 +574,24 @@ window.TCG = {
   },
 
   // =========================================================================
-  // v18.0 OFFICIAL APP UPDATE CENTER (0% -> 100%) + WEBSITE-TO-APP INSTALLER
+  // v18.1 CONTROLLED 0-100% UPDATE CENTER + PLAY STORE DIRECT INSTALL ENGINE
   // =========================================================================
   _deferredInstallPrompt: null,
   _latestUpdateInfo: null,
+  _waitingSwReg: null,
   isStandaloneApp() {
     return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || document.referrer.startsWith('android-app://');
   },
   getClientVersion() {
-    return localStorage.getItem('tivo_client_version') || '18.0.0';
+    let v = localStorage.getItem('tivo_client_version');
+    if (!v) {
+      v = '18.1.0';
+      localStorage.setItem('tivo_client_version', v);
+    }
+    return v;
+  },
+  getClientReleaseId() {
+    return localStorage.getItem('tivo_client_release_id') || '';
   },
   _cmpVer(a, b) {
     const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
@@ -593,20 +602,26 @@ window.TCG = {
     }
     return 0;
   },
-  _runProgress(barEl, pctEl, statusEl, steps, onDone) {
+  _runProgress(barEl, pctEl, statusEl, steps, onDone, ringCircle = null) {
     let pct = 0;
+    const circLen = 2 * Math.PI * 36;
+    if (ringCircle) {
+      ringCircle.style.strokeDasharray = `${circLen}`;
+      ringCircle.style.strokeDashoffset = `${circLen}`;
+    }
     const stepTimer = setInterval(() => {
       const inc = pct < 35 ? 6 : pct < 75 ? 4 : pct < 94 ? 3 : 2;
       pct = Math.min(100, pct + inc);
       if (barEl) barEl.style.width = `${pct}%`;
       if (pctEl) pctEl.textContent = `${pct}%`;
+      if (ringCircle) ringCircle.style.strokeDashoffset = `${circLen * (1 - pct / 100)}`;
       if (statusEl && steps?.length) {
         const idx = Math.min(steps.length - 1, Math.floor((pct / 100) * steps.length));
         statusEl.textContent = steps[idx];
       }
       if (pct >= 100) {
         clearInterval(stepTimer);
-        setTimeout(() => { if (onDone) onDone(); }, 260);
+        setTimeout(() => { if (onDone) onDone(); }, 280);
       }
     }, 65);
   },
@@ -614,37 +629,48 @@ window.TCG = {
     try {
       const d = await (await fetch(this.api('/api/app-update'), { cache: 'no-store' })).json();
       if (!d.ok || !d.update) return null;
-      this._latestUpdateInfo = d.update;
+      this._latestUpdateInfo = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '8.0' };
       const curVer = this.getClientVersion();
-      const latest = d.update.latestVersion || d.serverVersion || '18.0.0';
-      const hasNew = this._cmpVer(latest, curVer) > 0;
-      const skippedKey = `tivo_skip_ver_${latest}`;
-      window.dispatchEvent(new CustomEvent('tivo:updateinfo', { detail: { update: d.update, hasNew, curVer } }));
-      if (manual) {
-        this.openUpdateModal(d.update, hasNew);
-      } else if (hasNew && (d.update.forceUpdate || sessionStorage.getItem(skippedKey) !== '1')) {
-        this.openUpdateModal(d.update, true);
+      const curRel = this.getClientReleaseId();
+      const latest = d.update.latestVersion || d.serverVersion || '18.1.0';
+      const relId = d.update.releaseId || '';
+      // Seed releaseId only on first ever visit when version matches; afterwards ANY new releaseId or higher version triggers Update UI!
+      if (!curRel && this._cmpVer(latest, curVer) <= 0) {
+        if (relId) localStorage.setItem('tivo_client_release_id', relId);
       }
-      return { update: d.update, hasNew, curVer };
+      const savedRel = this.getClientReleaseId();
+      const hasNew = this._cmpVer(latest, curVer) > 0 || Boolean(relId && savedRel && relId !== savedRel) || Boolean(this._waitingSwReg?.waiting);
+      const skippedKey = `tivo_skip_rel_${relId || latest}`;
+      window.dispatchEvent(new CustomEvent('tivo:updateinfo', { detail: { update: this._latestUpdateInfo, hasNew, curVer } }));
+      if (manual) {
+        this.openUpdateModal(this._latestUpdateInfo, hasNew);
+      } else if (hasNew && (d.update.forceUpdate || sessionStorage.getItem(skippedKey) !== '1')) {
+        this.openUpdateModal(this._latestUpdateInfo, true);
+      }
+      return { update: this._latestUpdateInfo, hasNew, curVer };
     } catch (_) {
       return null;
     }
   },
   openUpdateModal(upd, hasNew = true) {
-    const info = upd || this._latestUpdateInfo || { latestVersion: '18.0.0', title: 'TIVO Gaming Shop', changelog: '', forceUpdate: false, apkUrl: '' };
+    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '18.1.0', title: 'TIVO Gaming Shop', changelog: '', forceUpdate: false, apkAvailable: false };
     const curVer = this.getClientVersion();
     const isForce = Boolean(info.forceUpdate) && hasNew;
+    const skipKey = `tivo_skip_rel_${info.releaseId || info.latestVersion}`;
     let ov = document.getElementById('tivoUpdateModal');
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'tivoUpdateModal';
       ov.className = 'sheet-overlay';
-      ov.style.zIndex = '240';
+      ov.style.zIndex = '245';
       document.body.appendChild(ov);
     }
     ov.innerHTML = `<div class="sheet-box tivo-upd-box" style="max-width:440px;">
       <div class="tivo-upd-hero">
-        <img src="/assets/images/tivo-logo.png" class="tivo-upd-logo" alt="TIVO" />
+        <div class="ps-icon-ring-wrap">
+          <svg class="ps-ring-svg" viewBox="0 0 84 84"><circle class="ps-ring-bg" cx="42" cy="42" r="36" /><circle class="ps-ring-fg" id="tivoUpdRing" cx="42" cy="42" r="36" /></svg>
+          <img src="/assets/images/tivo-logo.png" class="ps-ring-logo" alt="TIVO" />
+        </div>
         <span class="status-pill ${hasNew ? 'pill-green' : 'pill-blue'}" style="margin-bottom:6px;">${hasNew ? `အပ်ဒိတ်အသစ် v${this.escapeHtml(info.latestVersion)}` : `နောက်ဆုံး Version (v${this.escapeHtml(curVer)})`}</span>
         <h3 style="font-size:17px;font-weight:900;line-height:1.35;">${this.escapeHtml(info.title || `TIVO Gaming Shop v${info.latestVersion}`)}</h3>
         <div style="font-size:11.5px;color:var(--text-secondary);margin-top:3px;">လက်ရှိ v${this.escapeHtml(curVer)} → အသစ် v${this.escapeHtml(info.latestVersion)}</div>
@@ -660,9 +686,9 @@ window.TCG = {
         <div class="tivo-prog-track"><div id="tivoUpdBarFill" class="tivo-prog-fill" style="width:0%;"></div></div>
       </div>
 
-      <div id="tivoUpdBtns" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-        <button type="button" id="tivoStartOtaBtn" class="btn btn-primary" style="width:100%;">${hasNew ? 'အခု အပ်ဒိတ်မြှင့်မည် (0% → 100%)' : 'နောက်ဆုံးဖိုင်များ ပြန်လည်စစ်ဆေးမြှင့်မည်'}</button>
-        ${info.apkUrl ? `<button type="button" id="tivoUpdApkBtn" class="btn btn-gold" style="width:100%;">Android APK (v${this.escapeHtml(info.latestVersion)}) ဒေါင်းလုဒ်ဆွဲမည်</button>` : ''}
+      <div id="tivoUpdBtns" style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+        <button type="button" id="tivoStartOtaBtn" class="btn btn-success" style="width:100%;">${hasNew ? 'အခု အပ်ဒိတ်မြှင့်မည် (0% → 100%)' : 'နောက်ဆုံးဖိုင်များ ပြန်လည်မြှင့်တင်မည်'}</button>
+        ${info.apkAvailable ? `<button type="button" id="tivoUpdApkBtn" class="btn btn-gold" style="width:100%;">Android APK (v${this.escapeHtml(info.latestVersion)}) ဒေါင်းလုဒ်ဆွဲမည်</button>` : ''}
         ${!isForce ? `<button type="button" id="tivoSkipUpdBtn" class="btn btn-ghost" style="width:100%;">နောက်မှ မြှင့်မည် (မမြှင့်သေးပါ)</button>` : ''}
       </div>
     </div>`;
@@ -671,7 +697,7 @@ window.TCG = {
     if (!isForce) {
       ov.onclick = (e) => {
         if (e.target === ov) {
-          sessionStorage.setItem(`tivo_skip_ver_${info.latestVersion}`, '1');
+          sessionStorage.setItem(skipKey, '1');
           ov.classList.remove('open');
         }
       };
@@ -680,21 +706,21 @@ window.TCG = {
     }
 
     ov.querySelector('#tivoSkipUpdBtn')?.addEventListener('click', () => {
-      sessionStorage.setItem(`tivo_skip_ver_${info.latestVersion}`, '1');
+      sessionStorage.setItem(skipKey, '1');
       ov.classList.remove('open');
     });
 
     const startProgressUi = () => {
       ov.querySelector('#tivoUpdBtns').style.display = 'none';
       ov.querySelector('#tivoUpdProgWrap').style.display = 'block';
+      ov.querySelector('.ps-icon-ring-wrap')?.classList.add('is-downloading');
     };
 
     ov.querySelector('#tivoStartOtaBtn').onclick = async () => {
       startProgressUi();
-      // Trigger real Service Worker update + cache cleanup while 0 -> 100 runs smoothly
       try {
         if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+          const reg = this._waitingSwReg || await navigator.serviceWorker.getRegistration('/sw.js');
           if (reg) {
             reg.active?.postMessage({ type: 'CLEAR_CACHES' });
             await reg.update().catch(() => {});
@@ -719,11 +745,13 @@ window.TCG = {
           'အပ်ဒိတ် 100% အောင်မြင်ပါပြီ! ပြန်ဖွင့်နေသည်...'
         ],
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '18.0.0'));
-          sessionStorage.removeItem(`tivo_skip_ver_${info.latestVersion}`);
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '18.1.0'));
+          if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
+          sessionStorage.removeItem(skipKey);
           this.showToast(`TIVO v${info.latestVersion} အပ်ဒိတ်အောင်မြင်ပြီးပါပြီ!`);
           setTimeout(() => { location.replace(`${location.pathname}?updated=${Date.now()}${location.hash}`); }, 350);
-        }
+        },
+        ov.querySelector('#tivoUpdRing')
       );
     };
 
@@ -734,77 +762,96 @@ window.TCG = {
         ov.querySelector('#tivoUpdPctTxt'),
         ov.querySelector('#tivoUpdStatusTxt'),
         [
-          'Android APK ဖိုင် ချိတ်ဆက်နေသည်...',
-          'TIVO Official APK ပြင်ဆင်နေသည်...',
-          'လုံခြုံရေး လက်မှတ်စစ်ဆေးနေသည်...',
-          'APK 100% အဆင်သင့်ဖြစ်ပါပြီ — ဒေါင်းလုဒ်စတင်နေသည်!'
+          'TIVO Official Android APK ချိတ်ဆက်နေသည်...',
+          'APK Package စစ်ဆေးပြင်ဆင်နေသည်...',
+          '100% အဆင်သင့်ဖြစ်ပါပြီ — APK ဒေါင်းလုဒ်စတင်နေသည်!'
         ],
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '18.0.0'));
-          const a = document.createElement('a');
-          a.href = info.apkUrl;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '18.1.0'));
+          if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
+          location.href = this.api('/api/app-apk');
           this.showToast('APK ဒေါင်းလုဒ် စတင်ပြီးပါပြီ — ဖွင့်ပြီး Install နှိပ်ပါ!');
-          setTimeout(() => ov.classList.remove('open'), 900);
-        }
+          setTimeout(() => ov.classList.remove('open'), 1000);
+        },
+        ov.querySelector('#tivoUpdRing')
       );
     });
   },
-  openAppInstallModal() {
-    const apkUrl = this._latestUpdateInfo?.apkUrl || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk';
+
+  // PLAY STORE-STYLE DIRECT PHONE INSTALL BOTTOM SHEET (ZERO GITHUB 404!)
+  async openAppInstallModal() {
     const isInstalled = this.isStandaloneApp();
+    let apkStatus = { available: false, downloadUrl: '', sizeMb: '8.0' };
+    try {
+      const r = await (await fetch(this.api('/api/app-apk/status'), { cache: 'no-store' })).json();
+      if (r.ok) apkStatus = r;
+    } catch (_) {}
+
     let ov = document.getElementById('tivoInstallModal');
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'tivoInstallModal';
-      ov.className = 'sheet-overlay';
-      ov.style.zIndex = '235';
+      ov.className = 'sheet-overlay ps-sheet-overlay';
+      ov.style.zIndex = '240';
       document.body.appendChild(ov);
     }
-    ov.innerHTML = `<div class="sheet-box tivo-upd-box" style="max-width:440px;">
-      <div class="section-head" style="margin-bottom:6px;">
-        <span class="status-pill pill-blue">TIVO OFFICIAL APP</span>
-        <button type="button" class="btn btn-ghost btn-sm" id="tivoInstCloseBtn">✕</button>
-      </div>
-      <div class="tivo-upd-hero" style="padding-top:2px;">
-        <img src="/assets/images/tivo-logo.png" class="tivo-upd-logo" alt="TIVO" />
-        <h3 style="font-size:17.5px;font-weight:900;line-height:1.35;">TIVO App ကို ဖုန်းထဲ ထည့်သွင်းမည်</h3>
-        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">
-          ${isInstalled ? 'သင်သည် TIVO App ဖြင့် အသုံးပြုနေပြီး ဖြစ်ပါသည် ✓' : '0% မှ 100% ပြည့်သည်နှင့် သင့်ဖုန်း Home Screen ထဲသို့ TIVO App အဖြစ် တန်းရောက်ရှိပြီး သွက်လက်စွာ အသုံးပြုနိုင်မည်'}
+
+    ov.innerHTML = `<div class="sheet-box ps-store-sheet">
+      <div class="ps-sheet-handle"></div>
+      <div class="ps-store-header">
+        <div class="ps-icon-ring-wrap" id="psRingWrap">
+          <svg class="ps-ring-svg" viewBox="0 0 84 84"><circle class="ps-ring-bg" cx="42" cy="42" r="36" /><circle class="ps-ring-fg" id="psInstallRing" cx="42" cy="42" r="36" /></svg>
+          <img src="/assets/images/tivo-logo.png" class="ps-ring-logo" alt="TIVO" />
+        </div>
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-size:17px;font-weight:900;line-height:1.2;">TIVO Gaming Shop</strong>
+            <button type="button" class="btn btn-ghost btn-sm" id="tivoInstCloseBtn" style="padding:4px 9px;">✕</button>
+          </div>
+          <div style="font-size:12px;color:#34D399;font-weight:800;margin-top:2px;">TIVO Official ✓ • Verified App</div>
+          <div class="ps-meta-row">
+            <span>4.9 ★</span>
+            <span>•</span>
+            <span>${this.escapeHtml(apkStatus.sizeMb || '8.0')} MB</span>
+            <span>•</span>
+            <span>အခမဲ့ (Free)</span>
+          </div>
         </div>
       </div>
 
-      <div id="tivoInstProgWrap" class="tivo-prog-wrap" style="display:none;">
+      <div id="tivoInstProgWrap" class="tivo-prog-wrap" style="display:none;margin-top:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span id="tivoInstStatusTxt" style="font-size:12px;font-weight:800;color:var(--accent-light);">TIVO App Package ပြင်ဆင်နေသည်...</span>
-          <strong id="tivoInstPctTxt" style="font-size:14px;color:#38BDF8;">0%</strong>
+          <span id="tivoInstStatusTxt" style="font-size:12px;font-weight:800;color:#34D399;">အင်စတောအတွက် ဒေါင်းလုဒ်ဆွဲနေသည်...</span>
+          <strong id="tivoInstPctTxt" style="font-size:14px;color:#34D399;">0%</strong>
         </div>
-        <div class="tivo-prog-track"><div id="tivoInstBarFill" class="tivo-prog-fill" style="width:0%;"></div></div>
+        <div class="tivo-prog-track"><div id="tivoInstBarFill" class="tivo-prog-fill ps-green-fill" style="width:0%;"></div></div>
       </div>
 
-      <div id="tivoInstGuideBox" class="alert alert-info" style="display:none;font-size:12px;line-height:1.6;margin-top:10px;">
-        <strong>ဖုန်း Home Screen ထဲ App အဖြစ် ထည့်သွင်းနည်း:</strong><br/>
-        • Chrome ညာဘက်အပေါ်ထောင့် <strong>⋮</strong> (သို့ Safari Share) ကို နှိပ်ပါ<br/>
-        • <strong>"Install app"</strong> သို့မဟုတ် <strong>"Add to Home Screen"</strong> ကို နှိပ်လိုက်ရုံဖြင့် TIVO App ချက်ချင်းရောက်ပါမည်။
+      <div id="tivoInstGuideBox" class="alert alert-warning" style="display:none;font-size:12px;line-height:1.65;margin-top:10px;">
+        <strong>ဖုန်း Home Screen ထဲ App အဖြစ် တန်းထည့်နည်း:</strong><br/>
+        • Browser ညာဘက်အပေါ်ထောင့် <strong>⋮</strong> (သို့ Safari Share <strong>↑</strong>) ကို နှိပ်ပါ<br/>
+        • <strong>"Install app"</strong> သို့မဟုတ် <strong>"Add to Home screen"</strong> ကို နှိပ်လိုက်ရုံဖြင့် TIVO App ဖုန်းထဲ တန်းရောက်ပါမည်။
       </div>
 
-      <div id="tivoInstBtns" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-        ${!isInstalled ? '<button type="button" id="tivoInstallWebAppBtn" class="btn btn-primary" style="width:100%;">App အဖြစ် တိုက်ရိုက်ထည့်သွင်းမည် (0% → 100%)</button>' : ''}
-        <button type="button" id="tivoDownloadApkBtn" class="btn btn-gold" style="width:100%;">Android APK ဖိုင် ဒေါင်းလုဒ်ဆွဲမည် (.apk)</button>
+      <div id="tivoInstBtns" style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+        ${isInstalled
+          ? '<button type="button" id="tivoAlreadyInstalledBtn" class="btn btn-success" style="width:100%;">TIVO App ထည့်သွင်းပြီးသားဖြစ်ပါသည် ✓</button>'
+          : '<button type="button" id="tivoInstallWebAppBtn" class="btn btn-success ps-install-primary" style="width:100%;">အင်စတောလုပ်မည် (Install 0% → 100%)</button>'}
+        ${apkStatus.available
+          ? `<button type="button" id="tivoDownloadApkBtn" class="btn btn-primary" style="width:100%;">Android APK ဖိုင် ဒေါင်းလုဒ်ဆွဲမည် (${this.escapeHtml(apkStatus.sizeMb)} MB)</button>`
+          : '<div style="font-size:11.5px;color:var(--text-secondary);text-align:center;padding:4px 6px;">အပေါ်က <strong>အင်စတောလုပ်မည်</strong> ခလုတ်ကို နှိပ်လိုက်ရုံဖြင့် Play Store ပုံစံအတိုင်း ဖုန်းထဲ App တန်းရောက်ပါမည်</div>'}
       </div>
     </div>`;
 
     ov.classList.add('open');
     ov.querySelector('#tivoInstCloseBtn').onclick = () => ov.classList.remove('open');
     ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
+    ov.querySelector('#tivoAlreadyInstalledBtn')?.addEventListener('click', () => ov.classList.remove('open'));
 
     const showProg = () => {
       ov.querySelector('#tivoInstBtns').style.display = 'none';
       ov.querySelector('#tivoInstProgWrap').style.display = 'block';
+      ov.querySelector('#psRingWrap')?.classList.add('is-downloading');
     };
 
     ov.querySelector('#tivoInstallWebAppBtn')?.addEventListener('click', () => {
@@ -815,9 +862,9 @@ window.TCG = {
         ov.querySelector('#tivoInstStatusTxt'),
         [
           'TIVO Official App ဖိုင်များ ဒေါင်းလုဒ်ဆွဲနေသည်...',
-          'App Icon အပြည့်နှင့် Offline Engine ထည့်သွင်းနေသည်...',
-          'ဖုန်းစနစ်နှင့် ချိတ်ဆက်စစ်ဆေးနေသည်...',
-          '100% ပြည့်ပြီးပါပြီ — ဖုန်းထဲ App ထည့်သွင်းနေသည်!'
+          'App Icon အပြည့်နှင့် စနစ်များ ထည့်သွင်းနေသည်...',
+          'လုံခြုံရေး အတည်ပြုစစ်ဆေးနေသည်...',
+          '100% ပြည့်ပြီး — ဖုန်းထဲသို့ အင်စတောတင်နေသည်!'
         ],
         async () => {
           if (this._deferredInstallPrompt) {
@@ -826,19 +873,21 @@ window.TCG = {
               const choice = await this._deferredInstallPrompt.userChoice;
               this._deferredInstallPrompt = null;
               if (choice?.outcome === 'accepted') {
-                this.showToast('TIVO App ကို ဖုန်းထဲ ထည့်သွင်းပြီးပါပြီ!');
+                this.showToast('TIVO App ကို ဖုန်းထဲ အင်စတောတင်ပြီးပါပြီ!');
                 ov.classList.remove('open');
                 return;
               }
             } catch (_) {}
           }
+          ov.querySelector('#psRingWrap')?.classList.remove('is-downloading');
           ov.querySelector('#tivoInstGuideBox').style.display = 'block';
           ov.querySelector('#tivoInstBtns').style.display = 'flex';
-        }
+        },
+        ov.querySelector('#psInstallRing')
       );
     });
 
-    ov.querySelector('#tivoDownloadApkBtn').onclick = () => {
+    ov.querySelector('#tivoDownloadApkBtn')?.addEventListener('click', () => {
       showProg();
       this._runProgress(
         ov.querySelector('#tivoInstBarFill'),
@@ -847,21 +896,16 @@ window.TCG = {
         [
           'TIVO Android APK ချိတ်ဆက်နေသည်...',
           'APK Package စစ်ဆေးပြင်ဆင်နေသည်...',
-          '100% ပြည့်ပြီးပါပြီ — APK ဒေါင်းလုဒ် စတင်နေသည်!'
+          '100% ပြည့်ပြီး — APK ဒေါင်းလုဒ် စတင်နေသည်!'
         ],
         () => {
-          const a = document.createElement('a');
-          a.href = apkUrl;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          this.showToast('TIVO APK ဒေါင်းလုဒ် စတင်ပြီးပါပြီ!');
-          setTimeout(() => ov.classList.remove('open'), 900);
-        }
+          location.href = apkStatus.downloadUrl.startsWith('http') ? apkStatus.downloadUrl : this.api(apkStatus.downloadUrl);
+          this.showToast('TIVO APK ဒေါင်းလုဒ် စတင်ပြီးပါပြီ — ဖွင့်ပြီး Install နှိပ်ပါ!');
+          setTimeout(() => ov.classList.remove('open'), 1000);
+        },
+        ov.querySelector('#psInstallRing')
       );
-    };
+    });
   },
   _initPwaAndUpdateWatcher() {
     if (!window._tivoInstallHooked) {
@@ -877,16 +921,47 @@ window.TCG = {
         document.getElementById('storeInstallBanner')?.remove();
       });
     }
-    // Check for published Admin Update automatically on site/app entry
-    setTimeout(() => this.checkAppUpdate({ manual: false }), 700);
-    // Real-time live socket broadcast whenever Admin confirms & publishes a new update!
+    // Watch Service Worker updates WITHOUT silent auto-reload — show Update UI instead!
+    if ('serviceWorker' in navigator && !window._tivoSwWatchBound) {
+      window._tivoSwWatchBound = true;
+      navigator.serviceWorker.register('/sw.js').then((reg) => {
+        this._waitingSwReg = reg;
+        const promptSwUpdate = () => {
+          this.checkAppUpdate({ manual: false }).then((info) => {
+            if (!info || !info.hasNew) {
+              this.openUpdateModal({
+                releaseId: `SW-${Date.now()}`,
+                latestVersion: info?.update?.latestVersion || '18.1.0',
+                title: info?.update?.title || 'TIVO Gaming Shop အပ်ဒိတ်အသစ်',
+                changelog: info?.update?.changelog || 'စွမ်းဆောင်ရည်နှင့် UI အဆင့်မြှင့်တင်မှုအသစ် အဆင်သင့်ဖြစ်နေပါပြီ။',
+                forceUpdate: false,
+                apkAvailable: Boolean(info?.update?.apkAvailable),
+              }, true);
+            }
+          });
+        };
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          promptSwUpdate();
+        }
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              promptSwUpdate();
+            }
+          });
+        });
+      }).catch(() => {});
+    }
+    setTimeout(() => this.checkAppUpdate({ manual: false }), 650);
     if (typeof io !== 'undefined' && !window._tivoUpdSocketBound) {
       window._tivoUpdSocketBound = true;
       const su = io(window.TCG_API_BASE || undefined);
       su.on('app:update-available', (upd) => {
         if (!upd) return;
         this._latestUpdateInfo = upd;
-        sessionStorage.removeItem(`tivo_skip_ver_${upd.latestVersion}`);
+        sessionStorage.removeItem(`tivo_skip_rel_${upd.releaseId || upd.latestVersion}`);
         this.openUpdateModal(upd, true);
       });
     }
@@ -1108,7 +1183,6 @@ window.TCG = {
         this.showToast(`${window.TCG_I18N.meta[next].name}`);
       };
     }
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
     if (window.TIVO_MOTION) {
       fetch(this.api('/api/season')).then((r) => r.json()).then((d) => {
         window.TIVO_MOTION.initSeasonCanvas(d?.season?.id || 'winter');

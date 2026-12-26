@@ -2381,3 +2381,154 @@ main, section, article, aside, form,
   object-fit: cover;
   flex-shrink: 0;
 }
+
+
+/* =========================================================================
+   v18.1 PLAY STORE CIRCULAR PROGRESS RING + CHATGPT-STYLE GOOGLE LOGIN
+========================================================================= */
+.ps-sheet-overlay { align-items: flex-end !important; padding: 0 !important; }
+@media (min-width: 641px) {
+  .ps-sheet-overlay { align-items: center !important; padding: 14px !important; }
+}
+.ps-store-sheet {
+  max-width: 460px !important;
+  border-radius: 22px 22px 0 0 !important;
+  padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+  border-top: 1.5px solid rgba(52, 211, 153, 0.45) !important;
+}
+@media (min-width: 641px) {
+  .ps-store-sheet { border-radius: 20px !important; padding-bottom: 20px !important; }
+}
+.ps-sheet-handle {
+  width: 42px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  margin: 0 auto 14px;
+}
+.ps-store-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.ps-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  font-weight: 700;
+}
+.ps-icon-ring-wrap {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-bottom: 6px;
+}
+.ps-ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ps-ring-bg {
+  fill: none;
+  stroke: rgba(148, 163, 184, 0.16);
+  stroke-width: 4;
+}
+.ps-ring-fg {
+  fill: none;
+  stroke: #10B981;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-dasharray: 226.2;
+  stroke-dashoffset: 226.2;
+  transition: stroke-dashoffset 0.08s linear;
+}
+.ps-ring-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  object-fit: cover;
+  transition: transform 0.25s ease, border-radius 0.25s ease;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+}
+.ps-icon-ring-wrap.is-downloading .ps-ring-logo {
+  transform: scale(0.76);
+  border-radius: 50%;
+}
+.ps-green-fill {
+  background: linear-gradient(90deg, #059669 0%, #10B981 55%, #34D399 100%) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.55) !important;
+}
+.ps-install-primary {
+  font-size: 14px !important;
+  padding: 12px 16px !important;
+  border-radius: 999px !important;
+}
+
+/* ChatGPT-Style Clean Google Account Chooser Login Screen */
+.auth-body-pro {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 4vw, 28px);
+}
+.auth-shell-pro {
+  width: 100%;
+  max-width: 420px;
+  position: relative;
+  z-index: 2;
+}
+.auth-card-pro {
+  padding: clamp(20px, 5vw, 28px) !important;
+  border-radius: 22px !important;
+}
+.auth-hero-logo {
+  width: 66px;
+  height: 66px;
+  border-radius: 17px;
+  object-fit: cover;
+  margin: 0 auto 12px;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 26px rgba(37, 99, 235, 0.42);
+}
+.auth-google-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auth-pill-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 11px 16px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.auth-pill-btn:active { transform: scale(0.98); }
+.auth-pill-btn.google-pill {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-primary);
+}
+.auth-pill-btn.google-pill:hover { background: var(--bg-card-hover); }
+.auth-pill-btn.other-pill {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text-secondary);
+}
+.auth-pill-btn.other-pill:hover { border-color: var(--border-strong); color: var(--text-primary); }

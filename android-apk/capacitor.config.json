@@ -5,7 +5,13 @@
   "server": {
     "url": "https://tcg-game-shop.onrender.com",
     "cleartext": false,
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": [
+      "tcg-game-shop.onrender.com",
+      "accounts.google.com",
+      "*.google.com",
+      "*.googleapis.com"
+    ]
   },
   "android": {
     "backgroundColor": "#060B16",

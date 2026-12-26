@@ -18,6 +18,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
@@ -41,12 +43,24 @@ jobs:
           npx @capacitor/assets generate --android --iconBackgroundColor '#080C28' --iconBackgroundColorDark '#080C28' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
           npx cap sync android
 
-      - name: Build Signed Release-Ready APK
+      - name: Build Installable Android APK
         working-directory: android-apk/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+          mkdir -p ../../public/downloads
+          cp app/build/outputs/apk/debug/app-debug.apk ../../public/downloads/TIVO-Gaming-Shop.apk
           cp app/build/outputs/apk/debug/app-debug.apk ../../TIVO-Gaming-Shop.apk
+
+      - name: Commit Built APK to Server Downloads (Zero-404 on Private & Public Repos)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f public/downloads/TIVO-Gaming-Shop.apk
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update built TIVO-Gaming-Shop.apk [skip ci]"
+            git push
+          fi
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -60,7 +74,7 @@ jobs:
           tag_name: latest-apk
           name: TIVO Gaming Shop Official Android APK
           body: |
-            Official TIVO Gaming Shop Android APK with full-bleed launcher icon, live update center, and instant native performance.
+            Official TIVO Gaming Shop Android APK with full-bleed launcher icon, Play Store-style install, and live update center.
           files: TIVO-Gaming-Shop.apk
           make_latest: true
         env:

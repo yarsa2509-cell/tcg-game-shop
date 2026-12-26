@@ -1,19 +1,22 @@
-const SW_VERSION = 'tivo-sw-v18.0';
-const STATIC_CACHE = 'tivo-static-v18.0';
+const SW_VERSION = 'tivo-sw-v18.1';
+const STATIC_CACHE = 'tivo-static-v18.1';
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',
   '/assets/images/tivo-logo.png',
   '/assets/images/icon-192.png',
   '/assets/images/icon-512.png',
-  '/css/user.css?v=180',
-  '/js/i18n.js?v=180',
-  '/js/config.js?v=180',
-  '/js/motion-engine.js?v=180',
+  '/css/user.css?v=181',
+  '/js/i18n.js?v=181',
+  '/js/config.js?v=181',
+  '/js/motion-engine.js?v=181',
 ];
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
+  // Only activate immediately on very first install; on subsequent updates WAIT for user's Update button!
+  if (!self.registration.active) {
+    self.skipWaiting();
+  }
   event.waitUntil(
     caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE_URLS).catch(() => {})).catch(() => {})
   );
@@ -29,19 +32,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   const msg = event.data || {};
-  if (msg.type === 'SKIP_WAITING') self.skipWaiting();
+  if (msg.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
   if (msg.type === 'CLEAR_CACHES') {
     event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
   }
 });
 
-// Fast Stale-While-Revalidate for static assets & Network-First for HTML/API (enables Chrome WebAPK install!)
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/socket.io/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/socket.io/') || url.pathname.startsWith('/downloads/')) return;
 
   const isStaticAsset = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
   if (isStaticAsset) {
@@ -59,7 +63,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML pages with instant cache fallback if offline
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
       fetch(req).then((res) => {

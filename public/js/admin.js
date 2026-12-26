@@ -1221,14 +1221,43 @@
 
   function renderAppUpdateForm() {
     const u = dash?.appUpdate;
-    if (!u) return;
-    if (document.getElementById('admCurrentUpdBadge')) document.getElementById('admCurrentUpdBadge').textContent = `Live v${u.latestVersion || '18.0.0'}`;
-    if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '18.0.0';
-    if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
-    if (document.getElementById('updApkUrl')) document.getElementById('updApkUrl').value = u.apkUrl || '';
-    if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
-    if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
+    if (u) {
+      if (document.getElementById('admCurrentUpdBadge')) document.getElementById('admCurrentUpdBadge').textContent = `Live v${u.latestVersion || '18.1.0'}`;
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '18.1.0';
+      if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
+      if (document.getElementById('updApkUrl')) document.getElementById('updApkUrl').value = u.apkUrl || '/api/app-apk';
+      if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
+      if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
+    }
+    const apkLine = document.getElementById('admApkStatusLine');
+    if (apkLine) {
+      const m = dash?.apkMeta;
+      apkLine.innerHTML = m?.exists
+        ? `<span style="color:var(--a-green);font-weight:800;">✓ Android APK အဆင်သင့်ရှိနေပါသည် (${esc(m.sizeMb)} MB • /api/app-apk)</span>`
+        : `<span style="color:var(--a-amber);">Android APK ဖိုင်ကို GitHub Actions မှ Build လုပ်နေဆဲ — လက်ရှိတွင် Play Store ပုံစံ Web App Install အပြည့်အဝ အလုပ်လုပ်နေပါသည်</span>`;
+    }
+    const cid = dash?.appConfig?.googleClientId || '';
+    const gInp = document.getElementById('admGoogleClientId');
+    const gBdg = document.getElementById('admGoogleStatusBadge');
+    if (gInp && !gInp.value) gInp.value = cid;
+    if (gBdg) { gBdg.textContent = cid ? 'Connected ✓' : 'Not Set'; gBdg.className = `slip-pill ${cid ? 'green' : 'yellow'}`; }
   }
+  document.getElementById('updBumpBtn')?.addEventListener('click', () => {
+    const vEl = document.getElementById('updVersion');
+    const tEl = document.getElementById('updTitle');
+    const parts = String(vEl?.value || '18.1.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    while (parts.length < 3) parts.push(0);
+    parts[2] += 1;
+    const nextV = parts.join('.');
+    if (vEl) vEl.value = nextV;
+    if (tEl) tEl.value = `TIVO Gaming Shop v${nextV}`;
+  });
+  document.getElementById('saveGoogleCidBtn')?.addEventListener('click', async () => {
+    const googleClientId = document.getElementById('admGoogleClientId')?.value.trim() || '';
+    const d = await (await fetch('/api/admin/google-auth-config', { method: 'POST', headers: hdr(), body: JSON.stringify({ googleClientId }) })).json();
+    notifyBanner(d.ok ? 'Google Login Client ID သိမ်းဆည်းပြီးပါပြီ!' : (d.error || 'Error'), d.ok);
+    if (d.ok) loadDashboard();
+  });
   document.getElementById('updPublishBtn')?.addEventListener('click', async () => {
     const ver = document.getElementById('updVersion')?.value.trim();
     if (!ver) return notifyBanner('Version နံပါတ် ထည့်ပါ', false);
@@ -1478,7 +1507,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v18.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v18.1-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

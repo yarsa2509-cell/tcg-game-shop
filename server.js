@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '18.0.0';
+const APP_VERSION = '18.1.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -106,7 +106,7 @@ function getEnvRuntime() {
   return {
     groqApiKey: process.env.GROQ_API_KEY || '',
     groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+    googleClientId: String(process.env.GOOGLE_CLIENT_ID || (typeof db !== 'undefined' && db?.appConfig?.googleClientId) || '').trim(),
     stripeSecretKey: String(process.env.STRIPE_SECRET_KEY || '').trim(),
     supplierMode: process.env.SUPPLIER_MODE || 'manual_verified',
     supplierProvider: process.env.SUPPLIER_PROVIDER || 'moogold',
@@ -313,12 +313,14 @@ const DEFAULT_DB = {
   users: [], sessions: [], pushSubscriptions: [], supportThreads: [], comments: [], reports: [], bans: [],
   appeals: [],
   mediaFiles: {},
+  appConfig: { googleClientId: '' },
   appUpdate: {
-    latestVersion: '18.0.0',
+    releaseId: 'REL-1810',
+    latestVersion: '18.1.0',
     title: 'TIVO Gaming Shop v18.0.0',
     changelog: '• တရားဝင် App Icon အပြည့်အသစ်နှင့် Android APK ထည့်သွင်းစနစ်\n• 0% မှ 100% တိုက်ရိုက် Update စနစ်နှင့် ပိုမိုသွက်လက်သော Speed Engine\n• TIVO AI သီးသန့်စခရင်နှင့် ဖုန်း/တက်ဘလက် UI အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
-    apkUrl: 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk',
+    apkUrl: '/api/app-apk',
     publishedAt: new Date().toISOString(),
   }, highlights: [], systemLogs: [],
 };
@@ -746,19 +748,68 @@ app.post('/api/admin/ai/generate', requireAdmin, async (req, res) => {
 });
 
 
-// OFFICIAL APP UPDATE & APK RELEASE BROADCAST SYSTEM
+// OFFICIAL APP UPDATE & ZERO-404 SELF-HOSTED APK ENGINE
+const LOCAL_APK_PATH = path.join(__dirname, 'public', 'downloads', 'TIVO-Gaming-Shop.apk');
+
+function getLocalApkMeta() {
+  try {
+    if (fs.existsSync(LOCAL_APK_PATH)) {
+      const st = fs.statSync(LOCAL_APK_PATH);
+      if (st.size > 100 * 1024) {
+        return { exists: true, sizeBytes: st.size, sizeMb: (st.size / (1024 * 1024)).toFixed(1), updatedAt: st.mtime.toISOString() };
+      }
+    }
+  } catch (_) {}
+  return { exists: false, sizeBytes: 0, sizeMb: '0', updatedAt: null };
+}
+
+app.get('/api/app-apk/status', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const local = getLocalApkMeta();
+  if (local.exists) {
+    return res.json({ ok: true, available: true, source: 'server', downloadUrl: '/api/app-apk', sizeMb: local.sizeMb, updatedAt: local.updatedAt });
+  }
+  const extUrl = String(db.appUpdate?.apkUrl || '').trim();
+  if (extUrl && /^https?:\/\//i.test(extUrl)) {
+    try {
+      const head = await fetch(extUrl, { method: 'HEAD', redirect: 'follow' });
+      if (head.ok) {
+        const len = Number(head.headers.get('content-length') || 0);
+        return res.json({ ok: true, available: true, source: 'external', downloadUrl: extUrl, sizeMb: len ? (len / (1024 * 1024)).toFixed(1) : '8.0' });
+      }
+    } catch (_) {}
+  }
+  return res.json({ ok: true, available: false, source: 'pending', downloadUrl: '', sizeMb: '0' });
+});
+
+app.get('/api/app-apk', (req, res) => {
+  const local = getLocalApkMeta();
+  if (local.exists) {
+    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    res.setHeader('Content-Disposition', 'attachment; filename="TIVO-Gaming-Shop.apk"');
+    res.setHeader('Cache-Control', 'no-store');
+    return res.sendFile(LOCAL_APK_PATH);
+  }
+  return res.status(404).json({ ok: false, error: 'APK ဖိုင်ကို Build လုပ်နေဆဲဖြစ်ပါသည် — Play Store ပုံစံ App Install ဖြင့် ချက်ချင်းထည့်သွင်းအသုံးပြုနိုင်ပါသည်။' });
+});
+
 app.get('/api/app-update', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const u = db.appUpdate || {};
+  const localApk = getLocalApkMeta();
+  const apkUrl = localApk.exists ? '/api/app-apk' : (String(u.apkUrl || '').trim().startsWith('http') ? String(u.apkUrl).trim() : '');
   res.json({
     ok: true,
     serverVersion: APP_VERSION,
+    apkAvailable: localApk.exists,
+    apkSizeMb: localApk.exists ? localApk.sizeMb : '0',
     update: {
+      releaseId: String(u.releaseId || `REL-${APP_VERSION}`).trim(),
       latestVersion: String(u.latestVersion || APP_VERSION).trim(),
       title: String(u.title || `TIVO Gaming Shop v${APP_VERSION}`).trim(),
       changelog: String(u.changelog || '').trim(),
       forceUpdate: Boolean(u.forceUpdate),
-      apkUrl: String(u.apkUrl || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk').trim(),
+      apkUrl,
       publishedAt: u.publishedAt || new Date().toISOString(),
     },
   });
@@ -767,25 +818,27 @@ app.get('/api/app-update', (req, res) => {
 app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
   const { latestVersion, title, changelog, forceUpdate = false, apkUrl = '', notifyAll = true } = req.body || {};
   const cleanVer = String(latestVersion || APP_VERSION).trim().replace(/^v/i, '');
-  if (!cleanVer) return res.status(400).json({ ok: false, error: 'Version နံပါတ် ထည့်ပါ (ဥပမာ 18.1.0)' });
+  if (!cleanVer) return res.status(400).json({ ok: false, error: 'Version နံပါတ် ထည့်ပါ (ဥပမာ 18.2.0)' });
+  const localApk = getLocalApkMeta();
   db.appUpdate = {
+    releaseId: `REL-${Date.now()}`,
     latestVersion: cleanVer,
     title: String(title || `TIVO Gaming Shop v${cleanVer}`).trim(),
     changelog: String(changelog || 'စွမ်းဆောင်ရည်နှင့် UI အဆင့်မြှင့်တင်မှုများ ပါဝင်ပါသည်။').trim(),
     forceUpdate: Boolean(forceUpdate),
-    apkUrl: String(apkUrl || db.appUpdate?.apkUrl || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk').trim(),
+    apkUrl: String(apkUrl || (localApk.exists ? '/api/app-apk' : '')).trim(),
     publishedAt: new Date().toISOString(),
   };
   saveDB();
   io.emit('app:update-available', db.appUpdate);
   if (notifyAll) {
     const ntTitle = `အပ်ဒိတ်အသစ် ရောက်ရှိပါပြီ (v${cleanVer})`;
-    const ntBody = `${db.appUpdate.title} — အခုပဲ ဝင်ရောက်ပြီး 0% မှ 100% အပ်ဒိတ်မြှင့်တင်နိုင်ပါပြီ။`;
+    const ntBody = `${db.appUpdate.title} — 0% မှ 100% အပ်ဒိတ်မြှင့်တင်နိုင်ပါပြီ။`;
     const translations = await buildNotificationTranslations(ntTitle, ntBody);
     pushToUserInbox(null, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
     notifyUsersPush({ eventType: 'general', prefKey: 'enabled', ctx: { title: ntTitle, preview: ntBody }, url: '/' }).catch(() => {});
   }
-  addLog('INFO', `Admin published official app update v${cleanVer} (force=${Boolean(forceUpdate)})`);
+  addLog('INFO', `Admin published official app update v${cleanVer} (${db.appUpdate.releaseId}, force=${Boolean(forceUpdate)})`);
   res.json({ ok: true, update: db.appUpdate });
 });
 
@@ -829,28 +882,60 @@ app.post('/api/auth/login', async (req, res) => {
 });
 
 app.post('/api/auth/google', async (req, res) => {
-  const { credential, lang } = req.body || {};
-  if (!credential) return res.status(400).json({ ok: false, error: 'Google credential missing' });
+  const { credential, accessToken, lang } = req.body || {};
+  if (!credential && !accessToken) return res.status(400).json({ ok: false, error: 'Google credential missing' });
   try {
-    const resp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-    const payload = await resp.json();
-    if (!resp.ok || !payload.email) return res.status(401).json({ ok: false, error: 'Google token invalid' });
-    const env = getEnvRuntime();
-    if (env.googleClientId && payload.aud !== env.googleClientId) return res.status(401).json({ ok: false, error: 'Google Client ID mismatch' });
+    let payload = null;
+    if (credential) {
+      const resp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      payload = await resp.json();
+      if (!resp.ok || !payload.email) return res.status(401).json({ ok: false, error: 'Google token invalid' });
+      const env = getEnvRuntime();
+      if (env.googleClientId && payload.aud !== env.googleClientId) return res.status(401).json({ ok: false, error: 'Google Client ID mismatch' });
+    } else if (accessToken) {
+      const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      payload = await resp.json();
+      if (!resp.ok || !payload.email) return res.status(401).json({ ok: false, error: 'Google account verification failed' });
+    }
     const cleanEmail = String(payload.email).trim().toLowerCase();
     let user = (db.users || []).find((u) => u.email === cleanEmail);
     if (!user) {
       user = {
-        userId: `TV-${Date.now().toString().slice(-6)}`, name: payload.name || cleanEmail.split('@')[0], email: cleanEmail, phone: '',
-        passwordHash: '', provider: 'google', avatar: payload.picture || '/assets/images/tivo-logo.png',
-        mlbbId: '', mlbbServer: '', pubgId: '', ffId: '', lang: lang || 'my', walletBalanceMmk: 0, walletHistory: [], inbox: [],
+        userId: `TV-${Date.now().toString().slice(-6)}`,
+        name: payload.name || cleanEmail.split('@')[0],
+        email: cleanEmail,
+        phone: '',
+        passwordHash: '',
+        provider: 'google',
+        avatar: payload.picture || '/assets/images/tivo-logo.png',
+        mlbbId: '', mlbbServer: '', pubgId: '', ffId: '',
+        lang: lang || 'my',
+        walletBalanceMmk: 0, walletHistory: [], inbox: [],
         notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
-        createdAt: new Date().toISOString(), lastLoginAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+        lastLoginAt: new Date().toISOString(),
       };
       db.users.unshift(user);
+    } else {
+      if (payload.picture && (!user.avatar || user.avatar.includes('tivo-logo'))) user.avatar = payload.picture;
+      if (payload.name && !user.name) user.name = payload.name;
     }
     res.json({ ok: true, token: createSessionForUser(user), user: sanitizeUser(user) });
-  } catch (_) { res.status(500).json({ ok: false, error: 'Google Login failed' }); }
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message || 'Google Sign-In error' });
+  }
+});
+
+// Admin route to configure Google OAuth Client ID directly (if not set in Render Environment)
+app.post('/api/admin/google-auth-config', requireAdmin, (req, res) => {
+  const cid = String(req.body?.googleClientId || '').trim();
+  db.appConfig = db.appConfig || {};
+  db.appConfig.googleClientId = cid;
+  saveDB();
+  addLog('INFO', `Admin updated Google OAuth Client ID (${cid ? 'configured' : 'cleared'})`);
+  res.json({ ok: true, googleClientId: cid });
 });
 
 app.get('/api/auth/me', requireAuth, (req, res) => res.json({ ok: true, user: sanitizeUser(req.authUser) }));
