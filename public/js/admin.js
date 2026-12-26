@@ -607,10 +607,48 @@
       };
     });
   }
+  function hydrateAdminGamePickerLogos() {
+    if (!window.TIVO_CATALOG) return;
+    window.TIVO_CATALOG.hydrateOfficialAssets().then((m) => {
+      document.querySelectorAll('.adm-game-pick-btn img[data-gkey]').forEach((img) => {
+        if (m && m[img.dataset.gkey]) img.src = m[img.dataset.gkey];
+      });
+    });
+  }
+  hydrateAdminGamePickerLogos();
+
+  document.querySelectorAll('#tGamePickerCards [data-tgame]').forEach((btn) => {
+    btn.onclick = () => {
+      const gk = btn.dataset.tgame;
+      if (document.getElementById('tGameKey')) document.getElementById('tGameKey').value = gk;
+      document.querySelectorAll('#tGamePickerCards [data-tgame]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (document.getElementById('tFormat')) document.getElementById('tFormat').value = gk === 'pubg' ? '4vs4 Squad' : '5vs5';
+    };
+  });
+
+  document.querySelectorAll('#awGamePickerCards [data-awgame]').forEach((btn) => {
+    btn.onclick = () => {
+      const gk = btn.dataset.awgame;
+      if (document.getElementById('awGame')) { document.getElementById('awGame').value = gk; populateAdminHeroDropdowns(); }
+      document.querySelectorAll('#awGamePickerCards [data-awgame]').forEach((b) => b.classList.toggle('active', b === btn));
+    };
+  });
+
   document.getElementById('tCreateBtn').onclick = async () => {
-    const d = await (await fetch('/api/admin/tournaments', { method: 'POST', headers: hdr(), body: JSON.stringify({ title: tTitle.value, gameKey: tGameKey.value, format: tFormat.value, prizePool: tPrize.value, entryFeeMmk: Number(tFee.value), scheduleText: tSchedule.value, eventDate: document.getElementById('tEventDate')?.value || '', regDeadline: document.getElementById('tRegDeadline')?.value || '', officialGroupUrl: tOfficialUrl.value, description: tDesc.value }) })).json();
-    notifyBanner(d.ok ? 'Tournament Published!' : d.error, d.ok);
-    if (d.ok) { tTitle.value = ''; loadDashboard(); }
+    const pf = document.getElementById('tPosterFile')?.files?.[0];
+    const posterBase64 = pf ? await fileToB64(pf) : '';
+    const d = await (await fetch('/api/admin/tournaments', {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({
+        title: tTitle.value, gameKey: tGameKey.value, format: tFormat.value, prizePool: tPrize.value,
+        entryFeeMmk: Number(tFee.value), scheduleText: tSchedule.value,
+        eventDate: document.getElementById('tEventDate')?.value || '',
+        regDeadline: document.getElementById('tRegDeadline')?.value || '',
+        officialGroupUrl: tOfficialUrl.value, description: tDesc.value, posterBase64,
+      }),
+    })).json();
+    notifyBanner(d.ok ? 'တရားဝင် ပြိုင်ပွဲ တင်ပြီးပါပြီ!' : d.error, d.ok);
+    if (d.ok) { tTitle.value = ''; if (document.getElementById('tPosterFile')) document.getElementById('tPosterFile').value = ''; loadDashboard(); }
   };
 
   // 6. WAGERS ADMIN (v13.0 Official Hosted Wagers + Hero A/B + User Requests + Referee Chat)
@@ -622,7 +660,7 @@
     if (document.getElementById('awHeroB')) document.getElementById('awHeroB').innerHTML = opts;
   }
   if (document.getElementById('awGame')) {
-    document.getElementById('awGame').onchange = populateAdminHeroDropdowns;
+    document.getElementById('awGame').onchange = () => { populateAdminHeroDropdowns(); const g = document.getElementById('awGame').value; document.querySelectorAll('#awGamePickerCards [data-awgame]').forEach((b) => b.classList.toggle('active', b.dataset.awgame === g)); };
     populateAdminHeroDropdowns();
   }
 
@@ -901,7 +939,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v16.5-${Date.now()}.json`;
+    a.download = `tivo-backup-v16.6-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

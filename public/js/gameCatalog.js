@@ -1,63 +1,61 @@
 window.TIVO_CATALOG = {
-  seasons: {
-    winter: { id: 'winter', name: 'Winter Frost Season', badge: '/assets/images/season-winter.svg', particle: 'snow', color: '#38BDF8', mlbbTag: 'MLBB FROST STARLIGHT', pubgTag: 'PUBG WINTER ROYALE', ffTag: 'FF WINTERLANDS' },
-    lunar: { id: 'lunar', name: 'Lunar Gold Championship', badge: '/assets/images/season-lunar.svg', particle: 'gold', color: '#FACC15', mlbbTag: 'MLBB GOLDEN MONTH', pubgTag: 'PUBG GOLDEN PASS', ffTag: 'FF LUNAR CLASH' },
-    cyber: { id: 'cyber', name: 'Cyber Neon Arena', badge: '/assets/images/season-cyber.svg', particle: 'cyber', color: '#A855F7', mlbbTag: 'MLBB NEON HYPER', pubgTag: 'PUBG CYBER TDM', ffTag: 'FF CYBER BOOYAH' },
-    blaze: { id: 'blaze', name: 'Summer Blaze Cup', badge: '/assets/images/season-blaze.svg', particle: 'embers', color: '#F97316', mlbbTag: 'MLBB BLAZE EVENT', pubgTag: 'PUBG DESERT STORM', ffTag: 'FF BLAZE RUSH' },
+  gameThemes: {
+    mlbb: {
+      key: 'mlbb', name: 'Mobile Legends: Bang Bang', shortName: 'MLBB',
+      logoFallback: '/assets/images/game-mlbb.svg',
+      accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.45)',
+      tag: 'MLBB OFFICIAL ARENA', modeHint: '1vs1 – 5vs5',
+    },
+    pubg: {
+      key: 'pubg', name: 'PUBG Mobile', shortName: 'PUBG Mobile',
+      logoFallback: '/assets/images/game-pubg.svg',
+      accent: '#F59E0B', accentBg: 'rgba(245,158,11,0.14)', border: 'rgba(245,158,11,0.48)',
+      tag: 'PUBG MOBILE ARENA', modeHint: '1vs1 – 4vs4',
+    },
+    freefire: {
+      key: 'freefire', name: 'Free Fire', shortName: 'Free Fire',
+      logoFallback: '/assets/images/game-freefire.svg',
+      accent: '#EF4444', accentBg: 'rgba(239,68,68,0.14)', border: 'rgba(239,68,68,0.45)',
+      tag: 'FREE FIRE ARENA', modeHint: '1vs1 – 4vs4',
+    },
+    hok: {
+      key: 'hok', name: 'Honor of Kings', shortName: 'Honor of Kings',
+      logoFallback: '/assets/images/game-hok.svg',
+      accent: '#EAB308', accentBg: 'rgba(234,179,8,0.14)', border: 'rgba(234,179,8,0.45)',
+      tag: 'HOK ARENA', modeHint: '1vs1 – 5vs5',
+    },
+    codm: {
+      key: 'codm', name: 'Call of Duty: Mobile', shortName: 'COD Mobile',
+      logoFallback: '/assets/images/game-codm.svg',
+      accent: '#10B981', accentBg: 'rgba(16,185,129,0.14)', border: 'rgba(16,185,129,0.45)',
+      tag: 'CODM ARENA', modeHint: '1vs1 – 5vs5',
+    },
+    valorant: {
+      key: 'valorant', name: 'Valorant', shortName: 'Valorant',
+      logoFallback: '/assets/images/game-valorant.svg',
+      accent: '#F43F5E', accentBg: 'rgba(244,63,94,0.14)', border: 'rgba(244,63,94,0.45)',
+      tag: 'VALORANT ARENA', modeHint: '1vs1 – 5vs5',
+    },
   },
-  // Open, flexible mode presets (Users & Admin can ALSO type ANY custom XvsY!)
+  getGameTheme(gameKey) {
+    const k = String(gameKey || 'mlbb').toLowerCase();
+    const t = this.gameThemes[k] || {
+      key: k, name: k.toUpperCase(), shortName: k.toUpperCase(),
+      logoFallback: '/assets/images/tivo-logo.svg',
+      accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.4)',
+      tag: 'TIVO OFFICIAL', modeHint: '1vs1 – 5vs5',
+    };
+    const officialLogo = (this.officialMap && this.officialMap[`game-${k}`]) || t.logoFallback;
+    return { ...t, logo: officialLogo };
+  },
   modePresets: {
     mlbb: ['1vs1', '1vs2', '1vs3', '1vs4', '1vs5', '2vs2', '2vs3', '2vs4', '3vs3', '4vs4', '5vs5'],
     pubg: ['1vs1', '1vs2', '1vs3', '1vs4', '2vs2', '2vs3', '3vs2', '3vs3', '4vs4'],
-    freefire: ['1vs1', '2vs2', '3vs3', '4vs4', '1vs2', '1vs4'],
+    freefire: ['1vs1', '1vs2', '1vs4', '2vs2', '3vs3', '4vs4'],
+    hok: ['1vs1', '2vs2', '3vs3', '5vs5'],
+    codm: ['1vs1', '2vs2', '5vs5'],
+    valorant: ['1vs1', '2vs2', '5vs5'],
     default: ['1vs1', '2vs2', '3vs3', '4vs4', '5vs5'],
-  },
-  roster: {
-    mlbb: [
-      { key: 'chou', name: 'Chou', role: 'Fighter', image: '/assets/images/hero-chou.svg' },
-      { key: 'gusion', name: 'Gusion', role: 'Assassin', image: '/assets/images/hero-gusion.svg' },
-      { key: 'fanny', name: 'Fanny', role: 'Assassin', image: '/assets/images/hero-fanny.svg' },
-      { key: 'ling', name: 'Ling', role: 'Assassin', image: '/assets/images/hero-ling.svg' },
-      { key: 'lancelot', name: 'Lancelot', role: 'Assassin', image: '/assets/images/hero-lancelot.svg' },
-      { key: 'hayabusa', name: 'Hayabusa', role: 'Assassin', image: '/assets/images/hero-hayabusa.svg' },
-      { key: 'beatrix', name: 'Beatrix', role: 'Marksman', image: '/assets/images/hero-beatrix.svg' },
-      { key: 'wanwan', name: 'Wanwan', role: 'Marksman', image: '/assets/images/hero-wanwan.svg' },
-      { key: 'kagura', name: 'Kagura', role: 'Mage', image: '/assets/images/hero-kagura.svg' },
-      { key: 'paquito', name: 'Paquito', role: 'Fighter', image: '/assets/images/hero-paquito.svg' },
-      { key: 'yuzhong', name: 'Yu Zhong', role: 'Fighter', image: '/assets/images/hero-yuzhong.svg' },
-      { key: 'benedetta', name: 'Benedetta', role: 'Assassin', image: '/assets/images/hero-benedetta.svg' },
-      { key: 'julian', name: 'Julian', role: 'Fighter', image: '/assets/images/hero-julian.svg' },
-      { key: 'harith', name: 'Harith', role: 'Mage', image: '/assets/images/hero-harith.svg' },
-      { key: 'suyou', name: 'Suyou', role: 'Assassin', image: '/assets/images/hero-suyou.svg' },
-      { key: 'lukas', name: 'Lukas', role: 'Fighter', image: '/assets/images/hero-lukas.svg' },
-      { key: 'franco', name: 'Franco', role: 'Tank', image: '/assets/images/hero-franco.svg' },
-      { key: 'miya', name: 'Miya', role: 'Marksman', image: '/assets/images/hero-miya.svg' },
-    ],
-    pubg: [
-      { key: 'm416', name: 'M416 TDM', role: 'Assault Rifle', image: '/assets/images/pubg-m416.svg' },
-      { key: 'awm', name: 'AWM Sniper', role: 'Bolt Sniper', image: '/assets/images/pubg-awm.svg' },
-      { key: 'akm', name: 'AKM 7.62', role: 'Assault Rifle', image: '/assets/images/pubg-akm.svg' },
-      { key: 'm24', name: 'M24 Only', role: 'TDM Sniper', image: '/assets/images/pubg-m24.svg' },
-      { key: 'ump45', name: 'UMP45 CQC', role: 'SMG', image: '/assets/images/pubg-ump45.svg' },
-      { key: 'dbs', name: 'DBS Shotgun', role: 'Close Combat', image: '/assets/images/pubg-dbs.svg' },
-      { key: 'warehouse', name: 'TDM Warehouse', role: 'Arena Map', image: '/assets/images/pubg-warehouse.svg' },
-      { key: 'erangel', name: 'Erangel Room', role: 'Classic Map', image: '/assets/images/pubg-erangel.svg' },
-    ],
-    freefire: [
-      { key: 'alok', name: 'Alok Rush', role: 'Support/Rush', image: '/assets/images/ff-alok.svg' },
-      { key: 'tatsuya', name: 'Tatsuya Dash', role: 'Rusher', image: '/assets/images/ff-tatsuya.svg' },
-      { key: 'kelly', name: 'Kelly Speed', role: 'Agility', image: '/assets/images/ff-kelly.svg' },
-      { key: 'm1887', name: 'M1887 OneTap', role: 'Shotgun', image: '/assets/images/ff-m1887.svg' },
-      { key: 'deagle', name: 'Desert Eagle', role: 'Headshot Only', image: '/assets/images/ff-deagle.svg' },
-      { key: 'cs', name: 'Clash Squad', role: 'Custom Room', image: '/assets/images/ff-cs.svg' },
-    ],
-  },
-  getRoster(gameKey) {
-    return this.roster[gameKey] || this.roster.mlbb;
-  },
-  findItem(gameKey, heroKey) {
-    const list = this.getRoster(gameKey);
-    return list.find((x) => x.key === heroKey) || null;
   },
   laneMapPresets: {
     mlbb: ['Mid Lane Only', 'Gold Lane', 'EXP Lane', 'Jungle', 'Roam', 'All Lanes / Custom 5v5'],
@@ -65,11 +63,64 @@ window.TIVO_CATALOG = {
     freefire: ['Clash Squad', 'Lone Wolf 1v1', 'Bermuda Custom', 'One-Tap Desert Eagle'],
     default: ['Standard Match', 'Custom Room'],
   },
+  roster: {
+    mlbb: [
+      { key: 'chou', name: 'Chou', role: 'Fighter', lane: 'EXP / Roam', detail: '1v1 Freestyle • Burst & CC' },
+      { key: 'gusion', name: 'Gusion', role: 'Assassin', lane: 'Mid / Jungle', detail: 'High-Speed Magic Burst' },
+      { key: 'fanny', name: 'Fanny', role: 'Assassin', lane: 'Jungle', detail: 'Steel Cable Mobility' },
+      { key: 'ling', name: 'Ling', role: 'Assassin', lane: 'Jungle', detail: 'Wall-Run Crit Assassin' },
+      { key: 'lancelot', name: 'Lancelot', role: 'Assassin', lane: 'Jungle', detail: 'Dash Immunity & Burst' },
+      { key: 'hayabusa', name: 'Hayabusa', role: 'Assassin', lane: 'Jungle', detail: 'Quad Shadow 1v1 Outplay' },
+      { key: 'beatrix', name: 'Beatrix', role: 'Marksman', lane: 'Gold Lane', detail: '4-Weapon Tactical Sniper' },
+      { key: 'wanwan', name: 'Wanwan', role: 'Marksman', lane: 'Gold Lane', detail: 'Weakness Purify Mobility' },
+      { key: 'kagura', name: 'Kagura', role: 'Mage', lane: 'Mid Lane', detail: 'Umbrella Burst & Purify' },
+      { key: 'paquito', name: 'Paquito', role: 'Fighter', lane: 'EXP / Jungle', detail: 'Combo Shield & Knockup' },
+      { key: 'yuzhong', name: 'Yu Zhong', role: 'Fighter', lane: 'EXP Lane', detail: 'Black Dragon Sustain' },
+      { key: 'benedetta', name: 'Benedetta', role: 'Assassin', lane: 'EXP / Jungle', detail: 'Swordout Dash Counter' },
+      { key: 'julian', name: 'Julian', role: 'Fighter / Mage', lane: 'Mid / Jungle', detail: 'Enhanced Level-3 Combo' },
+      { key: 'harith', name: 'Harith', role: 'Mage', lane: 'Gold / Mid', detail: 'Chrono Dash Shield' },
+      { key: 'suyou', name: 'Suyou', role: 'Assassin', lane: 'Jungle', detail: 'Mortal / Immortal Form' },
+      { key: 'lukas', name: 'Lukas', role: 'Fighter', lane: 'EXP / Jungle', detail: 'Sacred Beast Transform' },
+      { key: 'franco', name: 'Franco', role: 'Tank', lane: 'Roam', detail: 'Iron Hook & Suppress' },
+      { key: 'miya', name: 'Miya', role: 'Marksman', lane: 'Gold Lane', detail: 'Late-Game Attack Speed' },
+    ],
+    pubg: [
+      { key: 'm416', name: 'M416', role: '5.56mm AR', lane: 'TDM / Classic', detail: 'Full-Auto Spray • Red Dot / 3x' },
+      { key: 'awm', name: 'AWM', role: 'Bolt Sniper', lane: 'Sniper Only', detail: '.300 Magnum One-Shot Headshot' },
+      { key: 'akm', name: 'AKM', role: '7.62mm AR', lane: 'Close Range', detail: 'High Base Damage Hip-Fire' },
+      { key: 'm24', name: 'M24', role: 'TDM Sniper', lane: 'Warehouse 1v1', detail: 'Quick-Scope Bolt Sniper' },
+      { key: 'ump45', name: 'UMP45', role: 'SMG', lane: 'CQC Rush', detail: '.45 ACP Laser Hip-Fire' },
+      { key: 'dbs', name: 'DBS', role: 'Shotgun', lane: 'Close Combat', detail: 'Double-Barrel Burst Rush' },
+      { key: 'warehouse', name: 'Warehouse', role: 'Arena Map', lane: 'TDM 1v1–4v4', detail: 'Fast Respawn Close-Quarters' },
+      { key: 'erangel', name: 'Erangel', role: 'Classic Map', lane: 'Custom Room', detail: '8x8km Tactical Battle Royale' },
+    ],
+    freefire: [
+      { key: 'alok', name: 'Alok', role: 'Support', lane: 'Clash Squad', detail: 'Drop the Beat Speed + Heal' },
+      { key: 'tatsuya', name: 'Tatsuya', role: 'Rusher', lane: '1v1 / CS', detail: 'Rebel Rush Rapid Dash' },
+      { key: 'kelly', name: 'Kelly', role: 'Agility', lane: 'All Modes', detail: 'Deadly Velocity Sprint' },
+      { key: 'm1887', name: 'M1887', role: 'Shotgun', lane: 'One-Tap', detail: 'Double-Shot High Armor Pierce' },
+      { key: 'deagle', name: 'Desert Eagle', role: 'Pistol', lane: 'Headshot Only', detail: 'One-Tap Precision Match' },
+      { key: 'cs', name: 'Clash Squad', role: '4vs4 Room', lane: 'Custom 7 Rounds', detail: 'Competitive Economy Mode' },
+    ],
+  },
+  getRoster(gameKey) {
+    const k = String(gameKey || 'mlbb').toLowerCase();
+    const list = this.roster[k] || this.roster.mlbb;
+    const prefix = k === 'mlbb' ? 'hero' : k === 'pubg' ? 'pubg' : 'ff';
+    return list.map((item) => {
+      const assetKey = `${prefix}-${item.key}`;
+      const realUrl = this.officialMap && this.officialMap[assetKey] && !this.officialMap[assetKey].endsWith('.svg') ? this.officialMap[assetKey] : '';
+      return { ...item, gameKey: k, assetKey, realImage: realUrl };
+    });
+  },
+  findItem(gameKey, heroKey) {
+    return this.getRoster(gameKey).find((x) => x.key === heroKey) || null;
+  },
   getLanes(gameKey) {
-    return this.laneMapPresets[gameKey] || this.laneMapPresets.default;
+    return this.laneMapPresets[String(gameKey || 'mlbb').toLowerCase()] || this.laneMapPresets.default;
   },
   getModes(gameKey) {
-    return this.modePresets[gameKey] || this.modePresets.default;
+    return this.modePresets[String(gameKey || 'mlbb').toLowerCase()] || this.modePresets.default;
   },
   officialMap: {},
   resolveImg(urlPath) {
@@ -82,15 +133,7 @@ window.TIVO_CATALOG = {
     try {
       const base = window.TCG ? window.TCG.api('/api/assets/manifest') : '/api/assets/manifest';
       const d = await (await fetch(base)).json();
-      if (d && d.ok && d.map) {
-        this.officialMap = d.map;
-        Object.keys(this.roster).forEach((gk) => {
-          this.roster[gk] = this.roster[gk].map((item) => {
-            const key = gk === 'mlbb' ? `hero-${item.key}` : gk === 'pubg' ? `pubg-${item.key}` : `ff-${item.key}`;
-            return { ...item, image: d.map[key] || item.image };
-          });
-        });
-      }
+      if (d && d.ok && d.map) this.officialMap = d.map;
     } catch (_) {}
     return this.officialMap;
   }

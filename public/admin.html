@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=165" />
-  <title>TIVO Admin Command Center v16.5</title>
+  <link rel="stylesheet" href="/css/admin.css?v=166" />
+  <title>TIVO Admin Command Center v16.6</title>
 </head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v16.5</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v16.6</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v16.5</strong>
+      <strong style="font-size:14px;">TIVO Admin v16.6</strong>
       <button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button>
     </div>
 
@@ -31,7 +31,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v16.5 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v16.6 COMMAND</div></div>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>ခြုံငုံအခြေအနေ</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="suspicious"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg><span>မသင်္ကာစလစ်များ</span></span><span id="navSusBadge" class="adm-badge" style="display:none;">0</span></button>
@@ -201,10 +201,19 @@
         <!-- PANEL: TOURNAMENTS & OFFICIAL LINKS -->
         <section class="adm-panel" id="panel-tournaments" style="display:none;">
           <div class="adm-card">
-            <h2 style="font-size:15.5px;font-weight:900;margin-bottom:10px;">ပြိုင်ပွဲအသစ် ကြေညာမည် (MLBB / PUBG / Free Fire)</h2>
+            <h2 style="font-size:15.5px;font-weight:900;margin-bottom:6px;">ပြိုင်ပွဲအသစ် ကြေညာမည် — ကျင်းပမည့်ဂိမ်းကို နှိပ်ရွေးပါ</h2>
+            <p style="font-size:12px;color:var(--a-sub);margin-bottom:10px;">ရွေးချယ်လိုက်သော ဂိမ်း၏ တရားဝင်လိုဂိုနှင့် ပုံစံအတိုင်းသာ User ဘက်တွင် မရောဘဲ ပြသပေးပါမည်။</p>
+            <div id="tGamePickerCards" class="adm-game-picker">
+              <button type="button" class="adm-game-pick-btn active" data-tgame="mlbb"><img src="/assets/images/game-mlbb.svg" data-gkey="game-mlbb" alt="MLBB" /><span>Mobile Legends</span></button>
+              <button type="button" class="adm-game-pick-btn" data-tgame="pubg"><img src="/assets/images/game-pubg.svg" data-gkey="game-pubg" alt="PUBG" /><span>PUBG Mobile</span></button>
+              <button type="button" class="adm-game-pick-btn" data-tgame="freefire"><img src="/assets/images/game-freefire.svg" data-gkey="game-freefire" alt="Free Fire" /><span>Free Fire</span></button>
+              <button type="button" class="adm-game-pick-btn" data-tgame="hok"><img src="/assets/images/game-hok.svg" data-gkey="game-hok" alt="HOK" /><span>Honor of Kings</span></button>
+              <button type="button" class="adm-game-pick-btn" data-tgame="codm"><img src="/assets/images/game-codm.svg" data-gkey="game-codm" alt="CODM" /><span>COD Mobile</span></button>
+              <button type="button" class="adm-game-pick-btn" data-tgame="valorant"><img src="/assets/images/game-valorant.svg" data-gkey="game-valorant" alt="Valorant" /><span>Valorant</span></button>
+            </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
               <input id="tTitle" class="adm-input" placeholder="ပြိုင်ပွဲခေါင်းစဉ် *" />
-              <select id="tGameKey" class="adm-select"><option value="mlbb">Mobile Legends (MLBB)</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select>
+              <select id="tGameKey" class="adm-select" style="display:none;"><option value="mlbb">Mobile Legends (MLBB)</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option><option value="hok">Honor of Kings</option><option value="codm">COD Mobile</option><option value="valorant">Valorant</option></select>
               <input id="tFormat" class="adm-input" placeholder="Format (5vs5 / Squad)" value="5vs5" />
               <input id="tPrize" class="adm-input" placeholder="ဆုကြေး (ဥပမာ 500,000 MMK)" />
               <input id="tFee" type="number" class="adm-input" placeholder="ဝင်ကြေး (MMK, 0=Free)" value="0" />
@@ -212,6 +221,7 @@
               <input id="tEventDate" class="adm-input" placeholder="ကျင်းပမည့်ရက် (ဥပမာ 2026-12-30)" />
               <input id="tRegDeadline" class="adm-input" placeholder="စာရင်းပိတ်ရက် (ဥပမာ 2026-12-29 6PM)" />
               <input id="tOfficialUrl" class="adm-input" placeholder="တရားဝင် Group / Telegram / Discord Link" />
+              <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--a-sub);">ပြိုင်ပွဲပုံ / Poster (Optional)<input id="tPosterFile" type="file" accept="image/*" class="adm-input" style="padding:6px;" /></label>
             </div>
             <textarea id="tDesc" rows="2" class="adm-textarea" placeholder="ပြိုင်ပွဲအသေးစိတ်နှင့် စည်းကမ်း..." style="margin-bottom:10px;"></textarea>
             <button type="button" id="tCreateBtn" class="adm-btn adm-btn-primary">+ ပြိုင်ပွဲတင်မည်</button>
@@ -226,10 +236,15 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v16.5 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v16.6 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
-            <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">Admin သီးသန့် ကြေးပွဲတင်မည် (MLBB 1v1–5v5+ / PUBG 1v1–4v4+ / Hero Showcase)</h2>
+            <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
+            <div id="awGamePickerCards" class="adm-game-picker" style="margin-bottom:10px;">
+              <button type="button" class="adm-game-pick-btn active" data-awgame="mlbb"><img src="/assets/images/game-mlbb.svg" data-gkey="game-mlbb" alt="MLBB" /><span>MLBB (1v1–5v5)</span></button>
+              <button type="button" class="adm-game-pick-btn" data-awgame="pubg"><img src="/assets/images/game-pubg.svg" data-gkey="game-pubg" alt="PUBG" /><span>PUBG (1v1–4v4)</span></button>
+              <button type="button" class="adm-game-pick-btn" data-awgame="freefire"><img src="/assets/images/game-freefire.svg" data-gkey="game-freefire" alt="Free Fire" /><span>Free Fire</span></button>
+            </div>
             <p style="font-size:12px;color:var(--a-sub);margin-bottom:12px;">ဥပမာ - "ဒီည ၅၀,၀၀၀ ကြေး — Player A (Chou) vs Player B (Gusion)" သို့မဟုတ် Player B ကို ဗလာထား၍ Auto-Join ဖွင့်တင်နိုင်သည်။</p>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
               <select id="awGame" class="adm-select"><option value="mlbb">MLBB</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select>
@@ -485,6 +500,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=165"></script><script src="/js/admin.js?v=165"></script>
+  <script src="/js/gameCatalog.js?v=166"></script><script src="/js/admin.js?v=166"></script>
 </body>
 </html>

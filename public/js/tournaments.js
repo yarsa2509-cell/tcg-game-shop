@@ -4,6 +4,8 @@
   const socket = io(window.TCG_API_BASE || undefined);
   const t = (k, fb = '') => (window.TCG_I18N ? window.TCG_I18N.t(k, fb) : fb);
   const esc = (s) => window.TCG.escapeHtml(s);
+  const CAT = window.TIVO_CATALOG;
+  if (CAT) await CAT.hydrateOfficialAssets();
 
   let allTrns = [], banks = [], activeGameTab = 'all';
   let regTrn = null, regLogoB64 = null, regSlipB64 = null, regPayMethod = 'wallet';
@@ -20,21 +22,40 @@
     } else lb.style.display = 'none';
 
     const tabsEl = document.getElementById('trnGameTabs');
-    const gameList = [{ key: 'all', shortName: t('trn_all_games', 'All') }, ...(d.games || [])];
-    tabsEl.innerHTML = gameList.map((g) => `<button type="button" class="mode-chip ${activeGameTab === g.key ? 'active' : ''}" data-gk="${esc(g.key)}">${esc(g.shortName)}</button>`).join('');
-    tabsEl.querySelectorAll('.mode-chip').forEach((b) => { b.onclick = () => { activeGameTab = b.dataset.gk; loadTournaments(); }; });
+    const activeGames = d.games || [];
+    if (tabsEl) {
+      if (activeGames.length > 1) {
+        tabsEl.style.display = 'flex';
+        const gameList = [{ key: 'all', shortName: t('trn_all_games', 'ဂိမ်းအားလုံး'), logo: '' }, ...activeGames];
+        tabsEl.innerHTML = gameList.map((g) => `<button type="button" class="mode-chip ${activeGameTab === g.key ? 'active' : ''}" data-gk="${esc(g.key)}">${g.logo ? `<img src="${esc(g.logo)}" class="chip-logo" alt="" />` : ''}<span>${esc(g.shortName)}</span></button>`).join('');
+        tabsEl.querySelectorAll('.mode-chip').forEach((b) => { b.onclick = () => { activeGameTab = b.dataset.gk; loadTournaments(); }; });
+      } else {
+        tabsEl.style.display = 'none';
+        tabsEl.innerHTML = '';
+      }
+    }
 
     const box = document.getElementById('tournamentsContainer');
     if (!allTrns.length) {
-      box.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:var(--text-secondary);">${esc(t('trn_empty'))}</div>`;
+      box.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:34px 18px;color:var(--text-secondary);font-size:13.5px;">${esc(t('trn_empty', 'လက်ရှိ ဖွင့်ထားသော ပြိုင်ပွဲ မရှိသေးပါ။'))}</div>`;
     } else {
-      box.innerHTML = allTrns.map((tr) => `
-        <article class="wager-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <span class="status-pill pill-blue">${esc(tr.game)}</span>
+      box.innerHTML = allTrns.map((tr) => {
+        const gt = CAT ? CAT.getGameTheme(tr.gameKey) : { name: tr.game, shortName: tr.game, logo: tr.gameLogo, accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.45)' };
+        const gLogo = tr.gameLogo || gt.logo || '/assets/images/tivo-logo.svg';
+        return `
+        <article class="wager-card" style="border-top:3px solid ${gt.accent};">
+          <div class="game-brand-head" style="background:${gt.accentBg};border-color:${gt.border};">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <img src="${esc(gLogo)}" alt="${esc(tr.game)}" class="game-brand-logo" />
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:900;color:${gt.accent};line-height:1.15;">${esc(tr.game)}</div>
+                <div style="font-size:10.5px;color:var(--text-secondary);font-weight:700;">OFFICIAL TOURNAMENT</div>
+              </div>
+            </div>
             <span class="vs-badge-live">${esc(tr.format || '5vs5')}</span>
           </div>
-          <h3 style="font-size:16px;font-weight:900;">${esc(tr.title)}</h3>
+          ${tr.bannerUrl ? `<div class="wager-media-box"><img src="${esc(tr.bannerUrl)}" alt="${esc(tr.title)}" /></div>` : ''}
+          <h3 style="font-size:16px;font-weight:900;line-height:1.3;">${esc(tr.title)}</h3>
           <div style="font-size:13px;color:var(--text-secondary);">${esc(tr.description || '')}</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:10px;background:var(--bg-card);font-size:12px;">
             <div><span style="color:var(--text-muted);">Prize Pool</span><div style="font-weight:900;color:var(--warning);">${esc(tr.prizePool || 'TBD')}</div></div>
@@ -45,7 +66,8 @@
           ${tr.scheduleText ? `<div style="font-size:12px;color:var(--text-secondary);">${esc(tr.scheduleText)}</div>` : ''}
           ${tr.officialGroupUrl ? `<a href="${esc(tr.officialGroupUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">Official Channel / Rules ↗</a>` : ''}
           <button type="button" class="btn btn-primary reg-open-btn" data-tid="${tr.id}">${esc(t('trn_register_btn'))}</button>
-        </article>`).join('');
+        </article>`;
+      }).join('');
       box.querySelectorAll('.reg-open-btn').forEach((b) => { b.onclick = () => openRegWizard(allTrns.find((x) => x.id === b.dataset.tid)); });
     }
     loadMyRegistrations();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="my" data-theme="blue"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#060B16" /><link rel="manifest" href="/manifest.json" /><link rel="stylesheet" href="/css/user.css?v=165" /><title>TIVO Profile &amp; Settings</title></head><body>
+<html lang="my" data-theme="blue"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#060B16" /><link rel="manifest" href="/manifest.json" /><link rel="stylesheet" href="/css/user.css?v=166" /><title>TIVO Profile &amp; Settings</title></head><body>
       <header class="topbar"><div class="topbar-inner"><a href="/" class="brand-wrap"><img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO" /><div><div class="brand-text-main">TIVO</div><div class="brand-text-sub" data-i18n="brand_sub_prof">PROFILE & SETTINGS</div></div></a><nav class="nav-desktop"><a href="/" class="nav-link " data-i18n="nav_store">စတိုး</a><a href="/live.html" class="nav-link "><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="nav-link "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a><a href="/profile.html" class="nav-link active" data-i18n="nav_profile">ပရိုဖိုင်</a></nav><div class="topbar-right"><div class="theme-switch"><button type="button" class="theme-btn" data-theme-btn="light"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl" data-i18n="theme_light">အလင်း</span></button><button type="button" class="theme-btn active" data-theme-btn="blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="theme-lbl" data-i18n="theme_blue">အမှောင်</span></button><button type="button" class="theme-btn" data-theme-btn="gold"><span class="theme-lbl" data-i18n="theme_gold">Gold</span></button></div><button type="button" id="headerLangBtn" class="lang-pill-btn">MM</button><button type="button" id="headerInboxBtn" class="notif-bell-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="headerInboxBadge" class="notif-badge-cnt">0</span></button><a id="headerUserChip" href="/profile.html" class="user-chip"><img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" /><span id="headerUserName">Member</span></a></div></div></header>
   <main class="page-container" style="max-width:860px;">
     <div id="profileAlert"></div>
@@ -34,24 +34,43 @@
 
     <section class="section-block"><div class="section-head"><h2 class="section-label" data-i18n="pass_title"></h2></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px;"><input id="curPass" type="password" class="field-input" placeholder="Current Password" /><input id="newPass" type="password" class="field-input" placeholder="New Password" /></div><button type="button" class="btn btn-ghost" id="changePassBtn" data-i18n="pass_btn"></button></section>
 
-    <section class="section-block">
-      <div class="section-head"><h2 class="section-label" data-i18n="about_title"></h2><span class="status-pill pill-green" data-i18n="about_official_badge"></span></div>
+    <section class="section-block" style="padding:12px 14px;">
+      <button type="button" id="openAppAboutBtn" class="profile-about-trigger">
+        <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+          <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;flex-shrink:0;" alt="TIVO" />
+          <div style="text-align:left;min-width:0;">
+            <div style="font-size:14px;font-weight:900;" data-i18n="about_title">အက်ပ်အကြောင်း</div>
+            <div style="font-size:11.5px;color:var(--text-secondary);">TIVO Gaming Shop • v16.6.0</div>
+          </div>
+        </div>
+        <span style="font-size:18px;font-weight:900;color:var(--text-secondary);">›</span>
+      </button>
+    </section>
+
+    <div id="appAboutModal" class="sheet-overlay"><div class="sheet-box" style="max-width:480px;">
+      <div class="section-head" style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <strong class="section-label" data-i18n="about_title">အက်ပ်အကြောင်း</strong>
+          <span class="status-pill pill-green" data-i18n="about_official_badge"></span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeAppAboutBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
       <div class="about-official-box">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;"><img src="/assets/images/tivo-logo.svg" style="width:52px;height:52px;" /><div><div style="font-size:17px;font-weight:900;">TIVO Gaming Shop</div><div id="aboutDomainText" style="font-size:12.5px;color:var(--text-secondary);"></div></div></div>
-        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;" data-i18n="about_desc"></p>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
-          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);font-weight:800;" data-i18n="about_version_lbl"></div><div id="aboutVersionVal" style="font-size:15px;font-weight:900;color:var(--accent-light);">v16.5.0</div></div>
-          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);font-weight:800;" data-i18n="about_channel_lbl"></div><div id="aboutChannelVal" style="font-size:13px;font-weight:800;color:var(--success);">Official Verified</div></div>
-          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);font-weight:800;" data-i18n="about_storage_lbl"></div><div id="aboutStorageVal" style="font-size:13px;font-weight:800;">Zero-Loss</div></div>
-          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:11px;color:var(--text-muted);font-weight:800;" data-i18n="about_security_lbl"></div><div style="font-size:12px;font-weight:800;" data-i18n="about_security_val"></div></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><img src="/assets/images/tivo-logo.svg" style="width:48px;height:48px;" alt="TIVO" /><div><div style="font-size:16.5px;font-weight:900;">TIVO Gaming Shop</div><div id="aboutDomainText" style="font-size:12px;color:var(--text-secondary);"></div></div></div>
+        <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;" data-i18n="about_desc"></p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_version_lbl"></div><div id="aboutVersionVal" style="font-size:14.5px;font-weight:900;color:var(--accent-light);">v16.6.0</div></div>
+          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_channel_lbl"></div><div id="aboutChannelVal" style="font-size:12.5px;font-weight:800;color:var(--success);">Official Verified</div></div>
+          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_storage_lbl"></div><div id="aboutStorageVal" style="font-size:12.5px;font-weight:800;">Zero-Loss</div></div>
+          <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_security_lbl"></div><div style="font-size:11.5px;font-weight:800;" data-i18n="about_security_val"></div></div>
         </div>
       </div>
-    </section>
+    </div></div>
 
     <section class="section-block" id="socialContactSection" style="display:none;"><div class="section-head"><h2 class="section-label" data-i18n="social_contact"></h2></div><div id="profileSocialWrap"></div></section>
   </main>
       <nav class="mobile-bottom-nav"><div class="mobile-bottom-nav-inner"><a href="/" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a><a href="/live.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a><a href="/profile.html" class="mbn-item active"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a></div></nav>
-  <script src="/socket.io/socket.io.js"></script><script src="/js/i18n.js?v=165"></script><script src="/js/motion-engine.js?v=165"></script><script src="/js/config.js?v=165"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/i18n.js?v=166"></script><script src="/js/motion-engine.js?v=166"></script><script src="/js/config.js?v=166"></script>
   <script>
     (async function () {
       const u = await window.TCG.initShell({ requireAuth: true }); if (!u) return;
@@ -96,6 +115,10 @@
         const d = await (await fetch(window.TCG.api('/api/auth/change-password'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ currentPassword: curPass.value, newPassword: newPass.value }) })).json();
         alertBox(d.ok ? d.message : d.error, d.ok ? 'success' : 'danger');
       };
+      const aboutModal = document.getElementById('appAboutModal');
+      document.getElementById('openAppAboutBtn')?.addEventListener('click', () => aboutModal?.classList.add('open'));
+      document.getElementById('closeAppAboutBtn')?.addEventListener('click', () => aboutModal?.classList.remove('open'));
+      aboutModal?.addEventListener('click', (e) => { if (e.target === aboutModal) aboutModal.classList.remove('open'); });
       document.getElementById('logoutBtn').onclick = async () => {
         if (await window.TCG.confirmDialog({ title: window.TCG_I18N.t('logout_btn'), message: 'Log out from TIVO Gaming Shop?', danger: true })) { await window.TCG.clearSession(); location.replace('/auth.html'); }
       };

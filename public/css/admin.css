@@ -61,3 +61,46 @@ body { font-family: 'Inter','Pyidaungsu','Noto Sans Myanmar',system-ui,sans-seri
 .user-pick-checklist { max-height: 180px; overflow-y: auto; border: 1px solid var(--a-border); border-radius: 10px; padding: 8px; background: var(--a-input); display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; margin-bottom: 10px; }
 .user-pick-item { display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 8px; background: var(--a-card); font-size: 12px; cursor: pointer; }
 .user-pick-item img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+
+/* v16.6 Official Game Picker Cards & All-Screen Responsive Admin Panel */
+.adm-game-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.adm-game-pick-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--a-card);
+  border: 1.5px solid var(--a-border);
+  color: var(--a-text);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+}
+.adm-game-pick-btn img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.adm-game-pick-btn.active {
+  border-color: var(--a-accent);
+  background: rgba(37, 99, 235, 0.2);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+@media (max-width: 640px) {
+  .adm-main { padding: 10px; }
+  .adm-card { padding: 12px; }
+  .adm-btn { padding: 7px 11px; font-size: 12px; }
+  .adm-input, .adm-select, .adm-textarea { padding: 8px 10px; font-size: 12.5px; }
+  .adm-game-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm-modal-box { padding: 13px; border-radius: 13px; }
+}

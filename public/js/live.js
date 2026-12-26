@@ -58,8 +58,8 @@
   tabs.regular.onclick = () => setPane('regular');
   tabs.tournament.onclick = () => setPane('tournament');
   tabs.highlights.onclick = () => setPane('highlights');
-  document.getElementById('jumpTrnFromReg').onclick = () => setPane('tournament');
-  document.getElementById('jumpHlFromReg').onclick = () => setPane('highlights');
+  document.getElementById('jumpTrnFromReg')?.addEventListener('click', () => setPane('tournament'));
+  document.getElementById('jumpHlFromReg')?.addEventListener('click', () => setPane('highlights'));
   if (location.hash === '#highlights') setPane('highlights');
   else if (location.hash === '#tournament') setPane('tournament');
   else setPane('regular');
@@ -238,7 +238,7 @@
     document.getElementById('teamBScore').textContent = lm.teamB.score;
     document.getElementById('matchFormatLabel').textContent = lm.formatLabel || 'TOURNAMENT MATCH';
     document.getElementById('matchTitle').textContent = window.TCG.cleanPublicText(lm.matchTitle, lm.game || 'Tournament Live');
-    document.getElementById('matchSub').textContent = lm.recordLiveActive ? `${lm.game || ''} • Admin Audio+Video Direct Live` : (lm.game || '');
+    document.getElementById('matchSub').textContent = lm.recordLiveActive ? `${lm.game || ''} • TIVO Official Direct Live` : (lm.game || '');
     if (lm.myReaction !== undefined) myReactions.tournament = lm.myReaction;
     reactData.tournament = { likes: lm.likes || 0, reactions: lm.reactions || {} };
     renderReactionUI('tournament');
@@ -289,7 +289,7 @@
         const reason = await window.TCG.promptDialog({ title: t('fb_report', 'တိုင်ကြားမည်'), message: `${b.dataset.uname} ၏ မှတ်ချက်ကို တိုင်ကြားရသည့် အကြောင်းပြချက်:`, placeholder: 'Spam / ရိုင်းစိုင်းစကား...' });
         if (reason) {
           await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ commentId: b.dataset.cid, reportedUserName: b.dataset.uname, reason }) });
-          window.TCG.showToast('Admin ထံ တိုင်ကြားပြီးပါပြီ');
+          window.TCG.showToast('TIVO စစ်ဆေးရေးအဖွဲ့ထံ တိုင်ကြားပြီးပါပြီ');
         }
       };
     });

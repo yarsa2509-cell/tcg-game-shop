@@ -8,7 +8,7 @@ const MANIFEST_PATH = path.join(IMG_DIR, 'assets-manifest.json');
 fs.mkdirSync(OFFICIAL_DIR, { recursive: true });
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36';
-const WIKI_UA = 'TIVOGamingShop/16.5 (https://tcg-game-shop.onrender.com; official-asset-sync)';
+const WIKI_UA = 'TIVOGamingShop/16.6 (https://tcg-game-shop.onrender.com; official-asset-sync)';
 
 const OFFICIAL_ITEMS = [
   // ---- 11 OFFICIAL GLOBAL GAME & DIGITAL STORE LOGOS ----
@@ -273,7 +273,7 @@ function loadManifest() {
     }
     items[d.key] = { key: d.key, label: d.label, urlPath, status };
   });
-  return { version: 165, syncedCount: Object.values(items).filter((x) => x.status === 'official_real').length, totalCount: OFFICIAL_ITEMS.length, items };
+  return { version: 166, syncedCount: Object.values(items).filter((x) => x.status === 'official_real').length, totalCount: OFFICIAL_ITEMS.length, items };
 }
 
 function saveManifest(m) {

@@ -140,13 +140,13 @@
     const grid = document.getElementById('packagesGrid');
     grid.innerHTML = pkgs.map((p) => `
       <div class="pkg-card" data-pid="${window.TCG.escapeHtml(p.id)}">
-        ${p.badge ? `<span class="pkg-badge ${p.badgeTone || 'blue'}">${window.TCG.escapeHtml(p.badge)}</span>` : ''}
-        <div style="display:flex;align-items:center;gap:8px;">
-          <img src="${window.TCG.escapeHtml(p.icon || selectedGame.heroIcon)}" alt="" style="width:38px;height:38px;object-fit:contain;border-radius:8px;" />
-          <div style="min-width:0;">
-            <div style="font-size:13.5px;font-weight:900;line-height:1.25;">${window.TCG.escapeHtml(p.title)}</div>
-            <div style="font-size:11px;color:var(--text-secondary);">${window.TCG.escapeHtml(p.amount || '')}</div>
-          </div>
+        <div class="pkg-card-top">
+          <img src="${window.TCG.escapeHtml(p.icon || selectedGame.heroIcon)}" alt="" class="pkg-item-ico" />
+          ${p.badge ? `<span class="pkg-badge ${p.badgeTone || 'blue'}">${window.TCG.escapeHtml(p.badge)}</span>` : ''}
+        </div>
+        <div style="min-width:0;">
+          <div class="pkg-title">${window.TCG.escapeHtml(p.title)}</div>
+          <div class="pkg-sub">${window.TCG.escapeHtml(p.amount || '')}</div>
         </div>
         <div style="margin-top:6px;display:flex;align-items:baseline;justify-content:space-between;">
           <span class="pkg-price">${fmtMmk(p.finalPriceMmk)} <span style="font-size:11px;">MMK</span></span>
@@ -309,7 +309,7 @@
           <div style="min-width:0;flex:1;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <strong style="font-size:13.5px;">${window.TCG.escapeHtml(d.nickname)}</strong>
-              <span class="status-pill ${d.suspiciousId ? 'pill-amber' : 'pill-green'}">${d.suspiciousId ? 'Admin စစ်ဆေးရန်' : 'Verified Profile ✓'}</span>
+              <span class="status-pill ${d.suspiciousId ? 'pill-amber' : 'pill-green'}">${d.suspiciousId ? 'စစ်ဆေးရေးအဖွဲ့ စစ်ဆေးရန်' : 'Verified Profile ✓'}</span>
             </div>
             <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">ID: ${window.TCG.escapeHtml(d.gameId)}${d.serverId ? ` (${window.TCG.escapeHtml(d.serverId)})` : ''} • ${window.TCG.escapeHtml(d.region || '')}</div>
             ${d.warning ? `<div style="font-size:11px;color:var(--warning);font-weight:700;margin-top:2px;">${window.TCG.escapeHtml(d.warning)}</div>` : ''}
@@ -334,7 +334,7 @@
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>ဂိမ်း / ပစ္စည်း:</span><strong>${window.TCG.escapeHtml(order.gameName)} • ${window.TCG.escapeHtml(order.packageTitle)}</strong></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>Player ID:</span><strong>${window.TCG.escapeHtml(order.gameId)}${order.serverId ? ` (${window.TCG.escapeHtml(order.serverId)})` : ''}</strong></div>
       <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>ငွေပေးချေမှု:</span><strong>${window.TCG.escapeHtml(order.paidDisplay)} (${window.TCG.escapeHtml(order.bankName)})</strong></div>
-      <div style="display:flex;justify-content:space-between;"><span>အခြေအနေ:</span><strong style="color:${color};">${order.status === 'DELIVERED' ? 'အောင်မြင်သည် ✓' : order.status === 'FLAGGED_SUSPICIOUS' ? 'Admin စစ်ဆေးနေသည်' : 'စစ်ဆေးနေသည်...'}</strong></div>`;
+      <div style="display:flex;justify-content:space-between;"><span>အခြေအနေ:</span><strong style="color:${color};">${order.status === 'DELIVERED' ? 'အောင်မြင်သည် ✓' : order.status === 'FLAGGED_SUSPICIOUS' ? 'စစ်ဆေးနေသည်' : 'စစ်ဆေးနေသည်...'}</strong></div>`;
     document.getElementById('orderStatusModal').classList.add('open');
   }
   document.getElementById('closeOrderStatusBtn').onclick = () => document.getElementById('orderStatusModal').classList.remove('open');
@@ -396,8 +396,8 @@
         const isFlag = Boolean(d.flagged || d.order.status === 'FLAGGED_SUSPICIOUS');
         showOrderStatusModal({
           state: isFlag ? 'flagged' : isDeliv ? 'delivered' : 'pending',
-          title: isFlag ? 'Admin ထံ အကြောင်းကြားထားပါသည်' : isDeliv ? 'အောင်မြင်သည် ✓ (ဂိမ်းထဲရောက်ရှိပြီး)' : 'အတည်ပြုပါသည် ✓ — စစ်ဆေးနေသည်',
-          sub: isFlag ? 'မသင်္ကာဖွယ် ပြေစာ သို့မဟုတ် Game ID ဖြစ်နေ၍ Admin ထံ တိုက်ရိုက်အကြောင်းကြားထားပါသည်။' : isDeliv ? 'သင့်ဂိမ်းအကောင့်ထဲသို့ အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ။' : 'ငွေပေးချေမှုအတည်ပြုပြီးပါပြီ။ ဂိမ်းထဲသို့ စိန်/UC ပို့ဆောင်ရန် စစ်ဆေးနေပါသည်။',
+          title: isFlag ? 'TIVO စစ်ဆေးရေးအဖွဲ့ထံ ပေးပို့ထားပါသည်' : isDeliv ? 'အောင်မြင်သည် ✓ (ဂိမ်းထဲရောက်ရှိပြီး)' : 'အတည်ပြုပါသည် ✓ — စစ်ဆေးနေသည်',
+          sub: isFlag ? 'မသင်္ကာဖွယ် ပြေစာ သို့မဟုတ် Game ID ဖြစ်နေ၍ TIVO စစ်ဆေးရေးအဖွဲ့ထံ တိုက်ရိုက်ပေးပို့ထားပါသည်။' : isDeliv ? 'သင့်ဂိမ်းအကောင့်ထဲသို့ အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ။' : 'ငွေပေးချေမှုအတည်ပြုပြီးပါပြီ။ ဂိမ်းထဲသို့ စိန်/UC ပို့ဆောင်ရန် စစ်ဆေးနေပါသည်။',
           order: d.order,
         });
         loadMyOrders();
@@ -492,7 +492,7 @@
     const wrap = document.getElementById('ordersListWrap');
     const list = d.orders || [];
     if (!list.length) { wrap.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-secondary);font-size:13px;">${window.TCG.escapeHtml(window.TCG_I18N.t('no_orders'))}</div>`; return; }
-    const labelMap = { DELIVERED: 'အောင်မြင်သည် ✓', PENDING_VERIFICATION: 'စစ်ဆေးနေသည်', FLAGGED_SUSPICIOUS: 'Admin စစ်ဆေးနေသည်', REJECTED: 'ပယ်ချခံရသည်' };
+    const labelMap = { DELIVERED: 'အောင်မြင်သည် ✓', PENDING_VERIFICATION: 'စစ်ဆေးနေသည်', FLAGGED_SUSPICIOUS: 'စစ်ဆေးနေသည်', REJECTED: 'ပယ်ချခံရသည်' };
     wrap.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;">${list.map((o) => `
       <div style="padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -504,7 +504,7 @@
         <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${window.TCG.escapeHtml(o.statusNote || '')}</div>
       </div>`).join('')}</div>`;
   }
-  document.getElementById('trackOrderBtn').onclick = () => loadMyOrders(document.getElementById('trackOrderInp').value.trim());
+  const trkBtn = document.getElementById('trackOrderBtn'); if (trkBtn) trkBtn.onclick = () => loadMyOrders(document.getElementById('trackOrderInp')?.value.trim() || '');
 
   await loadBootstrap();
 })();

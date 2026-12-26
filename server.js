@@ -21,7 +21,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '16.5.0';
+const APP_VERSION = '16.6.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -351,7 +351,7 @@ function requireAuth(req, res, next) {
   const allowWhileBanned = req.path === '/api/auth/me' || req.path.startsWith('/api/support') || req.path === '/api/notifications';
   if (activeBan && !allowWhileBanned && req.method !== 'GET') {
     const expTxt = activeBan.permanent ? 'အမြဲတမ်း Block ထားပါသည်' : `ယာယီ Block (${new Date(activeBan.expiresAt).toLocaleString()} အထိ)`;
-    return res.status(403).json({ ok: false, banned: true, ban: activeBan, error: `သင့်အကောင့်ကို Admin မှ ${expTxt} — အကြောင်းပြချက်: ${activeBan.reason || 'Rule violation'}` });
+    return res.status(403).json({ ok: false, banned: true, ban: activeBan, error: `သင့်အကောင့်ကို TIVO လုံခြုံရေးစနစ်မှ ${expTxt} — အကြောင်းပြချက်: ${activeBan.reason || 'Rule violation'}` });
   }
   req.authUser = u;
   next();
@@ -825,11 +825,23 @@ app.get('/api/orders/track', requireAuth, (req, res) => {
 app.get('/api/tournaments', (req, res) => {
   const v = loadManifest().version || 12;
   const gF = String(req.query.game || 'all').toLowerCase();
-  let list = (db.tournaments || []).filter((t) => t.active);
-  if (gF && gF !== 'all') list = list.filter((t) => String(t.gameKey || t.game || '').toLowerCase().includes(gF));
+  const activeAll = (db.tournaments || []).filter((t) => t.active).map((t) => {
+    const gk = String(t.gameKey || '').toLowerCase();
+    const gObj = (db.games || []).find((g) => g.key === gk);
+    return {
+      ...t,
+      gameKey: gk,
+      gameShort: t.gameShort || gObj?.shortName || t.game,
+      gameLogo: withAssetVersion(gObj?.logo || t.gameLogo || '/assets/images/tivo-logo.svg', v),
+    };
+  });
+  const activeGameKeys = new Set(activeAll.map((t) => t.gameKey));
+  const list = (gF && gF !== 'all') ? activeAll.filter((t) => t.gameKey === gF) : activeAll;
   res.json({
-    ok: true, tournaments: list,
-    games: (db.games || []).filter((g) => g.active !== false).map((g) => ({ key: g.key, name: g.name, shortName: g.shortName, logo: withAssetVersion(g.logo, v) })),
+    ok: true,
+    tournaments: list,
+    totalActiveCount: activeAll.length,
+    games: (db.games || []).filter((g) => activeGameKeys.has(g.key)).map((g) => ({ key: g.key, name: g.name, shortName: g.shortName, logo: withAssetVersion(g.logo, v) })),
     banks: (db.banks || []).map((b) => ({ ...b, logo: withAssetVersion(b.logo, v) })),
     liveMatch: db.liveMatch?.isLive ? { game: db.liveMatch.game, matchTitle: db.liveMatch.matchTitle, teamA: db.liveMatch.teamA, teamB: db.liveMatch.teamB } : null,
   });
@@ -1683,10 +1695,12 @@ app.post('/api/admin/live/comment', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
-  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', description = '', officialGroupUrl = '' } = req.body || {};
+  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', description = '', officialGroupUrl = '', posterBase64 = '' } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။' });
-  const gObj = db.games.find((x) => x.key === gameKey);
-  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey, game: gObj?.name || gameKey.toUpperCase(), format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), description: String(description).trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
+  const cleanGameKey = String(gameKey || 'mlbb').trim().toLowerCase();
+  const gObj = db.games.find((x) => x.key === cleanGameKey);
+  const bannerUrl = posterBase64 ? (saveBase64Image(posterBase64, `trn-${cleanGameKey}`) || '') : '';
+  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), description: String(description).trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
   db.tournaments.unshift(trn); saveDB(); io.emit('tournaments:updated');
   pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/tournaments.html', type: 'tournament' });
   notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/tournaments.html' });
@@ -1746,7 +1760,7 @@ app.post('/api/admin/wagers', requireAdmin, (req, res) => {
     mode: cleanMode,
     stakeMmk: stake,
     currency: 'MMK',
-    title: String(title || `Admin ${stake.toLocaleString()} MMK ကြေးပွဲ — ${gObj?.shortName || gameKey.toUpperCase()} ${cleanMode}`).trim(),
+    title: String(title || `TIVO Official ${stake.toLocaleString()} MMK ကြေးပွဲ — ${gObj?.shortName || gameKey.toUpperCase()} ${cleanMode}`).trim(),
     ign: String(playerAName || 'TIVO Official Host').trim(),
     gameId: 'OFFICIAL',
     heroA: normA,

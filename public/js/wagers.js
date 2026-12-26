@@ -50,25 +50,28 @@
 
   function renderVsStrip(w) {
     const ch = (w.challengers || [])[0] || null;
-    const heroAImg = CAT.resolveImg(w.heroA?.image) || w.creatorAvatar || '/assets/images/team-alpha.svg';
-    const heroBImg = CAT.resolveImg(ch?.hero?.image || w.heroB?.image) || ch?.avatar || '/assets/images/team-omega.svg';
-    const heroALbl = w.heroA?.name ? `${w.heroA.name}` : (w.gameName || 'Player A');
+    const gt = CAT.getGameTheme(w.gameKey);
+    const heroAObj = w.heroA?.key ? CAT.findItem(w.gameKey, w.heroA.key) : null;
+    const heroBObj = (ch?.hero?.key || w.heroB?.key) ? CAT.findItem(w.gameKey, ch?.hero?.key || w.heroB?.key) : null;
+    const heroAImg = heroAObj?.realImage || (w.heroA?.image && !w.heroA.image.endsWith('.svg') ? w.heroA.image : '') || w.creatorAvatar || gt.logo;
+    const heroBImg = heroBObj?.realImage || (ch?.hero?.image && !ch.hero.image.endsWith('.svg') ? ch.hero.image : '') || ch?.avatar || gt.logo;
+    const heroALbl = w.heroA?.name ? `${w.heroA.name}${w.heroA.role ? ` • ${w.heroA.role}` : ''}` : gt.shortName;
     const heroBLbl = ch ? (ch.hero?.name || w.heroB?.name || 'Challenger') : (w.heroB?.name || (w.autoJoin ? 'Open Auto-Join' : 'Waiting'));
     return `
-      <div class="vs-arena-strip">
+      <div class="vs-arena-strip" style="border-color:${gt.border};">
         <div class="vs-fighter">
-          <img class="vs-hero-img" src="${esc(heroAImg)}" alt="A" />
+          <img class="vs-hero-img" src="${esc(heroAImg)}" alt="${esc(heroALbl)}" />
           <div style="min-width:0;">
             <div style="font-size:12.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(w.ign || w.creatorName)}</div>
-            <div style="font-size:10.5px;color:var(--accent-light);font-weight:800;">${esc(heroALbl)}</div>
+            <div style="font-size:10.5px;color:${gt.accent};font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(heroALbl)}</div>
           </div>
         </div>
         <div class="vs-bolt-crest">VS</div>
         <div class="vs-fighter right">
-          <img class="vs-hero-img" src="${esc(heroBImg)}" alt="B" />
+          <img class="vs-hero-img" src="${esc(heroBImg)}" alt="${esc(heroBLbl)}" />
           <div style="min-width:0;">
             <div style="font-size:12.5px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ch ? esc(ch.ign || ch.name) : '<span style="color:var(--success);">Open Slot</span>'}</div>
-            <div style="font-size:10.5px;color:var(--warning);font-weight:800;">${esc(heroBLbl)}</div>
+            <div style="font-size:10.5px;color:var(--warning);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(heroBLbl)}</div>
           </div>
         </div>
       </div>`;
@@ -79,39 +82,44 @@
     const ch = (w.challengers || [])[0] || null;
     const isParticipant = isMine || (ch && ch.userId === user.userId);
     const linkUrl = w.directLink || w.officialLink || '';
+    const gt = CAT.getGameTheme(w.gameKey);
     return `
-      <article class="wager-card ${w.isOfficial ? 'is-official' : ''}">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="status-pill pill-blue">${esc(w.gameName)}</span>
-            <span class="vs-badge-live">${esc(w.mode)}</span>
-            ${w.isOfficial ? '<span class="status-pill pill-amber">ADMIN OFFICIAL</span>' : ''}
-            ${w.autoJoin && w.status === 'OPEN' ? '<span class="status-pill pill-green">AUTO-JOIN</span>' : ''}
+      <article class="wager-card ${w.isOfficial ? 'is-official' : ''}" style="border-top:3px solid ${gt.accent};">
+        <div class="game-brand-head" style="background:${gt.accentBg};border-color:${gt.border};">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <img src="${esc(gt.logo)}" alt="${esc(gt.shortName)}" class="game-brand-logo" />
+            <div style="min-width:0;">
+              <div style="font-size:12px;font-weight:900;color:${gt.accent};line-height:1.15;">${esc(gt.name)}</div>
+              <div style="font-size:10.5px;color:var(--text-secondary);font-weight:700;">${esc(w.mode)}${w.laneOrMap ? ` • ${esc(w.laneOrMap)}` : ''}</div>
+            </div>
           </div>
-          <span class="status-pill ${w.status === 'OPEN' ? 'pill-green' : w.status === 'MATCHED' ? 'pill-amber' : 'pill-blue'}">${esc(w.status)}</span>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            ${w.isOfficial ? '<span class="status-pill pill-amber">TIVO OFFICIAL</span>' : ''}
+            <span class="status-pill ${w.status === 'OPEN' ? 'pill-green' : w.status === 'MATCHED' ? 'pill-amber' : 'pill-blue'}">${esc(w.status)}</span>
+          </div>
         </div>
 
+        ${w.posterUrl ? `<div class="wager-media-box"><img src="${esc(w.posterUrl)}" alt="${esc(w.title)}" /></div>` : ''}
+        ${w.videoUrl ? `<div class="wager-media-box"><video src="${esc(w.videoUrl)}" controls playsinline preload="metadata"></video></div>` : ''}
+
         <div>
-          <div style="font-size:15.5px;font-weight:900;line-height:1.3;">${esc(w.title)}</div>
-          ${w.scheduleTime ? `<div style="font-size:11.5px;color:var(--warning);font-weight:800;margin-top:2px;">${esc(w.scheduleTime)}</div>` : ''}
-          ${w.laneOrMap ? `<div style="font-size:11.5px;color:var(--accent-light);font-weight:800;margin-top:2px;">Lane / Map: ${esc(w.laneOrMap)}</div>` : ''}
+          <div style="font-size:15px;font-weight:900;line-height:1.3;">${esc(w.title)}</div>
+          ${w.scheduleTime ? `<div style="font-size:11.5px;color:var(--warning);font-weight:800;margin-top:2px;">ပွဲချိန်: ${esc(w.scheduleTime)}</div>` : ''}
         </div>
 
         <div style="display:flex;align-items:baseline;justify-content:space-between;">
-          <div style="font-size:22px;font-weight:900;color:var(--price-color);">${Number(w.stakeMmk || 0).toLocaleString()} <span style="font-size:12px;">MMK</span></div>
-          <span style="font-size:11px;color:var(--text-muted);">${(w.messages || []).length} • ${window.TCG.timeAgo(w.createdAt)}</span>
+          <div style="font-size:21px;font-weight:900;color:var(--price-color);">${Number(w.stakeMmk || 0).toLocaleString()} <span style="font-size:12px;">MMK</span></div>
+          <span style="font-size:11px;color:var(--text-muted);">${(w.messages || []).length} msg • ${window.TCG.timeAgo(w.createdAt)}</span>
         </div>
 
         ${renderVsStrip(w)}
 
-        ${w.posterUrl ? `<div class="wager-media-box"><img src="${esc(w.posterUrl)}" alt="Wager Poster" /></div>` : ''}
-        ${w.videoUrl ? `<div class="wager-media-box"><video src="${esc(w.videoUrl)}" controls playsinline preload="metadata"></video></div>` : ''}
-
+        ${(w.contactTelegram || w.contactPhone || w.rulesNote) ? `
         <div style="font-size:12px;color:var(--text-secondary);background:var(--bg-card);padding:8px 10px;border-radius:10px;">
           ${w.contactTelegram ? `<div>Telegram: <strong>${esc(w.contactTelegram)}</strong></div>` : ''}
           ${w.contactPhone ? `<div>Phone: <strong>${esc(w.contactPhone)}</strong></div>` : ''}
-          <div style="margin-top:3px;color:var(--text-muted);">${linkify(w.rulesNote || '')}</div>
-        </div>
+          ${w.rulesNote ? `<div style="margin-top:3px;color:var(--text-muted);">${linkify(w.rulesNote)}</div>` : ''}
+        </div>` : ''}
 
         ${linkUrl ? `<a href="${esc(linkUrl)}" target="_blank" rel="noopener" class="clickable-link-chip">တိုက်ရိုက်လင့်ခ် ဖွင့်မည် ↗</a>` : ''}
         ${w.winner ? `<div class="alert alert-success" style="margin:0;padding:8px 10px;font-size:12px;">Winner: ${esc(w.winner)}</div>` : ''}
@@ -119,7 +127,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
           ${w.status === 'OPEN' && !isMine ? `<button type="button" class="btn btn-primary btn-sm wgr-join-btn" style="flex:1;" data-wid="${w.id}">Auto-Join &amp; ဆော့မည်</button>` : ''}
           <button type="button" class="btn ${isParticipant ? 'btn-gold' : 'btn-ghost'} btn-sm wgr-room-btn" style="flex:1;" data-wid="${w.id}">Match Room (${(w.messages || []).length})</button>
-          ${isMine && w.status === 'OPEN' ? `<button type="button" class="btn btn-danger btn-sm wgr-cancel-btn" data-wid="${w.id}"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg><span>ဖျက်မည်</span></button>` : ''}
+          ${isMine && w.status === 'OPEN' ? `<button type="button" class="btn btn-danger btn-sm wgr-cancel-btn" data-wid="${w.id}">ဖျက်မည်</button>` : ''}
         </div>
       </article>`;
   }
@@ -133,21 +141,26 @@
       q: document.getElementById('wfSearchText').value.trim(),
     });
     const d = await (await fetch(window.TCG.api(`/api/wagers?${q.toString()}`))).json();
-    if (d.seasonConfig) applySeasonUI(d.seasonConfig);
     allWagers = (d.wagers || []).filter((w) => w.status !== 'CANCELLED');
 
     const officialList = allWagers.filter((w) => w.isOfficial);
     const communityList = allWagers.filter((w) => !w.isOfficial);
 
-    const admGrid = document.getElementById('adminWagersGrid');
-    admGrid.innerHTML = officialList.length
-      ? officialList.map(renderWagerCard).join('')
-      : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">လက်ရှိ Admin သီးသန့်ကြေးပွဲ မတင်ရသေးပါ — "Admin ထံ ကြေးပွဲတောင်းဆိုမည်" ကိုနှိပ်ပြီး တောင်းဆိုနိုင်ပါသည်။</div>`;
+    const offSec = document.getElementById('officialWagersSection');
+    const offGrid = document.getElementById('officialWagersGrid');
+    if (offSec && offGrid) {
+      if (officialList.length) {
+        offSec.style.display = 'block';
+        offGrid.innerHTML = officialList.map(renderWagerCard).join('');
+      } else {
+        offSec.style.display = 'none';
+      }
+    }
 
     const usrGrid = document.getElementById('userWagersGrid');
     usrGrid.innerHTML = communityList.length
       ? communityList.map(renderWagerCard).join('')
-      : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">ကိုက်ညီသော အသုံးပြုသူ ကြေးပွဲ မတွေ့သေးပါ — "+ ကိုယ်တိုင် ကြေးပွဲတင်မည်" ကိုနှိပ်ပြီး အခုပဲ ကြေးခေါ်လိုက်ပါ!</div>`;
+      : `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">လက်ရှိ ကြေးပွဲ မရှိသေးပါ — "+ ကိုယ်တိုင် ကြေးပွဲတင်မည်" ကိုနှိပ်ပြီး အခုပဲ ကြေးခေါ်နိုင်ပါသည်။</div>`;
 
     const myWagers = allWagers.filter((w) => w.creatorUserId === user.userId || (w.challengers || []).some((c) => c.userId === user.userId));
     const mySec = document.getElementById('myWagersSection');
@@ -171,21 +184,25 @@
 
   document.getElementById('wfSearchBtn').onclick = loadWagers;
 
-  // ---- VISUAL HERO / WEAPON PICKER & FLEXIBLE MODE CHIPS ----
+  // ---- AUTHENTIC GAME-SPECIFIC HERO / WEAPON PICKER (ZERO LETTER PLACEHOLDERS) ----
   function renderHeroPicker(containerId, labelId, gameKey, currentObj, onPick) {
     const list = CAT.getRoster(gameKey);
+    const gt = CAT.getGameTheme(gameKey);
     const box = document.getElementById(containerId);
     const lbl = document.getElementById(labelId);
     lbl.textContent = currentObj?.name ? `${currentObj.name} (${currentObj.role || ''})` : 'None';
     box.innerHTML = list.map((h) => `
-      <button type="button" class="hero-pick-card ${currentObj?.key === h.key ? 'active' : ''}" data-hkey="${h.key}">
-        <img src="${esc(h.image)}" alt="${esc(h.name)}" />
-        <span>${esc(h.name)}</span>
+      <button type="button" class="hero-detail-chip ${currentObj?.key === h.key ? 'active' : ''}" data-hkey="${h.key}" style="--gt-accent:${gt.accent};">
+        <img src="${esc(h.realImage || gt.logo)}" class="hdc-thumb ${h.realImage ? '' : 'is-game-logo'}" alt="${esc(h.name)}" />
+        <div class="hdc-info">
+          <div class="hdc-name">${esc(h.name)}</div>
+          <div class="hdc-role">${esc(h.role)} • ${esc(h.lane)}</div>
+        </div>
       </button>`).join('');
-    box.querySelectorAll('.hero-pick-card').forEach((b) => {
+    box.querySelectorAll('.hero-detail-chip').forEach((b) => {
       b.onclick = () => {
         const picked = list.find((x) => x.key === b.dataset.hkey);
-        const next = currentObj?.key === picked.key ? null : picked;
+        const next = currentObj?.key === picked.key ? null : { ...picked, image: picked.realImage || gt.logo };
         onPick(next);
         renderHeroPicker(containerId, labelId, gameKey, next, onPick);
       };
@@ -230,19 +247,29 @@
   let showcaseGame = 'mlbb';
   function renderHeroShowcase(gKey) {
     showcaseGame = gKey === 'all' ? 'mlbb' : gKey;
+    const gt = CAT.getGameTheme(showcaseGame);
     const list = CAT.getRoster(showcaseGame);
+    const titleEl = document.getElementById('wagerRosterTitle');
+    if (titleEl) titleEl.textContent = `${gt.name} — Hero / Loadout အသေးစိတ် (${gt.modeHint})`;
     const row = document.getElementById('wagerHeroShowcaseRow');
     if (!row) return;
     row.innerHTML = list.map((h) => `
-      <button type="button" class="hero-pick-card" style="min-width:82px;flex-shrink:0;" data-sc-game="${esc(showcaseGame)}" data-sc-hero="${esc(h.key)}" title="${esc(h.name)} (${esc(h.role)})">
-        <img src="${esc(h.image)}" alt="${esc(h.name)}" />
-        <span>${esc(h.name)}</span>
+      <button type="button" class="hero-detail-card" style="border-color:${gt.border};" data-sc-game="${esc(showcaseGame)}" data-sc-hero="${esc(h.key)}">
+        <div class="hd-top">
+          <img src="${esc(h.realImage || gt.logo)}" class="hd-img ${h.realImage ? '' : 'is-game-logo'}" alt="${esc(h.name)}" />
+          <div style="min-width:0;">
+            <div class="hd-name">${esc(h.name)}</div>
+            <div class="hd-role" style="color:${gt.accent};">${esc(h.role)}</div>
+          </div>
+        </div>
+        <div class="hd-meta">${esc(h.lane)} • ${esc(h.detail)}</div>
       </button>`).join('');
-    row.querySelectorAll('.hero-pick-card').forEach((b) => {
+    row.querySelectorAll('.hero-detail-card').forEach((b) => {
       b.onclick = () => {
         const gk = b.dataset.scGame;
         const heroObj = CAT.findItem(gk, b.dataset.scHero);
-        openPostWagerWithPreset(gk, '1vs1', heroObj);
+        const gtm = CAT.getGameTheme(gk);
+        openPostWagerWithPreset(gk, '1vs1', heroObj ? { ...heroObj, image: heroObj.realImage || gtm.logo } : null);
       };
     });
   }
@@ -281,7 +308,7 @@
       const amt = Number(document.getElementById('mrPayAmt').value) || Number(activeRoomWager.stakeMmk) || 0;
       const ok = await window.TCG.confirmDialog({
         title: 'TIVO Wallet Escrow',
-        message: `သင့် TIVO Wallet မှ ${amt.toLocaleString()} MMK ကို ဤကြေးပွဲ (${activeRoomWager.gameName} ${activeRoomWager.mode}) အတွက် Admin Escrow ထဲ ထည့်သွင်းမည်လား?`,
+        message: `သင့် TIVO Wallet မှ ${amt.toLocaleString()} MMK ကို ဤကြေးပွဲ (${activeRoomWager.gameName} ${activeRoomWager.mode}) အတွက် TIVO Escrow ကြားခံ ထဲ ထည့်သွင်းမည်လား?`,
         confirmText: 'ထည့်သွင်းမည်',
       });
       if (!ok) return;
@@ -522,12 +549,12 @@
   };
 
   // ---- MODAL 4: REQUEST ADMIN HOSTED WAGER ----
-  document.getElementById('openReqAdminWagerBtn').onclick = () => {
+  document.getElementById('openReqOfficialWagerBtn').onclick = () => {
     document.getElementById('rwIgn').value = user.name || '';
     document.getElementById('rwPhone').value = user.phone || '';
-    document.getElementById('reqAdminWagerModal').classList.add('open');
+    document.getElementById('reqOfficialWagerModal').classList.add('open');
   };
-  document.getElementById('closeReqAdmBtn').onclick = () => document.getElementById('reqAdminWagerModal').classList.remove('open');
+  document.getElementById('closeReqOffBtn').onclick = () => document.getElementById('reqOfficialWagerModal').classList.remove('open');
   document.getElementById('rwSubmitBtn').onclick = async () => {
     const d = await (await fetch(window.TCG.api('/api/wager-requests'), {
       method: 'POST', headers: window.TCG.authHeaders(),
@@ -544,8 +571,8 @@
       }),
     })).json();
     if (!d.ok) { window.TCG.alertDialog({ title: 'TIVO', message: d.error }); return; }
-    document.getElementById('reqAdminWagerModal').classList.remove('open');
-    window.TCG.showToast('Admin ထံ ကြေးပွဲတောင်းဆိုချက် ပို့ပြီးပါပြီ!');
+    document.getElementById('reqOfficialWagerModal').classList.remove('open');
+    window.TCG.showToast('တရားဝင် ပွဲစီစဉ်သူထံ ကြေးပွဲတောင်းဆိုချက် ပို့ပြီးပါပြီ!');
   };
 
   socket.on('wagers:updated', loadWagers);

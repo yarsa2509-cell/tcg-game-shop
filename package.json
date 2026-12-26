@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "16.5.0",
-  "description": "TIVO Gaming Shop v16.5 — Official Multi-Game Store, Separated Tournaments & Wager Arena (MLBB 1v1-5v5 / PUBG 1v1-4v4 + Lane/Map + P2P Chat & Escrow), Direct Live + Post-Live YouTube Highlights, Color-Coded Slip Center & Full Admin User Inspector",
+  "version": "16.6.0",
+  "description": "TIVO Gaming Shop v16.6 — Strict Official Game-Branded Tournaments & Wagers (Zero Mixing, Zero Fake Placeholders, Zero User-Facing Admin Labels), Clean Store & Live Studio, Modal App Info & All-Screen Responsive UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
