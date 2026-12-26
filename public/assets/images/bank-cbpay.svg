@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
-  <rect width="96" height="96" rx="22" fill="#1D4ED8"/>
-  <circle cx="48" cy="48" r="24" stroke="#FACC15" stroke-width="8"/>
-  <circle cx="48" cy="48" r="10" fill="#FFFFFF"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1D4ED8"/><stop offset="100%" stop-color="#1E3A8A"/></linearGradient></defs><rect width="128" height="128" rx="26" fill="url(#g)"/><circle cx="64" cy="48" r="24" fill="#FACC15"/><text x="64" y="57" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="24" fill="#1E3A8A">CB</text><text x="64" y="98" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="22" fill="#FFFFFF" letter-spacing="1">CB Pay</text></svg>

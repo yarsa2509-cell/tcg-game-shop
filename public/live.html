@@ -1,250 +1,86 @@
 <!DOCTYPE html>
-<html lang="my" data-theme="blue">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#060A14" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="stylesheet" href="/css/user.css" />
-  <title>TIVO Live &amp; Highlights</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="/" class="brand-wrap">
-        <img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO Gaming Shop" />
-        <div>
-          <div class="brand-text-main">TIVO</div>
-          <div class="brand-text-sub" data-i18n="brand_sub_live">LIVE ARENA</div>
-        </div>
-      </a>
-      <nav class="nav-desktop" aria-label="Navigation">
-        <a href="/" class="nav-link" data-i18n="nav_store">စတိုး</a>
-        <a href="/live.html" class="nav-link active"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
-        <a href="/tournaments.html" class="nav-link" data-i18n="nav_tournaments">ပြိုင်ပွဲ</a>
-        <a href="/profile.html" class="nav-link" data-i18n="nav_profile">ပရိုဖိုင်</a>
-      </nav>
-      <div class="topbar-right">
-        <div class="theme-switch">
-          <button type="button" class="theme-btn active" data-theme-btn="blue">Blue</button>
-          <button type="button" class="theme-btn" data-theme-btn="gold">Gold</button>
-        </div>
-        <a id="headerUserChip" href="/profile.html" class="user-chip">
-          <img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" />
-          <span id="headerUserName">Member</span>
-        </a>
-      </div>
-    </div>
-  </header>
-
+<html lang="my" data-theme="blue"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#060B16" /><link rel="manifest" href="/manifest.json" /><link rel="stylesheet" href="/css/user.css?v=165" /><script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script><title>TIVO Live Arena &amp; Highlights</title></head><body>
+      <header class="topbar"><div class="topbar-inner"><a href="/" class="brand-wrap"><img class="brand-shield" src="/assets/images/tivo-logo.svg" alt="TIVO" /><div><div class="brand-text-main">TIVO</div><div class="brand-text-sub" data-i18n="brand_sub_live">LIVE ARENA</div></div></a><nav class="nav-desktop"><a href="/" class="nav-link " data-i18n="nav_store">စတိုး</a><a href="/live.html" class="nav-link active"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="nav-link "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="nav-link " data-i18n="nav_tournaments">ပြိုင်ပွဲ</a><a href="/profile.html" class="nav-link " data-i18n="nav_profile">ပရိုဖိုင်</a></nav><div class="topbar-right"><div class="theme-switch"><button type="button" class="theme-btn" data-theme-btn="light"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span class="theme-lbl" data-i18n="theme_light">အလင်း</span></button><button type="button" class="theme-btn active" data-theme-btn="blue"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="theme-lbl" data-i18n="theme_blue">အမှောင်</span></button><button type="button" class="theme-btn" data-theme-btn="gold"><span class="theme-lbl" data-i18n="theme_gold">Gold</span></button></div><button type="button" id="headerLangBtn" class="lang-pill-btn">MM</button><button type="button" id="headerInboxBtn" class="notif-bell-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="headerInboxBadge" class="notif-badge-cnt">0</span></button><a id="headerUserChip" href="/profile.html" class="user-chip"><img id="headerUserAvatar" src="/assets/images/tivo-logo.svg" alt="User" /><span id="headerUserName">Member</span></a></div></div></header>
   <main class="page-container">
-    <!-- 3 STRICTLY SEPARATED TABS: Regular Live | Tournament Live | Highlights -->
     <div class="lh-tab-bar-3" role="tablist">
-      <button type="button" class="lh-tab-btn active" id="tabRegLive" role="tab">
-        <span class="live-wave-bars"><span></span><span></span><span></span></span>
-        <span data-i18n="live_tab_regular">တိုက်ရိုက် LIVE</span>
-      </button>
-      <button type="button" class="lh-tab-btn" id="tabTrnLive" role="tab">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-        <span data-i18n="live_tab_tournament">ပြိုင်ပွဲ Live</span>
-      </button>
-      <button type="button" class="lh-tab-btn" id="tabHighlights" role="tab">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-        <span data-i18n="live_tab_highlights">Highlights</span>
-      </button>
+      <button type="button" class="lh-tab-btn active" id="tabRegLive"><span class="live-wave-bars"><span></span><span></span><span></span></span><span data-i18n="live_tab_regular"></span></button>
+      <button type="button" class="lh-tab-btn" id="tabTrnLive"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="live_tab_tournament"></span></button>
+      <button type="button" class="lh-tab-btn" id="tabHighlights"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span data-i18n="live_tab_highlights"></span></button>
     </div>
 
-    <!-- =====================================================
-         PANE 1: REGULAR LIVE ONLY (YouTube / Facebook / TikTok — NO Tournament Scoreboard, NO Raw Links!)
-    ===================================================== -->
+        <!-- DIRECT GAME SCREEN / CAMERA LIVE BROADCAST STUDIO -->
+    <section class="section-block live-studio-bar" style="padding:14px 16px;border-color:rgba(239,68,68,0.45);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="section-ico-badge" style="background:rgba(239,68,68,0.18);color:#EF4444;border:1px solid rgba(239,68,68,0.45);">
+            <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+          </div>
+          <div>
+            <strong style="font-size:14.5px;">Direct Game Live Studio (MLBB / PUBG တိုက်ရိုက် Live လွှင့်မည်)</strong>
+            <div id="userLiveStatusText" style="font-size:12px;color:var(--text-secondary);">ဂိမ်းဆော့နေစဉ် Screen Record ဖမ်းပြီး တခြားဖုန်းများမှ တိုက်ရိုက်ကြည့်ရှု Comment ပေးနိုင်သည်</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="userLiveTitleInp" class="field-input" style="max-width:210px;padding:7px 10px;font-size:12.5px;" placeholder="Live ခေါင်းစဉ် (ဥပမာ MLBB Rank)" />
+          <button type="button" class="btn btn-danger btn-sm" id="userGoScreenLiveBtn">Screen Live စမည်</button>
+          <button type="button" class="btn btn-gold btn-sm" id="userGoCamLiveBtn">Camera Live</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="userStopLiveBtn" style="display:none;">⏹ Live ရပ်မည်</button>
+        </div>
+      </div>
+    </section>
+
     <section id="paneRegularLive">
-      <div id="regOfflineCard" class="section-block" style="display:none;text-align:center;padding:38px 18px;">
-        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;font-size:11.5px;font-weight:800;margin-bottom:12px;">
-          <span class="live-wave-bars"><span></span><span></span><span></span></span> TIVO LIVE STREAM
-        </div>
-        <h1 style="font-size:18px;font-weight:900;margin-bottom:8px;" data-i18n="live_offline_title">လက်ရှိ တိုက်ရိုက်ထုတ်လွှင့်မှု မရှိသေးပါ</h1>
-        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;" data-i18n="live_offline_desc">YouTube, Facebook သို့မဟုတ် TikTok Live စတင်လွှင့်လိုက်သည်နှင့် ဤနေရာတွင် တိုက်ရိုက်ပေါ်လာပါမည်။</p>
-        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="jumpTrnFromReg" data-i18n="jump_trn_live">ပြိုင်ပွဲ Live ကြည့်မည်</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="jumpHlFromReg" data-i18n="jump_highlights">Highlights ကြည့်မည် →</button>
-        </div>
-      </div>
-
-      <div id="regActiveWrap" class="arena-grid" style="display:none;">
+      <div id="regOfflineCard" class="section-block" style="text-align:center;padding:42px 20px;"><img src="/assets/images/tivo-logo.svg" style="width:62px;height:62px;margin:0 auto 12px;" /><h2 style="font-size:18px;font-weight:900;margin-bottom:6px;" data-i18n="live_offline_title"></h2><p style="font-size:13.5px;color:var(--text-secondary);max-width:520px;margin:0 auto 18px;" data-i18n="live_offline_desc"></p><div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-primary btn-sm" id="jumpTrnFromReg" data-i18n="live_tab_tournament"></button><button type="button" class="btn btn-ghost btn-sm" id="jumpHlFromReg" data-i18n="live_tab_highlights"></button></div></div>
+      <div id="regActiveWrap" class="live-grid" style="display:none;">
         <div>
-          <div id="regSourcePills" class="live-source-pills" style="display:none;"></div>
-          <div class="broadcast-stage" style="border-radius:var(--radius-lg);border-bottom:1px solid var(--border);">
-            <div class="stage-hud">
-              <div class="hud-left">
-                <span class="badge-live"><span class="live-wave-bars"><span></span><span></span><span></span></span> LIVE</span>
-                <span class="badge-hud"><span id="regViewerCount">1</span> <span data-i18n="live_watching">ကြည့်ရှုနေသည်</span></span>
-              </div>
-            </div>
-            <div id="regPlayerContainer" style="width:100%;height:100%;"></div>
-          </div>
-
-          <!-- AUTHENTIC FACEBOOK-STYLE ENGAGEMENT CARD (Regular Live: 1-Per-User Toggle + Hold 6 Reactions) -->
-          <div class="fb-engage-card" style="overflow:visible;">
-            <div class="fb-engage-head">
-              <h1 id="regTitle" style="font-size:16px;font-weight:900;">TIVO Live</h1>
-              <div id="regDesc" style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;white-space:pre-line;"></div>
-            </div>
-            <div class="fb-stats-bar">
-              <div class="fb-react-badges" id="regReactStats"></div>
-              <div><span id="regCommentCount">0</span> <span data-i18n="comments_count_suffix">မှတ်ချက်</span></div>
-            </div>
-            <div class="fb-action-row">
-              <div class="fb-like-wrap" id="regLikeWrap">
-                <div class="fb-react-dock" id="regReactDock"></div>
-                <button type="button" class="fb-action-btn" id="regLikeBtn"></button>
-              </div>
-              <button type="button" class="fb-action-btn" id="regFocusCommentBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <span data-i18n="fb_comment">မှတ်ချက်</span>
-              </button>
-              <button type="button" class="fb-action-btn" id="regShareBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span data-i18n="fb_share">မျှဝေမည်</span>
-              </button>
-              <button type="button" class="fb-action-btn" id="regReportStreamBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                <span data-i18n="fb_report">တိုင်မည်</span>
-              </button>
-            </div>
+          <div class="video-stage-wrap"><div class="live-hud-top"><div style="display:flex;align-items:center;gap:6px;"><span class="live-pill-red"><span class="live-pulse-dot" style="background:#FFF;"></span>LIVE</span><span id="regPlatformBadge" class="live-viewers-pill">YouTube</span></div><span class="live-viewers-pill"><span id="regViewerCount">1</span> <span data-i18n="live_viewers_unit"></span></span></div><div id="regPlayerContainer" style="width:100%;height:100%;"></div><button type="button" id="regUnmuteLiveBtn" class="unmute-overlay-btn" style="display:none;"><span data-i18n="tap_unmute">အသံဖွင့်ရန် နှိပ်ပါ</span></button><div id="regFloatingLayer" class="floating-react-layer"></div></div>
+          <div class="section-block" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;"><div><h1 id="regLiveTitle" style="font-size:17px;font-weight:900;">TIVO Live</h1><p id="regLiveDesc" style="font-size:13px;color:var(--text-secondary);margin-top:3px;"></p></div><span class="status-pill pill-green" data-i18n="auto_end_badge"></span></div>
+            <div id="regSourcePills" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12.5px;color:var(--text-secondary);"><div id="regReactStats" style="display:flex;align-items:center;"></div><div><strong id="regCommentCount">0</strong> <span data-i18n="fb_comment"></span></div></div>
+            <div class="fb-action-bar"><div class="fb-like-wrap" id="regLikeWrap"><div class="fb-react-dock" id="regReactDock"></div><button type="button" class="fb-act-btn" id="regLikeBtn">Like</button></div><button type="button" class="fb-act-btn" id="regFocusCommentBtn" data-i18n="fb_comment"></button><button type="button" class="fb-act-btn" id="regShareBtn" data-i18n="fb_share"></button><button type="button" class="fb-act-btn" id="regReportStreamBtn" data-i18n="fb_report"></button></div>
           </div>
         </div>
-
-        <aside class="chat-card">
-          <div class="chat-top"><strong style="font-size:13px;" data-i18n="live_comments_title">တိုက်ရိုက်မှတ်ချက်များ</strong><span style="font-size:11.5px;color:var(--text-secondary);"><span id="regChatWatching">1</span> <span data-i18n="live_viewers_unit">ဦး</span></span></div>
-          <div id="regBanNotice" style="padding:10px 12px;display:none;"></div>
-          <div id="regChatMessages" class="chat-feed"></div>
-          <div id="regReplyBanner" style="display:none;padding:6px 12px;background:rgba(37,99,235,0.16);border-top:1px solid var(--border);font-size:11.5px;justify-content:space-between;align-items:center;"></div>
-          <form id="regChatForm" class="chat-composer">
-            <input id="regChatInput" class="field-input" style="padding:9px 11px;" data-i18n-ph="chat_ph" placeholder="မှတ်ချက်ရေးရန်..." autocomplete="off" />
-            <button type="submit" class="btn btn-primary btn-sm" id="regChatSendBtn" data-i18n="btn_send">ပို့မည်</button>
-          </form>
-        </aside>
+        <aside class="chat-panel"><div class="chat-head"><span data-i18n="live_comments_title"></span><span class="status-pill pill-red"><span id="regChatWatching">1</span> <span data-i18n="live_watching"></span></span></div><div id="regBanNotice" style="display:none;padding:8px;"></div><div id="regChatMessages" class="chat-messages"></div><div id="regReplyBanner" style="display:none;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--bg-card);font-size:12px;border-top:1px solid var(--border);"></div><form id="regChatForm" class="chat-form"><input id="regChatInput" class="field-input" data-i18n-ph="chat_ph" /><button type="submit" id="regChatSendBtn" class="btn btn-primary btn-sm" data-i18n="btn_send"></button></form></aside>
       </div>
     </section>
 
-    <!-- =====================================================
-         PANE 2: TOURNAMENT MATCH LIVE ONLY (Scoreboard + Record-to-Live!)
-    ===================================================== -->
     <section id="paneTrnLive" style="display:none;">
-      <div id="liveOfflineCard" class="section-block" style="display:none;text-align:center;padding:38px 18px;">
-        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(59,130,246,0.16);border:1px solid rgba(59,130,246,0.45);color:#BAE6FD;font-size:11.5px;font-weight:800;margin-bottom:12px;">
-          TIVO TOURNAMENT LIVE
-        </div>
-        <h1 style="font-size:18px;font-weight:900;margin-bottom:8px;" data-i18n="trn_live_offline_title">လက်ရှိ ပြိုင်ပွဲ Live မရှိသေးပါ</h1>
-        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;" data-i18n="trn_live_offline_desc">ပြိုင်ပွဲပွဲစဉ် Live စတင်သည်နှင့် အသင်းအမှတ်ဇယားနှင့်တကွ ဤနေရာတွင် ပေါ်လာပါမည်။</p>
-        <a href="/tournaments.html" class="btn btn-primary btn-sm" data-i18n="jump_trn_list">ပြိုင်ပွဲစာရင်းများ ကြည့်မည် →</a>
-      </div>
-
-      <div id="liveActiveWrap" class="arena-grid" style="display:none;">
+      <div id="liveOfflineCard" class="section-block" style="text-align:center;padding:42px 20px;"><img src="/assets/images/tivo-logo.svg" style="width:62px;height:62px;margin:0 auto 12px;" /><h2 style="font-size:18px;font-weight:900;margin-bottom:6px;" data-i18n="trn_live_offline_title"></h2><p style="font-size:13.5px;color:var(--text-secondary);max-width:520px;margin:0 auto 18px;" data-i18n="trn_live_offline_desc"></p><a href="/tournaments.html" class="btn btn-primary btn-sm" data-i18n="arena_tab_trn"></a></div>
+      <div id="liveActiveWrap" class="live-grid" style="display:none;">
         <div>
-          <div id="liveSourcePills" class="live-source-pills" style="display:none;"></div>
-          <div class="broadcast-stage">
-            <div class="stage-hud">
-              <div class="hud-left">
-                <span class="badge-live"><span class="live-wave-bars"><span></span><span></span><span></span></span> MATCH LIVE</span>
-                <span class="badge-hud"><span id="viewerCount">1</span> <span data-i18n="live_watching">ကြည့်ရှုနေသည်</span></span>
-              </div>
-            </div>
-            <div id="playerContainer" style="width:100%;height:100%;"></div>
-          </div>
-
-          <div class="arena-scoreboard">
-            <div class="arena-team"><img id="teamALogo" src="/assets/images/team-alpha.svg" alt="" /><div id="teamAName" class="arena-team-name"></div></div>
-            <div class="arena-score-center">
-              <div class="arena-score-digits"><span id="teamAScore">0</span><span class="arena-score-sep">:</span><span id="teamBScore">0</span></div>
-              <div id="matchFormatLabel" class="arena-score-sub"></div>
-            </div>
-            <div class="arena-team right"><img id="teamBLogo" src="/assets/images/team-omega.svg" alt="" /><div id="teamBName" class="arena-team-name"></div></div>
-          </div>
-
-          <!-- AUTHENTIC FACEBOOK-STYLE ENGAGEMENT CARD (Tournament Live) -->
-          <div class="fb-engage-card" style="overflow:visible;">
-            <div class="fb-engage-head">
-              <h1 id="matchTitle" style="font-size:15.5px;font-weight:900;"></h1>
-              <div id="matchSub" style="font-size:12px;color:var(--text-secondary);margin-top:2px;"></div>
-            </div>
-            <div class="fb-stats-bar">
-              <div class="fb-react-badges" id="trnReactStats"></div>
-              <div><span id="trnCommentCount">0</span> <span data-i18n="comments_count_suffix">မှတ်ချက်</span></div>
-            </div>
-            <div class="fb-action-row">
-              <div class="fb-like-wrap" id="trnLikeWrap">
-                <div class="fb-react-dock" id="trnReactDock"></div>
-                <button type="button" class="fb-action-btn" id="likeBtn"></button>
-              </div>
-              <button type="button" class="fb-action-btn" id="trnFocusCommentBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                <span data-i18n="fb_comment">မှတ်ချက်</span>
-              </button>
-              <button type="button" class="fb-action-btn" id="shareLiveBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                <span data-i18n="fb_share">မျှဝေမည်</span>
-              </button>
-              <button type="button" class="fb-action-btn" id="trnReportStreamBtn">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-                <span data-i18n="fb_report">တိုင်မည်</span>
-              </button>
-            </div>
+          <div class="scoreboard-bar"><div class="sb-team"><img id="teamALogo" src="/assets/images/team-alpha.svg" alt="A" /><strong id="teamAName">Team A</strong></div><div style="text-align:center;"><div id="matchFormatLabel" style="font-size:10px;font-weight:900;color:var(--warning);">MATCH</div><div class="sb-score"><span id="teamAScore">0</span> : <span id="teamBScore">0</span></div></div><div class="sb-team right"><strong id="teamBName">Team B</strong><img id="teamBLogo" src="/assets/images/team-omega.svg" alt="B" /></div></div>
+          <div class="video-stage-wrap"><div class="live-hud-top"><div style="display:flex;align-items:center;gap:6px;"><span class="live-pill-red"><span class="live-pulse-dot" style="background:#FFF;"></span>LIVE</span><span id="trnAudioBadge" class="live-viewers-pill" style="display:none;"><span data-i18n="audio_on"></span></span></div><span class="live-viewers-pill"><span id="viewerCount">1</span> <span data-i18n="live_viewers_unit"></span></span></div><div id="playerContainer" style="width:100%;height:100%;"></div><button type="button" id="unmuteLiveBtn" class="unmute-overlay-btn" style="display:none;"><span data-i18n="tap_unmute"></span></button><div id="trnFloatingLayer" class="floating-react-layer"></div></div>
+          <div class="section-block" style="margin-top:12px;">
+            <h2 id="matchTitle" style="font-size:17px;font-weight:900;">Match Live</h2><p id="matchSub" style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;"></p>
+            <div id="liveSourcePills" style="display:none;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12.5px;color:var(--text-secondary);"><div id="trnReactStats" style="display:flex;align-items:center;"></div><div><strong id="trnCommentCount">0</strong> <span data-i18n="fb_comment"></span></div></div>
+            <div class="fb-action-bar"><div class="fb-like-wrap" id="trnLikeWrap"><div class="fb-react-dock" id="trnReactDock"></div><button type="button" class="fb-act-btn" id="likeBtn">Like</button></div><button type="button" class="fb-act-btn" id="trnFocusCommentBtn" data-i18n="fb_comment"></button><button type="button" class="fb-act-btn" id="shareLiveBtn" data-i18n="fb_share"></button><button type="button" class="fb-act-btn" id="trnReportStreamBtn" data-i18n="fb_report"></button></div>
           </div>
         </div>
-
-        <aside class="chat-card">
-          <div class="chat-top"><strong style="font-size:13px;" data-i18n="live_trn_comments_title">ပြိုင်ပွဲတိုက်ရိုက်မှတ်ချက်</strong><span style="font-size:11.5px;color:var(--text-secondary);"><span id="chatWatching">1</span> <span data-i18n="live_viewers_unit">ဦး</span></span></div>
-          <div id="banNotice" style="padding:10px 12px;display:none;"></div>
-          <div id="chatMessages" class="chat-feed"></div>
-          <div id="trnReplyBanner" style="display:none;padding:6px 12px;background:rgba(37,99,235,0.16);border-top:1px solid var(--border);font-size:11.5px;justify-content:space-between;align-items:center;"></div>
-          <form id="chatForm" class="chat-composer">
-            <input id="chatInput" class="field-input" style="padding:9px 11px;" data-i18n-ph="chat_ph" placeholder="မှတ်ချက်ရေးရန်..." autocomplete="off" />
-            <button type="submit" class="btn btn-primary btn-sm" id="chatSendBtn" data-i18n="btn_send">ပို့မည်</button>
-          </form>
-        </aside>
+        <aside class="chat-panel"><div class="chat-head"><span data-i18n="live_trn_comments_title"></span><span class="status-pill pill-red"><span id="chatWatching">1</span> <span data-i18n="live_watching"></span></span></div><div id="banNotice" style="display:none;padding:8px;"></div><div id="chatMessages" class="chat-messages"></div><div id="trnReplyBanner" style="display:none;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--bg-card);font-size:12px;border-top:1px solid var(--border);"></div><form id="chatForm" class="chat-form"><input id="chatInput" class="field-input" data-i18n-ph="chat_ph" /><button type="submit" id="chatSendBtn" class="btn btn-primary btn-sm" data-i18n="btn_send"></button></form></aside>
       </div>
     </section>
 
-    <!-- =====================================================
-         PANE 3: VIDEO HIGHLIGHTS (Direct Video Uploads + Title + Description)
-    ===================================================== -->
     <section id="paneHighlights" style="display:none;">
-      <div id="hlPlayerBox" class="section-block" style="display:none;padding:0;overflow:hidden;margin-bottom:14px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--bg-card);">
-          <strong id="hlPlayerTitle" style="font-size:14.5px;">Highlight Replay</strong>
-          <button type="button" class="btn btn-ghost btn-sm" id="closeHlPlayerBtn" data-i18n="btn_close">✕ ပိတ်မည်</button>
-        </div>
-        <div id="hlPlayerStage" style="width:100%;aspect-ratio:16/9;background:#000;"></div>
-        <div style="padding:14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-          <div id="hlPlayerSummary" style="font-size:13px;color:var(--text-secondary);white-space:pre-line;flex:1;min-width:200px;"></div>
-          <button type="button" class="btn btn-primary btn-sm" id="hlPlayerShareBtn" data-i18n="fb_share">မျှဝေမည်</button>
-        </div>
+      <div id="ytWatchWrap" class="yt-watch-layout" style="display:none;">
+        <div><div class="video-stage-wrap"><div id="hlPlayerStage" style="width:100%;height:100%;"></div></div><div class="section-block" style="margin-top:12px;"><h1 id="hlPlayerTitle" style="font-size:18px;font-weight:900;"></h1><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--border);"><div style="display:flex;align-items:center;gap:10px;"><img src="/assets/images/tivo-logo.svg" style="width:36px;height:36px;border-radius:50%;" /><div><div style="font-size:13.5px;font-weight:900;">TIVO Esports Official <span class="chat-official-badge"></span></div><div id="hlPlayerMeta" style="font-size:11.5px;color:var(--text-secondary);"></div></div></div><div style="display:flex;gap:8px;"><button type="button" class="btn btn-ghost btn-sm" id="hlLikeBtn"><span id="hlLikeCnt">0</span></button><button type="button" class="btn btn-ghost btn-sm" id="hlPlayerShareBtn" data-i18n="fb_share"></button><button type="button" class="btn btn-ghost btn-sm" id="closeHlPlayerBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div><p id="hlPlayerSummary" style="font-size:13px;color:var(--text-secondary);margin-top:10px;line-height:1.6;"></p></div></div>
+        <aside class="section-block" style="margin:0;"><h3 class="section-label" style="margin-bottom:12px;" data-i18n="hl_up_next"></h3><div id="hlUpNextList" style="display:flex;flex-direction:column;gap:10px;"></div></aside>
       </div>
-
-      <section class="section-block">
-        <div class="section-head">
-          <h2 class="section-label" data-i18n="hl_title_sec">Highlight ဗီဒီယိုများ</h2>
-          <input id="liveHlSearch" type="search" class="field-input" style="max-width:250px;padding:8px 12px;font-size:12.5px;" data-i18n-ph="hl_search_ph" placeholder="Highlight ဗီဒီယို ရှာရန်..." />
-        </div>
-        <div id="liveHighlightsGrid" class="yt-highlights-grid"></div>
-      </section>
+      <div class="section-block"><div class="section-head"><h2 class="section-label" data-i18n="hl_title_sec"></h2><input id="liveHlSearch" class="field-input" style="max-width:280px;" data-i18n-ph="hl_search_ph" /></div><div id="hlGameChips" class="mode-chip-row" style="margin-bottom:14px;"><button type="button" class="mode-chip active" data-hl-game="all" data-i18n="trn_all_games"></button><button type="button" class="mode-chip" data-hl-game="mlbb">MLBB</button><button type="button" class="mode-chip" data-hl-game="pubg">PUBG Mobile</button><button type="button" class="mode-chip" data-hl-game="free fire">Free Fire</button></div><div id="liveHighlightsGrid" class="yt-feed-grid"></div></div>
     </section>
   </main>
-
-  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-    <div class="mobile-bottom-nav-inner">
-      <a href="/" class="mbn-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a>
-      <a href="/live.html" class="mbn-item active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a>
-      <a href="/tournaments.html" class="mbn-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a>
-      <a href="/profile.html" class="mbn-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a>
+      
+  <!-- POST-LIVE YOUTUBE-STYLE HIGHLIGHT PUBLISH MODAL -->
+  <div id="postLiveHlModal" class="sheet-overlay"><div class="sheet-box" style="max-width:500px;">
+    <div class="section-head sheet-sticky-head"><strong class="section-label">Live ပြီးဆုံးပါပြီ — YouTube Highlight တင်မည်</strong><button type="button" class="btn btn-ghost btn-sm" id="closePostLiveHlBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">ယခုမှတ်တမ်းတင်ထားသော Live ဗီဒီယိုကို Highlights စာမျက်နှာတွင် YouTube ပုံစံဖြင့် တိုက်ရိုက်တင်ထားနိုင်ပါသည်။</p>
+    <video id="postLiveHlPreview" controls playsinline style="width:100%;max-height:220px;border-radius:10px;background:#000;margin-bottom:10px;"></video>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary" style="flex:1;" id="postLiveGoHlBtn">Highlights စာမျက်နှာတွင် ကြည့်မည်</button>
+      <button type="button" class="btn btn-ghost" id="postLiveDismissBtn">ပိတ်မည်</button>
     </div>
-  </nav>
-
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/config.js"></script>
-  <script src="/js/live.js"></script>
-</body>
-</html>
+  </div></div>
+      <nav class="mobile-bottom-nav"><div class="mobile-bottom-nav-inner"><a href="/" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg><span data-i18n="nav_store">စတိုး</span></a><a href="/live.html" class="mbn-item active"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/wagers.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-i18n="nav_wagers">ကြေးပွဲ</span></a><a href="/tournaments.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_tournaments">ပြိုင်ပွဲ</span></a><a href="/profile.html" class="mbn-item "><svg class="ui-ico" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a></div></nav>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/i18n.js?v=165"></script><script src="/js/motion-engine.js?v=165"></script><script src="/js/config.js?v=165"></script><script src="/js/live.js?v=165"></script>
+</body></html>
