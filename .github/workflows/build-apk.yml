@@ -54,6 +54,7 @@ jobs:
             echo "ALIAS_NAME=tivo-release" >> $GITHUB_ENV
             echo "ALIAS_PASS=tivoStore2026" >> $GITHUB_ENV
           fi
+          echo "TIVO_KEYSTORE_PATH=$(pwd)/tivo-release.jks" >> $GITHUB_ENV
 
       - name: Install Capacitor, Generate Full-Bleed Icons & Configure Release Signing
         working-directory: android-apk
@@ -63,31 +64,7 @@ jobs:
           npx cap add android
           npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#080C28' --iconBackgroundColorDark '#080C28' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
           npx cap sync android
-          node -e "
-            const fs = require('fs');
-            const pkg = JSON.parse(fs.readFileSync('../package.json', 'utf8'));
-            const ver = String(pkg.version || '20.0.0');
-            const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
-            const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
-            let g = fs.readFileSync('android/app/build.gradle', 'utf8');
-            g = g.replace(/versionCode\s+\d+/, 'versionCode ' + vCode);
-            g = g.replace(/versionName\s+"[^"]+"/, 'versionName "' + ver + '"');
-            const signingBlock = \`
-    signingConfigs {
-        release {
-            storeFile file('../../tivo-release.jks')
-            storePassword System.getenv('STORE_PASS')
-            keyAlias System.getenv('ALIAS_NAME')
-            keyPassword System.getenv('ALIAS_PASS')
-        }
-    }
-    buildTypes {
-        release {
-            signingConfig signingConfigs.release\`;
-            g = g.replace(/buildTypes\s*\{\s*release\s*\{/, signingBlock);
-            fs.writeFileSync('android/app/build.gradle', g, 'utf8');
-            console.log('Configured Android Release v' + ver + ' (code ' + vCode + ')');
-          "
+          node scripts/configure-android.js
 
       - name: Build Signed Release APK & Google Play Store AAB
         working-directory: android-apk/android
@@ -98,15 +75,15 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-Gaming-Shop.apk
           cp app/build/outputs/apk/release/app-release.apk ../../TIVO-Gaming-Shop.apk
           cp app/build/outputs/bundle/release/app-release.aab ../../TIVO-PlayStore.aab
-          ls -lh ../../TIVO-Gaming-Shop.apk ../../TIVO-PlayStore.aab
+          ls -lh ../../public/downloads/TIVO-Gaming-Shop.apk ../../TIVO-PlayStore.aab
 
-      - name: Commit Signed Release APK to Server Downloads
+      - name: Publish Signed Release APK to Render Server Downloads
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f public/downloads/TIVO-Gaming-Shop.apk
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update signed release TIVO-Gaming-Shop.apk [skip ci]"
+            git commit -m "chore: deploy signed release TIVO-Gaming-Shop.apk"
             git pull --rebase origin main || true
             git push origin main
           fi
@@ -125,7 +102,7 @@ jobs:
           tag_name: latest-apk
           name: TIVO Official Android Release (APK + Play Store AAB)
           body: |
-            Signed Android Release APK (`TIVO-Gaming-Shop.apk`) and Google Play Store App Bundle (`TIVO-PlayStore.aab`).
+            Signed Android Release APK (TIVO-Gaming-Shop.apk) and Google Play Store App Bundle (TIVO-PlayStore.aab).
           files: |
             TIVO-Gaming-Shop.apk
             TIVO-PlayStore.aab

@@ -1266,12 +1266,6 @@
       bdg.textContent = c.enabled !== false ? 'ဖွင့်ထားသည်' : 'ပိတ်ထားသည်';
       bdg.className = `slip-pill ${c.enabled !== false ? 'green' : 'red'}`;
     }
-    const apkPill = document.getElementById('admApkReadyPill');
-    if (apkPill) {
-      const m = dash?.apkMeta;
-      apkPill.textContent = m?.exists ? `APK Ready (${m.sizeMb} MB)` : 'Building...';
-      apkPill.className = `slip-pill ${m?.exists ? 'green' : 'yellow'}`;
-    }
   }
   document.getElementById('saveAiCfgBtn')?.addEventListener('click', async () => {
     const payload = {
@@ -1297,28 +1291,6 @@
     }
   });
 
-  let pickedApkFile = null;
-  document.getElementById('admPickApkBtn')?.addEventListener('click', () => document.getElementById('admApkFileInp')?.click());
-  document.getElementById('admApkFileInp')?.addEventListener('change', (e) => {
-    pickedApkFile = e.target.files?.[0] || null;
-    const lbl = document.getElementById('admApkFileName');
-    const upBtn = document.getElementById('admUploadApkBtn');
-    if (lbl) lbl.textContent = pickedApkFile ? `${pickedApkFile.name} (${(pickedApkFile.size / (1024 * 1024)).toFixed(2)} MB)` : '';
-    if (upBtn) upBtn.disabled = !pickedApkFile;
-  });
-  document.getElementById('admUploadApkBtn')?.addEventListener('click', async () => {
-    if (!pickedApkFile) return;
-    const btn = document.getElementById('admUploadApkBtn');
-    btn.disabled = true; btn.textContent = 'တင်နေသည်...';
-    try {
-      const apkBase64 = await fileToB64(pickedApkFile);
-      const d = await (await fetch('/api/admin/upload-apk', { method: 'POST', headers: hdr(), body: JSON.stringify({ apkBase64 }) })).json();
-      notifyBanner(d.ok ? `APK တင်ပြီးပါပြီ (${d.apkMeta?.sizeMb || ''} MB)` : (d.error || 'Error'), d.ok);
-      if (d.ok) { pickedApkFile = null; document.getElementById('admApkFileName').textContent = ''; loadDashboard(); }
-    } finally {
-      btn.disabled = !pickedApkFile; btn.textContent = 'APK တင်မည်';
-    }
-  });
 
   function renderAppUpdateForm() {
     const u = dash?.appUpdate;
@@ -1326,12 +1298,11 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '19.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '19.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '20.1.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '20.1.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '19.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '20.1.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
-      if (document.getElementById('updApkUrl')) document.getElementById('updApkUrl').value = u.apkUrl || '/api/app-apk';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
       updSelectedIds = new Set(Array.isArray(u.targetUserIds) ? u.targetUserIds : []);
@@ -1357,7 +1328,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '19.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '20.1.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1386,7 +1357,7 @@
           enabled: true,
           latestVersion: ver,
           title: document.getElementById('updTitle')?.value.trim() || `TIVO v${ver}`,
-          apkUrl: document.getElementById('updApkUrl')?.value.trim() || '',
+          apkUrl: '/api/app-apk',
           changelog: document.getElementById('updChangelog')?.value.trim() || '',
           forceUpdate: Boolean(document.getElementById('updForceChk')?.checked),
           targetMode: updTargetMode,
@@ -1404,14 +1375,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '19.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '20.1.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '19.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '20.1.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -1654,7 +1625,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v20.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v20.1-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

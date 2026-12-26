@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '20.0.0';
+const APP_VERSION = '20.1.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -445,9 +445,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2000',
-    latestVersion: '20.0.0',
-    title: 'TIVO v20.0.0',
+    releaseId: 'REL-2010',
+    latestVersion: '20.1.0',
+    title: 'TIVO v20.1.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -914,22 +914,6 @@ app.post('/api/admin/ai-config', requireAdmin, (req, res) => {
   res.json({ ok: true, aiConfig: db.aiConfig, aiFlags: publicFlags });
 });
 
-app.post('/api/admin/upload-apk', requireAdmin, (req, res) => {
-  const { apkBase64 = '' } = req.body || {};
-  const raw = String(apkBase64 || '').replace(/^data:[^;]+;base64,/, '').trim();
-  if (!raw) return res.status(400).json({ ok: false, error: 'APK ဖိုင် ရွေးချယ်ပါ' });
-  try {
-    const buf = Buffer.from(raw, 'base64');
-    if (buf.length < 100 * 1024) return res.status(400).json({ ok: false, error: 'APK ဖိုင် မမှန်ကန်ပါ' });
-    fs.mkdirSync(path.dirname(LOCAL_APK_PATH), { recursive: true });
-    fs.writeFileSync(LOCAL_APK_PATH, buf);
-    const meta = getLocalApkMeta();
-    addLog('INFO', `Admin uploaded official APK (${meta.sizeMb} MB)`);
-    res.json({ ok: true, apkMeta: meta });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message || 'APK upload error' });
-  }
-});
 
 
 // OFFICIAL APP UPDATE & ZERO-404 SELF-HOSTED APK ENGINE
@@ -947,34 +931,61 @@ function getLocalApkMeta() {
   return { exists: false, sizeBytes: 0, sizeMb: '0', updatedAt: null };
 }
 
+const GH_RELEASE_APK_URL = String(process.env.APK_RELEASE_URL || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk').trim();
+
+async function probeRemoteApk() {
+  try {
+    const hdrs = {};
+    if (process.env.GITHUB_TOKEN) hdrs.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const head = await fetch(GH_RELEASE_APK_URL, { method: 'HEAD', redirect: 'follow', headers: hdrs });
+    if (head.ok) {
+      const len = Number(head.headers.get('content-length') || 0);
+      if (len > 100 * 1024 || !len) {
+        return { ok: true, sizeMb: len ? (len / (1024 * 1024)).toFixed(1) : '8.0', url: GH_RELEASE_APK_URL };
+      }
+    }
+  } catch (_) {}
+  return { ok: false, sizeMb: '', url: '' };
+}
+
 app.get('/api/app-apk/status', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const local = getLocalApkMeta();
   if (local.exists) {
     return res.json({ ok: true, available: true, source: 'server', downloadUrl: '/api/app-apk', sizeMb: local.sizeMb, updatedAt: local.updatedAt });
   }
-  const extUrl = String(db.appUpdate?.apkUrl || '').trim();
-  if (extUrl && /^https?:\/\//i.test(extUrl)) {
-    try {
-      const head = await fetch(extUrl, { method: 'HEAD', redirect: 'follow' });
-      if (head.ok) {
-        const len = Number(head.headers.get('content-length') || 0);
-        return res.json({ ok: true, available: true, source: 'external', downloadUrl: extUrl, sizeMb: len ? (len / (1024 * 1024)).toFixed(1) : '8.0' });
-      }
-    } catch (_) {}
+  const remote = await probeRemoteApk();
+  if (remote.ok) {
+    return res.json({ ok: true, available: true, source: 'release_proxy', downloadUrl: '/api/app-apk', sizeMb: remote.sizeMb });
   }
-  return res.json({ ok: true, available: false, source: 'pending', downloadUrl: '', sizeMb: '' });
+  return res.json({ ok: true, available: false, source: 'building', downloadUrl: '', sizeMb: '' });
 });
 
-app.get('/api/app-apk', (req, res) => {
+app.get('/api/app-apk', async (req, res) => {
   const local = getLocalApkMeta();
   if (local.exists) {
     res.setHeader('Content-Type', 'application/vnd.android.package-archive');
     res.setHeader('Content-Disposition', 'attachment; filename="TIVO-Gaming-Shop.apk"');
+    res.setHeader('Content-Length', String(local.sizeBytes));
     res.setHeader('Cache-Control', 'no-store');
     return res.sendFile(LOCAL_APK_PATH);
   }
-  return res.status(404).json({ ok: false, error: 'APK ဖိုင်ကို Build လုပ်နေဆဲဖြစ်ပါသည် — Play Store ပုံစံ App Install ဖြင့် ချက်ချင်းထည့်သွင်းအသုံးပြုနိုင်ပါသည်။' });
+  try {
+    const hdrs = {};
+    if (process.env.GITHUB_TOKEN) hdrs.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const upstream = await fetch(GH_RELEASE_APK_URL, { redirect: 'follow', headers: hdrs });
+    if (upstream.ok) {
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.length > 100 * 1024) {
+        res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('Content-Disposition', 'attachment; filename="TIVO-Gaming-Shop.apk"');
+        res.setHeader('Content-Length', String(buf.length));
+        res.setHeader('Cache-Control', 'no-store');
+        return res.send(buf);
+      }
+    }
+  } catch (_) {}
+  return res.status(404).json({ ok: false, error: 'Android APK ဖိုင်ကို တည်ဆောက်နေဆဲဖြစ်ပါသည်။ ခဏအကြာ ထပ်မံစစ်ဆေးပါ။' });
 });
 
 app.get('/api/app-update', (req, res) => {

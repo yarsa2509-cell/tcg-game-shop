@@ -612,12 +612,12 @@ window.TCG = {
   _latestUpdateInfo: null,
   _waitingSwReg: null,
   isStandaloneApp() {
-    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || document.referrer.startsWith('android-app://');
+    return Boolean(window.Capacitor) || /TIVOApp\//i.test(navigator.userAgent || '') || window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true || document.referrer.startsWith('android-app://');
   },
   getClientVersion() {
     let v = localStorage.getItem('tivo_client_version');
     if (!v) {
-      v = '20.0.0';
+      v = '20.1.0';
       localStorage.setItem('tivo_client_version', v);
     }
     return v;
@@ -723,7 +723,7 @@ window.TCG = {
       this._latestUpdateInfo = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
       const curVer = this.getClientVersion();
       const curRel = this.getClientReleaseId();
-      const latest = d.update.latestVersion || d.serverVersion || '20.0.0';
+      const latest = d.update.latestVersion || d.serverVersion || '20.1.0';
       const relId = d.update.releaseId || '';
       // STRICT GATE: Update is ONLY active when Admin explicitly turns it ON for all or this user!
       const eligible = Boolean(d.eligible);
@@ -741,7 +741,7 @@ window.TCG = {
     }
   },
   openUpdateModal(upd, hasNew = false) {
-    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '20.0.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
+    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '20.1.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
     const curVer = this.getClientVersion();
     const isForce = Boolean(info.forceUpdate) && hasNew;
     const skipKey = `tivo_skip_rel_${info.releaseId || info.latestVersion}`;
@@ -832,7 +832,7 @@ window.TCG = {
           'အပ်ဒိတ်ပြီးဆုံးပါပြီ — ပြန်လည်ဖွင့်နေသည်...'
         ],
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '20.0.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '20.1.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           this.showToast(`TIVO v${info.latestVersion} အပ်ဒိတ်ပြီးပါပြီ`);
@@ -846,13 +846,13 @@ window.TCG = {
       startProgressUi();
       this._streamDownloadApk(
         this.api('/api/app-apk'),
-        `TIVO-v${info.latestVersion || '20.0.0'}.apk`,
+        `TIVO-v${info.latestVersion || '20.1.0'}.apk`,
         ov.querySelector('#tivoUpdBarFill'),
         ov.querySelector('#tivoUpdPctTxt'),
         ov.querySelector('#tivoUpdStatusTxt'),
         ov.querySelector('#tivoUpdRing'),
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '20.0.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '20.1.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           this.showToast('APK ဒေါင်းလုဒ်ပြီးပါပြီ — ဖွင့်ပြီး ထည့်သွင်းပါ');
           setTimeout(() => ov.classList.remove('open'), 900);
@@ -914,7 +914,7 @@ window.TCG = {
 
       <div class="ps-stat-strip">
         <div><strong>4.9 ★</strong><span>အဆင့်သတ်မှတ်ချက်</span></div>
-        <div><strong>${this.escapeHtml(hasApk ? `${apkStatus.sizeMb} MB` : 'v20.0')}</strong><span>${hasApk ? 'Android APK' : 'ဗားရှင်း'}</span></div>
+        <div><strong>${this.escapeHtml(hasApk ? `${apkStatus.sizeMb} MB` : 'v20.1')}</strong><span>${hasApk ? 'Android APK' : 'ဗားရှင်း'}</span></div>
         <div><strong>24/7</strong><span>တိုက်ရိုက်ဝန်ဆောင်မှု</span></div>
       </div>
 
@@ -979,7 +979,7 @@ window.TCG = {
         },
         () => {
           resetProg();
-          this.showToast('APK ဖိုင် ချိတ်ဆက်မရသေးပါ — ခဏအကြာ ထပ်မံကြိုးစားပါ');
+          location.href = targetUrl;
         }
       );
     });

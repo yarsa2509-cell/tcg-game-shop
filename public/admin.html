@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=200" />
-  <title>TIVO Admin Command Center v20.0</title>
+  <link rel="stylesheet" href="/css/admin.css?v=201" />
+  <title>TIVO Admin Command Center v20.1</title>
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" /></head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.png" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v20.0</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v20.1</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v20.0</strong>
+      <strong style="font-size:14px;">TIVO Admin v20.1</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.png" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.0 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
@@ -279,7 +279,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v20.0 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v20.1 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -494,9 +494,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="19.0.0" placeholder="19.1.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v20.0.0" placeholder="TIVO Update" /></div>
-              <div><label class="adm-field-lbl">APK လင့်ခ် (Optional)</label><input id="updApkUrl" class="adm-input" value="/api/app-apk" placeholder="/api/app-apk" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="20.1.0" placeholder="20.2.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v20.1.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -573,23 +572,6 @@
               <button type="button" id="saveAiCfgBtn" class="adm-btn adm-btn-green">AI စက်တင် သိမ်းဆည်းမည်</button>
               <button type="button" id="testAiEngineBtn" class="adm-btn adm-btn-ghost">AI ချိတ်ဆက်မှု စစ်မည်</button>
             </div>
-          </div>
-
-          <!-- DIRECT ANDROID APK UPLOAD & PLAY STORE AAB STATUS -->
-          <div class="adm-card">
-            <div class="adm-card-head">
-              <div>
-                <h2 class="adm-card-title">Android APK ဖိုင် စီမံခန့်ခွဲမှု</h2>
-                <div class="adm-card-sub">GitHub Actions မှ အလိုအလျောက် တည်ဆောက်ပေးသလို ဤနေရာမှလည်း APK ဖိုင် တိုက်ရိုက်တင်နိုင်သည်</div>
-              </div>
-              <span id="admApkReadyPill" class="slip-pill yellow">Checking...</span>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-              <input id="admApkFileInp" type="file" accept=".apk,application/vnd.android.package-archive" style="display:none;" />
-              <button type="button" id="admPickApkBtn" class="adm-btn adm-btn-ghost">APK ဖိုင် ရွေးချယ်မည် (.apk)</button>
-              <button type="button" id="admUploadApkBtn" class="adm-btn adm-btn-primary" disabled>APK တင်မည်</button>
-            </div>
-            <div id="admApkFileName" style="font-size:11.5px;color:var(--a-sub);margin-top:6px;"></div>
           </div>
 
           <div class="adm-card" style="border-color:rgba(16,185,129,0.42);">
@@ -729,6 +711,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=200"></script><script src="/js/admin.js?v=200"></script>
+  <script src="/js/gameCatalog.js?v=201"></script><script src="/js/admin.js?v=201"></script>
 </body>
 </html>
