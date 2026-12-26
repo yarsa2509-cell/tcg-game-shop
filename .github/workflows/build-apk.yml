@@ -1,0 +1,67 @@
+name: Build Official TIVO Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-apk/**'
+      - 'package.json'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17 (Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor & Generate Full-Bleed App Icons
+        working-directory: android-apk
+        run: |
+          npm install
+          npx cap add android
+          npx @capacitor/assets generate --android --iconBackgroundColor '#080C28' --iconBackgroundColorDark '#080C28' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
+          npx cap sync android
+
+      - name: Build Signed Release-Ready APK
+        working-directory: android-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../../TIVO-Gaming-Shop.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIVO-Gaming-Shop-APK
+          path: TIVO-Gaming-Shop.apk
+
+      - name: Publish Latest APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: TIVO Gaming Shop Official Android APK
+          body: |
+            Official TIVO Gaming Shop Android APK with full-bleed launcher icon, live update center, and instant native performance.
+          files: TIVO-Gaming-Shop.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

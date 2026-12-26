@@ -1,25 +1,77 @@
 {
-  "name": "TIVO Gaming Shop \u2014 Official Store & Esports Arena",
-  "short_name": "TIVO Shop",
-  "description": "Official 24/7 Game Top-Up Store, Live Arena, Tournaments & Wager Matchmaking",
-  "start_url": "/",
+  "id": "/?source=pwa",
+  "name": "TIVO Gaming Shop — Official Store & Esports Arena",
+  "short_name": "TIVO",
+  "description": "TIVO Gaming Shop — MLBB Diamonds, PUBG Mobile UC, Free Fire Top-Up, Official Esports Tournaments, Live Arena & Wagers.",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
-  "orientation": "any",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
   "background_color": "#060B16",
-  "theme_color": "#2563EB",
+  "theme_color": "#060B16",
+  "categories": [
+    "games",
+    "shopping",
+    "entertainment"
+  ],
+  "lang": "my",
   "icons": [
     {
-      "src": "/assets/images/tivo-logo.svg",
+      "src": "/assets/images/icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/assets/images/tivo-logo.svg",
+      "src": "/assets/images/icon-512.png",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "စတိုး (Store)",
+      "short_name": "စတိုး",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/assets/images/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ငွေဖြည့် (Wallet)",
+      "short_name": "ငွေဖြည့်",
+      "url": "/wallet.html",
+      "icons": [
+        {
+          "src": "/assets/images/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "ပွဲစဉ် (Arena)",
+      "short_name": "ပွဲစဉ်",
+      "url": "/arena.html",
+      "icons": [
+        {
+          "src": "/assets/images/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

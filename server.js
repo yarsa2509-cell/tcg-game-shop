@@ -3,6 +3,7 @@ const express = require('express');
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
+const zlib = require('zlib');
 const crypto = require('crypto');
 const cors = require('cors');
 const bcrypt = require('bcryptjs');
@@ -22,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '17.7.0';
+const APP_VERSION = '18.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -31,7 +32,57 @@ const SESSION_DAYS = 90;
 pushService.initPush();
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+// Built-in Zero-Dependency Gzip Compression for Blazing Fast Mobile Loading
+app.use((req, res, next) => {
+  const ae = String(req.headers['accept-encoding'] || '');
+  if (!ae.includes('gzip') || req.path.startsWith('/socket.io/')) return next();
+  const origJson = res.json.bind(res);
+  res.json = (body) => {
+    try {
+      const str = JSON.stringify(body);
+      if (str.length < 1024) return origJson(body);
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding');
+      return res.send(zlib.gzipSync(Buffer.from(str)));
+    } catch (_) { return origJson(body); }
+  };
+  next();
+});
+
+// Official Google Chrome Search Engine SEO Endpoints (/robots.txt & /sitemap.xml)
+app.get('/robots.txt', (req, res) => {
+  const origin = `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`;
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\nDisallow: /api/admin/\n\nSitemap: ${origin}/sitemap.xml\n`);
+});
+
+app.get('/sitemap.xml', (req, res) => {
+  const origin = `${req.headers['x-forwarded-proto'] || req.protocol}://${req.get('host')}`;
+  const today = new Date().toISOString().slice(0, 10);
+  const pages = [
+    ['/', '1.0', 'daily'],
+    ['/wallet.html', '0.9', 'daily'],
+    ['/arena.html', '0.95', 'hourly'],
+    ['/live.html', '0.9', 'hourly'],
+    ['/profile.html', '0.7', 'weekly'],
+    ['/support.html', '0.8', 'weekly'],
+  ];
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    pages.map(([p, prio, freq]) => `  <url><loc>${origin}${p}</loc><lastmod>${today}</lastmod><changefreq>${freq}</changefreq><priority>${prio}</priority></url>`).join('\n') +
+    `\n</urlset>`;
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.send(xml);
+});
+
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '7d',
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('.html') || filePath.endsWith('sw.js') || filePath.endsWith('manifest.json')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
+}));
 app.get('/uploads/:filename', (req, res) => {
   const fname = path.basename(String(req.params.filename || ''));
   const diskPath = path.join(UPLOAD_DIR, fname);
@@ -261,7 +312,15 @@ const DEFAULT_DB = {
   tournaments: [], registrations: [], wagers: [], wagerRequests: [], orders: [], deposits: [], suspiciousQueue: [],
   users: [], sessions: [], pushSubscriptions: [], supportThreads: [], comments: [], reports: [], bans: [],
   appeals: [],
-  mediaFiles: {}, highlights: [], systemLogs: [],
+  mediaFiles: {},
+  appUpdate: {
+    latestVersion: '18.0.0',
+    title: 'TIVO Gaming Shop v18.0.0',
+    changelog: '• တရားဝင် App Icon အပြည့်အသစ်နှင့် Android APK ထည့်သွင်းစနစ်\n• 0% မှ 100% တိုက်ရိုက် Update စနစ်နှင့် ပိုမိုသွက်လက်သော Speed Engine\n• TIVO AI သီးသန့်စခရင်နှင့် ဖုန်း/တက်ဘလက် UI အဆင့်မြှင့်တင်မှု',
+    forceUpdate: false,
+    apkUrl: 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk',
+    publishedAt: new Date().toISOString(),
+  }, highlights: [], systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -406,7 +465,7 @@ function sanitizeUser(u) {
   if (!u) return null;
   return {
     userId: u.userId, name: u.name, email: u.email || '', phone: u.phone || '',
-    avatar: u.avatar || '/assets/images/tivo-logo.svg', provider: u.provider || 'email',
+    avatar: u.avatar || '/assets/images/tivo-logo.png', provider: u.provider || 'email',
     mlbbId: u.mlbbId || '', mlbbServer: u.mlbbServer || '', pubgId: u.pubgId || '', ffId: u.ffId || '',
     lang: u.lang || 'my', walletBalanceMmk: Number(u.walletBalanceMmk || 0),
     walletHistory: (u.walletHistory || []).slice(0, 40), inbox: (u.inbox || []).slice(0, 40),
@@ -520,7 +579,7 @@ async function notifyAdminsPush({ title, body, url = '/admin.html' }) {
   const subs = (db.pushSubscriptions || []).filter((s) => s.role === 'admin');
   return pushService.sendPushToSubscriptions(
     subs,
-    () => JSON.stringify({ title, body, url, icon: '/assets/images/tivo-logo.svg', badge: '/assets/images/tivo-logo.svg', tag: `adm-${Date.now()}`, requireInteraction: true }),
+    () => JSON.stringify({ title, body, url, icon: '/assets/images/tivo-logo.png', badge: '/assets/images/tivo-logo.png', tag: `adm-${Date.now()}`, requireInteraction: true }),
     (dead) => { db.pushSubscriptions = (db.pushSubscriptions || []).filter((x) => x.subscription?.endpoint !== dead); saveDB(); }
   );
 }
@@ -686,6 +745,50 @@ app.post('/api/admin/ai/generate', requireAdmin, async (req, res) => {
   res.json({ ok: true, text: out.text, provider: out.provider });
 });
 
+
+// OFFICIAL APP UPDATE & APK RELEASE BROADCAST SYSTEM
+app.get('/api/app-update', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const u = db.appUpdate || {};
+  res.json({
+    ok: true,
+    serverVersion: APP_VERSION,
+    update: {
+      latestVersion: String(u.latestVersion || APP_VERSION).trim(),
+      title: String(u.title || `TIVO Gaming Shop v${APP_VERSION}`).trim(),
+      changelog: String(u.changelog || '').trim(),
+      forceUpdate: Boolean(u.forceUpdate),
+      apkUrl: String(u.apkUrl || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk').trim(),
+      publishedAt: u.publishedAt || new Date().toISOString(),
+    },
+  });
+});
+
+app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
+  const { latestVersion, title, changelog, forceUpdate = false, apkUrl = '', notifyAll = true } = req.body || {};
+  const cleanVer = String(latestVersion || APP_VERSION).trim().replace(/^v/i, '');
+  if (!cleanVer) return res.status(400).json({ ok: false, error: 'Version နံပါတ် ထည့်ပါ (ဥပမာ 18.1.0)' });
+  db.appUpdate = {
+    latestVersion: cleanVer,
+    title: String(title || `TIVO Gaming Shop v${cleanVer}`).trim(),
+    changelog: String(changelog || 'စွမ်းဆောင်ရည်နှင့် UI အဆင့်မြှင့်တင်မှုများ ပါဝင်ပါသည်။').trim(),
+    forceUpdate: Boolean(forceUpdate),
+    apkUrl: String(apkUrl || db.appUpdate?.apkUrl || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk').trim(),
+    publishedAt: new Date().toISOString(),
+  };
+  saveDB();
+  io.emit('app:update-available', db.appUpdate);
+  if (notifyAll) {
+    const ntTitle = `အပ်ဒိတ်အသစ် ရောက်ရှိပါပြီ (v${cleanVer})`;
+    const ntBody = `${db.appUpdate.title} — အခုပဲ ဝင်ရောက်ပြီး 0% မှ 100% အပ်ဒိတ်မြှင့်တင်နိုင်ပါပြီ။`;
+    const translations = await buildNotificationTranslations(ntTitle, ntBody);
+    pushToUserInbox(null, { title: ntTitle, body: ntBody, translations, url: '/profile.html', type: 'update' });
+    notifyUsersPush({ eventType: 'general', prefKey: 'enabled', ctx: { title: ntTitle, preview: ntBody }, url: '/' }).catch(() => {});
+  }
+  addLog('INFO', `Admin published official app update v${cleanVer} (force=${Boolean(forceUpdate)})`);
+  res.json({ ok: true, update: db.appUpdate });
+});
+
 app.get('/api/about', (req, res) => {
   res.json({
     ok: true, appName: 'TIVO Gaming Shop', version: APP_VERSION,
@@ -704,7 +807,7 @@ app.post('/api/auth/register', async (req, res) => {
   if ((db.users || []).find((u) => u.email === cleanEmail)) return res.status(400).json({ ok: false, error: 'ဤ Email ဖြင့် အကောင့်ရှိပြီးသားဖြစ်ပါသည်။' });
   const user = {
     userId: `TV-${Date.now().toString().slice(-6)}`, name: String(name).trim(), email: cleanEmail, phone: String(phone || '').trim(),
-    passwordHash: await bcrypt.hash(String(password), 10), provider: 'email', avatar: '/assets/images/tivo-logo.svg',
+    passwordHash: await bcrypt.hash(String(password), 10), provider: 'email', avatar: '/assets/images/tivo-logo.png',
     mlbbId: '', mlbbServer: '', pubgId: '', ffId: '', lang: lang || 'my', walletBalanceMmk: 0, walletHistory: [], inbox: [],
     notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
     createdAt: new Date().toISOString(), lastLoginAt: new Date().toISOString(),
@@ -739,7 +842,7 @@ app.post('/api/auth/google', async (req, res) => {
     if (!user) {
       user = {
         userId: `TV-${Date.now().toString().slice(-6)}`, name: payload.name || cleanEmail.split('@')[0], email: cleanEmail, phone: '',
-        passwordHash: '', provider: 'google', avatar: payload.picture || '/assets/images/tivo-logo.svg',
+        passwordHash: '', provider: 'google', avatar: payload.picture || '/assets/images/tivo-logo.png',
         mlbbId: '', mlbbServer: '', pubgId: '', ffId: '', lang: lang || 'my', walletBalanceMmk: 0, walletHistory: [], inbox: [],
         notifyPrefs: { enabled: true, live: true, orders: true, tournaments: true },
         createdAt: new Date().toISOString(), lastLoginAt: new Date().toISOString(),
@@ -851,7 +954,7 @@ function inspectGameIdProfile(game, gid, sid) {
   return {
     nickname,
     region,
-    avatar: game?.logo || '/assets/images/tivo-logo.svg',
+    avatar: game?.logo || '/assets/images/tivo-logo.png',
     suspicious,
     displayName: `${nickname} • ${game?.shortName || 'Game'} (${cleanGid}${cleanSid ? ` / ${cleanSid}` : ''})`,
   };
@@ -1031,7 +1134,7 @@ app.get('/api/tournaments', (req, res) => {
       gameKey: gk,
       gameShort: t.gameShort || gObj?.shortName || t.game,
       officialGroupUrl: '',
-      gameLogo: withAssetVersion(gObj?.logo || t.gameLogo || '/assets/images/tivo-logo.svg', v),
+      gameLogo: withAssetVersion(gObj?.logo || t.gameLogo || '/assets/images/tivo-logo.png', v),
     };
   });
   const activeGameKeys = new Set(activeAll.map((t) => t.gameKey));
@@ -1162,7 +1265,7 @@ app.post('/api/wagers', requireAuth, (req, res) => {
     isOfficial: false,
     creatorUserId: u.userId,
     creatorName: u.name,
-    creatorAvatar: u.avatar || '/assets/images/tivo-logo.svg',
+    creatorAvatar: u.avatar || '/assets/images/tivo-logo.png',
     gameKey: String(gameKey || 'mlbb').toLowerCase(),
     gameName: gObj?.shortName || String(gameKey || 'GAME').toUpperCase(),
     mode: cleanMode,
@@ -1232,7 +1335,7 @@ function handleWagerJoin(req, res) {
     id: `CH-${Date.now().toString().slice(-5)}`,
     userId: u.userId,
     name: u.name,
-    avatar: u.avatar || '/assets/images/tivo-logo.svg',
+    avatar: u.avatar || '/assets/images/tivo-logo.png',
     ign: String(ign).trim(),
     gameId: String(gameId || '').trim(),
     hero: normHeroB,
@@ -1298,7 +1401,7 @@ app.post('/api/wagers/:id/chat', requireAuth, (req, res) => {
     id: `wm-${Date.now()}-${Math.floor(Math.random() * 999)}`,
     senderId: u.userId,
     senderName: u.name,
-    avatar: u.avatar || '/assets/images/tivo-logo.svg',
+    avatar: u.avatar || '/assets/images/tivo-logo.png',
     isAdmin: false,
     text,
     imageUrl,
@@ -1338,7 +1441,7 @@ app.post('/api/wagers/:id/payment-proof', requireAuth, (req, res) => {
     id: `wm-pf-${Date.now()}`,
     senderId: u.userId,
     senderName: u.name,
-    avatar: u.avatar || '/assets/images/tivo-logo.svg',
+    avatar: u.avatar || '/assets/images/tivo-logo.png',
     isAdmin: false,
     isProof: true,
     text: `ငွေလွှဲအထောက်အထား တင်လိုက်ပါသည် — ${proof.amountMmk.toLocaleString()} MMK (${proof.bankName}${proof.txnId ? ` • Ref: ${proof.txnId}` : ''}) ${proof.note}`,
@@ -1395,7 +1498,7 @@ app.post('/api/wagers/:id/wallet-escrow', requireAuth, (req, res) => {
     id: `wm-esc-${Date.now()}`,
     senderId: u.userId,
     senderName: u.name,
-    avatar: u.avatar || '/assets/images/tivo-logo.svg',
+    avatar: u.avatar || '/assets/images/tivo-logo.png',
     isAdmin: false,
     isProof: true,
     text: `TIVO Wallet မှ ကြေးငွေ ${amount.toLocaleString()} MMK ကို Admin Escrow ထဲ အောင်မြင်စွာ ထည့်သွင်းပြီးပါပြီ! (စုစုပေါင်း Escrow: ${w.escrowLockedMmk.toLocaleString()} MMK)`,
@@ -1437,7 +1540,7 @@ app.post('/api/wagers/:id/p2p-pay', requireAuth, (req, res) => {
   receiver.walletHistory = receiver.walletHistory || [];
   receiver.walletHistory.unshift({ id: `wh-p2p-r-${Date.now()}`, type: 'CREDIT', amountMmk: amount, balanceAfter: receiver.walletBalanceMmk, note: `Wager Direct Pay ← ${sender.name} (${w.id})`, createdAt: ts });
   const msg = {
-    id: `wm-p2p-${Date.now()}`, senderId: sender.userId, senderName: sender.name, avatar: sender.avatar || '/assets/images/tivo-logo.svg',
+    id: `wm-p2p-${Date.now()}`, senderId: sender.userId, senderName: sender.name, avatar: sender.avatar || '/assets/images/tivo-logo.png',
     isAdmin: false, isProof: true,
     text: `TIVO Card ဖြင့် ${receiver.name} ထံ ${amount.toLocaleString()} MMK တိုက်ရိုက်ပေးချေပြီးပါပြီ!${note ? ` (${note})` : ''}`,
     imageUrl: '', createdAt: ts,
@@ -1783,7 +1886,7 @@ app.post('/api/admin/games', requireAdmin, (req, res) => {
   const cleanKey = String(key || shortName || name || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
   if (!cleanKey || !name) return res.status(400).json({ ok: false, error: 'ဂိမ်း Key နှင့် အမည် ထည့်ပါ။' });
   let existing = db.games.find((g) => g.key === cleanKey);
-  const finalLogo = (logoBase64 ? saveBase64Image(logoBase64, `game-${cleanKey}`) : null) || logoUrl || existing?.logo || '/assets/images/tivo-logo.svg';
+  const finalLogo = (logoBase64 ? saveBase64Image(logoBase64, `game-${cleanKey}`) : null) || logoUrl || existing?.logo || '/assets/images/tivo-logo.png';
   if (existing) {
     existing.name = String(name).trim(); existing.shortName = String(shortName || name).trim();
     existing.currencyName = String(currencyName || existing.currencyName || 'Coins').trim();
@@ -1935,7 +2038,7 @@ app.post('/api/admin/live/comment', requireAdmin, (req, res) => {
   const { channel = 'regular', text, replyTo = '' } = req.body || {};
   const clean = String(text || '').trim().slice(0, 320);
   if (!clean) return res.status(400).json({ ok: false });
-  const c = { id: `c-adm-${Date.now()}`, channel: channel === 'tournament' ? 'tournament' : 'regular', userId: 'TIVO-OFFICIAL', userName: 'TIVO Official', avatar: '/assets/images/tivo-logo.svg', isAdmin: true, replyTo: String(replyTo || '').trim(), text: clean, createdAt: new Date().toISOString() };
+  const c = { id: `c-adm-${Date.now()}`, channel: channel === 'tournament' ? 'tournament' : 'regular', userId: 'TIVO-OFFICIAL', userName: 'TIVO Official', avatar: '/assets/images/tivo-logo.png', isAdmin: true, replyTo: String(replyTo || '').trim(), text: clean, createdAt: new Date().toISOString() };
   if (c.channel === 'regular') db.regularComments.push(c); else db.comments.push(c);
   saveDB(); io.emit('live:new-comment', c); res.json({ ok: true, comment: c });
 });
@@ -2110,7 +2213,7 @@ app.post('/api/admin/wagers', requireAdmin, (req, res) => {
     isOfficial: true,
     creatorUserId: 'ADMIN',
     creatorName: String(playerAName || 'TIVO Official Arena').trim(),
-    creatorAvatar: '/assets/images/tivo-logo.svg',
+    creatorAvatar: '/assets/images/tivo-logo.png',
     gameKey: String(gameKey).toLowerCase(),
     gameName: gObj?.shortName || String(gameKey).toUpperCase(),
     mode: cleanMode,
@@ -2177,7 +2280,7 @@ app.post('/api/admin/wagers/:id/chat', requireAdmin, (req, res) => {
   if (!w) return res.status(404).json({ ok: false });
   const text = String(req.body?.text || '').trim().slice(0, 600);
   if (!text) return res.status(400).json({ ok: false });
-  const msg = { id: `wm-ref-${Date.now()}`, senderId: 'ADMIN', senderName: 'TIVO Official Referee', avatar: '/assets/images/tivo-logo.svg', isAdmin: true, text, createdAt: new Date().toISOString() };
+  const msg = { id: `wm-ref-${Date.now()}`, senderId: 'ADMIN', senderName: 'TIVO Official Referee', avatar: '/assets/images/tivo-logo.png', isAdmin: true, text, createdAt: new Date().toISOString() };
   w.messages = w.messages || [];
   w.messages.push(msg);
   saveDB();
@@ -2201,7 +2304,7 @@ app.post('/api/admin/wager-requests/:id/publish', requireAdmin, (req, res) => {
     isOfficial: true,
     creatorUserId: r.userId,
     creatorName: `${r.userName} (Admin Hosted)`,
-    creatorAvatar: '/assets/images/tivo-logo.svg',
+    creatorAvatar: '/assets/images/tivo-logo.png',
     gameKey: r.gameKey,
     gameName: gObj?.shortName || r.gameKey.toUpperCase(),
     mode: r.mode,
@@ -2239,7 +2342,7 @@ app.post('/api/admin/wager-requests/:id/publish', requireAdmin, (req, res) => {
 app.post('/api/admin/highlights', requireAdmin, (req, res) => {
   const { game, title, summary, videoUrl, uploadedVideoUrl, duration, thumbnailBase64 } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ခေါင်းစဉ်ထည့်ပါ။' });
-  const thumb = thumbnailBase64 ? saveBase64Image(thumbnailBase64, 'hl') : '/assets/images/tivo-logo.svg';
+  const thumb = thumbnailBase64 ? saveBase64Image(thumbnailBase64, 'hl') : '/assets/images/tivo-logo.png';
   const finalVideo = String(uploadedVideoUrl || videoUrl || '').trim();
   const item = { id: `hl-${Date.now()}`, type: 'highlight', game: game || 'MLBB', title: String(title).trim(), summary: String(summary || '').trim(), videoUrl: finalVideo, duration: String(duration || '').trim(), isUploadedFile: Boolean(uploadedVideoUrl) || finalVideo.startsWith('/uploads/'), thumbnail: thumb, views: 0, likes: 0, likedBy: [], createdAt: new Date().toISOString() };
   db.highlights.unshift(item); saveDB(); io.emit('highlights:updated', item);
@@ -2336,7 +2439,7 @@ app.post('/api/appeals', requireAuth, (req, res) => {
     id: `APL-${Date.now().toString().slice(-6)}`,
     userId: u.userId,
     userName: u.name,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.svg',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png',
     contact,
     banReason: ban.reason || 'Rule violation',
     banPermanent: Boolean(ban.permanent),
@@ -2414,7 +2517,7 @@ io.on('connection', (socket) => {
     const ban = getActiveBan(userId);
     if (ban) return ack && ack({ ok: false, error: 'အကောင့်ပိတ်ထားပါသည်။', ban });
     if (containsAbuse(clean)) return ack && ack({ ok: false, error: 'မသင့်လျော်သော စကားလုံးများ ပို့ခွင့်မပြုပါ။' });
-    const c = { id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`, channel, userId: userId || `G-${socket.id.slice(0, 5)}`, userName: String(userName || 'Viewer').trim().slice(0, 30), avatar: avatar || '/assets/images/tivo-logo.svg', replyTo: String(replyTo || '').trim(), isAdmin: false, text: clean, createdAt: new Date().toISOString() };
+    const c = { id: `c-${Date.now()}-${Math.floor(Math.random() * 999)}`, channel, userId: userId || `G-${socket.id.slice(0, 5)}`, userName: String(userName || 'Viewer').trim().slice(0, 30), avatar: avatar || '/assets/images/tivo-logo.png', replyTo: String(replyTo || '').trim(), isAdmin: false, text: clean, createdAt: new Date().toISOString() };
     if (channel === 'regular') { db.regularComments.push(c); if (db.regularComments.length > 250) db.regularComments = db.regularComments.slice(-250); }
     else { db.comments.push(c); if (db.comments.length > 250) db.comments = db.comments.slice(-250); }
     saveDB(); io.emit('live:new-comment', c); ack && ack({ ok: true, comment: c });
@@ -2451,7 +2554,7 @@ io.on('connection', (socket) => {
     db.liveMatch.lastRecordedClip = { videoUrl: savedUrl, duration: durFmt, game: db.liveMatch.game || 'Esports', suggestedTitle: `${db.liveMatch.matchTitle || 'Match Highlight'} — ${db.liveMatch.teamA.name || 'Team A'} vs ${db.liveMatch.teamB.name || 'Team B'}`, createdAt: new Date().toISOString() };
     let publishedHighlight = null;
     if (saveAsHighlight && savedUrl) {
-      publishedHighlight = { id: `hl-${Date.now()}`, type: 'highlight', game: db.liveMatch.game || 'Esports', title: String(title || db.liveMatch.lastRecordedClip.suggestedTitle).trim(), summary: String(summary || `${db.liveMatch.teamA.name} (${db.liveMatch.teamA.score}) vs ${db.liveMatch.teamB.name} (${db.liveMatch.teamB.score})`).trim(), videoUrl: savedUrl, duration: durFmt, isUploadedFile: true, thumbnail: '/assets/images/tivo-logo.svg', views: 0, likes: 0, likedBy: [], createdAt: new Date().toISOString() };
+      publishedHighlight = { id: `hl-${Date.now()}`, type: 'highlight', game: db.liveMatch.game || 'Esports', title: String(title || db.liveMatch.lastRecordedClip.suggestedTitle).trim(), summary: String(summary || `${db.liveMatch.teamA.name} (${db.liveMatch.teamA.score}) vs ${db.liveMatch.teamB.name} (${db.liveMatch.teamB.score})`).trim(), videoUrl: savedUrl, duration: durFmt, isUploadedFile: true, thumbnail: '/assets/images/tivo-logo.png', views: 0, likes: 0, likedBy: [], createdAt: new Date().toISOString() };
       db.highlights.unshift(publishedHighlight);
       io.emit('highlights:updated', publishedHighlight);
       notifyUsersPush({ eventType: 'highlight_published', prefKey: 'live', ctx: { title: publishedHighlight.title, game: publishedHighlight.game }, url: '/live.html#highlights' });

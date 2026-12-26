@@ -16,7 +16,7 @@
       nav_users: 'အသုံးပြုသူများနှင့် ငွေထည့်/နှုတ်', nav_live: 'တိုက်ရိုက်ထုတ်လွှင့်မှု',
       nav_tournaments: 'ပြိုင်ပွဲများနှင့် လင့်ခ်', nav_wagers: 'ကြေးပွဲ စီမံခန့်ခွဲမှု',
       nav_games: 'ဂိမ်းများနှင့် လိုဂိုများ', nav_banks: 'ဘဏ်၊ ဆိုရှယ်နှင့် ဈေးနှုန်း',
-      nav_highlights: 'ဟိုက်လိုက်ဗီဒီယိုများ', nav_support: 'အကူအညီနှင့် သတိပေးစာ', nav_backup: 'ဒေတာသိမ်းဆည်းမှု',
+      nav_highlights: 'ဟိုက်လိုက်ဗီဒီယိုများ', nav_support: 'အကူအညီနှင့် သတိပေးစာ', nav_backup: 'အပ်ဒိတ်နှင့် Backup',
       lbl_t_admtg: 'Telegram စီစဉ်သူလင့်ခ်', lbl_t_imgs: 'ပြိုင်ပွဲပုံများ (အများဆုံး ၁၅ ပုံ)',
       lbl_t_vids: 'ပြိုင်ပွဲဗီဒီယိုများ (အများဆုံး ၅ ပုဒ်)', lbl_t_desc: 'အပိုမှတ်ချက်နှင့် စိတ်ကြိုက်လင့်ခ်များ',
       no_trn: 'ဖွင့်ထားသော ပြိုင်ပွဲ မရှိသေးပါ။', no_reg: 'ပြိုင်ပွဲဖောင်တင်ထားသော အသင်း မရှိသေးပါ။',
@@ -34,7 +34,7 @@
       nav_users: 'Users & Wallet', nav_live: 'Live Broadcast',
       nav_tournaments: 'Tournaments & Links', nav_wagers: 'Wagers Manager',
       nav_games: 'Games & Logos', nav_banks: 'Banks, Socials & Pricing',
-      nav_highlights: 'Highlights', nav_support: 'Support & Notifications', nav_backup: 'Backup / Restore',
+      nav_highlights: 'Highlights', nav_support: 'Support & Notifications', nav_backup: 'App Update & Backup',
       lbl_t_admtg: 'Telegram Organizer Contact Link', lbl_t_imgs: 'Tournament Photos (Max 15)',
       lbl_t_vids: 'Tournament Videos (Max 5)', lbl_t_desc: 'Notes & Custom Links',
       no_trn: 'No open tournaments yet.', no_reg: 'No squad registrations yet.',
@@ -305,6 +305,7 @@
     renderWagers();
     renderGamesAndEvents();
     renderBanksAndPricing();
+    renderAppUpdateForm();
     renderHighlights();
     renderSupport();
   }
@@ -436,7 +437,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.svg')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -493,7 +494,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.svg')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -525,7 +526,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.svg';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -850,7 +851,7 @@
       <div class="slip-card slip-${stCol}" style="padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.svg')}" onerror="this.src='/assets/images/tivo-logo.svg'" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png')}" onerror="this.src='/assets/images/tivo-logo.png'" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
             <div style="min-width:0;">
               <strong style="font-size:15px;display:block;">${esc(r.squadName)}</strong>
               <span style="font-size:11.5px;color:#38BDF8;font-weight:800;">${esc(r.tournamentTitle)} • ${r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</span>
@@ -1218,6 +1219,41 @@
     if (d.ok) { evTitle.value = ''; loadDashboard(); }
   };
 
+  function renderAppUpdateForm() {
+    const u = dash?.appUpdate;
+    if (!u) return;
+    if (document.getElementById('admCurrentUpdBadge')) document.getElementById('admCurrentUpdBadge').textContent = `Live v${u.latestVersion || '18.0.0'}`;
+    if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '18.0.0';
+    if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
+    if (document.getElementById('updApkUrl')) document.getElementById('updApkUrl').value = u.apkUrl || '';
+    if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
+    if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
+  }
+  document.getElementById('updPublishBtn')?.addEventListener('click', async () => {
+    const ver = document.getElementById('updVersion')?.value.trim();
+    if (!ver) return notifyBanner('Version နံပါတ် ထည့်ပါ', false);
+    if (!(await admConfirm(`TIVO v${ver} အပ်ဒိတ်ကို အတည်ပြုပြီး အသုံးပြုသူအားလုံးဆီ ချက်ချင်းပေးပို့မည်လား?`, 'အပ်ဒိတ် အတည်ပြုမည်', false))) return;
+    const btn = document.getElementById('updPublishBtn');
+    btn.disabled = true; btn.textContent = 'အပ်ဒိတ် ပေးပို့နေသည်...';
+    try {
+      const d = await (await fetch('/api/admin/app-update', {
+        method: 'POST', headers: hdr(),
+        body: JSON.stringify({
+          latestVersion: ver,
+          title: document.getElementById('updTitle')?.value.trim() || `TIVO Gaming Shop v${ver}`,
+          apkUrl: document.getElementById('updApkUrl')?.value.trim() || '',
+          changelog: document.getElementById('updChangelog')?.value.trim() || '',
+          forceUpdate: Boolean(document.getElementById('updForceChk')?.checked),
+          notifyAll: Boolean(document.getElementById('updNotifyAllChk')?.checked),
+        }),
+      })).json();
+      notifyBanner(d.ok ? `TIVO v${ver} အပ်ဒိတ်ကို အသုံးပြုသူအားလုံးဆီ အောင်မြင်စွာ ပေးပို့ပြီးပါပြီ!` : (d.error || 'Error'), d.ok);
+      if (d.ok) loadDashboard();
+    } finally {
+      btn.disabled = false; btn.textContent = 'အပ်ဒိတ် အတည်ပြုပြီး အသုံးပြုသူအားလုံးဆီ ပို့မည်';
+    }
+  });
+
   // 8. BANKS, RATES, SOCIAL & PRICING
   function renderBanksAndPricing() {
     document.getElementById('rateThb').value = dash.exchangeRates?.thbToMmk || 130;
@@ -1379,7 +1415,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.svg')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -1442,7 +1478,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v17.5-${Date.now()}.json`;
+    a.download = `tivo-backup-v18.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

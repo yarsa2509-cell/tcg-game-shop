@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "17.7.0",
-  "description": "TIVO Gaming Shop v17.5 — Clean Clutter-Free Topbar, Dedicated Profile Sub-Screens (Edit Profile, Appearance, Language, Notifications, Password, About), Fixed Camera-Only Avatar Upload, Unified Outline Icon System & Gorgeous Aurora Starlight Motion Background",
+  "version": "18.0.0",
+  "description": "TIVO Gaming Shop v18.0 — Official Installable PWA & Android APK Builder, Admin-Broadcast 0-100% Update Center, Full-Bleed Official App Logo, Google Chrome SEO, Gzip Speed Engine, Pure TIVO AI & Universal Fluid UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

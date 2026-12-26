@@ -449,7 +449,7 @@
     box.innerHTML = (w.messages || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
         <div class="chat-row-left" style="width:100%;">
-          <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.svg')}" alt="" />
+          <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png')}" alt="" />
           <div style="min-width:0;flex:1;">
             <div class="chat-author">
               ${esc(m.senderName)}

@@ -55,7 +55,7 @@ window.TIVO_CATALOG = {
     const k = String(gameKey || 'mlbb').toLowerCase();
     const t = this.gameThemes[k] || {
       key: k, name: k.toUpperCase(), shortName: k.toUpperCase(),
-      logoFallback: '/assets/images/tivo-logo.svg',
+      logoFallback: '/assets/images/tivo-logo.png',
       accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.4)',
       tag: 'TIVO OFFICIAL',
     };

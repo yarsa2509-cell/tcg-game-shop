@@ -658,7 +658,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.svg')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

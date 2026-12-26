@@ -1,0 +1,16 @@
+{
+  "appId": "com.tivogamingshop.app",
+  "appName": "TIVO Gaming Shop",
+  "webDir": "www",
+  "server": {
+    "url": "https://tcg-game-shop.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#060B16",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

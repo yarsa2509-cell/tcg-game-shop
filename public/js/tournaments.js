@@ -41,7 +41,7 @@
     } else {
       box.innerHTML = allTrns.map((tr) => {
         const gt = CAT ? CAT.getGameTheme(tr.gameKey) : { name: tr.game, shortName: tr.game, logo: tr.gameLogo, accent: '#3B82F6', accentBg: 'rgba(59,130,246,0.14)', border: 'rgba(59,130,246,0.45)' };
-        const gLogo = tr.gameLogo || gt.logo || '/assets/images/tivo-logo.svg';
+        const gLogo = tr.gameLogo || gt.logo || '/assets/images/tivo-logo.png';
         return `
         <article class="wager-card" style="border-top:3px solid ${gt.accent};">
           <div class="game-brand-head" style="background:${gt.accentBg};border-color:${gt.border};">

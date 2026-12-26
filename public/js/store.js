@@ -371,5 +371,10 @@
   };
 
 
+  const instBanner = document.getElementById('storeInstallBanner');
+  if (instBanner && !window.TCG.isStandaloneApp()) {
+    instBanner.style.display = 'flex';
+    document.getElementById('openStoreInstallBtn')?.addEventListener('click', () => window.TCG.openAppInstallModal());
+  }
   await loadBootstrap();
 })();

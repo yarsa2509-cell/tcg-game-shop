@@ -43,12 +43,13 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '17.7.0';
+  merged.appVersion = '18.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.mediaFiles = { ...(raw.mediaFiles || {}) };
   merged.exchangeRates = { ...defaultDb.exchangeRates, ...(raw.exchangeRates || {}) };
   merged.seasonConfig = { ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
+  merged.appUpdate = { ...(defaultDb.appUpdate || {}), ...(raw.appUpdate || {}) };
   merged.regularLive = { ...defaultDb.regularLive, ...(raw.regularLive || {}) };
   merged.liveMatch = { ...defaultDb.liveMatch, ...(raw.liveMatch || {}) };
   merged.liveMatch.teamA = { ...defaultDb.liveMatch.teamA, ...(raw.liveMatch?.teamA || {}) };

@@ -271,7 +271,7 @@
     el.innerHTML = list.map((c) => `
       <div class="chat-row ${c.isAdmin ? 'is-admin-row' : ''}">
         <div class="chat-row-left">
-          <img class="chat-avatar" src="${c.avatar || '/assets/images/tivo-logo.svg'}" alt="" />
+          <img class="chat-avatar" src="${c.avatar || '/assets/images/tivo-logo.png'}" alt="" />
           <div>
             <div class="chat-author">${window.TCG.escapeHtml(c.userName)} ${c.isAdmin ? '<span class="chat-official-badge">OFFICIAL</span>' : ''} <span class="chat-time">${window.TCG.timeAgo(c.createdAt)}</span></div>
             <div class="chat-body">${c.replyTo ? `<span class="chat-reply-tag">@${window.TCG.escapeHtml(c.replyTo)}</span>` : ''}${window.TCG.escapeHtml(c.text)}</div>
@@ -337,7 +337,7 @@
     upEl.innerHTML = upNext.map((u) => `
       <div class="yt-video-card" data-hid="${u.id}" style="display:grid;grid-template-columns:120px 1fr;gap:8px;padding:6px;align-items:center;">
         <div class="yt-thumb-wrap" style="border-radius:8px;">
-          ${u.isUploadedFile && u.videoUrl ? `<video src="${window.TCG.escapeHtml(u.videoUrl)}#t=0.5" muted preload="metadata"></video>` : `<img src="${window.TCG.escapeHtml(u.thumbnail || '/assets/images/tivo-logo.svg')}" />`}
+          ${u.isUploadedFile && u.videoUrl ? `<video src="${window.TCG.escapeHtml(u.videoUrl)}#t=0.5" muted preload="metadata"></video>` : `<img src="${window.TCG.escapeHtml(u.thumbnail || '/assets/images/tivo-logo.png')}" />`}
           ${u.duration ? `<span class="yt-dur-badge">${window.TCG.escapeHtml(u.duration)}</span>` : ''}
         </div>
         <div style="min-width:0;">
@@ -358,12 +358,12 @@
       ? allHighlights.map((item) => `
         <article class="yt-video-card" data-hid="${item.id}">
           <div class="yt-thumb-wrap">
-            ${item.isUploadedFile && item.videoUrl ? `<video src="${window.TCG.escapeHtml(item.videoUrl)}#t=0.5" muted preload="metadata"></video>` : `<img src="${window.TCG.escapeHtml(item.thumbnail || '/assets/images/tivo-logo.svg')}" alt="" />`}
+            ${item.isUploadedFile && item.videoUrl ? `<video src="${window.TCG.escapeHtml(item.videoUrl)}#t=0.5" muted preload="metadata"></video>` : `<img src="${window.TCG.escapeHtml(item.thumbnail || '/assets/images/tivo-logo.png')}" alt="" />`}
             <div class="yt-play-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></div>
             ${item.duration ? `<span class="yt-dur-badge">${window.TCG.escapeHtml(item.duration)}</span>` : ''}
           </div>
           <div style="padding:12px;display:flex;gap:10px;align-items:flex-start;">
-            <img src="/assets/images/tivo-logo.svg" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;" />
+            <img src="/assets/images/tivo-logo.png" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;" />
             <div style="min-width:0;">
               <div style="font-size:14px;font-weight:900;line-height:1.35;">${window.TCG.escapeHtml(item.title)}</div>
               <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">TIVO Official • ${window.TCG.escapeHtml(item.game || 'Esports')}</div>
