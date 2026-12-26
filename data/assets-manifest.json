@@ -1,5 +1,5 @@
 {
-  "version": 1798224431504,
+  "version": 1798219799176,
   "items": {
     "game-mlbb": {
       "key": "game-mlbb",
@@ -10,7 +10,7 @@
       "status": "official",
       "source": "Apple App Store Official",
       "sourceUrl": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4a/2e/21/4a2e2141-3d72-7bb2-a6a3-c064d1ea88c6/AppIcon-0-0-1x_U007emarketing-0-7-0-85-220.png/512x512bb.jpg",
-      "updatedAt": "2026-12-25T18:47:00.651Z"
+      "updatedAt": "2026-12-25T17:29:48.086Z"
     },
     "game-pubg": {
       "key": "game-pubg",
@@ -21,7 +21,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/Se7jR6A5R0Mk9ClaIguf46yi2K3k32JsqKb3gAtrktIh3JwnFfxrQRmG9GLvdMpbxbMrReUOxzDkStxGxNo-5Q=s0-br30",
-      "updatedAt": "2026-12-25T18:47:02.792Z"
+      "updatedAt": "2026-12-25T17:29:50.057Z"
     },
     "game-freefire": {
       "key": "game-freefire",
@@ -32,7 +32,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/pcsb/AEecphahcYvDOj9TY2n_Ow0PghMcPHDcOiya9n_yZAhusS4JmV60NpgnRx7omoGLwODEObmeX7WX2lsFvhIDBE-1bPysttMqviE=s0-br30",
-      "updatedAt": "2026-12-25T18:47:04.670Z"
+      "updatedAt": "2026-12-25T17:29:51.843Z"
     },
     "bank-kbzpay": {
       "key": "bank-kbzpay",
@@ -43,7 +43,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/j6BY-OwYrsmoqH2zJDTPEvceb-xkQjsCUyHxU0gJfvcnrSH7XtVorx1GIFn4FLRcpLZFMnF25k8QiwucwujirQ=s0-br30",
-      "updatedAt": "2026-12-25T18:47:05.478Z"
+      "updatedAt": "2026-12-25T17:29:52.815Z"
     },
     "bank-wavepay": {
       "key": "bank-wavepay",
@@ -54,7 +54,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/uxB0rAW_ij7_WrhnBp2HGjE9h0sX10ZPTi9CNyxKMfUoiSzNO2vjwubGShVRWozYfGuJc_4g5ZN5weYOeUiSQOM=s0-br30",
-      "updatedAt": "2026-12-25T18:47:06.258Z"
+      "updatedAt": "2026-12-25T17:29:53.638Z"
     },
     "bank-ayapay": {
       "key": "bank-ayapay",
@@ -65,7 +65,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/Lgulng3ncFuuFVYTmT-JQxuZ_IQ9-iPCojY5lM6c3wK9uvSx_ZRqLGcq8dTQcez1HDvQiSvfmJHZN1EHg1oWfLk=s0-br30",
-      "updatedAt": "2026-12-25T18:47:06.992Z"
+      "updatedAt": "2026-12-25T17:29:54.445Z"
     },
     "bank-cbpay": {
       "key": "bank-cbpay",
@@ -76,7 +76,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/J4HuYOBxFWUtmp2jcVniTcHCw2822KocDgAZYNejtX5RXQuCxKvZ3ahqiGXTFHRVpyhNGrevb4gP912OrJXutg=s0-br30",
-      "updatedAt": "2026-12-25T18:47:07.690Z"
+      "updatedAt": "2026-12-25T17:29:55.198Z"
     },
     "item-weekly-pass": {
       "key": "item-weekly-pass",
@@ -87,7 +87,7 @@
       "status": "official",
       "source": "Codashop Official CDN",
       "sourceUrl": "https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/MLBB-Diamond-Pass_Popular-tag%20(2).png",
-      "updatedAt": "2026-12-25T18:47:10.020Z"
+      "updatedAt": "2026-12-25T17:29:57.367Z"
     },
     "item-dia-single": {
       "key": "item-dia-single",
@@ -98,7 +98,7 @@
       "status": "official",
       "source": "Codashop Official CDN",
       "sourceUrl": "https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/50orless_MLBB_Diamonds.png",
-      "updatedAt": "2026-12-25T18:47:10.062Z"
+      "updatedAt": "2026-12-25T17:29:57.523Z"
     },
     "item-dia-small": {
       "key": "item-dia-small",
@@ -109,7 +109,7 @@
       "status": "official",
       "source": "Codashop Official CDN",
       "sourceUrl": "https://cdn1.codashop.com/S/content/common/images/denom-image/MLBB/100x100/50orless_MLBB_Diamonds.png",
-      "updatedAt": "2026-12-25T18:47:10.220Z"
+      "updatedAt": "2026-12-25T17:29:57.696Z"
     },
     "item-dia-medium": {
       "key": "item-dia-medium",
@@ -120,7 +120,7 @@
       "status": "official",
       "source": "Codashop Official CDN (Verified)",
       "sourceUrl": "local-official-copy",
-      "updatedAt": "2026-12-25T18:47:10.405Z"
+      "updatedAt": "2026-12-25T17:29:57.866Z"
     },
     "item-dia-large": {
       "key": "item-dia-large",
@@ -131,7 +131,7 @@
       "status": "official",
       "source": "Codashop Official CDN (Verified)",
       "sourceUrl": "local-official-copy",
-      "updatedAt": "2026-12-25T18:47:10.633Z"
+      "updatedAt": "2026-12-25T17:29:58.096Z"
     },
     "item-uc-small": {
       "key": "item-uc-small",
@@ -142,7 +142,7 @@
       "status": "official",
       "source": "Midasbuy Official CDN",
       "sourceUrl": "https://cdn.midasbuy.com/images/apps/pubgm/1599546007887MVeNUtB6.png",
-      "updatedAt": "2026-12-25T18:47:10.821Z"
+      "updatedAt": "2026-12-25T17:29:58.511Z"
     },
     "item-uc-large": {
       "key": "item-uc-large",
@@ -153,7 +153,7 @@
       "status": "official",
       "source": "Midasbuy Official CDN",
       "sourceUrl": "https://cdn.midasbuy.com/images/apps/pubgm/1599546007887MVeNUtB6.png",
-      "updatedAt": "2026-12-25T18:47:11.253Z"
+      "updatedAt": "2026-12-25T17:29:58.969Z"
     },
     "item-ff-dia-small": {
       "key": "item-ff-dia-small",
@@ -164,7 +164,7 @@
       "status": "official",
       "source": "Garena Official CDN",
       "sourceUrl": "https://cdn-gop.garenanow.com/gop/app/0000/100/067/point.png",
-      "updatedAt": "2026-12-25T18:47:11.465Z"
+      "updatedAt": "2026-12-25T17:29:59.136Z"
     },
     "item-ff-dia-large": {
       "key": "item-ff-dia-large",
@@ -175,7 +175,7 @@
       "status": "official",
       "source": "Garena Official CDN",
       "sourceUrl": "https://cdn-gop.garenanow.com/gop/app/0000/100/067/point.png",
-      "updatedAt": "2026-12-25T18:47:11.503Z"
+      "updatedAt": "2026-12-25T17:29:59.174Z"
     },
     "bank-krungthai": {
       "key": "bank-krungthai",
@@ -186,7 +186,7 @@
       "status": "official",
       "source": "Google Play Official",
       "sourceUrl": "https://play-lh.googleusercontent.com/XM6pQvbXOwl9jqtSmx8IVRftdtXTcmC88PlkqL1Rh1gyK5vUfcbPaVlWzWiFkMQed8_InqathVoJ8iY3xPuHkg=s0-br30",
-      "updatedAt": "2026-12-25T18:47:08.993Z"
+      "updatedAt": "2026-12-25T17:29:56.368Z"
     }
   }
 }

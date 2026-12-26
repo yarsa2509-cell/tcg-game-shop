@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "15.2.0",
-  "description": "TIVO Gaming Shop v15.0 \u2014 World-Class Multi-Device Top-Up Store & Dedicated Wager Arena with 65+ Authentic Official Game, Bank, Currency & Hero Logos, Zero-Emoji Crisp Vector UI, and Zero-Data-Loss Supabase PostgreSQL Sync",
+  "version": "11.0.0",
+  "description": "TIVO Gaming Shop v11.0 — Authentic Brand SVG Share Sheet, Facebook 1-Per-User Toggle & Hold 6-Reaction System, Admin Live Preview & Comment Reply/Moderation, Full Flag-Based Multilingual UI (MM/EN/TH), Real Banking QR/AYA/Krungthai/Visa & Direct Video Uploads",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -17,7 +17,6 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
-    "pg": "^8.13.1",
     "socket.io": "^4.7.5",
     "web-push": "^3.6.7"
   }

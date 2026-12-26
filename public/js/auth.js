@@ -1,83 +1,120 @@
 (async function () {
   window.TCG.setTheme(window.TCG.getTheme());
-  document.querySelectorAll('[data-theme-btn]').forEach((b) => { b.onclick = () => window.TCG.setTheme(b.dataset.themeBtn); });
-  if (window.TCG_I18N) window.TCG_I18N.applyDOM();
-  const langBtn = document.getElementById('headerLangBtn');
-  if (langBtn && window.TCG_I18N) {
-    langBtn.onclick = () => {
-      const order = ['my', 'en', 'th'];
-      window.TCG_I18N.setLang(order[(order.indexOf(window.TCG_I18N.detectLang()) + 1) % order.length], false);
-    };
+  window.TCG_I18N?.apply();
+
+  document.querySelectorAll('.theme-btn').forEach((b) => {
+    b.addEventListener('click', () => window.TCG.setTheme(b.dataset.themeBtn));
+  });
+
+  const langSlot = document.getElementById('authFlagLangSlot');
+  if (langSlot && window.TCG_I18N) window.TCG_I18N.mountFlagSwitcher(langSlot);
+
+  const justLoggedOut = sessionStorage.getItem('tivo_logged_out') === '1';
+  if (justLoggedOut) {
+    sessionStorage.removeItem('tivo_logged_out');
+  } else {
+    await window.TCG.syncAuthSession();
+    if (window.TCG.getUser().isLoggedIn) {
+      location.replace('/');
+      return;
+    }
   }
 
-  const existing = await window.TCG.syncAuthSession();
-  if (existing) { location.replace('/'); return; }
+  const alertEl = document.getElementById('authAlert');
+  const showMsg = (m, type = 'danger') =>
+    (alertEl.innerHTML = `<div class="alert alert-${type}">${window.TCG.escapeHtml(m)}</div>`);
 
-  const tabLogin = document.getElementById('tabLogin');
-  const tabSignup = document.getElementById('tabSignup');
+  if (justLoggedOut) {
+    showMsg(window.TCG_I18N.t('auth_logged_out_msg'), 'info');
+  }
+
   const loginForm = document.getElementById('loginForm');
   const signupForm = document.getElementById('signupForm');
-  const alertEl = document.getElementById('authAlert');
-  const showErr = (m) => (alertEl.innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(m)}</div>`);
+  const tabLogin = document.getElementById('tabLoginBtn');
+  const tabSignup = document.getElementById('tabSignupBtn');
 
   tabLogin.onclick = () => {
-    tabLogin.classList.add('active'); tabSignup.classList.remove('active');
-    loginForm.style.display = 'flex'; signupForm.style.display = 'none'; alertEl.innerHTML = '';
+    loginForm.style.display = 'block';
+    signupForm.style.display = 'none';
+    tabLogin.className = 'btn btn-primary';
+    tabSignup.className = 'btn btn-ghost';
+    alertEl.innerHTML = '';
   };
   tabSignup.onclick = () => {
-    tabSignup.classList.add('active'); tabLogin.classList.remove('active');
-    signupForm.style.display = 'flex'; loginForm.style.display = 'none'; alertEl.innerHTML = '';
+    loginForm.style.display = 'none';
+    signupForm.style.display = 'block';
+    tabSignup.className = 'btn btn-primary';
+    tabLogin.className = 'btn btn-ghost';
+    alertEl.innerHTML = '';
   };
 
   loginForm.onsubmit = async (e) => {
-    e.preventDefault(); alertEl.innerHTML = '';
+    e.preventDefault();
     const d = await (await fetch(window.TCG.api('/api/auth/login'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: document.getElementById('liEmail').value, password: document.getElementById('liPass').value }),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPass').value,
+      }),
     })).json();
-    if (!d.ok) return showErr(d.error || 'Login failed');
+    if (!d.ok) return showMsg(d.error);
     window.TCG.setSession(d.token, d.user);
     location.replace('/');
   };
 
   signupForm.onsubmit = async (e) => {
-    e.preventDefault(); alertEl.innerHTML = '';
+    e.preventDefault();
     const d = await (await fetch(window.TCG.api('/api/auth/register'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        name: document.getElementById('suName').value,
-        email: document.getElementById('suEmail').value,
-        phone: document.getElementById('suPhone').value,
-        password: document.getElementById('suPass').value,
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        phone: document.getElementById('regPhone').value,
+        password: document.getElementById('regPass').value,
         lang: window.TCG_I18N.detectLang(),
       }),
     })).json();
-    if (!d.ok) return showErr(d.error || 'Registration failed');
+    if (!d.ok) return showMsg(d.error);
     window.TCG.setSession(d.token, d.user);
     location.replace('/');
   };
 
-  try {
-    const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
-    if (boot.googleClientId) {
-      const mountGoogle = () => {
-        if (!window.google?.accounts?.id) return setTimeout(mountGoogle, 300);
-        document.getElementById('googleDivider').style.display = 'block';
-        window.google.accounts.id.initialize({
-          client_id: boot.googleClientId,
-          callback: async (resp) => {
-            const d = await (await fetch(window.TCG.api('/api/auth/google'), {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ credential: resp.credential, lang: window.TCG_I18N.detectLang() }),
-            })).json();
-            if (!d.ok) return showErr(d.error || 'Google Sign-In failed');
-            window.TCG.setSession(d.token, d.user);
-            location.replace('/');
-          },
-        });
-        window.google.accounts.id.renderButton(document.getElementById('googleBtnWrap'), { theme: 'filled_blue', size: 'large', width: 320, shape: 'pill' });
-      };
-      mountGoogle();
-    }
-  } catch (_) {}
+  // Fresh Google Sign-In
+  const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
+  if (boot.googleClientId) {
+    const initGoogle = () => {
+      if (!window.google?.accounts?.id) return setTimeout(initGoogle, 250);
+      try { window.google.accounts.id.disableAutoSelect(); } catch (_) {}
+      window.google.accounts.id.initialize({
+        client_id: boot.googleClientId,
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        ux_mode: 'popup',
+        callback: async (response) => {
+          const d = await (await fetch(window.TCG.api('/api/auth/google'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential }),
+          })).json();
+          if (!d.ok) return showMsg(d.error);
+          window.TCG.setSession(d.token, d.user);
+          location.replace('/');
+        },
+      });
+      const slot = document.getElementById('googleBtnSlot');
+      slot.innerHTML = '';
+      window.google.accounts.id.renderButton(slot, {
+        theme: 'filled_blue',
+        size: 'large',
+        shape: 'pill',
+        width: 280,
+        text: 'signin_with',
+      });
+    };
+    initGoogle();
+  } else {
+    document.getElementById('googleFallbackNote').textContent = 'Google ဝင်ရောက်မှု စနစ် ပြင်ဆင်နေပါသည်။';
+  }
 })();
