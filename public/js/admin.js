@@ -439,7 +439,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=230')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -496,7 +496,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=230')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -528,7 +528,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=230';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -658,18 +658,85 @@
   };
 
   let mediaRec = null, activeStreams = [], audioCtx = null, meterTimer = null;
+  let currentFacingMode = 'environment';
+  let pipCanvasTimer = null;
+  let micMuted = false;
+
   async function startAudioVideoBroadcast(mode) {
     try {
-      let videoStream = null, micStream = null;
-      if (mode === 'screen') {
-        videoStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
-        try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch (_) {}
-      } else {
-        videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: true });
-      }
-      activeStreams = [videoStream, micStream].filter(Boolean);
+      if (pipCanvasTimer) { clearInterval(pipCanvasTimer); pipCanvasTimer = null; }
+      let videoStream = null, camPipStream = null, micStream = null;
+      const canDisplayMedia = Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function');
 
-      // Mix System Audio + Mic Audio cleanly via Web Audio API so viewers hear FULL LIVE AUDIO!
+      if (mode === 'screen' || mode === 'pip') {
+        if (!canDisplayMedia) {
+          notifyBanner('ဖုန်း Browser တွင် စခရင်တိုက်ရိုက်ဖမ်းယူမှု မပံ့ပိုးသေး၍ ဖုန်းကင်မရာ + Mic Live ဖြင့် အလိုအလျောက် ဖွင့်ပေးနေပါသည်', true);
+          return startAudioVideoBroadcast('cam');
+        }
+        try {
+          videoStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true });
+        } catch (se) {
+          if (se.name === 'NotAllowedError') return notifyBanner('စခရင်ဖမ်းယူခွင့် ပယ်ဖျက်လိုက်ပါသည်', false);
+          notifyBanner('စခရင်ဖမ်းယူမရသဖြင့် ကင်မရာ + Mic Live ဖြင့် ဆက်လွှင့်ပေးနေပါသည်', true);
+          return startAudioVideoBroadcast('cam');
+        }
+        try { micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); } catch (_) {}
+        if (mode === 'pip') {
+          try { camPipStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: currentFacingMode, width: 320, height: 240 }, audio: false }); } catch (_) {}
+        }
+      } else {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          return notifyBanner('ဤစက်တွင် ကင်မရာ/Mic ခွင့်ပြုချက် မရရှိပါ', false);
+        }
+        try {
+          videoStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: true,
+          });
+        } catch (_) {
+          videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        }
+      }
+
+      activeStreams = [videoStream, camPipStream, micStream].filter(Boolean);
+      micMuted = false;
+      const muteBtn = document.getElementById('recMuteMicBtn');
+      if (muteBtn) { muteBtn.disabled = false; muteBtn.textContent = 'Mic ဖွင့်ထား'; }
+
+      // Optional Real-Time Screen + Camera PiP Compositor via Canvas (30fps)
+      let finalVideoTrack = videoStream.getVideoTracks()[0];
+      const prevVid = document.getElementById('recPreviewVid');
+      if (camPipStream && camPipStream.getVideoTracks().length) {
+        const scrVid = document.createElement('video');
+        scrVid.srcObject = videoStream; scrVid.muted = true; await scrVid.play().catch(() => {});
+        const camVid = document.createElement('video');
+        camVid.srcObject = camPipStream; camVid.muted = true; await camVid.play().catch(() => {});
+        const canvas = document.createElement('canvas');
+        canvas.width = 1280; canvas.height = 720;
+        const ctx2d = canvas.getContext('2d');
+        pipCanvasTimer = setInterval(() => {
+          ctx2d.fillStyle = '#000';
+          ctx2d.fillRect(0, 0, canvas.width, canvas.height);
+          if (scrVid.readyState >= 2) ctx2d.drawImage(scrVid, 0, 0, canvas.width, canvas.height);
+          if (camVid.readyState >= 2) {
+            const pw = 240, ph = 180, px = canvas.width - pw - 20, py = canvas.height - ph - 20;
+            ctx2d.save();
+            ctx2d.strokeStyle = '#38BDF8'; ctx2d.lineWidth = 4;
+            ctx2d.strokeRect(px, py, pw, ph);
+            ctx2d.drawImage(camVid, px, py, pw, ph);
+            ctx2d.restore();
+          }
+        }, 33);
+        const compStream = canvas.captureStream(30);
+        finalVideoTrack = compStream.getVideoTracks()[0];
+        prevVid.srcObject = compStream;
+      } else {
+        prevVid.srcObject = videoStream;
+      }
+      prevVid.style.display = 'block';
+      prevVid.play?.().catch(() => {});
+
+      // Mix System Audio + Mic Audio cleanly via Web Audio API
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const dest = audioCtx.createMediaStreamDestination();
       const analyser = audioCtx.createAnalyser();
@@ -685,15 +752,10 @@
       });
 
       const combined = new MediaStream([
-        ...videoStream.getVideoTracks(),
+        finalVideoTrack,
         ...(audioTracksFound > 0 ? dest.stream.getAudioTracks() : []),
       ]);
 
-      const prevVid = document.getElementById('recPreviewVid');
-      prevVid.srcObject = videoStream;
-      prevVid.style.display = 'block';
-
-      // Live audio level meter
       const dataArr = new Uint8Array(analyser.frequencyBinCount);
       meterTimer = setInterval(() => {
         analyser.getByteFrequencyData(dataArr);
@@ -701,11 +763,11 @@
         document.getElementById('recAudioMeter').style.width = `${Math.min(100, Math.round(avg * 1.6))}%`;
       }, 90);
 
-      const preferredMimes = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
-      const mimeType = preferredMimes.find((m) => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      const preferredMimes = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'];
+      const mimeType = preferredMimes.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || 'video/webm';
 
       socket.emit('admin:record-live-start', { pin: adminPin, mimeType, hasAudio: audioTracksFound > 0 }, (ack) => {
-        if (!ack?.ok) return notifyBanner(ack?.error || 'Stream auth failed', false);
+        if (!ack?.ok) return notifyBanner(ack?.error || 'Live ချိတ်ဆက်မှု မအောင်မြင်ပါ', false);
         mediaRec = new MediaRecorder(combined, { mimeType, videoBitsPerSecond: 1400000, audioBitsPerSecond: 128000 });
         mediaRec.ondataavailable = async (ev) => {
           if (ev.data && ev.data.size > 0) {
@@ -714,13 +776,13 @@
           }
         };
         mediaRec.start(1000);
-        document.getElementById('recLiveStatusBadge').textContent = audioTracksFound > 0 ? 'LIVE (VIDEO + AUDIO)' : 'LIVE (VIDEO)';
+        document.getElementById('recLiveStatusBadge').textContent = mode === 'pip' ? 'LIVE (SCREEN + CAM)' : (mode === 'cam' ? 'LIVE (CAMERA + MIC)' : 'LIVE (SCREEN + AUDIO)');
         document.getElementById('recLiveStatusBadge').style.color = 'var(--a-red)';
         document.getElementById('recStopAndPublishBtn').disabled = false;
         document.getElementById('recStopOnlyBtn').disabled = false;
-        notifyBanner('Audio+Video Live စတင်ထုတ်လွှင့်နေပါပြီ!');
+        notifyBanner('တိုက်ရိုက် Live စတင်ထုတ်လွှင့်နေပါပြီ ✓');
       });
-    } catch (e) { notifyBanner(`Camera/Screen/Mic Error: ${e.message}`, false); }
+    } catch (e) { notifyBanner(`ကင်မရာ/စခရင် Live Error: ${e.message}`, false); }
   }
 
   async function stopAudioVideoBroadcast(saveAsHighlight) {
@@ -728,7 +790,7 @@
     mediaRec = null;
     activeStreams.forEach((s) => s.getTracks().forEach((tr) => tr.stop()));
     activeStreams = [];
-    clearInterval(meterTimer);
+    clearInterval(meterTimer); if (pipCanvasTimer) { clearInterval(pipCanvasTimer); pipCanvasTimer = null; } const mbStop = document.getElementById('recMuteMicBtn'); if (mbStop) mbStop.disabled = true;
     document.getElementById('recAudioMeter').style.width = '0%';
     document.getElementById('recPreviewVid').style.display = 'none';
     if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
@@ -774,6 +836,20 @@
   });
   document.getElementById('recStartScreenBtn').onclick = () => startAudioVideoBroadcast('screen');
   document.getElementById('recStartCamBtn').onclick = () => startAudioVideoBroadcast('cam');
+  document.getElementById('recStartPipBtn')?.addEventListener('click', () => startAudioVideoBroadcast('pip'));
+  document.getElementById('recFlipCamBtn')?.addEventListener('click', () => {
+    currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+    notifyBanner(currentFacingMode === 'user' ? 'ရှေ့ကင်မရာ (Front) ရွေးလိုက်ပါပြီ' : 'နောက်ကင်မရာ (Rear) ရွေးလိုက်ပါပြီ');
+    if (mediaRec && mediaRec.state === 'recording') {
+      stopAudioVideoBroadcast(false).then(() => startAudioVideoBroadcast('cam'));
+    }
+  });
+  document.getElementById('recMuteMicBtn')?.addEventListener('click', () => {
+    micMuted = !micMuted;
+    activeStreams.forEach((st) => st.getAudioTracks().forEach((tr) => { tr.enabled = !micMuted; }));
+    const mb = document.getElementById('recMuteMicBtn');
+    if (mb) mb.textContent = micMuted ? 'Mic ပိတ်ထား' : 'Mic ဖွင့်ထား';
+  });
   document.getElementById('recStopAndPublishBtn').onclick = () => stopAudioVideoBroadcast(true);
   document.getElementById('recStopOnlyBtn').onclick = () => stopAudioVideoBroadcast(false);
 
@@ -866,7 +942,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png')}" onerror="this.src='/assets/images/tivo-logo.png'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=230')}" onerror="this.src='/assets/images/tivo-logo.png?v=230'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1148,7 +1224,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png')}" onerror="this.src='/assets/images/tivo-logo.png'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=230')}" onerror="this.src='/assets/images/tivo-logo.png?v=230'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -1215,10 +1291,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '22.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '22.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '23.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '23.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '22.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '23.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -1245,7 +1321,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '22.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '23.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1292,14 +1368,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '22.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '23.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '22.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '23.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -1513,7 +1589,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=230')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -1576,7 +1652,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v22.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v23.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

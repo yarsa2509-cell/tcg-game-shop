@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '22.0.0';
+const APP_VERSION = '23.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -446,9 +446,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2200',
-    latestVersion: '22.0.0',
-    title: 'TIVO SHOP v22.0.0',
+    releaseId: 'REL-2300',
+    latestVersion: '23.0.0',
+    title: 'TIVO SHOP v23.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -595,13 +595,24 @@ function withAssetVersion(url, v, overrideKey = '') {
   return `${resolved}${resolved.includes('?') ? '&' : '?'}v=${ver}`;
 }
 function normalizeSocialUrl(kind, raw) {
-  const v = String(raw || '').trim();
+  let v = String(raw || '').trim().replace(/[\s\u200B\u200C\u200D\uFEFF]+/g, '');
   if (!v) return '';
-  if (/^https?:\/\//i.test(v)) return v;
+  if (v.startsWith('@http://') || v.startsWith('@https://')) v = v.slice(1);
+  if (/^tg:\/\//i.test(v)) return v;
+  if (/^https?:\/\//i.test(v)) {
+    // Normalize telegram.me / telegram.dog to standard https://t.me/ preserving +invite hashes!
+    if (kind === 'telegram') {
+      return v.replace(/^https?:\/\/(www\.)?(telegram\.me|telegram\.dog|t\.me)\//i, 'https://t.me/');
+    }
+    return v;
+  }
   if (kind === 'viber' && /^viber:\/\//i.test(v)) return v;
   const clean = v.replace(/^@+/, '').replace(/^\/+/, '');
   if (kind === 'telegram') {
-    if (/^(t\.me|telegram\.me|telegram\.dog)\//i.test(clean)) return `https://${clean}`;
+    if (/^(t\.me|telegram\.me|telegram\.dog)\//i.test(clean)) {
+      return `https://t.me/${clean.replace(/^(t\.me|telegram\.me|telegram\.dog)\//i, '')}`;
+    }
+    if (clean.startsWith('+') || clean.startsWith('joinchat/')) return `https://t.me/${clean}`;
     return `https://t.me/${clean}`;
   }
   if (kind === 'tiktok') {
@@ -1384,7 +1395,7 @@ app.post('/api/wallet/deposit', requireAuth, (req, res) => {
   if (amount < 3000 || amount > 5000000) return res.status(400).json({ ok: false, error: 'ငွေဖြည့်ပမာဏသည် 3,000 MMK မှ 5,000,000 MMK အတွင်း ဖြစ်ရမည်။' });
   const bank = db.banks.find((b) => b.key === bankKey);
   if (!bank) return res.status(400).json({ ok: false, error: 'ဘဏ်ရွေးချယ်ပါ။' });
-  if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေဖြည့်ခြင်း လောလောဆယ် မရသေးပါ။` });
+  if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေဖြည့်ခြင်း မရသေးပါ။` });
   if (cur === 'THB' && bank.currency !== 'THB') return res.status(400).json({ ok: false, error: 'THB အတွက် ထိုင်းဘဏ် (Krungthai သို့မဟုတ် TrueMoney) ကို ရွေးချယ်ပါ။' });
   if (cur === 'MMK' && bank.currency !== 'MMK') return res.status(400).json({ ok: false, error: 'MMK အတွက် မြန်မာဘဏ် (KBZPay/Wave/AYA/CB/uabpay) ကို ရွေးချယ်ပါ။' });
   if (cur === 'USD' && bank.key !== 'visa') return res.status(400).json({ ok: false, error: 'USD အတွက် Visa Card ကို ရွေးချယ်ပါ။' });
@@ -1466,7 +1477,7 @@ app.post('/api/orders', requireAuth, async (req, res) => {
 
   const bank = db.banks.find((b) => b.key === bankKey);
   if (!bank) return res.status(400).json({ ok: false, error: 'ဘဏ်ရွေးချယ်ပါ။' });
-  if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေပေးချေခြင်း လောလောဆယ် မရသေးပါ။` });
+  if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေပေးချေခြင်း မရသေးပါ။` });
   const orderCur = String(currency || bank.currency || 'MMK').toUpperCase();
   const rates = db.exchangeRates || { thbToMmk: 130, usdToMmk: 4500 };
   const paidDisplay = orderCur === 'THB' ? `${(finalPrice / rates.thbToMmk).toFixed(2)} THB` : orderCur === 'USD' ? `$${(finalPrice / rates.usdToMmk).toFixed(2)} USD` : `${finalPrice.toLocaleString()} MMK`;
@@ -1564,7 +1575,7 @@ app.post('/api/tournaments/:id/register', requireAuth, (req, res) => {
     } else {
       const bank = db.banks.find((b) => b.key === bankKey);
       if (!bank) return res.status(400).json({ ok: false, error: 'ဘဏ်ရွေးချယ်ပါ။' });
-      if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေပေးချေခြင်း လောလောဆယ် မရသေးပါ။` });
+      if (!isBankAvailable(bank)) return res.status(403).json({ ok: false, error: `${bank.name} ဖြင့် ငွေပေးချေခြင်း မရသေးပါ။` });
       if (!txnId || !slipBase64) return res.status(400).json({ ok: false, error: 'Transaction ID နှင့် ငွေလွှဲပြေစာတင်ပါ။' });
       bankName = bank.name;
       slipUrl = saveBase64Image(slipBase64, 'trn-slip');

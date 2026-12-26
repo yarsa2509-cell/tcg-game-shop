@@ -60,7 +60,7 @@
       const open = isBankOpen(b);
       return `<button type="button" class="bank-pick-btn ${b.key === depBankKey ? 'active' : ''} ${open ? '' : 'bank-disabled'}" data-bk="${esc(b.key)}">
         <img src="${esc(b.logo)}" alt="${esc(b.name)}" />
-        <span>${esc(b.name)}${open ? '' : '<small class="bank-closed-tag">လောလောဆယ် မရသေးပါ</small>'}</span>
+        <span>${esc(b.name)}${open ? '' : '<small class="bank-closed-tag">မရသေးပါ</small>'}</span>
       </button>`;
     }).join('');
     listEl.querySelectorAll('.bank-pick-btn').forEach((btn) => {
@@ -72,7 +72,7 @@
       if (subBtn) subBtn.disabled = true;
       detailEl.innerHTML = `
         <div class="alert alert-danger" style="margin:0;">
-          <strong>${esc(sel.name)} — လောလောဆယ် မရသေးပါ</strong><br/>
+          <strong>${esc(sel.name)} — မရသေးပါ</strong><br/>
           <span style="font-size:12px;">${boot?.paymentConfig?.allBanksEnabled === false ? 'ဘဏ်ငွေပေးချေမှုစနစ်ကို ယာယီပိတ်ထားပါသည်။' : 'ဤဘဏ်ဖြင့် ငွေဖြည့်ခြင်းကို ယာယီပိတ်ထားပါသည်။ တခြားဖွင့်ထားသောဘဏ်ကို ရွေးချယ်အသုံးပြုနိုင်ပါသည်။'}</span>
         </div>`;
       return;

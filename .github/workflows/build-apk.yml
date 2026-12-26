@@ -69,7 +69,7 @@ jobs:
           npm install
           rm -rf android
           npx cap add android
-          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#080C28' --iconBackgroundColorDark '#080C28' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
+          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#0A0E16' --iconBackgroundColorDark '#0A0E16' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
           npx cap sync android
           node scripts/configure-android.js
 

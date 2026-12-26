@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "22.0.0",
-  "description": "TIVO SHOP v22.0 — Official Crystal-Gold App Logo, Self-Healing AI Engine, PostgreSQL-Persisted Background Push, Auto-Season Engine, 3-Step Tournament + Unique 4-Digit ID + Custom Links, Master/Per-Bank Controls & Android Native Google Credential Picker",
+  "version": "23.0.0",
+  "description": "TIVO SHOP v23.0 — Full-Bleed Crystal-Gold App Icon, Independent APK/Web Auth with In-App Custom Tabs & Native Google Picker, Direct Telegram Group Deep-Links, Mobile Camera+Screen Live Broadcast & Polished Bank Status",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

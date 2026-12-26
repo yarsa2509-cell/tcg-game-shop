@@ -174,7 +174,7 @@
       const open = isBankOpen(b);
       return `<button type="button" class="btn ${b.key === activeKey ? 'btn-primary' : 'btn-ghost'} btn-sm ${open ? '' : 'bank-disabled'}" data-bk="${b.key}" style="justify-content:flex-start;">
         <img src="${window.TCG.escapeHtml(b.logo)}" style="width:24px;height:24px;border-radius:6px;object-fit:cover;flex-shrink:0;" />
-        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">${window.TCG.escapeHtml(b.name)}${open ? '' : '<small class="bank-closed-tag">လောလောဆယ် မရသေးပါ</small>'}</span>
+        <span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;">${window.TCG.escapeHtml(b.name)}${open ? '' : '<small class="bank-closed-tag">မရသေးပါ</small>'}</span>
       </button>`;
     }).join('');
     listEl.querySelectorAll('button').forEach((btn) => { btn.onclick = () => onPick(btn.dataset.bk); });
@@ -182,7 +182,7 @@
     if (!active) { detEl.innerHTML = ''; return; }
     if (!isBankOpen(active)) {
       if (subBtn && payMode !== 'wallet') subBtn.disabled = true;
-      detEl.innerHTML = `<div class="alert alert-danger" style="margin:0;"><strong>${window.TCG.escapeHtml(active.name)} — လောလောဆယ် မရသေးပါ</strong><div style="font-size:12px;margin-top:3px;">${boot?.paymentConfig?.allBanksEnabled === false ? 'ဘဏ်ငွေပေးချေမှုစနစ်ကို ယာယီပိတ်ထားပါသည်။ TIVO Wallet ဖြင့် ပေးချေနိုင်ပါသည်။' : 'ဤဘဏ်ဖြင့် ငွေပေးချေမှု ယာယီပိတ်ထားပါသည်။ တခြားဖွင့်ထားသောဘဏ် (သို့) TIVO Wallet ကို ရွေးချယ်ပါ။'}</div></div>`;
+      detEl.innerHTML = `<div class="alert alert-danger" style="margin:0;"><strong>${window.TCG.escapeHtml(active.name)} — မရသေးပါ</strong><div style="font-size:12px;margin-top:3px;">${boot?.paymentConfig?.allBanksEnabled === false ? 'ဘဏ်ငွေပေးချေမှုစနစ်ကို ယာယီပိတ်ထားပါသည်။ TIVO Wallet ဖြင့် ပေးချေနိုင်ပါသည်။' : 'ဤဘဏ်ဖြင့် ငွေပေးချေမှု ယာယီပိတ်ထားပါသည်။ တခြားဖွင့်ထားသောဘဏ် (သို့) TIVO Wallet ကို ရွေးချယ်ပါ။'}</div></div>`;
       return;
     }
     if (subBtn) subBtn.disabled = false;

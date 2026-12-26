@@ -10,9 +10,9 @@
   const tabSignup = document.getElementById('tabSignup');
   const loginForm = document.getElementById('loginForm');
   const signupForm = document.getElementById('signupForm');
-  const emailDrawer = document.getElementById('emailAuthDrawer');
-  const toggleOtherBtn = document.getElementById('toggleOtherAuthBtn');
+  const emailSection = document.getElementById('emailAuthSection');
   const googleSelectBtn = document.getElementById('googleSelectAccountBtn');
+  const googleOneTapWrap = document.getElementById('googleOneTapBtnWrap');
   const primaryZone = document.getElementById('googlePrimaryZone');
   const apkReturnBox = document.getElementById('apkReturnBox');
   const apkReturnLink = document.getElementById('apkReturnLink');
@@ -23,34 +23,31 @@
   const showInfo = (m) => (alertEl.innerHTML = `<div class="alert alert-warning">${window.TCG.escapeHtml(m)}</div>`);
 
   function completeSignIn(token, user) {
-    window.TCG.setSession(token, user);
+    // STRICT APK vs WEBSITE ISOLATION:
+    // In APK Custom-Tab Bridge mode, do NOT write token into Chrome's localStorage — send ONLY to TIVO SHOP APK!
     if (isApkBridge) {
       const intentUri = `intent://auth?token=${encodeURIComponent(token)}#Intent;scheme=tivoshop;package=com.tivogamingshop.app;end`;
       const customUri = `tivoshop://auth?token=${encodeURIComponent(token)}`;
+      if (emailSection) emailSection.style.display = 'none';
       if (primaryZone) primaryZone.style.display = 'none';
-      if (emailDrawer) emailDrawer.style.display = 'none';
       if (apkReturnBox) apkReturnBox.style.display = 'block';
       if (apkReturnLink) apkReturnLink.href = intentUri;
       location.href = intentUri;
       setTimeout(() => { try { location.href = customUri; } catch (_) {} }, 700);
       return;
     }
+    window.TCG.setSession(token, user);
     location.replace('/');
   }
 
-  // If NOT coming from APK bridge, redirect already-signed-in user straight to Store
   if (!isApkBridge) {
     const existing = await window.TCG.syncAuthSession();
     if (existing) { location.replace('/'); return; }
-  } else if (authSubText) {
-    authSubText.textContent = 'TIVO SHOP App သို့ တိုက်ရိုက်ဝင်ရောက်ရန် Gmail အကောင့် ရွေးပါ';
+  } else {
+    // In APK Custom-Tab Bridge mode: focus cleanly on Google Account Chooser!
+    if (emailSection) emailSection.style.display = 'none';
+    if (authSubText) authSubText.textContent = 'TIVO SHOP App သို့ ဝင်ရောက်ရန် Google အကောင့်တစ်ခုကို ရွေးပါ';
   }
-
-  toggleOtherBtn.onclick = () => {
-    const open = emailDrawer.style.display !== 'none';
-    emailDrawer.style.display = open ? 'none' : 'block';
-    if (!open) setTimeout(() => document.getElementById('liEmail')?.focus(), 60);
-  };
 
   tabLogin.onclick = () => {
     tabLogin.classList.add('active'); tabSignup.classList.remove('active');
@@ -110,12 +107,12 @@
   } catch (_) {}
 
   if (googleClientId) {
-    // Inside Android APK: launch Real Native Android Google Credential Manager Account Picker ("အကောင့် တစ်ခုကို ရွေးပါ")!
+    // INSIDE ANDROID APK: NEVER auto-launch on load! Stay inside APK and trigger Native Credential Picker / In-App Custom Tab ONLY when user taps Google button!
     if (isNativeApk && window.TivoAndroid) {
       window.__onNativeGoogleIdToken = (idToken) => {
         if (idToken) finishGoogleLogin({ credential: idToken });
       };
-      const triggerNativePicker = () => {
+      googleSelectBtn.onclick = () => {
         alertEl.innerHTML = '';
         if (typeof window.TivoAndroid.nativeGoogleSignIn === 'function') {
           window.TivoAndroid.nativeGoogleSignIn(googleClientId);
@@ -123,15 +120,14 @@
           window.TivoAndroid.openChromeAuth(`${location.origin}/auth.html?apk_login=1`);
         }
       };
-      googleSelectBtn.onclick = triggerNativePicker;
-      setTimeout(triggerNativePicker, 450);
       return;
     }
 
+    // ON WEBSITE (OR INSIDE IN-APP AUTH CUSTOM TAB):
     const mountGoogle = () => {
       if (!window.google?.accounts?.id) return setTimeout(mountGoogle, 250);
 
-      // 1. Real Google One Tap bottom sheet (auto-lists saved phone Gmail accounts cleanly!)
+      // 1. Official Google One Tap / Account Chooser Dialog (Picture 3 style: "အကောင့် တစ်ခုကို ရွေးပါ")
       window.google.accounts.id.initialize({
         client_id: googleClientId,
         auto_select: false,
@@ -143,9 +139,22 @@
           if (resp?.credential) finishGoogleLogin({ credential: resp.credential });
         },
       });
-      try { window.google.accounts.id.prompt(); } catch (_) {}
 
-      // 2. Real Google OAuth Account Chooser on button click ("Choose an account" -> ALL phone Gmail accounts!)
+      // Render Google Personalized Continue button ("ဤအကောင့်ဖြင့် ဆက်လုပ်ပါ") cleanly when available
+      if (googleOneTapWrap) {
+        const w = Math.min(350, Math.max(240, (googleOneTapWrap.parentElement?.clientWidth || 320) - 4));
+        googleOneTapWrap.style.display = 'flex';
+        window.google.accounts.id.renderButton(googleOneTapWrap, {
+          theme: 'outline',
+          size: 'large',
+          width: w,
+          shape: 'pill',
+          text: 'continue_with',
+          logo_alignment: 'left',
+        });
+      }
+
+      // 2. Real Google OAuth Account Chooser ("Google ဖြင့် ဆက်လုပ်ရန်" -> shows ALL saved phone Gmail accounts!)
       if (window.google?.accounts?.oauth2) {
         oauthTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: googleClientId,
@@ -157,6 +166,11 @@
             }
           },
         });
+      }
+
+      // Inside APK Custom-Tab Bridge: auto-open the Google Account Chooser sheet immediately after user tapped Google in APK!
+      if (isApkBridge) {
+        try { window.google.accounts.id.prompt(); } catch (_) {}
       }
     };
     mountGoogle();
@@ -172,7 +186,6 @@
       }
     };
   } else {
-    emailDrawer.style.display = 'block';
     googleSelectBtn.onclick = () => {
       showInfo('Google Sign-In ဖွင့်ရန် Render Environment တွင် GOOGLE_CLIENT_ID ချိတ်ဆက်ပေးပါ။');
     };

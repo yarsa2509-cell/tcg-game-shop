@@ -134,7 +134,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png')}" onerror="this.src='/assets/images/tivo-logo.png'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=230')}" onerror="this.src='/assets/images/tivo-logo.png?v=230'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -250,7 +250,7 @@
           const open = isBankOpen(b);
           return `<button type="button" class="bank-pick-btn ${b.key === hid.value ? 'active' : ''} ${open ? '' : 'bank-disabled'}" data-rbk="${esc(b.key)}">
             <img src="${esc(b.logo)}" alt="${esc(b.name)}" />
-            <span>${esc(b.name)}${open ? '' : '<small class="bank-closed-tag">လောလောဆယ် မရသေးပါ</small>'}</span>
+            <span>${esc(b.name)}${open ? '' : '<small class="bank-closed-tag">မရသေးပါ</small>'}</span>
           </button>`;
         }).join('');
         grid.querySelectorAll('[data-rbk]').forEach((btn) => {
@@ -262,7 +262,7 @@
           det.innerHTML = '';
           if (closedAlert) {
             closedAlert.style.display = 'block';
-            closedAlert.textContent = `${sel.name} ဖြင့် ငွေပေးချေမှု လောလောဆယ် မရသေးပါ။ တခြားဖွင့်ထားသောဘဏ် (သို့) TIVO Wallet ဖြင့် ပေးချေနိုင်ပါသည်။`;
+            closedAlert.textContent = `${sel.name} ဖြင့် ငွေပေးချေမှု မရသေးပါ။ တခြားဖွင့်ထားသောဘဏ် (သို့) TIVO Wallet ဖြင့် ပေးချေနိုင်ပါသည်။`;
           }
           if (slipFields) slipFields.style.display = 'none';
           if (submitBtn && regPayMethod === 'bank') submitBtn.disabled = true;
@@ -744,7 +744,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=230')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

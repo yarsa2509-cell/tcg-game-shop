@@ -1,15 +1,15 @@
-const SW_VERSION = 'tivo-sw-v22.0';
-const STATIC_CACHE = 'tivo-static-v22.0';
+const SW_VERSION = 'tivo-sw-v23.0';
+const STATIC_CACHE = 'tivo-static-v23.0';
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',
-  '/assets/images/tivo-logo.png',
-  '/assets/images/icon-192.png',
-  '/assets/images/icon-512.png',
-  '/css/user.css?v=220',
-  '/js/i18n.js?v=220',
-  '/js/config.js?v=220',
-  '/js/motion-engine.js?v=220',
+  '/assets/images/tivo-logo.png?v=230',
+  '/assets/images/icon-192.png?v=230',
+  '/assets/images/icon-512.png?v=230',
+  '/css/user.css?v=230',
+  '/js/i18n.js?v=230',
+  '/js/config.js?v=230',
+  '/js/motion-engine.js?v=230',
 ];
 
 self.addEventListener('install', (event) => {
@@ -81,8 +81,8 @@ self.addEventListener('push', (event) => {
     body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png',
-    badge: '/assets/images/icon-192.png',
+    icon: '/assets/images/icon-192.png?v=230',
+    badge: '/assets/images/icon-192.png?v=230',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -94,8 +94,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png',
-      badge: data.badge || '/assets/images/icon-192.png',
+      icon: data.icon || '/assets/images/icon-192.png?v=230',
+      badge: data.badge || '/assets/images/icon-192.png?v=230',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=220" />
+  <link rel="stylesheet" href="/css/admin.css?v=230" />
   <title>TIVO Admin Command Center v20.1</title>
-<link rel="icon" href="/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" /></head>
+<link rel="icon" href="/favicon.ico?v=230" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=230" /></head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
-      <img src="/assets/images/tivo-logo.png" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v22.0</h1>
+      <img src="/assets/images/tivo-logo.png?v=230" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
+      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v23.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v22.0</strong>
+      <strong style="font-size:14px;">TIVO SHOP Admin v23.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -31,7 +31,7 @@
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
-          <img src="/assets/images/tivo-logo.png" style="width:34px;height:34px;" />
+          <img src="/assets/images/tivo-logo.png?v=230" style="width:34px;height:34px;" />
           <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
@@ -160,9 +160,12 @@
               <button type="button" id="lmEndUrlLiveBtn" class="adm-btn adm-btn-red">⏹ ပြိုင်ပွဲ Live ပိတ်မည်</button>
             </div>
             <button type="button" id="lmSaveScoreBtn" class="adm-btn adm-btn-primary">Scoreboard သိမ်းမည်</button>
-              <button type="button" id="recStartScreenBtn" class="adm-btn adm-btn-red">Screen + Audio Live စမည်</button>
-              <button type="button" id="recStartCamBtn" class="adm-btn adm-btn-amber">Camera + Mic Live စမည်</button>
-              <button type="button" id="recStopAndPublishBtn" class="adm-btn adm-btn-green" disabled>⏹ ရပ်ပြီး Highlight တန်းတင်မည်</button>
+              <button type="button" id="recStartScreenBtn" class="adm-btn adm-btn-red">စခရင် + အသံ Live</button>
+              <button type="button" id="recStartCamBtn" class="adm-btn adm-btn-amber">ကင်မရာ + Mic Live</button>
+              <button type="button" id="recStartPipBtn" class="adm-btn adm-btn-primary">စခရင် + ကင်မရာ (PiP)</button>
+              <button type="button" id="recFlipCamBtn" class="adm-btn adm-btn-ghost">ကင်မရာ ရှေ့/နောက်</button>
+              <button type="button" id="recMuteMicBtn" class="adm-btn adm-btn-ghost" disabled>Mic ဖွင့်ထား</button>
+              <button type="button" id="recStopAndPublishBtn" class="adm-btn adm-btn-green" disabled>⏹ ရပ်ပြီး Highlight တင်မည်</button>
               <button type="button" id="recStopOnlyBtn" class="adm-btn adm-btn-ghost" disabled>⏹ Live ရပ်မည်</button>
             </div>
             <div style="margin-bottom:10px;">
@@ -397,7 +400,7 @@
             <div class="adm-bank-master-bar">
               <div>
                 <strong style="font-size:13.5px;display:block;">ဘဏ်ငွေပေးချေမှု အားလုံး ထိန်းချုပ်ခလုတ် (Master Bank Control)</strong>
-                <span style="font-size:11.5px;color:var(--a-sub);">ပိတ်ထားပါက User ဘက် စတိုး၊ ငွေဖြည့်နှင့် ပြိုင်ပွဲအားလုံးတွင် ဘဏ်ဖြင့် ငွေချေမရဘဲ "လောလောဆယ် မရသေးပါ" ဟု ပြသမည်</span>
+                <span style="font-size:11.5px;color:var(--a-sub);">ပိတ်ထားပါက User ဘက် စတိုး၊ ငွေဖြည့်နှင့် ပြိုင်ပွဲအားလုံးတွင် ဘဏ်ဖြင့် ငွေချေမရဘဲ "မရသေးပါ" ဟု ပြသမည်</span>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
                 <span id="admMasterBankBadge" class="slip-pill green">ဖွင့်ထားသည်</span>
@@ -515,8 +518,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="22.0.0" placeholder="22.1.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v22.0.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="23.0.0" placeholder="23.1.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v23.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -627,7 +630,7 @@
     <div class="adm-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--a-border);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="uiAvatar" src="/assets/images/tivo-logo.png" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
+          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=230" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="uiName" style="font-size:16px;">User</strong>
@@ -732,6 +735,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=220"></script><script src="/js/admin.js?v=220"></script>
+  <script src="/js/gameCatalog.js?v=230"></script><script src="/js/admin.js?v=230"></script>
 </body>
 </html>

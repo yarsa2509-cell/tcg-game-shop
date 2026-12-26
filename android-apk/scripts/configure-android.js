@@ -2,10 +2,11 @@ const fs = require('fs');
 const path = require('path');
 
 const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
-const ver = String(rootPkg.version || '22.0.0').trim();
+const ver = String(rootPkg.version || '23.0.0').trim();
 const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
 const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 
+// 1. Configure Release Signing, Version, Android Credential Manager & Chrome Custom Tabs in build.gradle
 const gradlePath = path.join(__dirname, '..', 'android', 'app', 'build.gradle');
 let g = fs.readFileSync(gradlePath, 'utf8');
 g = g.replace(/versionCode\s+\d+/, `versionCode ${vCode}`);
@@ -28,20 +29,32 @@ if (!g.includes('signingConfigs')) {
   g = g.replace(/buildTypes\s*\{\s*release\s*\{/, signingBlock);
 }
 
-if (!g.includes('androidx.credentials:credentials:')) {
-  const credDeps = [
+if (!g.includes('androidx.browser:browser:')) {
+  const deps = [
     'dependencies {',
+    '    implementation "androidx.browser:browser:1.8.0"',
     '    implementation "androidx.credentials:credentials:1.3.0"',
     '    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"',
     '    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"',
   ].join('\n');
-  g = g.replace(/dependencies\s*\{/, credDeps);
+  g = g.replace(/dependencies\s*\{/, deps);
 }
 fs.writeFileSync(gradlePath, g, 'utf8');
 
+// 2. AndroidManifest.xml: Deep Link `tivoshop://auth` + Camera/Mic permissions for Admin Live Broadcast
 const manifestPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let mf = fs.readFileSync(manifestPath, 'utf8');
+  if (!mf.includes('android.permission.CAMERA')) {
+    const perms = [
+      '    <uses-permission android:name="android.permission.CAMERA" />',
+      '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+      '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+      '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
+      '<application',
+    ].join('\n');
+    mf = mf.replace('<application', perms);
+  }
   if (!mf.includes('android:scheme="tivoshop"')) {
     const deepLinkFilter = `
             <intent-filter>
@@ -56,6 +69,7 @@ if (fs.existsSync(manifestPath)) {
   fs.writeFileSync(manifestPath, mf, 'utf8');
 }
 
+// 3. Official App Name "TIVO SHOP"
 const stringsPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml');
 if (fs.existsSync(stringsPath)) {
   let st = fs.readFileSync(stringsPath, 'utf8');
@@ -64,17 +78,29 @@ if (fs.existsSync(stringsPath)) {
   fs.writeFileSync(stringsPath, st, 'utf8');
 }
 
+// 4. MainActivity.java:
+//    - Credential Manager Native Google Account Picker + In-App Chrome Custom Tabs fallback (NEVER leaves app!)
+//    - Direct Telegram Deep-Link Router (tg://join?invite=HASH & tg://resolve?domain=USER) -> opens exact Group/Admin!
+//    - Camera & Mic runtime permission bridge for Admin Live Broadcast
 const mainActPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'tivogamingshop', 'app', 'MainActivity.java');
 if (fs.existsSync(mainActPath)) {
   const javaCode = `package com.tivogamingshop.app;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import androidx.annotation.NonNull;
+import androidx.browser.customtabs.CustomTabColorSchemeParams;
+import androidx.browser.customtabs.CustomTabsIntent;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.credentials.Credential;
 import androidx.credentials.CredentialManager;
@@ -86,6 +112,8 @@ import androidx.credentials.exceptions.GetCredentialException;
 import com.getcapacitor.BridgeActivity;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
@@ -109,6 +137,20 @@ public class MainActivity extends BridgeActivity {
         WebView wv = getBridge() != null ? getBridge().getWebView() : null;
         if (wv != null) {
             wv.addJavascriptInterface(new TivoAuthBridge(), "TivoAndroid");
+            wv.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onPermissionRequest(final PermissionRequest request) {
+                    runOnUiThread(() -> {
+                        try {
+                            if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+                                || ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                                ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 1001);
+                            }
+                            request.grant(request.getResources());
+                        } catch (Exception ignored) {}
+                    });
+                }
+            });
         }
     }
 
@@ -139,13 +181,21 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    private void launchChromeUrl(String url) {
+    // Opens In-App Chrome Custom Tab overlay (stays visually inside TIVO SHOP, shares phone Gmail accounts!)
+    private void launchInAppAuthTab(String url) {
         String safeUrl = (url != null && url.startsWith("https://")) ? url : (BASE_URL + "/auth.html?apk_login=1");
         try {
-            Intent chromeIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
-            chromeIntent.setPackage("com.android.chrome");
-            chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(chromeIntent);
+            CustomTabColorSchemeParams darkParams = new CustomTabColorSchemeParams.Builder()
+                    .setToolbarColor(Color.parseColor("#0A0E16"))
+                    .setNavigationBarColor(Color.parseColor("#0A0E16"))
+                    .build();
+            CustomTabsIntent customTabs = new CustomTabsIntent.Builder()
+                    .setDefaultColorSchemeParams(darkParams)
+                    .setShowTitle(false)
+                    .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                    .build();
+            customTabs.intent.setPackage("com.android.chrome");
+            customTabs.launchUrl(MainActivity.this, Uri.parse(safeUrl));
         } catch (Exception e) {
             try {
                 Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(safeUrl));
@@ -155,6 +205,42 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // Smart Direct External & Telegram Group/Admin Deep-Link Launcher (NEVER lands on Telegram home screen!)
+    private void openExternalSmart(String rawUrl) {
+        if (rawUrl == null || rawUrl.trim().isEmpty()) return;
+        String url = rawUrl.trim();
+        try {
+            // 1. Private Telegram Group Invite: https://t.me/+HASH or https://t.me/joinchat/HASH
+            Matcher invM = Pattern.compile("^https?://(?:www\\.)?(?:t\\.me|telegram\\.me|telegram\\.dog)/(?:\\+|joinchat/)([A-Za-z0-9_\\-]+)", Pattern.CASE_INSENSITIVE).matcher(url);
+            if (invM.find()) {
+                String hash = invM.group(1);
+                try {
+                    Intent tgInv = new Intent(Intent.ACTION_VIEW, Uri.parse("tg://join?invite=" + Uri.encode(hash)));
+                    tgInv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(tgInv);
+                    return;
+                } catch (Exception ignored) {}
+            }
+            // 2. Public Telegram Group / Channel / Admin Username: https://t.me/USERNAME or /USERNAME/123
+            Matcher pubM = Pattern.compile("^https?://(?:www\\.)?(?:t\\.me|telegram\\.me|telegram\\.dog)/([A-Za-z0-9_]{3,})(?:/(\\d+))?", Pattern.CASE_INSENSITIVE).matcher(url);
+            if (pubM.find()) {
+                String domain = pubM.group(1);
+                String post = pubM.group(2);
+                String tgDeep = "tg://resolve?domain=" + Uri.encode(domain) + (post != null ? "&post=" + post : "");
+                try {
+                    Intent tgPub = new Intent(Intent.ACTION_VIEW, Uri.parse(tgDeep));
+                    tgPub.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(tgPub);
+                    return;
+                } catch (Exception ignored) {}
+            }
+            // 3. Generic external URL (Facebook, TikTok, YouTube, Viber, etc.)
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ignored) {}
+    }
+
     public class TivoAuthBridge {
         @JavascriptInterface
         public boolean isNativeApk() {
@@ -162,10 +248,15 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void openExternalUrl(final String url) {
+            runOnUiThread(() -> openExternalSmart(url));
+        }
+
+        @JavascriptInterface
         public void nativeGoogleSignIn(final String webClientId) {
             runOnUiThread(() -> {
                 if (webClientId == null || webClientId.trim().isEmpty()) {
-                    launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                    launchInAppAuthTab(BASE_URL + "/auth.html?apk_login=1");
                     return;
                 }
                 try {
@@ -197,27 +288,27 @@ public class MainActivity extends BridgeActivity {
                                             return;
                                         }
                                     } catch (Exception ignored) {}
-                                    launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                                    launchInAppAuthTab(BASE_URL + "/auth.html?apk_login=1");
                                 }
 
                                 @Override
                                 public void onError(@NonNull GetCredentialException e) {
                                     String msg = e.getMessage() != null ? e.getMessage().toLowerCase() : "";
                                     if (!msg.contains("cancel")) {
-                                        launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                                        launchInAppAuthTab(BASE_URL + "/auth.html?apk_login=1");
                                     }
                                 }
                             }
                     );
                 } catch (Exception ex) {
-                    launchChromeUrl(BASE_URL + "/auth.html?apk_login=1");
+                    launchInAppAuthTab(BASE_URL + "/auth.html?apk_login=1");
                 }
             });
         }
 
         @JavascriptInterface
         public void openChromeAuth(final String url) {
-            runOnUiThread(() -> launchChromeUrl(url));
+            runOnUiThread(() -> launchInAppAuthTab(url));
         }
     }
 
@@ -235,4 +326,4 @@ public class MainActivity extends BridgeActivity {
   fs.writeFileSync(mainActPath, javaCode, 'utf8');
 }
 
-console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with Native Android Credential Manager Google Picker + Chrome Fallback!`);
+console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with In-App Custom Tabs, Native Google Picker, Direct Telegram Deep-Link Router & Camera/Mic Live permissions!`);
