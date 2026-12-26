@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=171" />
-  <title>TIVO Admin Command Center v17.1</title>
+  <link rel="stylesheet" href="/css/admin.css?v=172" />
+  <title>TIVO Admin Command Center v17.2</title>
 </head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v17.1</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v17.2</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v17.1</strong>
+      <strong style="font-size:14px;">TIVO Admin v17.2</strong>
       <button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button>
     </div>
 
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v17.1 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v17.2 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>ခြုံငုံအခြေအနေ</span></span></button>
@@ -107,6 +107,16 @@
 
         <!-- PANEL: USERS INSPECTOR, BLOCK/TEMP-BLOCK & WALLET CREDIT / DEBIT -->
         <section class="adm-panel" id="panel-users" style="display:none;">
+          <div class="adm-card" style="border-color:rgba(245,158,11,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <h2 style="font-size:15.5px;font-weight:900;color:var(--a-amber);">အသုံးပြုသူ အယူခံတင်သွင်းမှုများ (Ban Appeals)</h2>
+                <div style="font-size:12px;color:var(--a-sub);margin-top:2px;">Block ခံထားရသူများ တင်သွင်းလာသော အယူခံစာနှင့် သက်သေပုံများကို စစ်ဆေးပြီး Unblock သို့မဟုတ် ပယ်ချနိုင်သည်</div>
+              </div>
+              <span id="appealsPendingBadge" class="slip-pill yellow">0 Pending</span>
+            </div>
+            <div id="appealsListWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
           <div class="adm-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
               <div>
@@ -224,7 +234,8 @@
               <div><label class="adm-field-lbl">ပွဲချိန် (Schedule)</label><input id="tSchedule" class="adm-input" placeholder="ဥပမာ Dec 30 • 8:00 PM" /></div>
               <div><label class="adm-field-lbl">ကျင်းပမည့်ရက် (Event Date)</label><input id="tEventDate" class="adm-input" placeholder="ဥပမာ 2026-12-30" /></div>
               <div><label class="adm-field-lbl">စာရင်းပိတ်ရက် (Reg Deadline)</label><input id="tRegDeadline" class="adm-input" placeholder="ဥပမာ 2026-12-29 6PM" /></div>
-              <div><label class="adm-field-lbl">တရားဝင် Group / Telegram Link</label><input id="tOfficialUrl" class="adm-input" placeholder="https://t.me/..." /></div>
+              <div><label class="adm-field-lbl">ပြိုင်ပွဲ ကြေညာချက် / Live Link (အပြာရောင်ပေါ်မည်)</label><input id="tPublicLink" class="adm-input" placeholder="https://..." /></div>
+              <div><label class="adm-field-lbl">တရားဝင် Private Group Link (Approve ဖြစ်မှပေါ်မည်)</label><input id="tOfficialUrl" class="adm-input" placeholder="https://t.me/..." /></div>
               <div><label class="adm-field-lbl">ပြိုင်ပွဲပုံ / Poster (Optional)</label><input id="tPosterFile" type="file" accept="image/*" class="adm-input" style="padding:7px;" /></div>
             </div>
             <div style="margin-bottom:10px;">
@@ -254,7 +265,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v17.1 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v17.2 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -533,7 +544,26 @@
     </div>
   </div>
 
+  
+  <!-- BRANDED ADMIN CUSTOM DIALOG MODAL (ZERO BROWSER PROMPT/CONFIRM) -->
+  <div id="admCustomDialog" class="adm-modal-overlay" style="z-index:260;">
+    <div class="adm-modal-box" style="max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <strong id="admDlgTitle" style="font-size:15.5px;font-weight:900;">Confirm</strong>
+        <button type="button" class="adm-btn adm-btn-ghost" id="admDlgX" style="padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <p id="admDlgMsg" style="font-size:13px;color:var(--a-sub);line-height:1.5;margin-bottom:12px;"></p>
+      <div id="admDlgInputWrap" style="display:none;margin-bottom:12px;">
+        <input id="admDlgInput" class="adm-input" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="adm-btn adm-btn-ghost" id="admDlgCancel">မလုပ်တော့</button>
+        <button type="button" class="adm-btn adm-btn-primary" id="admDlgOk">အတည်ပြုမည်</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=171"></script><script src="/js/admin.js?v=171"></script>
+  <script src="/js/gameCatalog.js?v=172"></script><script src="/js/admin.js?v=172"></script>
 </body>
 </html>

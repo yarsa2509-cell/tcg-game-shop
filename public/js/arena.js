@@ -83,7 +83,8 @@
           </div>
           ${tr.bannerUrl ? `<div class="wager-media-box"><img src="${esc(tr.bannerUrl)}" alt="${esc(tr.title)}" /></div>` : ''}
           <h3 style="font-size:16px;font-weight:900;line-height:1.3;">${esc(tr.title)}</h3>
-          ${tr.description ? `<div style="font-size:12.5px;color:var(--text-secondary);">${esc(tr.description)}</div>` : ''}
+          ${tr.description ? `<div style="font-size:12.5px;color:var(--text-secondary);line-height:1.5;">${window.TCG.linkify(tr.description)}</div>` : ''}
+          ${tr.publicLink ? `<a href="${esc(/^https?:\/\//i.test(tr.publicLink) ? tr.publicLink : 'https://' + tr.publicLink)}" target="_blank" rel="noopener" class="tivo-blue-link-chip">တရားဝင် ပြိုင်ပွဲလင့်ခ် ဖွင့်မည် ↗</a>` : ''}
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:10px;background:var(--bg-card);">
             <div><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;">ဆုကြေး (PRIZE)</div><div style="font-size:14.5px;font-weight:900;color:var(--warning);">${esc(tr.prizePool || 'TBA')}</div></div>
             <div><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;">ဝင်ကြေး (ENTRY)</div><div style="font-size:14.5px;font-weight:900;color:var(--price-color);">${Number(tr.entryFeeMmk || 0) > 0 ? `${Number(tr.entryFeeMmk).toLocaleString()} MMK` : 'အခမဲ့ (FREE)'}</div></div>
@@ -98,7 +99,7 @@
             const rTxt = (tr.rulesText || tpl.rules || '').trim();
             if (!rTxt) return '';
             const pts = rTxt.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-            return `<details class="trn-rules-details" open><summary>တရားဝင် စည်းကမ်းချက်များ (${pts.length} ချက်)</summary><ul class="trn-rules-ul">${pts.map((pt) => `<li>${esc(pt)}</li>`).join('')}</ul></details>`;
+            return `<details class="trn-rules-details" open><summary>တရားဝင် စည်းကမ်းချက်များ (${pts.length} ချက်)</summary><div class="trn-rules-list">${pts.map((pt) => `<div class="trn-rule-item">${window.TCG.linkify(pt)}</div>`).join('')}</div></details>`;
           })()}
           <button type="button" class="btn btn-primary reg-open-btn" data-tid="${esc(tr.id)}">ပြိုင်ပွဲ စာရင်းပေးသွင်းမည်</button>
         </article>`;
@@ -220,10 +221,53 @@
           <button type="button" class="btn btn-ghost btn-sm" id="rgPayBnkBtn">ဘဏ်လွှဲ Slip တင်မည်</button>
         </div>`;
       slipArea.style.display = 'none';
-      const bkSel = document.getElementById('rgBankKey');
-      bkSel.innerHTML = banks.map((b) => `<option value="${esc(b.key)}">${esc(b.name)} (${esc(b.accountNumber || '')})</option>`).join('');
-      document.getElementById('rgPayWalBtn').onclick = () => { regPayMethod = 'wallet'; slipArea.style.display = 'none'; };
-      document.getElementById('rgPayBnkBtn').onclick = () => { regPayMethod = 'bank'; slipArea.style.display = 'block'; };
+      let rgCurrency = 'MMK';
+      const renderRegBanks = () => {
+        const list = (banks || []).filter((b) => (b.currency || 'MMK') === rgCurrency);
+        const grid = document.getElementById('rgBankGrid');
+        const det = document.getElementById('rgBankDetailBox');
+        const hid = document.getElementById('rgBankKey');
+        if (!list.length) { grid.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">ဤငွေကြေးအတွက် ဘဏ်မရှိသေးပါ</div>'; det.innerHTML = ''; return; }
+        if (!list.some((b) => b.key === hid.value)) hid.value = list[0].key;
+        grid.innerHTML = list.map((b) => `
+          <button type="button" class="bank-pick-btn ${b.key === hid.value ? 'active' : ''}" data-rbk="${esc(b.key)}">
+            <img src="${esc(b.logo)}" alt="${esc(b.name)}" />
+            <span>${esc(b.name)}</span>
+          </button>`).join('');
+        grid.querySelectorAll('[data-rbk]').forEach((btn) => { btn.onclick = () => { hid.value = btn.dataset.rbk; renderRegBanks(); }; });
+        const sel = list.find((b) => b.key === hid.value) || list[0];
+        det.innerHTML = `
+          <div class="bank-detail-card">
+            <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+              <img src="${esc(sel.logo)}" style="width:32px;height:32px;border-radius:8px;object-fit:cover;" alt="" />
+              <div>
+                <div style="font-size:13.5px;font-weight:900;">${esc(sel.name)}</div>
+                <div style="font-size:11.5px;color:var(--text-secondary);">${esc(sel.accountName || '')}</div>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:var(--bg-surface);border:1px solid var(--border);">
+              <strong style="font-size:13.5px;">${esc(sel.accountNumber || '-')}</strong>
+              <button type="button" class="btn btn-primary btn-sm" id="copyRgBankAccBtn" style="white-space:nowrap;">Copy</button>
+            </div>
+            ${sel.qrImage ? `<div style="margin-top:9px;text-align:center;"><img src="${esc(sel.qrImage)}" style="max-width:170px;border-radius:9px;border:1px solid var(--border);cursor:zoom-in;" onclick="window.open('${esc(sel.qrImage)}','_blank')" alt="QR" /></div>` : ''}
+          </div>`;
+        document.getElementById('copyRgBankAccBtn')?.addEventListener('click', () => {
+          navigator.clipboard?.writeText(sel.accountNumber || '');
+          window.TCG.showToast('Account Number Copy ကူးပြီးပါပြီ');
+        });
+      };
+      document.querySelectorAll('#rgCurTabs [data-rg-cur]').forEach((btn) => {
+        btn.onclick = () => {
+          rgCurrency = btn.dataset.rgCur;
+          document.querySelectorAll('#rgCurTabs [data-rg-cur]').forEach((x) => x.classList.toggle('active', x === btn));
+          renderRegBanks();
+        };
+      });
+      renderRegBanks();
+      const walBtn = document.getElementById('rgPayWalBtn');
+      const bnkBtn = document.getElementById('rgPayBnkBtn');
+      walBtn.onclick = () => { regPayMethod = 'wallet'; walBtn.className = 'btn btn-gold btn-sm'; bnkBtn.className = 'btn btn-ghost btn-sm'; slipArea.style.display = 'none'; };
+      bnkBtn.onclick = () => { regPayMethod = 'bank'; bnkBtn.className = 'btn btn-gold btn-sm'; walBtn.className = 'btn btn-ghost btn-sm'; slipArea.style.display = 'block'; renderRegBanks(); };
     }
     setRegStep(1);
     document.getElementById('trnRegModal').classList.add('open');
@@ -231,8 +275,8 @@
 
   document.getElementById('closeRegModalBtn').onclick = () => document.getElementById('trnRegModal').classList.remove('open');
   document.getElementById('rgAddPlayerBtn').onclick = () => addPlayerRow();
-  document.getElementById('rgLogoFile').onchange = async (e) => { if (e.target.files?.[0]) regLogoB64 = await window.TCG.fileToBase64(e.target.files[0]); };
-  document.getElementById('rgSlipFile').onchange = async (e) => { if (e.target.files?.[0]) regSlipB64 = await window.TCG.fileToBase64(e.target.files[0]); };
+  document.getElementById('rgLogoFile').onchange = async (e) => { regLogoB64 = e.target.files?.[0] ? await window.TCG.compressImageFile(e.target.files[0], 600) : null; };
+  document.getElementById('rgSlipFile').onchange = async (e) => { regSlipB64 = e.target.files?.[0] ? await window.TCG.compressImageFile(e.target.files[0], 1200) : null; };
   document.getElementById('rgNext1Btn').onclick = () => {
     if (!document.getElementById('rgSquadName').value.trim() || !document.getElementById('rgTelegram').value.trim() || !document.getElementById('rgPhone').value.trim()) {
       document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">Squad နာမည်၊ Telegram နှင့် ဖုန်းနံပါတ် ထည့်ပါ။</div>';
@@ -632,7 +676,20 @@
     document.getElementById('mrTabPay').classList.add('active'); document.getElementById('mrTabChat').classList.remove('active');
     document.getElementById('mrPanePay').style.display = 'block'; document.getElementById('mrPaneChat').style.display = 'none';
   };
-  document.getElementById('mrChatImg').onchange = async (e) => { if (e.target.files?.[0]) roomChatImgB64 = await window.TCG.fileToBase64(e.target.files[0]); };
+  document.getElementById('mrChatImg').onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    roomChatImgB64 = await window.TCG.compressImageFile(f, 1200);
+    if (roomChatImgB64) {
+      document.getElementById('mrChatImgPrevThumb').src = roomChatImgB64;
+      document.getElementById('mrChatImgPrevBar').style.display = 'flex';
+    }
+  };
+  document.getElementById('mrChatImgRmBtn').onclick = () => {
+    roomChatImgB64 = '';
+    document.getElementById('mrChatImg').value = '';
+    document.getElementById('mrChatImgPrevBar').style.display = 'none';
+  };
   document.getElementById('mrChatForm').onsubmit = async (e) => {
     e.preventDefault();
     if (!activeRoomWager) return;
@@ -643,7 +700,7 @@
       method: 'POST', headers: window.TCG.authHeaders(),
       body: JSON.stringify({ text, imageBase64: roomChatImgB64 }),
     });
-    inp.value = ''; roomChatImgB64 = ''; document.getElementById('mrChatImg').value = '';
+    inp.value = ''; roomChatImgB64 = ''; document.getElementById('mrChatImg').value = ''; document.getElementById('mrChatImgPrevBar').style.display = 'none';
   };
   document.getElementById('mrPaySlip').onchange = async (e) => { if (e.target.files?.[0]) roomPaySlipB64 = await window.TCG.fileToBase64(e.target.files[0]); };
   document.getElementById('mrWalletLockBtn').onclick = async () => {

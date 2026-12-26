@@ -37,6 +37,60 @@
     setTimeout(() => (el.innerHTML = ''), 5000);
   };
 
+  // Branded Custom Admin Dialog (replaces ALL ugly native prompt/confirm dialogs!)
+  function openAdmDialog({ title = 'အတည်ပြုပါ', message = '', mode = 'confirm', placeholder = '', defaultValue = '', okText = 'အတည်ပြုမည်', danger = false }) {
+    return new Promise((resolve) => {
+      const ov = document.getElementById('admCustomDialog');
+      const inpWrap = document.getElementById('admDlgInputWrap');
+      const inp = document.getElementById('admDlgInput');
+      const okBtn = document.getElementById('admDlgOk');
+      document.getElementById('admDlgTitle').textContent = title;
+      document.getElementById('admDlgMsg').textContent = message;
+      okBtn.textContent = okText;
+      okBtn.className = `adm-btn ${danger ? 'adm-btn-red' : 'adm-btn-primary'}`;
+      if (mode === 'prompt') {
+        inpWrap.style.display = 'block';
+        inp.placeholder = placeholder || '';
+        inp.value = defaultValue || '';
+      } else {
+        inpWrap.style.display = 'none';
+      }
+      ov.classList.add('open');
+      if (mode === 'prompt') setTimeout(() => inp.focus(), 40);
+      const done = (val) => { ov.classList.remove('open'); resolve(val); };
+      document.getElementById('admDlgCancel').onclick = () => done(mode === 'prompt' ? null : false);
+      document.getElementById('admDlgX').onclick = () => done(mode === 'prompt' ? null : false);
+      ov.onclick = (e) => { if (e.target === ov) done(mode === 'prompt' ? null : false); };
+      okBtn.onclick = () => done(mode === 'prompt' ? inp.value.trim() : true);
+      inp.onkeydown = (e) => { if (e.key === 'Enter') done(inp.value.trim()); };
+    });
+  }
+  const admConfirm = (message, title = 'အတည်ပြုပါ', danger = true) => openAdmDialog({ title, message, mode: 'confirm', okText: danger ? 'ဖျက်မည်' : 'အတည်ပြုမည်', danger });
+  const admPrompt = (title, message, placeholder = '', defaultValue = '', danger = false) => openAdmDialog({ title, message, mode: 'prompt', placeholder, defaultValue, okText: 'အတည်ပြုမည်', danger });
+
+  function enhanceAdminImagePreviews() {
+    document.querySelectorAll('input[type="file"][accept*="image"]').forEach((inp) => {
+      if (inp.dataset.admPrevBound) return;
+      inp.dataset.admPrevBound = '1';
+      const prev = document.createElement('div');
+      prev.style.cssText = 'display:none;margin-top:6px;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);';
+      prev.innerHTML = `<img style="width:52px;height:52px;border-radius:7px;object-fit:cover;cursor:zoom-in;" alt="Preview" /><span style="font-size:11px;color:var(--a-sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span><button type="button" class="adm-btn adm-btn-red" style="padding:3px 7px;font-size:11px;">✕</button>`;
+      inp.insertAdjacentElement('afterend', prev);
+      const im = prev.querySelector('img');
+      const sp = prev.querySelector('span');
+      im.onclick = () => { if (im.src) window.open(im.src, '_blank'); };
+      prev.querySelector('button').onclick = () => { inp.value = ''; prev.style.display = 'none'; };
+      inp.addEventListener('change', () => {
+        const f = inp.files?.[0];
+        if (!f) { prev.style.display = 'none'; return; }
+        const r = new FileReader();
+        r.onload = () => { im.src = r.result; sp.textContent = f.name; prev.style.display = 'flex'; };
+        r.readAsDataURL(f);
+      });
+    });
+  }
+  enhanceAdminImagePreviews();
+
   async function tryLogin(pin) {
     const d = await (await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) })).json();
     if (!d.ok) { document.getElementById('pinErr').textContent = d.error || 'Wrong PIN'; return false; }
@@ -141,6 +195,7 @@
 
     renderSuspicious();
     renderDepositsAndOrders();
+    renderAppeals();
     renderUsers();
     renderLiveForms();
     renderTournaments();
@@ -179,7 +234,7 @@
       </div>`).join('');
     wrap.querySelectorAll('.sus-act').forEach((b) => {
       b.onclick = async () => {
-        const reason = b.dataset.act === 'approve' ? '' : (prompt('ပယ်ချရသည့် အကြောင်းပြချက် (Optional):') || '');
+        let reason = ''; if (b.dataset.act !== 'approve') { const rIn = await admPrompt('စလစ် ပယ်ချမည်', 'ပယ်ချရသည့် အကြောင်းပြချက် ရေးထည့်ပါ:', 'ဥပမာ - စလစ်မမှန်ကန်ပါ', '', true); if (rIn === null) return; reason = rIn || 'Invalid slip'; }
         const d = await (await fetch(`/api/admin/suspicious/${b.dataset.id}/resolve`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.act, reason }) })).json();
         notifyBanner(d.ok ? 'Updated!' : 'Failed', d.ok);
         loadDashboard();
@@ -242,7 +297,7 @@
     });
     wrap.querySelectorAll('.sc-no').forEach((b) => {
       b.onclick = async () => {
-        const reason = prompt('ပယ်ချရသည့် အကြောင်းပြချက်:') || 'Invalid slip';
+        const rIn = await admPrompt('စလစ် ပယ်ချမည်', 'ပယ်ချရသည့် အကြောင်းပြချက် ရေးထည့်ပါ:', 'ဥပမာ - ငွေလွှဲမဝင်ပါ', '', true); if (rIn === null) return; const reason = rIn || 'Invalid slip';
         const ep = b.dataset.kind === 'deposit' ? `/api/admin/deposits/${b.dataset.id}/reject` : `/api/admin/orders/${b.dataset.id}/reject`;
         await fetch(ep, { method: 'POST', headers: hdr(), body: JSON.stringify({ reason }) });
         notifyBanner('ပယ်ချပြီး (Red)');
@@ -251,7 +306,7 @@
     });
     wrap.querySelectorAll('.sc-del').forEach((b) => {
       b.onclick = async () => {
-        if (!confirm(`${b.dataset.id} မှတ်တမ်းကို ဖျက်မည်လား?`)) return;
+        if (!(await admConfirm(`${b.dataset.id} မှတ်တမ်းကို အပြီးဖျက်မည်လား?`, 'မှတ်တမ်းဖျက်မည်', true))) return;
         const ep = b.dataset.kind === 'deposit' ? `/api/admin/deposits/${b.dataset.id}` : `/api/admin/orders/${b.dataset.id}`;
         await fetch(ep, { method: 'DELETE', headers: hdr() });
         notifyBanner('မှတ်တမ်း ဖျက်ပြီးပါပြီ');
@@ -262,6 +317,57 @@
 
   function renderDepositsAndOrders() {
     renderAllSlips();
+  }
+
+  // 2B. BAN APPEALS REVIEW QUEUE
+  function renderAppeals() {
+    const wrap = document.getElementById('appealsListWrap');
+    if (!wrap) return;
+    const list = dash.appeals || [];
+    const pendingCnt = list.filter((a) => a.status === 'PENDING').length;
+    const bdg = document.getElementById('appealsPendingBadge');
+    if (bdg) { bdg.textContent = `${pendingCnt} Pending`; bdg.className = `slip-pill ${pendingCnt ? 'red' : 'green'}`; }
+    wrap.innerHTML = list.length ? list.map((a) => {
+      const col = a.status === 'APPROVED' ? 'green' : a.status === 'REJECTED' ? 'red' : 'yellow';
+      return `
+      <div class="slip-card slip-${col}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.svg')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
+          </div>
+          <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
+        </div>
+        <div style="font-size:12px;color:#EF4444;font-weight:800;margin-bottom:4px;">Ban အကြောင်းပြချက်: ${esc(a.banReason)} (${a.banPermanent ? 'Permanent' : 'Temporary'})</div>
+        <div style="font-size:12.5px;margin-bottom:6px;"><strong>အယူခံစာ:</strong> ${esc(a.message)}</div>
+        ${a.proofUrl ? `<div style="margin-bottom:8px;"><img class="slip-thumb" style="max-width:190px;max-height:140px;" src="${esc(a.proofUrl)}" onclick="window.open('${esc(a.proofUrl)}','_blank')" /></div>` : ''}
+        ${a.adminNote ? `<div style="font-size:11.5px;color:var(--a-sub);margin-bottom:6px;">Admin မှတ်ချက်: ${esc(a.adminNote)}</div>` : ''}
+        ${a.status === 'PENDING' ? `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="adm-btn adm-btn-green apl-ok" data-id="${a.id}">လက်ခံပြီး Unblock မည်</button>
+            <button type="button" class="adm-btn adm-btn-red apl-no" data-id="${a.id}">အယူခံ ပယ်ချမည်</button>
+          </div>` : ''}
+      </div>`;
+    }).join('') : '<div style="font-size:12.5px;color:var(--a-sub);padding:8px;">လက်ရှိ အယူခံတင်သွင်းမှု မရှိသေးပါ။</div>';
+
+    wrap.querySelectorAll('.apl-ok').forEach((btn) => {
+      btn.onclick = async () => {
+        const note = await admPrompt('အယူခံ လက်ခံပြီး Unblock မည်', 'User ထံ ပေးပို့မည့် မှတ်ချက် (Optional):', 'အယူခံကို လက်ခံပြီး အကောင့်ပြန်ဖွင့်ပေးလိုက်ပါပြီ။');
+        if (note === null) return;
+        const d = await (await fetch(`/api/admin/appeals/${btn.dataset.id}/resolve`, { method: 'POST', headers: hdr(), body: JSON.stringify({ decision: 'APPROVE', adminNote: note }) })).json();
+        notifyBanner(d.ok ? 'အယူခံလက်ခံပြီး User ကို Unblock လုပ်ပြီးပါပြီ!' : (d.error || 'Error'), d.ok);
+        loadDashboard();
+      };
+    });
+    wrap.querySelectorAll('.apl-no').forEach((btn) => {
+      btn.onclick = async () => {
+        const note = await admPrompt('အယူခံ ပယ်ချမည်', 'ပယ်ချရသည့် အကြောင်းပြချက် ရေးထည့်ပါ:', 'စည်းကမ်းချိုးဖောက်မှု သက်သေခိုင်လုံသဖြင့် ပယ်ချပါသည်။', '', true);
+        if (note === null) return;
+        const d = await (await fetch(`/api/admin/appeals/${btn.dataset.id}/resolve`, { method: 'POST', headers: hdr(), body: JSON.stringify({ decision: 'REJECT', adminNote: note }) })).json();
+        notifyBanner(d.ok ? 'အယူခံ ပယ်ချပြီးပါပြီ' : (d.error || 'Error'), d.ok);
+        loadDashboard();
+      };
+    });
   }
 
   // 3. VISUAL USER LIST + CLICK-TO-INSPECT USER DETAIL MODAL (WALLET +/-, TEMP/PERM BLOCK, DELETE, NOTIFY)
@@ -388,7 +494,7 @@
     await loadDashboard(); openUserInspector(inspectedUser.userId);
   });
   document.getElementById('uiDeleteUserBtn')?.addEventListener('click', async () => {
-    if (!inspectedUser || !confirm(`${inspectedUser.name} (${inspectedUser.userId}) အကောင့်ကို အပြီးဖျက်မည်လား?`)) return;
+    if (!inspectedUser || !(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) အကောင့်ကို အပြီးဖျက်မည်လား?`, 'User အကောင့်ဖျက်မည်', true))) return;
     await fetch(`/api/admin/users/${inspectedUser.userId}`, { method: 'DELETE', headers: hdr() });
     document.getElementById('userInspectorModal').classList.remove('open');
     notifyBanner('User အကောင့် ဖျက်ပြီးပါပြီ');
@@ -511,7 +617,7 @@
     } catch (e) { notifyBanner(`Camera/Screen/Mic Error: ${e.message}`, false); }
   }
 
-  function stopAudioVideoBroadcast(saveAsHighlight) {
+  async function stopAudioVideoBroadcast(saveAsHighlight) {
     if (mediaRec && mediaRec.state !== 'inactive') mediaRec.stop();
     mediaRec = null;
     activeStreams.forEach((s) => s.getTracks().forEach((tr) => tr.stop()));
@@ -520,7 +626,7 @@
     document.getElementById('recAudioMeter').style.width = '0%';
     document.getElementById('recPreviewVid').style.display = 'none';
     if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; }
-    const hlTitle = saveAsHighlight ? (prompt('Highlight ခေါင်းစဉ် (ဗလာထားလျှင် Match Title သုံးမည်):', document.getElementById('lmTitle').value) || '') : '';
+    let hlTitle = ''; if (saveAsHighlight) { const tIn = await admPrompt('Highlight ခေါင်းစဉ်', 'YouTube-Style Highlight ခေါင်းစဉ် ရေးပါ:', 'Match Highlight Title', document.getElementById('lmTitle').value); if (tIn === null) return; hlTitle = tIn || ''; }
     socket.emit('admin:record-live-stop', { saveAsHighlight, title: hlTitle }, (ack) => {
       document.getElementById('recLiveStatusBadge').textContent = 'OFFLINE';
       document.getElementById('recLiveStatusBadge').style.color = 'var(--a-sub)';
@@ -612,6 +718,7 @@
         if (document.getElementById('tRegDeadline')) document.getElementById('tRegDeadline').value = tr.regDeadline || '';
         if (document.getElementById('tServerInfo')) document.getElementById('tServerInfo').value = tr.serverInfo || '';
         if (document.getElementById('tRulesText')) document.getElementById('tRulesText').value = tr.rulesText || '';
+        if (document.getElementById('tPublicLink')) document.getElementById('tPublicLink').value = tr.publicLink || '';
         tOfficialUrl.value = tr.officialGroupUrl || '';
         tDesc.value = tr.description || '';
         document.getElementById('tCreateBtn').textContent = 'ပြိုင်ပွဲ ပြင်ဆင်သိမ်းမည်';
@@ -621,12 +728,31 @@
     });
 
     document.getElementById('regsListWrap').innerHTML = (dash.registrations || []).map((r) => `
-      <div style="padding:12px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <strong>${esc(r.squadName)} (${esc(r.tournamentTitle)})</strong>
-          <span style="font-weight:900;color:${r.status === 'APPROVED' ? 'var(--a-green)' : r.status === 'REJECTED' ? 'var(--a-red)' : 'var(--a-amber)'};">${esc(r.status)}</span>
+      <div class="slip-card slip-${r.status === 'APPROVED' ? 'green' : r.status === 'REJECTED' ? 'red' : 'yellow'}" style="padding:13px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${r.squadLogoUrl ? `<img src="${esc(r.squadLogoUrl)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;" onclick="window.open('${esc(r.squadLogoUrl)}','_blank')" alt="Squad Logo" />` : `<img src="/assets/images/tivo-logo.svg" style="width:38px;height:38px;border-radius:9px;" alt="" />`}
+            <div style="min-width:0;">
+              <strong style="font-size:14.5px;display:block;">${esc(r.squadName)}</strong>
+              <span style="font-size:11.5px;color:var(--a-accent);font-weight:800;">${esc(r.tournamentTitle)} • ${r.createdAt ? new Date(r.createdAt).toLocaleString() : ''}</span>
+            </div>
+          </div>
+          <span class="slip-pill ${r.status === 'APPROVED' ? 'green' : r.status === 'REJECTED' ? 'red' : 'yellow'}">${esc(r.status)}</span>
         </div>
-        <div style="font-size:12px;color:var(--a-sub);margin:4px 0;">Leader: ${esc(r.leaderTelegram)} • ${esc(r.leaderPhone)} • Players: ${(r.players || []).map((p) => p.ign).join(', ')}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;padding:8px 10px;border-radius:9px;background:var(--a-input);font-size:12px;margin-bottom:8px;">
+          <div><span style="color:var(--a-sub);">Leader:</span> <strong>${esc(r.leaderName || '-')}</strong></div>
+          <div><span style="color:var(--a-sub);">Telegram:</span> <strong>${esc(r.leaderTelegram)}</strong></div>
+          <div><span style="color:var(--a-sub);">Phone:</span> <strong>${esc(r.leaderPhone)}</strong></div>
+          <div><span style="color:var(--a-sub);">ငွေပေးချေမှု:</span> <strong>${esc(r.bankName || 'အခမဲ့')} ${r.entryFeeMmk ? `(${Number(r.entryFeeMmk).toLocaleString()} MMK)` : ''}</strong></div>
+          ${r.txnId ? `<div><span style="color:var(--a-sub);">Txn ID:</span> <strong style="color:var(--a-amber);">${esc(r.txnId)}</strong></div>` : ''}
+        </div>
+        <div style="margin-bottom:8px;padding:8px 10px;border-radius:9px;background:var(--a-input);font-size:12px;">
+          <div style="font-size:11px;font-weight:800;color:var(--a-sub);margin-bottom:4px;">ကစားသမားစာရင်း (${(r.players || []).length} ဦး)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${(r.players || []).map((p, idx) => `<span style="padding:3px 8px;border-radius:7px;background:var(--a-card);border:1px solid var(--a-border);"><strong>#${idx + 1} ${esc(p.ign)}</strong>${p.gameId ? ` • ID: ${esc(p.gameId)}` : ''}</span>`).join('')}
+          </div>
+        </div>
+        ${r.slipUrl ? `<div style="margin-bottom:8px;"><div style="font-size:11px;color:var(--a-sub);margin-bottom:4px;">ငွေလွှဲပြေစာ (နှိပ်ပြီး ချဲ့ကြည့်နိုင်):</div><img class="slip-thumb" style="max-width:210px;max-height:150px;" src="${esc(r.slipUrl)}" onclick="window.open('${esc(r.slipUrl)}','_blank')" /></div>` : ''}
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0;">
           <input class="adm-input rg-opp" placeholder="Opponent" value="${esc(r.matchup?.opponent || '')}" />
           <input class="adm-input rg-time" placeholder="Schedule Time" value="${esc(r.matchup?.matchTime || '')}" />
@@ -660,7 +786,7 @@
     });
     document.querySelectorAll('.rg-rej').forEach((b) => {
       b.onclick = async () => {
-        const note = prompt('Reject reason:') || 'Not eligible';
+        const nIn = await admPrompt('ပြိုင်ပွဲဖောင် ပယ်ချမည်', 'ပယ်ချရသည့် အကြောင်းပြချက် ရေးထည့်ပါ:', 'ဥပမာ - ငွေလွှဲပြေစာ မမှန်ကန်ပါ / အချက်အလက် မပြည့်စုံပါ', '', true); if (nIn === null) return; const note = nIn || 'အချက်အလက် မကိုက်ညီပါ';
         await fetch(`/api/admin/registrations/${b.dataset.id}/approve`, { method: 'POST', headers: hdr(), body: JSON.stringify({ status: 'REJECTED', note }) });
         loadDashboard();
       };
@@ -705,7 +831,7 @@
   function resetTournamentForm() {
     if (document.getElementById('tEditId')) document.getElementById('tEditId').value = '';
     tTitle.value = '';
-    if (document.getElementById('tPosterFile')) document.getElementById('tPosterFile').value = '';
+    if (document.getElementById('tPosterFile')) { document.getElementById('tPosterFile').value = ''; document.getElementById('tPosterFile').dispatchEvent(new Event('change')); }
     document.getElementById('tCreateBtn').textContent = '+ ပြိုင်ပွဲတင်မည်';
     if (document.getElementById('tCancelEditBtn')) document.getElementById('tCancelEditBtn').style.display = 'none';
   }
@@ -741,7 +867,7 @@
         regDeadline: document.getElementById('tRegDeadline')?.value || '',
         serverInfo: document.getElementById('tServerInfo')?.value || '',
         rulesText: document.getElementById('tRulesText')?.value || '',
-        officialGroupUrl: tOfficialUrl.value, description: tDesc.value, posterBase64,
+        publicLink: document.getElementById('tPublicLink')?.value || '', officialGroupUrl: tOfficialUrl.value, description: tDesc.value, posterBase64,
       };
       const ep = editId ? `/api/admin/tournaments/${editId}` : '/api/admin/tournaments';
       const d = await (await fetch(ep, { method: editId ? 'PUT' : 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
@@ -823,7 +949,7 @@
     });
     document.querySelectorAll('.aw-done').forEach((b) => {
       b.onclick = async () => {
-        const winner = prompt('အနိုင်ရရှိသူ (Winner IGN / Team):') || 'Completed';
+        const wIn = await admPrompt('အနိုင်ရရှိသူ သတ်မှတ်မည်', 'Winner IGN သို့မဟုတ် Team နာမည် ရေးထည့်ပါ:', 'Winner IGN'); if (wIn === null) return; const winner = wIn || 'Completed';
         await fetch(`/api/admin/wagers/${b.dataset.id}/update`, { method: 'POST', headers: hdr(), body: JSON.stringify({ status: 'COMPLETED', winner }) });
         notifyBanner('Winner recorded!');
         loadDashboard();
@@ -925,6 +1051,7 @@
         <input class="adm-input bk-qr" type="file" accept="image/*" />
         <button type="button" class="adm-btn adm-btn-primary bk-save" data-key="${b.key}">Save ${esc(b.name)}</button>
       </div>`).join('');
+    enhanceAdminImagePreviews();
     document.querySelectorAll('.bk-save').forEach((btn) => {
       btn.onclick = async () => {
         const box = btn.parentElement;
@@ -987,7 +1114,7 @@
       });
       document.querySelectorAll('.pk-del').forEach((b) => {
         b.onclick = async () => {
-          if (!confirm('ဤ Package ကို ဖျက်မည်လား?')) return;
+          if (!(await admConfirm('ဤ Package ကို အပြီးဖျက်မည်လား?', 'Package ဖျက်မည်', true))) return;
           await fetch(`/api/admin/pricing/package/${b.dataset.gk}/${b.dataset.pid}`, { method: 'DELETE', headers: hdr() });
           notifyBanner('Package ဖျက်ပြီးပါပြီ');
           loadDashboard();
@@ -1129,7 +1256,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v17.1-${Date.now()}.json`;
+    a.download = `tivo-backup-v17.2-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

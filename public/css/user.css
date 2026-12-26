@@ -1471,3 +1471,186 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
   .packages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
+
+
+/* =========================================================================
+   v17.2 WORLD-CLASS UI: BAN/APPEAL SCREEN, CHATGPT VISION AI, UPLOAD PREVIEWS,
+   SUPPORT FIX, BLUE CLICKABLE LINKS & POLISHED TOURNAMENT CARDS
+========================================================================= */
+.tivo-blue-link {
+  color: #38BDF8 !important;
+  text-decoration: underline;
+  font-weight: 800;
+  word-break: break-all;
+}
+.tivo-blue-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38BDF8 !important;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-decoration: none;
+  width: fit-content;
+}
+.tournaments-grid-pro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+}
+.trn-rules-list {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.trn-rule-item {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* Sleek Universal Image Upload Dropzone + Live Thumbnail Preview */
+.tivo-upload-wrap { width: 100%; }
+.tivo-hidden-file-inp { display: none !important; }
+.tivo-upload-drop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--border-strong, rgba(59, 130, 246, 0.48));
+  background: var(--bg-card);
+  color: var(--accent-light);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.tivo-upload-drop:hover { background: rgba(59, 130, 246, 0.12); border-color: var(--accent-light); }
+.tivo-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1.5px solid var(--accent);
+}
+.tivo-up-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  cursor: zoom-in;
+  background: #000;
+}
+.tivo-up-meta { min-width: 0; flex: 1; }
+.tivo-up-fname {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Support Chat Balanced Pro Layout (Fixes giant UI & "ပို့
+မည်" wrapping!) */
+.sup-panel-pro {
+  display: flex;
+  flex-direction: column;
+  height: clamp(440px, 68dvh, 660px);
+}
+.sup-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+.sup-attach-btn { flex-shrink: 0; padding: 8px 10px !important; cursor: pointer; }
+.sup-chat-inp { flex: 1 1 auto; min-width: 0; padding: 9px 12px !important; font-size: 13px !important; }
+.sup-send-btn { flex-shrink: 0 !important; white-space: nowrap !important; padding: 9px 15px !important; font-size: 13px !important; }
+
+/* ChatGPT-Style Spacious Vision TIVO AI Modal */
+.tivo-ai-overlay { padding: 10px !important; }
+.tivo-ai-sheet {
+  width: 100%;
+  max-width: 720px !important;
+  height: 86dvh;
+  max-height: 820px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 14px 16px !important;
+  overflow: hidden !important;
+}
+.tivo-ai-feed-pro {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+.tivo-ai-inputbar { display: flex; align-items: center; gap: 7px; margin-top: 10px; flex-shrink: 0; }
+.tivo-ai-attach-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0; cursor: pointer; padding: 8px 10px !important; }
+
+/* Dedicated Full-Screen Ban / Suspension & Appeal Screen */
+.tivo-ban-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(circle at top, rgba(239, 68, 68, 0.16), #060B16 55%);
+  overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 14px 40px;
+}
+.tivo-ban-card {
+  width: 100%;
+  max-width: 520px;
+  margin: auto 0;
+  background: var(--bg-surface);
+  border: 1.5px solid rgba(239, 68, 68, 0.55);
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+.tivo-ban-shield {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.16);
+  border: 2px solid rgba(239, 68, 68, 0.55);
+  color: #EF4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tivo-ban-info-box { padding: 13px; border-radius: 12px; background: var(--bg-card); border: 1px solid rgba(239, 68, 68, 0.35); margin-bottom: 14px; }
+.tivo-appeal-form-box, .tivo-appeal-status-box { padding: 14px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); }
+.tivo-appeal-status-box.pending { border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.08); }
+
+@media (max-width: 480px) {
+  .tivo-ai-sheet { height: 92dvh; padding: 12px !important; border-radius: 14px; }
+  .tivo-ai-attach-btn span { display: none; }
+  .tournaments-grid-pro { grid-template-columns: 1fr; }
+}

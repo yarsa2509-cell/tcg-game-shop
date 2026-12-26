@@ -43,7 +43,7 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '17.1.0';
+  merged.appVersion = '17.2.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.exchangeRates = { ...defaultDb.exchangeRates, ...(raw.exchangeRates || {}) };
@@ -76,7 +76,7 @@ function migrateDB(raw, defaultDb) {
     'gameEvents', 'tournaments', 'registrations', 'wagers', 'wagerRequests',
     'orders', 'deposits', 'suspiciousQueue', 'users', 'sessions',
     'pushSubscriptions', 'supportThreads', 'comments', 'regularComments',
-    'reports', 'bans', 'highlights', 'systemLogs'
+    'reports', 'bans', 'appeals', 'highlights', 'systemLogs'
   ].forEach((k) => {
     merged[k] = Array.isArray(raw[k]) ? raw[k] : (Array.isArray(defaultDb[k]) ? deepClone(defaultDb[k]) : []);
   });

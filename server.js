@@ -21,7 +21,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '17.1.0';
+const APP_VERSION = '17.2.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -243,7 +243,8 @@ const DEFAULT_DB = {
     updatedAt: new Date().toISOString(),
   },
   tournaments: [], registrations: [], wagers: [], wagerRequests: [], orders: [], deposits: [], suspiciousQueue: [],
-  users: [], sessions: [], pushSubscriptions: [], supportThreads: [], comments: [], reports: [], bans: [], highlights: [], systemLogs: [],
+  users: [], sessions: [], pushSubscriptions: [], supportThreads: [], comments: [], reports: [], bans: [],
+  appeals: [], highlights: [], systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -323,6 +324,7 @@ function sanitizeUser(u) {
     walletHistory: (u.walletHistory || []).slice(0, 40), inbox: (u.inbox || []).slice(0, 40),
     notifyPrefs: u.notifyPrefs || { enabled: true, live: true, orders: true, tournaments: true },
     ban: getActiveBan(u.userId) || null,
+    latestAppeal: (db.appeals || []).find((a) => a.userId === u.userId) || null,
     createdAt: u.createdAt, lastLoginAt: u.lastLoginAt,
   };
 }
@@ -347,7 +349,7 @@ function requireAuth(req, res, next) {
   const u = getAuthUser(req);
   if (!u) return res.status(401).json({ ok: false, error: 'အကောင့်ဝင်ရောက်ရန် လိုအပ်ပါသည်။' });
   const activeBan = getActiveBan(u.userId);
-  const allowWhileBanned = req.path === '/api/auth/me' || req.path.startsWith('/api/support') || req.path === '/api/notifications';
+  const allowWhileBanned = req.path === '/api/auth/me' || req.path.startsWith('/api/support') || req.path.startsWith('/api/appeals') || req.path === '/api/notifications';
   if (activeBan && !allowWhileBanned && req.method !== 'GET') {
     const expTxt = activeBan.permanent ? 'အမြဲတမ်း Block ထားပါသည်' : `ယာယီ Block (${new Date(activeBan.expiresAt).toLocaleString()} အထိ)`;
     return res.status(403).json({ ok: false, banned: true, ban: activeBan, error: `သင့်အကောင့်ကို TIVO လုံခြုံရေးစနစ်မှ ${expTxt} — အကြောင်းပြချက်: ${activeBan.reason || 'Rule violation'}` });
@@ -532,8 +534,10 @@ app.post('/api/admin/sync-official-assets', requireAdmin, async (req, res) => {
 
 // SITE-WIDE CONTEXTUAL TIVO AI ASSISTANT (USER ALL SCREENS + ADMIN COPILOT)
 app.post('/api/ai/assist', requireAuth, async (req, res) => {
-  const { text = '', page = 'store', lang = 'my', history = [] } = req.body || {};
-  if (!String(text || '').trim()) return res.status(400).json({ ok: false, error: 'မေးခွန်း ရေးထည့်ပါ။' });
+  const { text = '', imageBase64 = '', page = 'store', lang = 'my', history = [] } = req.body || {};
+  if (!String(text || '').trim() && !String(imageBase64 || '').startsWith('data:image/')) {
+    return res.status(400).json({ ok: false, error: 'မေးခွန်း သို့မဟုတ် ပုံ ထည့်ပါ။' });
+  }
   const discountedPackages = [];
   (db.games || []).filter((g) => g.active !== false).forEach((g) => {
     (g.packages || []).forEach((p) => {
@@ -552,7 +556,8 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
     openWagersCount: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
   };
   const out = await groqAi.generateContextualAiReply({
-    userText: String(text).trim().slice(0, 600),
+    userText: String(text).trim().slice(0, 1000),
+    imageBase64: String(imageBase64 || '').startsWith('data:image/') ? imageBase64 : '',
     history: Array.isArray(history) ? history.slice(-6) : [],
     page: String(page || 'store'),
     userName: req.authUser.name,
@@ -1424,14 +1429,16 @@ app.get('/api/support/thread', requireAuth, (req, res) => {
 app.post('/api/support/message', requireAuth, async (req, res) => {
   const u = req.authUser;
   const text = String(req.body?.text || '').trim().slice(0, 1000);
-  if (!text) return res.status(400).json({ ok: false });
+  const imageBase64 = String(req.body?.imageBase64 || '').trim();
+  const imageUrl = imageBase64 ? (saveBase64Image(imageBase64, 'sup-img') || '') : '';
+  if (!text && !imageUrl) return res.status(400).json({ ok: false, error: 'စာသား သို့မဟုတ် ပုံ ထည့်ပါ။' });
   let thread = db.supportThreads.find((t) => t.userId === u.userId);
   if (!thread) { thread = { id: `THR-${u.userId}`, userId: u.userId, userName: u.name, aiEnabled: true, escalated: false, unreadByAdmin: 0, messages: [], updatedAt: new Date().toISOString() }; db.supportThreads.unshift(thread); }
-  thread.messages.push({ id: `m-u-${Date.now()}`, sender: 'user', senderName: u.name, text, createdAt: new Date().toISOString() });
+  thread.messages.push({ id: `m-u-${Date.now()}`, sender: 'user', senderName: u.name, text, imageUrl, createdAt: new Date().toISOString() });
   thread.unreadByAdmin = (thread.unreadByAdmin || 0) + 1; thread.updatedAt = new Date().toISOString();
   if (/(admin|လူ|မရောက်|ပျောက်|ပြေစာ|slip|refund|မဝင်)/i.test(text)) { thread.escalated = true; notifyAdminsPush({ title: `Support: ${u.name}`, body: text.slice(0, 120), url: '/admin.html' }); }
   if (thread.aiEnabled) {
-    const aiResp = await generateSupportReply({ userText: text, history: thread.messages, userName: u.name, lang: u.lang || 'my', dbSummary: { games: db.games.map((g) => g.shortName).join(', ') } }, getEnvRuntime());
+    const aiResp = await generateSupportReply({ userText: text || 'ဤပုံကို ကြည့်ပြီး ကူညီပေးပါ။', imageBase64, history: thread.messages, userName: u.name, lang: u.lang || 'my', dbSummary: { games: db.games.map((g) => g.shortName).join(', ') } }, getEnvRuntime());
     thread.messages.push({ id: `m-ai-${Date.now() + 1}`, sender: 'ai', senderName: 'TIVO AI Assistant', text: aiResp.text, createdAt: new Date().toISOString() });
   }
   saveDB(); io.emit(`support:thread:${thread.id}`, { thread }); io.emit('admin:support-update', thread);
@@ -1490,7 +1497,7 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
         createdAt: o.createdAt,
       })),
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 150),
-    reports: (db.reports || []).slice(0, 60), bans: db.bans || [], systemLogs: (db.systemLogs || []).slice(0, 80),
+    reports: (db.reports || []).slice(0, 60), bans: db.bans || [], appeals: (db.appeals || []).slice(0, 80), systemLogs: (db.systemLogs || []).slice(0, 80),
   });
 });
 
@@ -1816,12 +1823,12 @@ app.post('/api/admin/live/comment', requireAdmin, (req, res) => {
 });
 
 app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
-  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', serverInfo = '', rulesText = '', description = '', officialGroupUrl = '', posterBase64 = '' } = req.body || {};
+  const { title, gameKey = 'mlbb', format = '5vs5', prizePool = '', entryFeeMmk = 0, scheduleText = '', eventDate = '', regDeadline = '', serverInfo = '', rulesText = '', description = '', publicLink = '', officialGroupUrl = '', posterBase64 = '' } = req.body || {};
   if (!title) return res.status(400).json({ ok: false, error: 'ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။' });
   const cleanGameKey = String(gameKey || 'mlbb').trim().toLowerCase();
   const gObj = db.games.find((x) => x.key === cleanGameKey);
   const bannerUrl = posterBase64 ? (saveBase64Image(posterBase64, `trn-${cleanGameKey}`) || '') : '';
-  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesText: String(rulesText || '').trim(), description: String(description).trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
+  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesText: String(rulesText || '').trim(), description: String(description).trim(), publicLink: String(publicLink || '').trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
   db.tournaments.unshift(trn); saveDB(); io.emit('tournaments:updated');
   pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/arena.html#tournaments', type: 'tournament' });
   notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/arena.html#tournaments' });
@@ -1832,7 +1839,7 @@ app.delete('/api/admin/tournaments/:id', requireAdmin, (req, res) => { db.tourna
 app.put('/api/admin/tournaments/:id', requireAdmin, (req, res) => {
   const t = (db.tournaments || []).find((x) => x.id === req.params.id);
   if (!t) return res.status(404).json({ ok: false, error: 'Tournament not found' });
-  const { title, format, prizePool, entryFeeMmk, scheduleText, eventDate, regDeadline, serverInfo, rulesText, description, officialGroupUrl } = req.body || {};
+  const { title, format, prizePool, entryFeeMmk, scheduleText, eventDate, regDeadline, serverInfo, rulesText, description, publicLink, officialGroupUrl, posterBase64 } = req.body || {};
   if (title !== undefined) t.title = String(title).trim();
   if (format !== undefined) t.format = String(format).trim();
   if (prizePool !== undefined) t.prizePool = String(prizePool).trim();
@@ -1843,7 +1850,9 @@ app.put('/api/admin/tournaments/:id', requireAdmin, (req, res) => {
   if (serverInfo !== undefined) t.serverInfo = String(serverInfo).trim();
   if (rulesText !== undefined) t.rulesText = String(rulesText).trim();
   if (description !== undefined) t.description = String(description).trim();
+  if (publicLink !== undefined) t.publicLink = String(publicLink).trim();
   if (officialGroupUrl !== undefined) t.officialGroupUrl = String(officialGroupUrl).trim();
+  if (posterBase64) { const bu = saveBase64Image(posterBase64, `trn-${t.gameKey || 'mlbb'}`); if (bu) t.bannerUrl = bu; }
   saveDB(); io.emit('tournaments:updated');
   res.json({ ok: true, tournament: t });
 });
@@ -2123,6 +2132,75 @@ app.post('/api/admin/ban', requireAdmin, (req, res) => {
   io.emit('live:user-banned', ban);
   res.json({ ok: true, ban });
 });
+
+// DEDICATED BAN APPEAL SYSTEM (USER SUBMIT & STATUS + ADMIN REVIEW/UNBLOCK)
+app.get('/api/appeals/me', requireAuth, (req, res) => {
+  const uid = req.authUser.userId;
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    ok: true,
+    ban: getActiveBan(uid) || null,
+    appeals: (db.appeals || []).filter((a) => a.userId === uid).slice(0, 10),
+  });
+});
+
+app.post('/api/appeals', requireAuth, (req, res) => {
+  const u = req.authUser;
+  const ban = getActiveBan(u.userId);
+  if (!ban) return res.status(400).json({ ok: false, error: 'သင့်အကောင့်သည် လက်ရှိ Block ခံထားရခြင်း မရှိပါ။' });
+  const existingPending = (db.appeals || []).find((a) => a.userId === u.userId && a.status === 'PENDING');
+  if (existingPending) return res.status(400).json({ ok: false, error: 'သင့်အယူခံတင်သွင်းချက်ကို စစ်ဆေးစောင့်ဆိုင်းနေဆဲဖြစ်ပါသည်။', appeal: existingPending });
+  const message = String(req.body?.message || '').trim().slice(0, 1200);
+  const contact = String(req.body?.contact || u.phone || u.email || '').trim().slice(0, 120);
+  const proofUrl = req.body?.proofBase64 ? (saveBase64Image(req.body.proofBase64, 'appeal-proof') || '') : '';
+  if (!message) return res.status(400).json({ ok: false, error: 'အယူခံဝင်ရသည့် အကြောင်းပြချက် ရေးထည့်ပါ။' });
+  const appeal = {
+    id: `APL-${Date.now().toString().slice(-6)}`,
+    userId: u.userId,
+    userName: u.name,
+    userAvatar: u.avatar || '/assets/images/tivo-logo.svg',
+    contact,
+    banReason: ban.reason || 'Rule violation',
+    banPermanent: Boolean(ban.permanent),
+    banExpiresAt: ban.expiresAt || null,
+    message,
+    proofUrl,
+    status: 'PENDING',
+    adminNote: '',
+    createdAt: new Date().toISOString(),
+    reviewedAt: null,
+  };
+  db.appeals = db.appeals || [];
+  db.appeals.unshift(appeal);
+  addLog('WARN', `Ban Appeal submitted by ${u.name} (${u.userId}): ${appeal.id}`);
+  saveDB();
+  io.emit('appeals:updated', appeal);
+  notifyAdminsPush({ title: `အယူခံအသစ် — ${u.name}`, body: message.slice(0, 110), url: '/admin.html' });
+  res.json({ ok: true, appeal });
+});
+
+app.post('/api/admin/appeals/:id/resolve', requireAdmin, (req, res) => {
+  const apl = (db.appeals || []).find((a) => a.id === req.params.id);
+  if (!apl) return res.status(404).json({ ok: false, error: 'Appeal not found' });
+  const decision = String(req.body?.decision || '').toUpperCase();
+  const adminNote = String(req.body?.adminNote || '').trim().slice(0, 400);
+  if (!['APPROVE', 'REJECT'].includes(decision)) return res.status(400).json({ ok: false, error: 'Invalid decision' });
+  apl.status = decision === 'APPROVE' ? 'APPROVED' : 'REJECTED';
+  apl.adminNote = adminNote || (decision === 'APPROVE' ? 'အယူခံကို လက်ခံပြီး အကောင့်ပြန်ဖွင့်ပေးလိုက်ပါပြီ။' : 'စစ်ဆေးချက်အရ အယူခံကို လက်မခံနိုင်ပါ။');
+  apl.reviewedAt = new Date().toISOString();
+  if (decision === 'APPROVE') {
+    db.bans = (db.bans || []).filter((b) => b.userId !== apl.userId);
+    io.emit('live:user-unbanned', { userId: apl.userId, appeal: apl });
+    pushToUserInbox(apl.userId, { title: 'အယူခံ အောင်မြင်ပါသည် — အကောင့်ပြန်ဖွင့်ပြီး', body: apl.adminNote, url: '/', type: 'appeal' });
+  } else {
+    io.emit('appeals:updated', apl);
+    pushToUserInbox(apl.userId, { title: 'အယူခံစစ်ဆေးမှု ရလဒ်', body: apl.adminNote, url: '/', type: 'appeal' });
+  }
+  addLog('INFO', `Admin ${apl.status} appeal ${apl.id} for ${apl.userName}`);
+  saveDB();
+  res.json({ ok: true, appeal: apl });
+});
+
 app.post('/api/admin/unban', requireAdmin, (req, res) => { db.bans = db.bans.filter((b) => b.userId !== req.body.userId); saveDB(); io.emit('live:user-unbanned', { userId: req.body.userId }); res.json({ ok: true }); });
 
 // SOCKET.IO
