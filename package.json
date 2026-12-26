@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "20.2.0",
-  "description": "TIVO Gaming Shop v20.1 — Foolproof Signed Android Release APK & Play Store AAB Auto-Deploy, Direct Phone APK Streaming, Strict Admin-Gated Updates, Full Admin AI Controls & Global Games/AI Store",
+  "version": "21.0.0",
+  "description": "TIVO SHOP v21.0 — Official Global Store & Esports Platform, Native Chrome-Bridged Google Account Chooser for Android APK, Zero-Warning Direct App Install, Auto-Hide Install Controls Inside App, Universal Phone/Tablet/Desktop UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

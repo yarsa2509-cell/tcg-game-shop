@@ -108,7 +108,7 @@ const LOCALIZED_COPY = {
 function buildLocalizedPayload(eventType, lang, ctx, url, tag, externalUrl = '') {
   const normLang = lang === 'th' ? 'th' : lang === 'en' ? 'en' : 'my';
   const builder = LOCALIZED_COPY[eventType]?.[normLang] || LOCALIZED_COPY[eventType]?.en;
-  const msg = builder ? builder(ctx) : { title: ctx.title || 'TIVO Gaming Shop', body: ctx.body || '' };
+  const msg = builder ? builder(ctx) : { title: ctx.title || 'TIVO SHOP', body: ctx.body || '' };
   return JSON.stringify({
     title: msg.title, body: msg.body,
     icon: '/assets/images/tivo-logo.svg', badge: '/assets/images/tivo-logo.svg',

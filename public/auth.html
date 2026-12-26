@@ -7,29 +7,31 @@
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" />
-<link rel="stylesheet" href="/css/user.css?v=202" />
+<link rel="stylesheet" href="/css/user.css?v=210" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<title>TIVO Gaming Shop — အကောင့်ဝင်ရန်</title>
+<title>TIVO SHOP — အကောင့်ဝင်ရန်</title>
 </head>
 <body class="auth-body-pro">
   <div class="auth-shell-pro">
     <div class="section-block auth-card-pro">
       <div style="text-align:center;margin-bottom:20px;">
-        <img src="/assets/images/tivo-logo.png" class="auth-hero-logo" alt="TIVO" />
+        <img src="/assets/images/tivo-logo.png" class="auth-hero-logo" alt="TIVO SHOP" />
         <h1 style="font-size:20px;font-weight:900;line-height:1.3;">အကောင့် တစ်ခုကို ရွေးပါ</h1>
-        <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">TIVO Gaming Shop သို့ ရှေ့ဆက်ရန်</p>
+        <p id="authSubText" style="font-size:13px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">TIVO SHOP သို့ ရှေ့ဆက်ရန်</p>
       </div>
 
       <div id="authAlert"></div>
 
-      <!-- 1. REAL GOOGLE ONE TAP & OFFICIAL ACCOUNT CHOOSER (EXACT CHATGPT FLOW) -->
-      <div id="googlePrimaryZone" class="auth-google-zone">
-        <!-- Official Google Personalized Button ("ဤအကောင့်ဖြင့် ဆက်လုပ်ပါ") -->
-        <div id="googleBtnWrap" style="display:flex;justify-content:center;min-height:44px;"></div>
+      <!-- APK CHROME RETURN BOX (ONLY SHOWN AFTER SIGNING IN VIA CHROME FROM ANDROID APK) -->
+      <div id="apkReturnBox" style="display:none;text-align:center;padding:12px 0;">
+        <div class="alert alert-success" style="margin-bottom:12px;">အကောင့်ဝင်ရောက်မှု အောင်မြင်ပါပြီ ✓</div>
+        <a id="apkReturnLink" href="#" class="btn btn-success ps-install-primary" style="width:100%;text-decoration:none;">TIVO SHOP App သို့ ပြန်ဝင်မည်</a>
+      </div>
 
-        <!-- Direct Google Account Chooser ("Google ဖြင့် ဆက်လုပ်ရန်" -> lists all Gmail accounts on phone!) -->
-        <button type="button" id="googleSelectAccountBtn" class="auth-pill-btn google-pill">
-          <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+      <!-- SINGLE CLEAN OFFICIAL GOOGLE LOGIN + OTHER METHODS -->
+      <div id="googlePrimaryZone" class="auth-google-zone">
+        <button type="button" id="googleSelectAccountBtn" class="auth-pill-btn google-pill-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
           <span>Google ဖြင့် ဆက်လုပ်ရန်</span>
         </button>
 
@@ -38,7 +40,7 @@
         </button>
       </div>
 
-      <!-- 2. EMAIL / PASSWORD LOGIN & SIGNUP (EXPANDS CLEANLY ON TAP OR WHEN GOOGLE CLIENT ID NOT YET SET) -->
+      <!-- EMAIL / PASSWORD LOGIN & SIGNUP -->
       <div id="emailAuthDrawer" style="display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
         <div class="lh-tab-bar-3" style="grid-template-columns:1fr 1fr;margin-bottom:14px;">
           <button type="button" class="lh-tab-btn active" id="tabLogin" data-i18n="auth_tab_login">အကောင့်ဝင်မည်</button>
@@ -60,11 +62,11 @@
         </form>
       </div>
 
-      <p style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:16px;line-height:1.5;">TIVO Gaming Shop • ၂၄ နာရီ စိန်/UC စတိုး၊ ပြိုင်ပွဲနှင့် ကြေးပွဲစနစ်</p>
+      <p style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:16px;line-height:1.5;">TIVO SHOP • Official Digital Store &amp; Esports Arena</p>
     </div>
   </div>
-  <script src="/js/i18n.js?v=202"></script>
-  <script src="/js/motion-engine.js?v=202"></script>
-  <script src="/js/config.js?v=202"></script>
-  <script src="/js/auth.js?v=202"></script>
+  <script src="/js/i18n.js?v=210"></script>
+  <script src="/js/motion-engine.js?v=210"></script>
+  <script src="/js/config.js?v=210"></script>
+  <script src="/js/auth.js?v=210"></script>
 </body></html>

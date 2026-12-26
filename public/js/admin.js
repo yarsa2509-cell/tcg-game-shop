@@ -1298,10 +1298,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '20.1.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '20.1.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '21.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '21.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '20.1.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '21.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -1328,12 +1328,12 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '20.1.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '21.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
     if (vEl) vEl.value = nextV;
-    if (tEl) tEl.value = `TIVO v${nextV}`;
+    if (tEl) tEl.value = `TIVO SHOP v${nextV}`;
   });
   document.getElementById('saveGoogleCidBtn')?.addEventListener('click', async () => {
     const googleClientId = document.getElementById('admGoogleClientId')?.value.trim() || '';
@@ -1347,7 +1347,7 @@
     const targetIds = [...updSelectedIds];
     if (updTargetMode === 'selected' && !targetIds.length) return notifyBanner('အပ်ဒိတ်ပေးမည့် အသုံးပြုသူ အနည်းဆုံး ၁ ဦး ရွေးပါ', false);
     const tgtDesc = updTargetMode === 'selected' ? `ရွေးချယ်ထားသူ ${targetIds.length} ဦး` : 'အသုံးပြုသူအားလုံး';
-    if (!(await admConfirm(`TIVO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးမည်လား?`, 'အပ်ဒိတ် ဖွင့်ပေးမည်', false))) return;
+    if (!(await admConfirm(`TIVO SHOP v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးမည်လား?`, 'အပ်ဒိတ် ဖွင့်ပေးမည်', false))) return;
     const btn = document.getElementById('updPublishBtn');
     btn.disabled = true; btn.textContent = 'ဖွင့်ပေးနေသည်...';
     try {
@@ -1356,7 +1356,7 @@
         body: JSON.stringify({
           enabled: true,
           latestVersion: ver,
-          title: document.getElementById('updTitle')?.value.trim() || `TIVO v${ver}`,
+          title: document.getElementById('updTitle')?.value.trim() || `TIVO SHOP v${ver}`,
           apkUrl: '/api/app-apk',
           changelog: document.getElementById('updChangelog')?.value.trim() || '',
           forceUpdate: Boolean(document.getElementById('updForceChk')?.checked),
@@ -1365,7 +1365,7 @@
           notifyAll: Boolean(document.getElementById('updNotifyAllChk')?.checked),
         }),
       })).json();
-      notifyBanner(d.ok ? `TIVO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
+      notifyBanner(d.ok ? `TIVO SHOP v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
       if (d.ok) loadDashboard();
     } finally {
       btn.disabled = false; btn.textContent = 'အပ်ဒိတ် ဖွင့်ပေးမည်';
@@ -1375,21 +1375,21 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '20.1.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '21.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '20.1.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '21.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
       body: JSON.stringify({
         enabled: true,
         latestVersion: ver,
-        title: document.getElementById('updTitle')?.value.trim() || `TIVO v${ver}`,
+        title: document.getElementById('updTitle')?.value.trim() || `TIVO SHOP v${ver}`,
         changelog: document.getElementById('updChangelog')?.value.trim() || 'စနစ်အဆင့်မြှင့်တင်မှုအသစ် အဆင်သင့်ဖြစ်ပါပြီ။',
         forceUpdate: false,
         targetMode: 'selected',
@@ -1625,7 +1625,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v20.1-${Date.now()}.json`;
+    a.download = `tivo-backup-v21.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

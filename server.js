@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '20.2.0';
+const APP_VERSION = '21.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -155,14 +155,14 @@ const DEFAULT_DB = {
   socialLinks: { telegram: '', facebook: '', tiktok: '', viber: '' },
   exchangeRates: { thbToMmk: 130, usdToMmk: 4500 },
   banks: [
-    { key: 'kbzpay', currency: 'MMK', name: 'KBZPay', logo: '/assets/images/bank-kbzpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-778899001', qrUrl: '', note: 'KBZPay QR Scan သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် လွှဲနိုင်သည်' },
-    { key: 'wavepay', currency: 'MMK', name: 'WavePay', logo: '/assets/images/bank-wavepay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-965544332', qrUrl: '', note: 'WavePay QR Scan သို့မဟုတ် တိုက်ရိုက်လွှဲနိုင်သည်' },
-    { key: 'ayapay', currency: 'MMK', name: 'AYA Pay / AYA Bank', logo: '/assets/images/bank-ayapay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-421100889', qrUrl: '', note: 'AYA Pay QR Scan နှင့် AYA Mobile Banking လက်ခံသည်' },
-    { key: 'cbpay', currency: 'MMK', name: 'CB Pay', logo: '/assets/images/bank-cbpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '0018-6005-0009-4421', qrUrl: '', note: 'CB Pay QR Scan / CB Bank Transfer လက်ခံသည်' },
-    { key: 'krungthai', currency: 'THB', name: 'Krungthai Bank', logo: '/assets/images/bank-krungthai.svg', accountName: 'TIVO GAMING SHOP (KTB)', accountNumber: '980-1-23456-7', promptPayId: '0812345678', qrUrl: '', note: 'ထိုင်းဘတ် (THB) Krungthai Bank / PromptPay QR ဖြင့် လွှဲနိုင်သည်' },
-    { key: 'uabpay', currency: 'MMK', name: 'uabpay / uab Bank', logo: '/assets/images/bank-uabpay.svg', accountName: 'TIVO GAMING SHOP', accountNumber: '09-880011223', qrUrl: '', note: 'uabpay QR Scan နှင့် uab Bank Transfer လက်ခံသည်' },
-    { key: 'truemoney', currency: 'THB', name: 'TrueMoney Wallet', logo: '/assets/images/bank-truemoney.svg', accountName: 'TIVO GAMING SHOP (TH)', accountNumber: '089-123-4567', qrUrl: '', note: 'ထိုင်းဘတ် (THB) TrueMoney Wallet တိုက်ရိုက်လွှဲနိုင်သည်' },
-    { key: 'visa', currency: 'USD', name: 'Visa Card', logo: '/assets/images/bank-visa.svg', accountName: 'TIVO GAMING SHOP VISA', accountNumber: 'VISA SECURE GATEWAY', qrUrl: '', note: 'Visa Card (USD) — ကတ်အချက်အလက်ဖြင့် တိုက်ရိုက်ငွေချေစနစ်' },
+    { key: 'kbzpay', currency: 'MMK', name: 'KBZPay', logo: '/assets/images/bank-kbzpay.svg', accountName: 'TIVO SHOP', accountNumber: '09-778899001', qrUrl: '', note: 'KBZPay QR Scan သို့မဟုတ် ဖုန်းနံပါတ်ဖြင့် လွှဲနိုင်သည်' },
+    { key: 'wavepay', currency: 'MMK', name: 'WavePay', logo: '/assets/images/bank-wavepay.svg', accountName: 'TIVO SHOP', accountNumber: '09-965544332', qrUrl: '', note: 'WavePay QR Scan သို့မဟုတ် တိုက်ရိုက်လွှဲနိုင်သည်' },
+    { key: 'ayapay', currency: 'MMK', name: 'AYA Pay / AYA Bank', logo: '/assets/images/bank-ayapay.svg', accountName: 'TIVO SHOP', accountNumber: '09-421100889', qrUrl: '', note: 'AYA Pay QR Scan နှင့် AYA Mobile Banking လက်ခံသည်' },
+    { key: 'cbpay', currency: 'MMK', name: 'CB Pay', logo: '/assets/images/bank-cbpay.svg', accountName: 'TIVO SHOP', accountNumber: '0018-6005-0009-4421', qrUrl: '', note: 'CB Pay QR Scan / CB Bank Transfer လက်ခံသည်' },
+    { key: 'krungthai', currency: 'THB', name: 'Krungthai Bank', logo: '/assets/images/bank-krungthai.svg', accountName: 'TIVO SHOP (KTB)', accountNumber: '980-1-23456-7', promptPayId: '0812345678', qrUrl: '', note: 'ထိုင်းဘတ် (THB) Krungthai Bank / PromptPay QR ဖြင့် လွှဲနိုင်သည်' },
+    { key: 'uabpay', currency: 'MMK', name: 'uabpay / uab Bank', logo: '/assets/images/bank-uabpay.svg', accountName: 'TIVO SHOP', accountNumber: '09-880011223', qrUrl: '', note: 'uabpay QR Scan နှင့် uab Bank Transfer လက်ခံသည်' },
+    { key: 'truemoney', currency: 'THB', name: 'TrueMoney Wallet', logo: '/assets/images/bank-truemoney.svg', accountName: 'TIVO SHOP (TH)', accountNumber: '089-123-4567', qrUrl: '', note: 'ထိုင်းဘတ် (THB) TrueMoney Wallet တိုက်ရိုက်လွှဲနိုင်သည်' },
+    { key: 'visa', currency: 'USD', name: 'Visa Card', logo: '/assets/images/bank-visa.svg', accountName: 'TIVO SHOP VISA', accountNumber: 'VISA SECURE GATEWAY', qrUrl: '', note: 'Visa Card (USD) — ကတ်အချက်အလက်ဖြင့် တိုက်ရိုက်ငွေချေစနစ်' },
   ],
   gameEvents: [
     { id: 'evt-mlbb-star', gameKey: 'mlbb', tag: 'OFFICIAL RECHARGE EVENT', title: 'MLBB Weekly Pass + Bonus Diamonds', subtitle: '၂၄ နာရီ စက္ကန့်ပိုင်းအတွင်း တိုက်ရိုက်ဝင်ရောက်သည် • Verified Official Rates', posterUrl: '/assets/images/event-mlbb-season.png', ctaLabel: 'MLBB ဝယ်မည်', active: true, createdAt: new Date().toISOString() },
@@ -427,7 +427,7 @@ const DEFAULT_DB = {
     likes: 0, reactions: { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0 }, userReactions: {},
     recordLiveActive: false, recordHasAudio: true, lastRecordedClip: null,
     multistream: { youtube: { enabled: false, serverUrl: 'rtmp://a.rtmp.youtube.com/live2/', streamKey: '' }, facebook: { enabled: false, serverUrl: 'rtmps://live-api-s.facebook.com:443/rtmp/', streamKey: '' }, tiktok: { enabled: false, serverUrl: '', streamKey: '' } },
-    adBanner: { title: 'TIVO GAMING SHOP', subtitle: '၂၄ နာရီ စိန်နှင့် UC တိုက်ရိုက်ဝယ်ယူနိုင်ပါသည်', ctaText: 'အခုဝယ်မည်', ctaUrl: '/' },
+    adBanner: { title: 'TIVO SHOP', subtitle: '၂၄ နာရီ စိန်နှင့် UC တိုက်ရိုက်ဝယ်ယူနိုင်ပါသည်', ctaText: 'အခုဝယ်မည်', ctaUrl: '/' },
     updatedAt: new Date().toISOString(),
   },
   tournaments: [], registrations: [], wagers: [], wagerRequests: [], orders: [], deposits: [], suspiciousQueue: [],
@@ -445,9 +445,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2010',
-    latestVersion: '20.2.0',
-    title: 'TIVO v20.2.0',
+    releaseId: 'REL-2100',
+    latestVersion: '21.0.0',
+    title: 'TIVO SHOP v21.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -679,7 +679,7 @@ async function buildNotificationTranslations(title, body) {
 function pushToUserInbox(targetUserId, item) {
   const entry = {
     id: `inb-${Date.now()}-${Math.floor(Math.random() * 999)}`,
-    title: item.title || 'TIVO Gaming Shop', body: item.body || '',
+    title: item.title || 'TIVO SHOP', body: item.body || '',
     url: item.url || '/', externalUrl: item.externalUrl || '',
     type: item.type || 'info', translations: item.translations || null, read: false, createdAt: new Date().toISOString(),
   };
@@ -917,21 +917,26 @@ app.post('/api/admin/ai-config', requireAdmin, (req, res) => {
 
 
 // OFFICIAL APP UPDATE & ZERO-404 SELF-HOSTED APK ENGINE
-const LOCAL_APK_PATH = path.join(__dirname, 'public', 'downloads', 'TIVO-Gaming-Shop.apk');
+const LOCAL_APK_CANDIDATES = [
+  path.join(__dirname, 'public', 'downloads', 'TIVO-SHOP.apk'),
+  path.join(__dirname, 'public', 'downloads', 'TIVO-SHOP.apk'),
+];
 
 function getLocalApkMeta() {
-  try {
-    if (fs.existsSync(LOCAL_APK_PATH)) {
-      const st = fs.statSync(LOCAL_APK_PATH);
-      if (st.size > 100 * 1024) {
-        return { exists: true, sizeBytes: st.size, sizeMb: (st.size / (1024 * 1024)).toFixed(1), updatedAt: st.mtime.toISOString() };
+  for (const p of LOCAL_APK_CANDIDATES) {
+    try {
+      if (fs.existsSync(p)) {
+        const st = fs.statSync(p);
+        if (st.size > 100 * 1024) {
+          return { exists: true, filePath: p, sizeBytes: st.size, sizeMb: (st.size / (1024 * 1024)).toFixed(1), updatedAt: st.mtime.toISOString() };
+        }
       }
-    }
-  } catch (_) {}
-  return { exists: false, sizeBytes: 0, sizeMb: '0', updatedAt: null };
+    } catch (_) {}
+  }
+  return { exists: false, filePath: LOCAL_APK_CANDIDATES[0], sizeBytes: 0, sizeMb: '0', updatedAt: null };
 }
 
-const GH_RELEASE_APK_URL = String(process.env.APK_RELEASE_URL || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-Gaming-Shop.apk').trim();
+const GH_RELEASE_APK_URL = String(process.env.APK_RELEASE_URL || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-SHOP.apk').trim();
 
 async function probeRemoteApk() {
   try {
@@ -965,10 +970,10 @@ app.get('/api/app-apk', async (req, res) => {
   const local = getLocalApkMeta();
   if (local.exists) {
     res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-    res.setHeader('Content-Disposition', 'attachment; filename="TIVO-Gaming-Shop.apk"');
+    res.setHeader('Content-Disposition', 'attachment; filename="TIVO-SHOP.apk"');
     res.setHeader('Content-Length', String(local.sizeBytes));
     res.setHeader('Cache-Control', 'no-store');
-    return res.sendFile(LOCAL_APK_PATH);
+    return res.sendFile(local.filePath);
   }
   try {
     const hdrs = {};
@@ -978,7 +983,7 @@ app.get('/api/app-apk', async (req, res) => {
       const buf = Buffer.from(await upstream.arrayBuffer());
       if (buf.length > 100 * 1024) {
         res.setHeader('Content-Type', 'application/vnd.android.package-archive');
-        res.setHeader('Content-Disposition', 'attachment; filename="TIVO-Gaming-Shop.apk"');
+        res.setHeader('Content-Disposition', 'attachment; filename="TIVO-SHOP.apk"');
         res.setHeader('Content-Length', String(buf.length));
         res.setHeader('Cache-Control', 'no-store');
         return res.send(buf);
@@ -1080,7 +1085,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
 
 app.get('/api/about', (req, res) => {
   res.json({
-    ok: true, appName: 'TIVO Gaming Shop', version: APP_VERSION,
+    ok: true, appName: 'TIVO SHOP', version: APP_VERSION,
     releaseChannel: 'Official Verified Production', schemaVersion: db.schemaVersion || 12,
     storageMode: dbStore.getStorageMode(), uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
   });
@@ -1955,7 +1960,7 @@ app.get('/api/support/thread', requireAuth, (req, res) => {
   const u = req.authUser;
   let thread = db.supportThreads.find((t) => t.userId === u.userId);
   if (!thread) {
-    thread = { id: `THR-${u.userId}`, userId: u.userId, userName: u.name, aiEnabled: true, escalated: false, unreadByAdmin: 0, messages: [{ id: `m-w-${Date.now()}`, sender: 'ai', senderName: 'TIVO AI Assistant', text: 'မင်္ဂလာပါ! TIVO Gaming Shop ဝန်ဆောင်မှုစင်တာမှ ကြိုဆိုပါတယ်။', createdAt: new Date().toISOString() }], updatedAt: new Date().toISOString() };
+    thread = { id: `THR-${u.userId}`, userId: u.userId, userName: u.name, aiEnabled: true, escalated: false, unreadByAdmin: 0, messages: [{ id: `m-w-${Date.now()}`, sender: 'ai', senderName: 'TIVO AI Assistant', text: 'မင်္ဂလာပါ! TIVO SHOP ဝန်ဆောင်မှုစင်တာမှ ကြိုဆိုပါတယ်။', createdAt: new Date().toISOString() }], updatedAt: new Date().toISOString() };
     db.supportThreads.unshift(thread); saveDB();
   }
   res.json({ ok: true, thread });
@@ -2687,7 +2692,7 @@ app.post('/api/admin/support/:threadId/reply', requireAdmin, (req, res) => {
 app.post('/api/admin/notify-user', requireAdmin, async (req, res) => {
   const { targetUserId, targetUserIds, title, body, url, sendToSupportChat = false } = req.body || {};
   if (!body || !String(body).trim()) return res.status(400).json({ ok: false, error: 'စာသား ရေးပါ။' });
-  const cleanTitle = String(title || 'TIVO Gaming Shop').trim();
+  const cleanTitle = String(title || 'TIVO SHOP').trim();
   const cleanBody = String(body).trim();
   const cleanUrl = String(url || '/').trim();
   const translations = await buildNotificationTranslations(cleanTitle, cleanBody);
@@ -2921,7 +2926,7 @@ app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 server.listen(PORT, () => {
-  console.log(`TIVO Gaming Shop v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
+  console.log(`TIVO SHOP v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
   const m = loadManifest();
   if (m.syncTag !== 'v17.1' || (m.mlbbHeroCount || 0) < 100) {
     syncAllOfficialAssets().then(() => {

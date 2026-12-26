@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=202" />
+  <link rel="stylesheet" href="/css/admin.css?v=210" />
   <title>TIVO Admin Command Center v20.1</title>
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png" /></head>
 <body>
@@ -32,7 +32,7 @@
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.png" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
@@ -467,7 +467,7 @@
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:10px;">
               <input id="ntTargetUid" class="adm-input" placeholder="သို့မဟုတ် User ID တိုက်ရိုက်ရိုက်ထည့်ရန်" />
-              <input id="ntTitle" class="adm-input" placeholder="ခေါင်းစဉ်" value="TIVO Gaming Shop" />
+              <input id="ntTitle" class="adm-input" placeholder="ခေါင်းစဉ်" value="TIVO SHOP" />
               <input id="ntUrl" class="adm-input" placeholder="URL (e.g. /wagers.html)" value="/" />
             </div>
             <textarea id="ntBody" rows="2" class="adm-textarea" placeholder="သတိပေးစာသား သို့မဟုတ် အကူအညီစာ..." style="margin-bottom:10px;"></textarea>
@@ -494,8 +494,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="20.2.0" placeholder="20.2.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v20.2.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="21.0.0" placeholder="21.1.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v21.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -711,6 +711,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=202"></script><script src="/js/admin.js?v=202"></script>
+  <script src="/js/gameCatalog.js?v=210"></script><script src="/js/admin.js?v=210"></script>
 </body>
 </html>

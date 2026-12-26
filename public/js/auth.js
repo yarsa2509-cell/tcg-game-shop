@@ -2,8 +2,9 @@
   window.TCG.setTheme(window.TCG.getTheme());
   if (window.TCG_I18N) window.TCG_I18N.applyDOM();
 
-  const existing = await window.TCG.syncAuthSession();
-  if (existing) { location.replace('/'); return; }
+  const urlParams = new URLSearchParams(location.search);
+  const isApkBridge = urlParams.get('apk_login') === '1';
+  const isNativeApk = window.TCG.isNativeApk();
 
   const tabLogin = document.getElementById('tabLogin');
   const tabSignup = document.getElementById('tabSignup');
@@ -12,11 +13,38 @@
   const emailDrawer = document.getElementById('emailAuthDrawer');
   const toggleOtherBtn = document.getElementById('toggleOtherAuthBtn');
   const googleSelectBtn = document.getElementById('googleSelectAccountBtn');
-  const googleBtnWrap = document.getElementById('googleBtnWrap');
+  const primaryZone = document.getElementById('googlePrimaryZone');
+  const apkReturnBox = document.getElementById('apkReturnBox');
+  const apkReturnLink = document.getElementById('apkReturnLink');
+  const authSubText = document.getElementById('authSubText');
   const alertEl = document.getElementById('authAlert');
 
   const showErr = (m) => (alertEl.innerHTML = `<div class="alert alert-danger">${window.TCG.escapeHtml(m)}</div>`);
   const showInfo = (m) => (alertEl.innerHTML = `<div class="alert alert-warning">${window.TCG.escapeHtml(m)}</div>`);
+
+  function completeSignIn(token, user) {
+    window.TCG.setSession(token, user);
+    if (isApkBridge) {
+      const intentUri = `intent://auth?token=${encodeURIComponent(token)}#Intent;scheme=tivoshop;package=com.tivogamingshop.app;end`;
+      const customUri = `tivoshop://auth?token=${encodeURIComponent(token)}`;
+      if (primaryZone) primaryZone.style.display = 'none';
+      if (emailDrawer) emailDrawer.style.display = 'none';
+      if (apkReturnBox) apkReturnBox.style.display = 'block';
+      if (apkReturnLink) apkReturnLink.href = intentUri;
+      location.href = intentUri;
+      setTimeout(() => { try { location.href = customUri; } catch (_) {} }, 700);
+      return;
+    }
+    location.replace('/');
+  }
+
+  // If NOT coming from APK bridge, redirect already-signed-in user straight to Store
+  if (!isApkBridge) {
+    const existing = await window.TCG.syncAuthSession();
+    if (existing) { location.replace('/'); return; }
+  } else if (authSubText) {
+    authSubText.textContent = 'TIVO SHOP App သို့ တိုက်ရိုက်ဝင်ရောက်ရန် Gmail အကောင့် ရွေးပါ';
+  }
 
   toggleOtherBtn.onclick = () => {
     const open = emailDrawer.style.display !== 'none';
@@ -39,9 +67,8 @@
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: document.getElementById('liEmail').value, password: document.getElementById('liPass').value }),
     })).json();
-    if (!d.ok) return showErr(d.error || 'အကောင့်ဝင်မရပါ — အီးမေးလ်နှင့် စကားဝှက် ပြန်စစ်ပါ');
-    window.TCG.setSession(d.token, d.user);
-    location.replace('/');
+    if (!d.ok) return showErr(d.error || 'အီးမေးလ်နှင့် စကားဝှက် ပြန်စစ်ပါ');
+    completeSignIn(d.token, d.user);
   };
 
   signupForm.onsubmit = async (e) => {
@@ -57,8 +84,7 @@
       }),
     })).json();
     if (!d.ok) return showErr(d.error || 'အကောင့်အသစ်ဖွင့်မရပါ');
-    window.TCG.setSession(d.token, d.user);
-    location.replace('/');
+    completeSignIn(d.token, d.user);
   };
 
   async function finishGoogleLogin(payload) {
@@ -69,8 +95,7 @@
         body: JSON.stringify({ ...payload, lang: window.TCG_I18N.detectLang() }),
       })).json();
       if (!d.ok) return showErr(d.error || 'Google ဖြင့် ဝင်ရောက်မရပါ');
-      window.TCG.setSession(d.token, d.user);
-      location.replace('/');
+      completeSignIn(d.token, d.user);
     } catch (_) {
       showErr('Google ချိတ်ဆက်မှု မအောင်မြင်ပါ — ထပ်မံကြိုးစားပါ');
     }
@@ -85,11 +110,19 @@
   } catch (_) {}
 
   if (googleClientId) {
+    // Inside Android APK: clicking Google button opens Chrome (which has ALL phone Gmail accounts!) and bounces straight back into APK!
+    if (isNativeApk && window.TivoAndroid && typeof window.TivoAndroid.openChromeAuth === 'function') {
+      googleSelectBtn.onclick = () => {
+        alertEl.innerHTML = '';
+        window.TivoAndroid.openChromeAuth(`${location.origin}/auth.html?apk_login=1`);
+      };
+      return;
+    }
+
     const mountGoogle = () => {
       if (!window.google?.accounts?.id) return setTimeout(mountGoogle, 250);
-      const isDark = window.TCG.getTheme() !== 'light';
 
-      // 1. Real Google One Tap / Native Account Chooser ("အကောင့် တစ်ခုကို ရွေးပါ")
+      // 1. Real Google One Tap bottom sheet (auto-lists saved phone Gmail accounts cleanly!)
       window.google.accounts.id.initialize({
         client_id: googleClientId,
         auto_select: false,
@@ -101,24 +134,9 @@
           if (resp?.credential) finishGoogleLogin({ credential: resp.credential });
         },
       });
+      try { window.google.accounts.id.prompt(); } catch (_) {}
 
-      // Render Official Google Personalized Button ("[Avatar] ဤအကောင့်ဖြင့် ဆက်လုပ်ပါ")
-      const btnW = Math.min(360, Math.max(250, (googleBtnWrap.parentElement?.clientWidth || 340) - 4));
-      window.google.accounts.id.renderButton(googleBtnWrap, {
-        theme: isDark ? 'filled_black' : 'outline',
-        size: 'large',
-        width: btnW,
-        shape: 'pill',
-        text: 'continue_with',
-        logo_alignment: 'left',
-      });
-
-      // Automatically trigger Google's Native Account Chooser popup just like ChatGPT!
-      try {
-        window.google.accounts.id.prompt();
-      } catch (_) {}
-
-      // 2. Real Google OAuth Account Chooser ("G Google ဖြင့် ဆက်လုပ်ရန်" -> shows full Gmail list on phone!)
+      // 2. Real Google OAuth Account Chooser on button click ("Choose an account" -> ALL phone Gmail accounts!)
       if (window.google?.accounts?.oauth2) {
         oauthTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: googleClientId,
@@ -145,11 +163,9 @@
       }
     };
   } else {
-    // If GOOGLE_CLIENT_ID is not yet set in Render / Admin Panel, keep Email drawer open cleanly & guide on tap
-    googleBtnWrap.style.display = 'none';
     emailDrawer.style.display = 'block';
     googleSelectBtn.onclick = () => {
-      showInfo('Google Account ရွေးချယ်စနစ် ဖွင့်ရန် Admin Panel → အပ်ဒိတ်နှင့် Backup (သို့ Render Environment) တွင် GOOGLE_CLIENT_ID ထည့်ပေးပါ။');
+      showInfo('Google Sign-In ဖွင့်ရန် Render Environment တွင် GOOGLE_CLIENT_ID ချိတ်ဆက်ပေးပါ။');
     };
   }
 })();

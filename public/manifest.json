@@ -1,8 +1,8 @@
 {
   "id": "/?source=pwa",
-  "name": "TIVO Gaming Shop — Official Store & Esports Arena",
-  "short_name": "TIVO",
-  "description": "TIVO Gaming Shop — MLBB Diamonds, PUBG Mobile UC, Free Fire Top-Up, Official Esports Tournaments, Live Arena & Wagers.",
+  "name": "TIVO SHOP",
+  "short_name": "TIVO SHOP",
+  "description": "TIVO SHOP — Official Games, AI Subscriptions, Pro Apps, Gift Cards, Live Arena & Esports Tournaments.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
@@ -13,6 +13,7 @@
   "orientation": "portrait-primary",
   "background_color": "#060B16",
   "theme_color": "#060B16",
+  "prefer_related_applications": false,
   "categories": [
     "games",
     "shopping",
@@ -41,9 +42,9 @@
   ],
   "shortcuts": [
     {
-      "name": "စတိုး (Store)",
+      "name": "စတိုး",
       "short_name": "စတိုး",
-      "url": "/",
+      "url": "/?source=pwa",
       "icons": [
         {
           "src": "/assets/images/icon-192.png",
@@ -52,7 +53,7 @@
       ]
     },
     {
-      "name": "ငွေဖြည့် (Wallet)",
+      "name": "ငွေဖြည့်",
       "short_name": "ငွေဖြည့်",
       "url": "/wallet.html",
       "icons": [
@@ -63,7 +64,7 @@
       ]
     },
     {
-      "name": "ပွဲစဉ် (Arena)",
+      "name": "ပွဲစဉ်",
       "short_name": "ပွဲစဉ်",
       "url": "/arena.html",
       "icons": [
@@ -73,6 +74,5 @@
         }
       ]
     }
-  ],
-  "prefer_related_applications": false
+  ]
 }

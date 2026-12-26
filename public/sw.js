@@ -1,15 +1,15 @@
-const SW_VERSION = 'tivo-sw-v20.2';
-const STATIC_CACHE = 'tivo-static-v20.2';
+const SW_VERSION = 'tivo-sw-v21.0';
+const STATIC_CACHE = 'tivo-static-v21.0';
 const PRECACHE_URLS = [
   '/',
   '/manifest.json',
   '/assets/images/tivo-logo.png',
   '/assets/images/icon-192.png',
   '/assets/images/icon-512.png',
-  '/css/user.css?v=202',
-  '/js/i18n.js?v=202',
-  '/js/config.js?v=202',
-  '/js/motion-engine.js?v=202',
+  '/css/user.css?v=210',
+  '/js/i18n.js?v=210',
+  '/js/config.js?v=210',
+  '/js/motion-engine.js?v=210',
 ];
 
 self.addEventListener('install', (event) => {
@@ -77,7 +77,7 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'TIVO Gaming Shop',
+    title: 'TIVO SHOP',
     body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
     url: '/',
     tag: 'tivo-general',
@@ -92,7 +92,7 @@ self.addEventListener('push', (event) => {
     try { if (event.data) data.body = event.data.text(); } catch (__) {}
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'TIVO Gaming Shop', {
+    self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
       icon: data.icon || '/assets/images/icon-192.png',
       badge: data.badge || '/assets/images/icon-192.png',

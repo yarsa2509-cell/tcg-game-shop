@@ -132,7 +132,7 @@ async function generateContextualAiReply({ userText, imageBase64 = '', history =
     : 'Disabled';
   const customNote = String(ctx.customKnowledge || '').trim();
 
-  const sysPrompt = `You are **TIVO AI**, the official, highly capable AI assistant of **TIVO Gaming Shop**.
+  const sysPrompt = `You are **TIVO AI**, the official, highly capable AI assistant of **TIVO SHOP**.
 RULES:
 1. Your sole identity is **TIVO AI**. Never claim to be Groq, OpenAI, Llama, Anthropic, or mention any API key or backend provider.
 2. Never say "Admin" to users; say "TIVO Official" or "TIVO Support".

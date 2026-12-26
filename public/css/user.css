@@ -2631,3 +2631,140 @@ main, section, article, aside, form,
   cursor: pointer;
 }
 .ai-copy-btn:hover { border-color: var(--accent-light); color: var(--accent-light); }
+
+
+/* =========================================================================
+   v21.0 UNIVERSAL PHONE-FIRST, TABLET & DESKTOP RESPONSIVE SYSTEM
+   - Zero FAB / Bottom-Nav overlap (seen on Store & Profile bottom rows)
+   - Balanced proportions across every Phone (320-540px), Tablet & Desktop
+   - Crisp Single Google Button on Login Screen
+========================================================================= */
+.auth-pill-btn.google-pill-primary {
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  box-shadow: 0 6px 20px rgba(2, 6, 23, 0.25);
+}
+.auth-pill-btn.google-pill-primary:hover {
+  background: #F1F5F9;
+}
+[data-theme="light"] .auth-pill-btn.google-pill-primary {
+  background: #0F172A;
+  color: #FFFFFF;
+  border-color: #0F172A;
+}
+
+/* Generous bottom clearance so FAB & Bottom Nav NEVER cover Viber/Apple Card/Footer! */
+.page-container {
+  padding-bottom: calc(126px + var(--tivo-safe-b)) !important;
+}
+@media (min-width: 1025px) {
+  .page-container {
+    max-width: 1280px !important;
+    padding-bottom: 44px !important;
+  }
+}
+
+/* Portrait Tablet: Keep layout crisp & centered rather than over-stretched */
+@media (min-width: 600px) and (max-width: 1024px) {
+  .page-container {
+    max-width: 920px !important;
+  }
+  .topbar-inner {
+    max-width: 920px !important;
+  }
+}
+
+/* Clean Topbar Brand Name "TIVO SHOP" on all phones */
+.brand-text-main {
+  font-size: clamp(14px, 3.7vw, 17.5px) !important;
+  letter-spacing: 0.2px;
+}
+
+/* Uniform, Crisp Game Cards & Package Cards on EVERY Phone Size */
+.game-card {
+  padding: clamp(10px, 2.4vw, 14px) clamp(6px, 1.8vw, 11px) !important;
+  gap: 6px !important;
+  border-radius: 14px !important;
+}
+.game-card img {
+  width: clamp(44px, 12vw, 56px) !important;
+  height: clamp(44px, 12vw, 56px) !important;
+  border-radius: 13px !important;
+  object-fit: cover !important;
+}
+.game-card > div:first-of-type {
+  font-size: clamp(11.5px, 3vw, 13.5px) !important;
+  font-weight: 800 !important;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-card > div:last-of-type {
+  font-size: clamp(10px, 2.5vw, 11px) !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.pkg-card {
+  padding: clamp(10px, 2.6vw, 14px) !important;
+  border-radius: 13px !important;
+}
+.pkg-title {
+  font-size: clamp(12px, 3.2vw, 14px) !important;
+}
+.pkg-price {
+  font-size: clamp(13px, 3.4vw, 15px) !important;
+  white-space: nowrap;
+}
+
+/* Phone-First Breakpoints (320px -> 360px -> 480px -> Tablet -> Desktop) */
+@media (max-width: 359px) {
+  .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .packages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+  .prof-menu-row { padding: 10px 6px !important; gap: 9px !important; }
+  .prof-row-title { font-size: 12.5px !important; }
+  .prof-row-sub { font-size: 10.5px !important; }
+}
+@media (min-width: 360px) and (max-width: 540px) {
+  .games-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 9px !important; }
+  .packages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 9px !important; }
+  .prof-menu-row { padding: 11px 8px !important; gap: 11px !important; }
+}
+@media (min-width: 541px) and (max-width: 767px) {
+  .games-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .packages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
+}
+@media (min-width: 768px) and (max-width: 1024px) {
+  .games-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 11px !important; }
+  .packages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 11px !important; }
+}
+@media (min-width: 1025px) {
+  .games-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .packages-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 12px !important; }
+}
+
+/* Compact, Non-Intrusive TIVO AI FAB on Phones & Tablets */
+@media (max-width: 1024px) {
+  .tivo-ai-fab.tivo-ai-living-fab {
+    right: 12px !important;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 6px 11px 6px 6px !important;
+  }
+}
+@media (max-width: 480px) {
+  .tivo-ai-fab.tivo-ai-living-fab {
+    padding: 5px !important;
+    border-radius: 50% !important;
+  }
+  .tivo-ai-fab .tivo-fab-text {
+    display: none !important;
+  }
+  .tivo-ai-fab .tivo-orb-wrap {
+    width: 40px !important;
+    height: 40px !important;
+  }
+}
