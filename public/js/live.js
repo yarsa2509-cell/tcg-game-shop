@@ -58,8 +58,6 @@
   tabs.regular.onclick = () => setPane('regular');
   tabs.tournament.onclick = () => setPane('tournament');
   tabs.highlights.onclick = () => setPane('highlights');
-  document.getElementById('jumpTrnFromReg')?.addEventListener('click', () => setPane('tournament'));
-  document.getElementById('jumpHlFromReg')?.addEventListener('click', () => setPane('highlights'));
   if (location.hash === '#highlights') setPane('highlights');
   else if (location.hash === '#tournament') setPane('tournament');
   else setPane('regular');

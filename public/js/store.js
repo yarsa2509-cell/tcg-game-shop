@@ -41,7 +41,6 @@
   socket.on('wallet:updated', ({ userId, balanceMmk }) => {
     if (userId === user.userId && typeof balanceMmk === 'number') {
       updateWalletUI(balanceMmk);
-      loadMyOrders();
     }
   });
 
@@ -52,25 +51,10 @@
       if (ws.ok) updateWalletUI(ws.balanceMmk);
     } catch (_) {}
     updateWalletUI(walletBal);
-    renderEvents();
-    renderBanksShowcase();
     renderGames();
     if (!selectedGame && boot.games?.length) selectGame(boot.games[0].key);
-    loadMyOrders();
   }
 
-  function renderBanksShowcase() {
-    const wrap = document.getElementById('storeBanksShowcase');
-    if (!wrap) return;
-    wrap.innerHTML = (boot.banks || []).map((b) => `
-      <div class="bank-brand-pill" title="${window.TCG.escapeHtml(b.name)} (${window.TCG.escapeHtml(b.currency || 'MMK')})">
-        <img src="${window.TCG.escapeHtml(b.logo)}" alt="${window.TCG.escapeHtml(b.name)}" />
-        <div>
-          <div class="bbp-name">${window.TCG.escapeHtml(b.name)}</div>
-          <div class="bbp-cur">${window.TCG.escapeHtml(b.currency || 'MMK')}</div>
-        </div>
-      </div>`).join('');
-  }
 
   document.querySelectorAll('#storeCatTabs [data-cat]').forEach((btn) => {
     btn.onclick = () => {
@@ -80,31 +64,6 @@
     };
   });
 
-  function renderEvents() {
-    const sec = document.getElementById('eventsSection');
-    const wrap = document.getElementById('eventsCarousel');
-    const list = boot.gameEvents || [];
-    if (!list.length) { sec.style.display = 'none'; return; }
-    sec.style.display = 'block';
-    wrap.innerHTML = list.map((e) => `
-      <div class="event-banner-card" data-ev-game="${window.TCG.escapeHtml(e.gameKey)}">
-        <img class="event-banner-poster" src="${window.TCG.escapeHtml(e.posterUrl || `/assets/images/event-${e.gameKey === 'pubg' ? 'pubg' : e.gameKey === 'freefire' ? 'ff' : 'mlbb'}-season.png`)}" alt="" />
-        <div>
-          <span class="status-pill pill-amber">${window.TCG.escapeHtml(e.tag || 'EVENT')}</span>
-          <div style="font-size:15px;font-weight:900;margin-top:6px;">${window.TCG.escapeHtml(e.title)}</div>
-          <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${window.TCG.escapeHtml(e.subtitle || '')}</div>
-        </div>
-        <div style="font-size:12px;font-weight:900;color:var(--accent-light);">${window.TCG.escapeHtml(e.ctaLabel || 'Buy Now')} →</div>
-      </div>`).join('');
-    wrap.querySelectorAll('.event-banner-card').forEach((c) => {
-      c.onclick = () => {
-        if (boot.games.some((g) => g.key === c.dataset.evGame)) {
-          selectGame(c.dataset.evGame);
-          document.getElementById('packagesSection').scrollIntoView({ behavior: 'smooth' });
-        }
-      };
-    });
-  }
 
   function renderGames(filter = '') {
     const q = filter.trim().toLowerCase();
@@ -400,8 +359,7 @@
           sub: isFlag ? 'မသင်္ကာဖွယ် ပြေစာ သို့မဟုတ် Game ID ဖြစ်နေ၍ TIVO စစ်ဆေးရေးအဖွဲ့ထံ တိုက်ရိုက်ပေးပို့ထားပါသည်။' : isDeliv ? 'သင့်ဂိမ်းအကောင့်ထဲသို့ အောင်မြင်စွာ ပို့ဆောင်ပြီးပါပြီ။' : 'ငွေပေးချေမှုအတည်ပြုပြီးပါပြီ။ ဂိမ်းထဲသို့ စိန်/UC ပို့ဆောင်ရန် စစ်ဆေးနေပါသည်။',
           order: d.order,
         });
-        loadMyOrders();
-      }
+        }
     } finally { btn.disabled = false; }
   };
 
@@ -476,35 +434,21 @@
 
   // History Sheet
   document.getElementById('openHistoryBtn').onclick = async () => {
-    const ws = await (await fetch(window.TCG.api('/api/wallet/summary'), { headers: window.TCG.authHeaders() })).json();
+    const [ws, ordRes] = await Promise.all([
+      fetch(window.TCG.api('/api/wallet/summary'), { headers: window.TCG.authHeaders() }).then((r) => r.json()).catch(() => ({})),
+      fetch(window.TCG.api('/api/orders/track'), { headers: window.TCG.authHeaders() }).then((r) => r.json()).catch(() => ({})),
+    ]);
     const wrap = document.getElementById('historyContent');
     const items = [];
-    (ws.deposits || []).forEach((d) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong>${d.id} • ${d.paidDisplay}</strong><span class="status-pill ${d.status === 'APPROVED' ? 'pill-green' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${d.status}</span></div><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${window.TCG.escapeHtml(d.statusNote || '')}</div></div>`));
+    const labelMap = { DELIVERED: 'အောင်မြင်သည် ✓', PENDING_VERIFICATION: 'စစ်ဆေးနေသည်', FLAGGED_SUSPICIOUS: 'စစ်ဆေးနေသည်', REJECTED: 'ပယ်ချခံရသည်' };
+    (ordRes.orders || []).slice(0, 15).forEach((o) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><strong>${window.TCG.escapeHtml(o.id)} • ${window.TCG.escapeHtml(o.gameName)}</strong><span class="status-pill ${o.status === 'DELIVERED' ? 'pill-green' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${labelMap[o.status] || o.status}</span></div><div style="font-size:12px;font-weight:800;margin-top:3px;">${window.TCG.escapeHtml(o.packageTitle)} • ${window.TCG.escapeHtml(o.paidDisplay || `${fmtMmk(o.priceMmk)} MMK`)}</div><div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">ID: ${window.TCG.escapeHtml(o.gameId)}${o.serverId ? ` (${window.TCG.escapeHtml(o.serverId)})` : ''} • ${window.TCG.escapeHtml(o.statusNote || '')}</div></div>`));
+    (ws.deposits || []).forEach((d) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong>${window.TCG.escapeHtml(d.id)} • ${window.TCG.escapeHtml(d.paidDisplay)}</strong><span class="status-pill ${d.status === 'APPROVED' ? 'pill-green' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${window.TCG.escapeHtml(d.status)}</span></div><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${window.TCG.escapeHtml(d.statusNote || '')}</div></div>`));
     (ws.history || []).forEach((h) => items.push(`<div style="padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:12.5px;font-weight:800;">${window.TCG.escapeHtml(h.note)}</div><div style="font-size:11px;color:var(--text-muted);">${window.TCG.timeAgo(h.createdAt)}</div></div><strong style="color:${h.type === 'CREDIT' ? 'var(--success)' : 'var(--danger)'};">${h.type === 'CREDIT' ? '+' : '-'}${fmtMmk(h.amountMmk)}</strong></div>`));
-    wrap.innerHTML = items.length ? items.join('') : `<div style="text-align:center;padding:20px;color:var(--text-secondary);">ငွေစာရင်းမှတ်တမ်း မရှိသေးပါ။</div>`;
+    wrap.innerHTML = items.length ? items.join('') : `<div style="text-align:center;padding:20px;color:var(--text-secondary);">ငွေစာရင်းနှင့် အော်ဒါမှတ်တမ်း မရှိသေးပါ။</div>`;
     document.getElementById('historySheet').classList.add('open');
   };
   document.getElementById('closeHistBtn').onclick = () => document.getElementById('historySheet').classList.remove('open');
 
-  // Orders Tracker with Burmese Status Badges
-  async function loadMyOrders(orderId = '') {
-    const d = await (await fetch(window.TCG.api(`/api/orders/track?orderId=${encodeURIComponent(orderId)}`), { headers: window.TCG.authHeaders() })).json();
-    const wrap = document.getElementById('ordersListWrap');
-    const list = d.orders || [];
-    if (!list.length) { wrap.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-secondary);font-size:13px;">${window.TCG.escapeHtml(window.TCG_I18N.t('no_orders'))}</div>`; return; }
-    const labelMap = { DELIVERED: 'အောင်မြင်သည် ✓', PENDING_VERIFICATION: 'စစ်ဆေးနေသည်', FLAGGED_SUSPICIOUS: 'စစ်ဆေးနေသည်', REJECTED: 'ပယ်ချခံရသည်' };
-    wrap.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;">${list.map((o) => `
-      <div style="padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          <strong style="font-size:13px;">${window.TCG.escapeHtml(o.id)}</strong>
-          <span class="status-pill ${o.status === 'DELIVERED' ? 'pill-green' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'pill-red' : 'pill-amber'}">${labelMap[o.status] || o.status}</span>
-        </div>
-        <div style="font-size:13px;font-weight:800;margin-top:4px;">${window.TCG.escapeHtml(o.gameName)} • ${window.TCG.escapeHtml(o.packageTitle)}</div>
-        <div style="font-size:12px;color:var(--text-secondary);">ID: ${window.TCG.escapeHtml(o.gameId)}${o.serverId ? ` (${window.TCG.escapeHtml(o.serverId)})` : ''} • ${window.TCG.escapeHtml(o.paidDisplay || `${fmtMmk(o.priceMmk)} MMK`)}</div>
-        <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${window.TCG.escapeHtml(o.statusNote || '')}</div>
-      </div>`).join('')}</div>`;
-  }
-  const trkBtn = document.getElementById('trackOrderBtn'); if (trkBtn) trkBtn.onclick = () => loadMyOrders(document.getElementById('trackOrderInp')?.value.trim() || '');
 
   await loadBootstrap();
 })();

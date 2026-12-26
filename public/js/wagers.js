@@ -34,19 +34,6 @@
     return safe.replace(/(https?:\/\/[^\s<]+)/gi, (u) => `<a href="${u}" target="_blank" rel="noopener" style="color:#38BDF8;text-decoration:underline;font-weight:800;">${u} ↗</a>`);
   }
 
-  function applySeasonUI(sc) {
-    if (!sc) return;
-    const def = CAT.seasons[sc.id] || CAT.seasons.winter;
-    const img = document.getElementById('seasonBadgeImg');
-    const title = document.getElementById('seasonTitleText');
-    const mTag = document.getElementById('seasonMlbbTag');
-    const pTag = document.getElementById('seasonPubgTag');
-    /* real game logo stack active */
-    if (title) title.textContent = sc.name || def.name;
-    if (mTag) mTag.textContent = sc.mlbbTag || def.mlbbTag;
-    if (pTag) pTag.textContent = sc.pubgTag || def.pubgTag;
-    if (window.TIVO_MOTION) window.TIVO_MOTION.initSeasonCanvas(sc.id || 'winter');
-  }
 
   function renderVsStrip(w) {
     const ch = (w.challengers || [])[0] || null;

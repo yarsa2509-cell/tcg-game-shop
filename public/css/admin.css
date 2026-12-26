@@ -104,3 +104,13 @@ body { font-family: 'Inter','Pyidaungsu','Noto Sans Myanmar',system-ui,sans-seri
   .adm-game-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-modal-box { padding: 13px; border-radius: 13px; }
 }
+
+/* v16.7 Mobile Sidebar Backdrop, Close Button & Clean Labeled Form Grid */
+.adm-sidebar-backdrop { display: none; position: fixed; inset: 0; z-index: 90; background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(3px); }
+.adm-sidebar-backdrop.open { display: block; }
+.adm-close-sb-btn { display: none; }
+@media (max-width: 900px) { .adm-close-sb-btn { display: inline-flex; } }
+.adm-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.adm-field-lbl { display: block; font-size: 11px; font-weight: 800; color: var(--a-sub); margin-bottom: 4px; }
+@media (max-width: 520px) { .adm-form-grid { grid-template-columns: 1fr 1fr; gap: 8px; } }
+@media (max-width: 380px) { .adm-form-grid { grid-template-columns: 1fr; } }

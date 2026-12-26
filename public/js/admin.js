@@ -2,6 +2,7 @@
   let adminPin = sessionStorage.getItem('tivo_admin_pin') || '';
   let dash = null;
   let activeSlipColor = 'all';
+  let activeSlipKind = 'all';
   let selectedNotifyUids = new Set();
   let notifyMode = 'all';
   let inspectedUser = null;
@@ -37,10 +38,22 @@
       const p = btn.dataset.panel;
       document.querySelectorAll('.adm-nav-btn').forEach((x) => x.classList.toggle('active', x === btn));
       document.querySelectorAll('.adm-panel').forEach((sec) => (sec.style.display = sec.id === `panel-${p}` ? 'block' : 'none'));
-      document.getElementById('adminSidebar').classList.remove('open');
+      closeSidebar();
     };
   });
-  document.getElementById('toggleSidebarBtn').onclick = () => document.getElementById('adminSidebar').classList.toggle('open');
+  function openSidebar() {
+    document.getElementById('adminSidebar').classList.add('open');
+    document.getElementById('admSidebarBackdrop')?.classList.add('open');
+  }
+  function closeSidebar() {
+    document.getElementById('adminSidebar').classList.remove('open');
+    document.getElementById('admSidebarBackdrop')?.classList.remove('open');
+  }
+  document.getElementById('toggleSidebarBtn').onclick = () => {
+    if (document.getElementById('adminSidebar').classList.contains('open')) closeSidebar(); else openSidebar();
+  };
+  document.getElementById('closeSidebarBtn')?.addEventListener('click', closeSidebar);
+  document.getElementById('admSidebarBackdrop')?.addEventListener('click', closeSidebar);
   document.getElementById('admRefreshTopBtn').onclick = () => loadDashboard();
   document.getElementById('admThemeToggleBtn').onclick = () => {
     const cur = document.documentElement.getAttribute('data-admin-theme');
@@ -57,6 +70,8 @@
       const k = await (await fetch('/api/push/vapid-public-key')).json();
       const pad = '='.repeat((4 - (k.publicKey.length % 4)) % 4);
       const raw = atob((k.publicKey + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      const oldSub = await reg.pushManager.getSubscription();
+      if (oldSub) { try { await oldSub.unsubscribe(); } catch (_) {} }
       const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from([...raw].map((c) => c.charCodeAt(0))) });
       await fetch('/api/push/subscribe', { method: 'POST', headers: hdr(), body: JSON.stringify({ subscription: sub, role: 'admin', lang: 'my' }) });
       notifyBanner('Admin Background Push Notification ဖွင့်ပြီးပါပြီ!');
@@ -160,6 +175,13 @@
       renderAllSlips();
     };
   });
+  document.querySelectorAll('#slipKindFilters [data-skind]').forEach((b) => {
+    b.onclick = () => {
+      activeSlipKind = b.dataset.skind;
+      document.querySelectorAll('#slipKindFilters [data-skind]').forEach((x) => x.classList.toggle('active', x === b));
+      renderAllSlips();
+    };
+  });
 
   function renderAllSlips() {
     const wrap = document.getElementById('allSlipsWrap');
@@ -167,7 +189,7 @@
     const all = dash.allSlips || [];
     const cntBadge = document.getElementById('allSlipsCountBadge');
     if (cntBadge) cntBadge.textContent = `${all.length} Slips`;
-    const list = activeSlipColor === 'all' ? all : all.filter((s) => s.colorCode === activeSlipColor);
+    const list = all.filter((s) => (activeSlipColor === 'all' || s.colorCode === activeSlipColor) && (activeSlipKind === 'all' || s.kind === activeSlipKind));
     const lblMap = { green: 'အောင်မြင်ပြီး ✓', yellow: 'စစ်ဆေးနေ/စောင့်ကြည့်', red: 'မသင်္ကာ/ပယ်ချ' };
     wrap.innerHTML = list.length ? list.map((s) => `
       <div class="slip-card slip-${s.colorCode}">
@@ -220,32 +242,6 @@
 
   function renderDepositsAndOrders() {
     renderAllSlips();
-    document.getElementById('depositsWrap').innerHTML = (dash.deposits || []).slice(0, 30).map((d) => `
-      <div style="padding:12px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <strong>${esc(d.id)} • ${esc(d.userName)} • ${esc(d.paidDisplay)}</strong>
-          <span style="font-weight:900;color:${d.status === 'APPROVED' ? 'var(--a-green)' : d.status === 'REJECTED' || d.status === 'FLAGGED_SUSPICIOUS' ? 'var(--a-red)' : 'var(--a-amber)'};">${esc(d.status)}</span>
-        </div>
-        <div style="font-size:12px;color:var(--a-sub);margin:4px 0;">${esc(d.bankName)} • Txn: ${esc(d.txnId)} • Sender: ${esc(d.senderName)}</div>
-        ${d.slipUrl ? `<a href="${esc(d.slipUrl)}" target="_blank" style="color:var(--a-accent);font-size:12px;font-weight:800;">ပြေစာပုံ ဖွင့်ကြည့်မည် ↗</a>` : ''}
-        ${d.status === 'PENDING_VERIFICATION' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="adm-btn adm-btn-green dep-ok" data-id="${d.id}">Approve</button><button class="adm-btn adm-btn-red dep-no" data-id="${d.id}">Reject</button></div>` : ''}
-      </div>`).join('') || '<div style="color:var(--a-sub);font-size:13px;">No deposits yet.</div>';
-
-    document.getElementById('ordersWrap').innerHTML = (dash.orders || []).slice(0, 30).map((o) => `
-      <div style="padding:12px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-          <strong>${esc(o.id)} • ${esc(o.gameName)} ${esc(o.packageTitle)}</strong>
-          <span style="font-weight:900;color:${o.status === 'DELIVERED' ? 'var(--a-green)' : o.status === 'REJECTED' || o.status === 'FLAGGED_SUSPICIOUS' ? 'var(--a-red)' : 'var(--a-amber)'};">${esc(o.status)}</span>
-        </div>
-        <div style="font-size:12px;color:var(--a-sub);margin:4px 0;">Player ID: <strong>${esc(o.gameId)}</strong> ${o.serverId ? `(${esc(o.serverId)})` : ''} • ${esc(o.paidDisplay)} • ${esc(o.bankName)} • Txn: ${esc(o.txnId)}</div>
-        ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" style="color:var(--a-accent);font-size:12px;font-weight:800;">ပြေစာပုံ ဖွင့်ကြည့်မည် ↗</a>` : ''}
-        ${o.status === 'PENDING_VERIFICATION' ? `<div style="display:flex;gap:8px;margin-top:8px;"><button class="adm-btn adm-btn-green ord-ok" data-id="${o.id}">Approve &amp; Deliver</button><button class="adm-btn adm-btn-red ord-no" data-id="${o.id}">Reject</button></div>` : ''}
-      </div>`).join('') || '<div style="color:var(--a-sub);font-size:13px;">No orders yet.</div>';
-
-    document.querySelectorAll('.dep-ok').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/deposits/${b.dataset.id}/approve`, { method: 'POST', headers: hdr() }); notifyBanner('Deposit Approved!'); loadDashboard(); }; });
-    document.querySelectorAll('.dep-no').forEach((b) => { b.onclick = async () => { const reason = prompt('Reject reason:') || 'Invalid slip'; await fetch(`/api/admin/deposits/${b.dataset.id}/reject`, { method: 'POST', headers: hdr(), body: JSON.stringify({ reason }) }); loadDashboard(); }; });
-    document.querySelectorAll('.ord-ok').forEach((b) => { b.onclick = async () => { const d = await (await fetch(`/api/admin/orders/${b.dataset.id}/approve`, { method: 'POST', headers: hdr() })).json(); notifyBanner(d.ok ? 'Order Delivered!' : d.error, d.ok); loadDashboard(); }; });
-    document.querySelectorAll('.ord-no').forEach((b) => { b.onclick = async () => { const reason = prompt('Reject reason:') || 'Invalid slip'; await fetch(`/api/admin/orders/${b.dataset.id}/reject`, { method: 'POST', headers: hdr(), body: JSON.stringify({ reason }) }); loadDashboard(); }; });
   }
 
   // 3. VISUAL USER LIST + CLICK-TO-INSPECT USER DETAIL MODAL (WALLET +/-, TEMP/PERM BLOCK, DELETE, NOTIFY)
@@ -939,7 +935,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v16.6-${Date.now()}.json`;
+    a.download = `tivo-backup-v16.7-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

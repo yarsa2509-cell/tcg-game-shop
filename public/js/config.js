@@ -150,6 +150,8 @@ window.TCG = {
     const reg = await navigator.serviceWorker.register('/sw.js');
     await navigator.serviceWorker.ready;
     const keyRes = await (await fetch(this.api('/api/push/vapid-public-key'))).json();
+    const oldSub = await reg.pushManager.getSubscription();
+    if (oldSub) { try { await oldSub.unsubscribe(); } catch (_) {} }
     const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this._urlBase64ToUint8Array(keyRes.publicKey) });
     const u = this.getUser();
     await fetch(this.api('/api/push/subscribe'), { method: 'POST', headers: this.authHeaders(), body: JSON.stringify({ subscription: sub, role, userId: u.userId, lang: window.TCG_I18N.detectLang(), prefs }) });

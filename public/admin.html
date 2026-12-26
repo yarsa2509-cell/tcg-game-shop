@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=166" />
-  <title>TIVO Admin Command Center v16.6</title>
+  <link rel="stylesheet" href="/css/admin.css?v=167" />
+  <title>TIVO Admin Command Center v16.7</title>
 </head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
       <img src="/assets/images/tivo-logo.svg" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v16.6</h1>
+      <h1 style="font-size:19px;font-weight:900;">TIVO Admin v16.7</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,15 +23,17 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO Admin v16.6</strong>
+      <strong style="font-size:14px;">TIVO Admin v16.7</strong>
       <button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button>
     </div>
 
+    <div id="admSidebarBackdrop" class="adm-sidebar-backdrop"></div>
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
           <img src="/assets/images/tivo-logo.svg" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v16.6 COMMAND</div></div>
+          <div><div style="font-size:14px;font-weight:900;">TIVO ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v16.7 COMMAND</div></div>
+          <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span>ခြုံငုံအခြေအနေ</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="suspicious"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg><span>မသင်္ကာစလစ်များ</span></span><span id="navSusBadge" class="adm-badge" style="display:none;">0</span></button>
@@ -78,31 +80,28 @@
           <div id="suspiciousListWrap"></div>
         </section>
 
-        <!-- PANEL: COLOR-CODED SLIP CENTER, DEPOSITS & ORDERS -->
+        <!-- PANEL: UNIFIED COLOR-CODED SLIP CENTER -->
         <section class="adm-panel" id="panel-orders" style="display:none;">
           <div class="adm-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <div>
-                <h2 style="font-size:16px;font-weight:900;">စလစ်အားလုံး စစ်ဆေးရန် (Color-Coded Slip Center)</h2>
-                <div style="font-size:12px;color:var(--a-sub);margin-top:2px;">အစိမ်း = အောင်မြင်ပြီး • အဝါ = စစ်ဆေးနေ/စောင့်ကြည့် • အနီ = မသင်္ကာ/ပယ်ချ (စလစ်တိုင်း ဤနေရာသို့ ရောက်ရှိသည်)</div>
+                <h2 style="font-size:16px;font-weight:900;">ငွေဖြည့်နှင့် အော်ဒါ စလစ်စင်တာ (Color-Coded Slip Center)</h2>
+                <div style="font-size:12px;color:var(--a-sub);margin-top:2px;">အစိမ်း = အောင်မြင်ပြီး • အဝါ = စစ်ဆေးနေ/စောင့်ကြည့် • အနီ = မသင်္ကာ/ပယ်ချ</div>
               </div>
               <span id="allSlipsCountBadge" class="slip-pill green">0 Slips</span>
             </div>
+            <div class="slip-filter-bar" id="slipKindFilters" style="margin-bottom:8px;">
+              <button type="button" class="slip-filter-btn active" data-skind="all">အမျိုးအစားအားလုံး</button>
+              <button type="button" class="slip-filter-btn" data-skind="deposit">Wallet ငွေဖြည့်</button>
+              <button type="button" class="slip-filter-btn" data-skind="order">စိန် / UC အော်ဒါ</button>
+            </div>
             <div class="slip-filter-bar" id="slipColorFilters">
-              <button type="button" class="slip-filter-btn active" data-scolor="all">အားလုံး (All)</button>
+              <button type="button" class="slip-filter-btn active" data-scolor="all">အရောင်အားလုံး</button>
               <button type="button" class="slip-filter-btn" data-scolor="red" style="color:#EF4444;">အနီ — မသင်္ကာ/ပယ်ချ</button>
               <button type="button" class="slip-filter-btn" data-scolor="yellow" style="color:#F59E0B;">အဝါ — စောင့်ကြည့်/စစ်ဆေးနေ</button>
               <button type="button" class="slip-filter-btn" data-scolor="green" style="color:#10B981;">အစိမ်း — အောင်မြင်ပြီး</button>
             </div>
             <div id="allSlipsWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
-          </div>
-          <div class="adm-card">
-            <h2 style="font-size:15px;font-weight:900;margin-bottom:10px;">Wallet ငွေဖြည့်ပြေစာများ</h2>
-            <div id="depositsWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
-          </div>
-          <div class="adm-card">
-            <h2 style="font-size:15px;font-weight:900;margin-bottom:10px;">စိန် / UC အော်ဒါများ</h2>
-            <div id="ordersWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
           </div>
         </section>
 
@@ -211,17 +210,17 @@
               <button type="button" class="adm-game-pick-btn" data-tgame="codm"><img src="/assets/images/game-codm.svg" data-gkey="game-codm" alt="CODM" /><span>COD Mobile</span></button>
               <button type="button" class="adm-game-pick-btn" data-tgame="valorant"><img src="/assets/images/game-valorant.svg" data-gkey="game-valorant" alt="Valorant" /><span>Valorant</span></button>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;">
-              <input id="tTitle" class="adm-input" placeholder="ပြိုင်ပွဲခေါင်းစဉ် *" />
-              <select id="tGameKey" class="adm-select" style="display:none;"><option value="mlbb">Mobile Legends (MLBB)</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option><option value="hok">Honor of Kings</option><option value="codm">COD Mobile</option><option value="valorant">Valorant</option></select>
-              <input id="tFormat" class="adm-input" placeholder="Format (5vs5 / Squad)" value="5vs5" />
-              <input id="tPrize" class="adm-input" placeholder="ဆုကြေး (ဥပမာ 500,000 MMK)" />
-              <input id="tFee" type="number" class="adm-input" placeholder="ဝင်ကြေး (MMK, 0=Free)" value="0" />
-              <input id="tSchedule" class="adm-input" placeholder="ပွဲချိန် (ဥပမာ Dec 30 • 8PM)" />
-              <input id="tEventDate" class="adm-input" placeholder="ကျင်းပမည့်ရက် (ဥပမာ 2026-12-30)" />
-              <input id="tRegDeadline" class="adm-input" placeholder="စာရင်းပိတ်ရက် (ဥပမာ 2026-12-29 6PM)" />
-              <input id="tOfficialUrl" class="adm-input" placeholder="တရားဝင် Group / Telegram / Discord Link" />
-              <label style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--a-sub);">ပြိုင်ပွဲပုံ / Poster (Optional)<input id="tPosterFile" type="file" accept="image/*" class="adm-input" style="padding:6px;" /></label>
+            <select id="tGameKey" class="adm-select" style="display:none;"><option value="mlbb">Mobile Legends (MLBB)</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option><option value="hok">Honor of Kings</option><option value="codm">COD Mobile</option><option value="valorant">Valorant</option></select>
+            <div class="adm-form-grid">
+              <div><label class="adm-field-lbl">ပြိုင်ပွဲခေါင်းစဉ် *</label><input id="tTitle" class="adm-input" placeholder="ဥပမာ MLBB Winter Cup" /></div>
+              <div><label class="adm-field-lbl">ကစားမည့် Format</label><input id="tFormat" class="adm-input" placeholder="5vs5 / Squad" value="5vs5" /></div>
+              <div><label class="adm-field-lbl">ဆုကြေး (Prize Pool)</label><input id="tPrize" class="adm-input" placeholder="ဥပမာ 500,000 MMK" /></div>
+              <div><label class="adm-field-lbl">ဝင်ကြေး (MMK • 0 = အခမဲ့)</label><input id="tFee" type="number" class="adm-input" value="0" /></div>
+              <div><label class="adm-field-lbl">ပွဲချိန် (Schedule)</label><input id="tSchedule" class="adm-input" placeholder="ဥပမာ Dec 30 • 8:00 PM" /></div>
+              <div><label class="adm-field-lbl">ကျင်းပမည့်ရက် (Event Date)</label><input id="tEventDate" class="adm-input" placeholder="ဥပမာ 2026-12-30" /></div>
+              <div><label class="adm-field-lbl">စာရင်းပိတ်ရက် (Reg Deadline)</label><input id="tRegDeadline" class="adm-input" placeholder="ဥပမာ 2026-12-29 6PM" /></div>
+              <div><label class="adm-field-lbl">တရားဝင် Group / Telegram Link</label><input id="tOfficialUrl" class="adm-input" placeholder="https://t.me/..." /></div>
+              <div><label class="adm-field-lbl">ပြိုင်ပွဲပုံ / Poster (Optional)</label><input id="tPosterFile" type="file" accept="image/*" class="adm-input" style="padding:7px;" /></div>
             </div>
             <textarea id="tDesc" rows="2" class="adm-textarea" placeholder="ပြိုင်ပွဲအသေးစိတ်နှင့် စည်းကမ်း..." style="margin-bottom:10px;"></textarea>
             <button type="button" id="tCreateBtn" class="adm-btn adm-btn-primary">+ ပြိုင်ပွဲတင်မည်</button>
@@ -236,7 +235,7 @@
           </div>
         </section>
 
-        <!-- PANEL: WAGERS ADMIN (v16.6 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
+        <!-- PANEL: WAGERS ADMIN (v16.7 Official Hosted Wagers, Hero A/B, User Requests & Referee Chat) -->
         <section class="adm-panel" id="panel-wagers" style="display:none;">
           <div class="adm-card" style="border-color:rgba(250,204,21,0.5);">
             <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">TIVO Official ကြေးပွဲတင်မည် — ဂိမ်းကို နှိပ်ရွေးပါ</h2>
@@ -246,20 +245,20 @@
               <button type="button" class="adm-game-pick-btn" data-awgame="freefire"><img src="/assets/images/game-freefire.svg" data-gkey="game-freefire" alt="Free Fire" /><span>Free Fire</span></button>
             </div>
             <p style="font-size:12px;color:var(--a-sub);margin-bottom:12px;">ဥပမာ - "ဒီည ၅၀,၀၀၀ ကြေး — Player A (Chou) vs Player B (Gusion)" သို့မဟုတ် Player B ကို ဗလာထား၍ Auto-Join ဖွင့်တင်နိုင်သည်။</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px;">
-              <select id="awGame" class="adm-select"><option value="mlbb">MLBB</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select>
-              <input id="awMode" class="adm-input" list="awModePresets" value="1vs1" placeholder="Mode (1vs1, 5vs5, 1vs2, 4vs4...)" /><datalist id="awModePresets"><option value="1vs1"/><option value="2vs2"/><option value="3vs3"/><option value="4vs4"/><option value="5vs5"/><option value="1vs2"/><option value="1vs3"/><option value="2vs3"/><option value="1vs5"/></datalist>
-              <input id="awStake" type="number" class="adm-input" placeholder="ကြေးပမာဏ (MMK)" value="50000" />
-              <input id="awSchedule" class="adm-input" placeholder="ပွဲချိန် (ဥပမာ ဒီည ၉ နာရီ)" value="ဒီည ၉:၀၀ နာရီ" />
-              <input id="awLaneMap" class="adm-input" placeholder="Lane / Map (Mid Lane, Warehouse TDM...)" />
-              <input id="awPlayerA" class="adm-input" placeholder="Player A အမည် (ဥပမာ Ko Min)" />
-              <select id="awHeroA" class="adm-select"></select>
-              <input id="awPlayerB" class="adm-input" placeholder="Player B (ဗလာထားလျှင် Open Auto-Join)" />
-              <select id="awHeroB" class="adm-select"></select>
-              <input id="awTitle" class="adm-input" placeholder="ခေါင်းစဉ် (Optional)" />
-              <input id="awTelegram" class="adm-input" placeholder="Referee Telegram (@...)" />
-              <input id="awOfficialLink" class="adm-input" placeholder="တိုက်ရိုက် Room / Group Link (https://...)" />
-              <input id="awPosterFile" type="file" accept="image/*" class="adm-input" />
+            <select id="awGame" class="adm-select" style="display:none;"><option value="mlbb">MLBB</option><option value="pubg">PUBG Mobile</option><option value="freefire">Free Fire</option></select>
+            <div class="adm-form-grid">
+              <div><label class="adm-field-lbl">Format / Mode *</label><input id="awMode" class="adm-input" list="awModePresets" value="1vs1" placeholder="1vs1, 2vs4, 5vs5..." /><datalist id="awModePresets"><option value="1vs1"/><option value="1vs2"/><option value="1vs4"/><option value="2vs2"/><option value="2vs4"/><option value="3vs3"/><option value="4vs4"/><option value="5vs5"/></datalist></div>
+              <div><label class="adm-field-lbl">ကြေးပမာဏ (MMK) *</label><input id="awStake" type="number" class="adm-input" value="50000" /></div>
+              <div><label class="adm-field-lbl">ပွဲချိန်</label><input id="awSchedule" class="adm-input" value="ဒီည ၉:၀၀ နာရီ" /></div>
+              <div><label class="adm-field-lbl">Lane / Map</label><input id="awLaneMap" class="adm-input" placeholder="Mid Lane / TDM Warehouse..." /></div>
+              <div><label class="adm-field-lbl">Player A အမည်</label><input id="awPlayerA" class="adm-input" placeholder="ဥပမာ Ko Min" /></div>
+              <div><label class="adm-field-lbl">Player A Hero / Loadout</label><select id="awHeroA" class="adm-select"></select></div>
+              <div><label class="adm-field-lbl">Player B (ဗလာ = Auto-Join)</label><input id="awPlayerB" class="adm-input" placeholder="Open Auto-Join" /></div>
+              <div><label class="adm-field-lbl">Player B Hero / Loadout</label><select id="awHeroB" class="adm-select"></select></div>
+              <div><label class="adm-field-lbl">ပွဲခေါင်းစဉ် (Optional)</label><input id="awTitle" class="adm-input" placeholder="ဥပမာ Chou 1v1 50K" /></div>
+              <div><label class="adm-field-lbl">Referee Telegram</label><input id="awTelegram" class="adm-input" placeholder="@..." /></div>
+              <div><label class="adm-field-lbl">တိုက်ရိုက် Room / Group Link</label><input id="awOfficialLink" class="adm-input" placeholder="https://..." /></div>
+              <div><label class="adm-field-lbl">ပွဲပုံ / Poster (Optional)</label><input id="awPosterFile" type="file" accept="image/*" class="adm-input" style="padding:7px;" /></div>
             </div>
             <textarea id="awRules" rows="2" class="adm-textarea" placeholder="စည်းကမ်းနှင့် မှတ်ချက်..." style="margin-bottom:10px;"></textarea>
             <button type="button" id="awCreateBtn" class="adm-btn adm-btn-amber">Admin သီးသန့် ကြေးပွဲတင်မည်</button>
@@ -500,6 +499,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=166"></script><script src="/js/admin.js?v=166"></script>
+  <script src="/js/gameCatalog.js?v=167"></script><script src="/js/admin.js?v=167"></script>
 </body>
 </html>

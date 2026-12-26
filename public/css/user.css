@@ -1140,3 +1140,50 @@ html, body { overflow-x: clip !important; }
   .packages-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .wager-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 }
+
+
+/* =========================================================================
+   v16.7 STRICT LOGO SIZING GUARD (FIXES GIANT 512px LOGOS IN WAGERS/CHIPS)
+========================================================================= */
+.arena-real-logo-stack {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.arena-real-logo-stack img {
+  width: 36px;
+  height: 36px;
+  max-width: 36px;
+  max-height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+.chip-logo,
+.mode-chip img {
+  width: 18px;
+  height: 18px;
+  max-width: 18px;
+  max-height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wager-top-hero img {
+  max-width: 40px;
+  max-height: 40px;
+}
+@media (max-width: 480px) {
+  .arena-real-logo-stack img { width: 30px; height: 30px; max-width: 30px; max-height: 30px; border-radius: 8px; }
+  .chip-logo, .mode-chip img { width: 16px; height: 16px; max-width: 16px; max-height: 16px; }
+}
