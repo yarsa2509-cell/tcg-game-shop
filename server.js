@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '25.0.0';
+const APP_VERSION = '25.1.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -449,9 +449,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2500',
-    latestVersion: '25.0.0',
-    title: 'TIVO SHOP v25.0.0',
+    releaseId: 'REL-2510',
+    latestVersion: '25.1.0',
+    title: 'TIVO SHOP v25.1.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -924,6 +924,82 @@ app.post('/api/admin/sync-official-assets', requireAdmin, async (req, res) => {
 
 
 // SITE-WIDE CONTEXTUAL TIVO AI ASSISTANT (USER ALL SCREENS + ADMIN COPILOT)
+
+// REAL MULTI-LANGUAGE SERVER TTS AUDIO ENGINE (BURMESE / THAI / ENGLISH MP3)
+function splitTtsChunks(rawText, maxLen = 155) {
+  const clean = String(rawText || '')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[*_`#>~•|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 720);
+  if (!clean) return [];
+  const sentences = clean.split(/(?<=[။.!?\n])\s*/).filter(Boolean);
+  const chunks = [];
+  let buf = '';
+  for (const seg of sentences) {
+    if (seg.length > maxLen) {
+      if (buf) { chunks.push(buf.trim()); buf = ''; }
+      // Split long Burmese/Thai/English string cleanly into <= maxLen slices
+      let rest = seg;
+      while (rest.length > maxLen) {
+        let cut = rest.lastIndexOf(' ', maxLen);
+        if (cut < Math.floor(maxLen * 0.45)) cut = maxLen;
+        chunks.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+      }
+      if (rest) buf = rest;
+    } else if ((buf ? buf.length + 1 : 0) + seg.length <= maxLen) {
+      buf = buf ? `${buf} ${seg}` : seg;
+    } else {
+      if (buf) chunks.push(buf.trim());
+      buf = seg;
+    }
+  }
+  if (buf.trim()) chunks.push(buf.trim());
+  return chunks.slice(0, 6);
+}
+
+app.post('/api/ai/tts', requireAuth, async (req, res) => {
+  try {
+    if (db.aiConfig?.voiceEnabled === false) {
+      return res.status(403).json({ ok: false, error: 'AI Voice စနစ်ကို ပိတ်ထားပါသည်။' });
+    }
+    const rawText = String(req.body?.text || '').trim();
+    const chunks = splitTtsChunks(rawText, 155);
+    if (!chunks.length) return res.status(400).json({ ok: false, error: 'စာသားမရှိပါ' });
+
+    const reqLang = String(req.body?.lang || '').toLowerCase();
+    const hasMy = /[\u1000-\u109F]/.test(rawText);
+    const hasTh = /[\u0E00-\u0E7F]/.test(rawText);
+    const tl = hasMy ? 'my' : hasTh ? 'th' : (['my', 'th', 'en'].includes(reqLang) ? reqLang : 'en');
+
+    const buffers = [];
+    for (const chunk of chunks) {
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`;
+      const upstream = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+          Referer: 'https://translate.google.com/',
+        },
+      });
+      if (!upstream.ok) throw new Error(`TTS upstream HTTP ${upstream.status}`);
+      const ab = await upstream.arrayBuffer();
+      if (ab.byteLength > 200) buffers.push(Buffer.from(ab));
+    }
+    if (!buffers.length) return res.status(502).json({ ok: false, error: 'အသံဖိုင် ထုတ်ယူမရပါ' });
+
+    const finalMp3 = Buffer.concat(buffers);
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Length', String(finalMp3.length));
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(finalMp3);
+  } catch (e) {
+    return res.status(502).json({ ok: false, error: e.message || 'TTS service error' });
+  }
+});
+
 app.post('/api/ai/assist', requireAuth, async (req, res) => {
   const aiCfg = db.aiConfig || { enabled: true, visionEnabled: true, orderLookup: true, customKnowledge: '' };
   if (aiCfg.enabled === false) {

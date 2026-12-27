@@ -3242,3 +3242,215 @@ main, section, article, aside, form,
   gap: 6px;
   margin-top: 6px;
 }
+
+
+/* =========================================================================
+   v25.1 PROFILE CAMERA FIX, CLEAN VOICE AI MODES & FULL 12-MONTH SEASONAL UI TOKENS
+========================================================================= */
+
+/* 1. FIX PROFILE AVATAR CAMERA BADGE CLIPPING (100% VISIBLE & TAPPABLE) */
+.avatar-camera-wrap {
+  position: relative !important;
+  display: block !important;
+  width: 76px !important;
+  height: 76px !important;
+  border-radius: 50% !important;
+  overflow: visible !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.avatar-camera-wrap img {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block !important;
+  border: 2.5px solid var(--accent-light) !important;
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+}
+.avatar-camera-badge {
+  position: absolute !important;
+  bottom: -2px !important;
+  right: -2px !important;
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  background: var(--accent-grad) !important;
+  color: var(--btn-text) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 2.5px solid var(--bg-surface) !important;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.48) !important;
+  z-index: 4 !important;
+  pointer-events: none;
+}
+.avatar-camera-wrap input.tivo-native-file-overlay {
+  display: block !important;
+  border-radius: 50% !important;
+  z-index: 6 !important;
+}
+
+/* 2. CLEAN NON-OVERLAPPING LIVE VOICE & VOICE SETTINGS MODES */
+.tivo-ai-sheet.mode-live-voice .tivo-ai-feed-pro,
+.tivo-ai-sheet.mode-live-voice .tivo-ai-inputbar,
+.tivo-ai-sheet.mode-live-voice .tivo-ai-prevbar {
+  display: none !important;
+}
+.tivo-ai-sheet.mode-live-voice .tivo-voice-live-pane {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  padding: 24px 18px !important;
+}
+.tivo-voice-settings {
+  margin: 10px 14px 4px !important;
+  max-height: 56vh;
+  overflow-y: auto;
+  flex-shrink: 0;
+  border-color: var(--border-strong) !important;
+}
+.tivo-live-caption {
+  max-width: 420px !important;
+  width: 100%;
+  padding: 10px 14px !important;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 13px !important;
+  line-height: 1.75 !important;
+  max-height: 165px !important;
+  overflow-y: auto !important;
+  text-align: center;
+}
+.tivo-live-orb-core {
+  background: var(--accent-grad) !important;
+  color: var(--btn-text) !important;
+  box-shadow: var(--accent-glow) !important;
+}
+.tivo-live-orb-ring {
+  border-color: var(--accent-light) !important;
+}
+
+/* 3. FULL 12-MONTH SEASONAL UI DESIGN OVERHAUL (BUTTONS, TABS, NAV, CARDS, BORDERS, GLOWS!) */
+html[data-festival="jan_newyear"] {
+  --accent: #EAB308; --accent-light: #FDE047; --accent-grad: linear-gradient(135deg, #FACC15 0%, #2563EB 100%);
+  --accent-glow: 0 0 0 1px rgba(250,204,21,0.55), 0 8px 26px rgba(37,99,235,0.32); --btn-text: #FFFFFF;
+  --border-strong: rgba(250,204,21,0.72); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(250,204,21,0.18), transparent 45%), radial-gradient(circle at 86% 12%, rgba(56,189,248,0.16), transparent 42%), var(--bg-page);
+}
+html[data-festival="feb_union"] {
+  --accent: #E11D48; --accent-light: #FB7185; --accent-grad: linear-gradient(135deg, #F43F5E 0%, #BE123C 100%);
+  --accent-glow: 0 0 0 1px rgba(244,63,94,0.55), 0 8px 26px rgba(244,63,94,0.34); --btn-text: #FFFFFF;
+  --border-strong: rgba(251,113,133,0.72); --price-color: #FDA4AF;
+  --bg-gradient: radial-gradient(circle at 16% 0%, rgba(244,63,94,0.22), transparent 46%), radial-gradient(circle at 84% 12%, rgba(236,72,153,0.14), transparent 42%), var(--bg-page);
+}
+html[data-festival="mar_tabaung"] {
+  --accent: #D97706; --accent-light: #FCD34D; --accent-grad: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
+  --accent-glow: 0 0 0 1px rgba(245,158,11,0.6), 0 8px 26px rgba(245,158,11,0.30); --btn-text: #0B0D12;
+  --border-strong: rgba(252,211,77,0.72); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 20% 0%, rgba(245,158,11,0.22), transparent 46%), radial-gradient(circle at 84% 10%, rgba(253,224,71,0.12), transparent 40%), var(--bg-page);
+}
+html[data-festival="apr_thingyan"] {
+  --accent: #0891B2; --accent-light: #22D3EE; --accent-grad: linear-gradient(135deg, #06B6D4 0%, #0284C7 62%, #EAB308 100%);
+  --accent-glow: 0 0 0 1px rgba(34,211,238,0.6), 0 8px 26px rgba(6,182,212,0.35); --btn-text: #FFFFFF;
+  --border-strong: rgba(34,211,238,0.72); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 16% 0%, rgba(6,182,212,0.24), transparent 46%), radial-gradient(circle at 86% 12%, rgba(250,204,21,0.16), transparent 42%), var(--bg-page);
+}
+html[data-festival="may_kason"] {
+  --accent: #059669; --accent-light: #34D399; --accent-grad: linear-gradient(135deg, #10B981 0%, #047857 100%);
+  --accent-glow: 0 0 0 1px rgba(16,185,129,0.58), 0 8px 26px rgba(16,185,129,0.32); --btn-text: #FFFFFF;
+  --border-strong: rgba(52,211,153,0.70); --price-color: #6EE7B7;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(16,185,129,0.22), transparent 46%), radial-gradient(circle at 84% 12%, rgba(52,211,153,0.13), transparent 40%), var(--bg-page);
+}
+html[data-festival="jun_monsoon"] {
+  --accent: #0284C7; --accent-light: #38BDF8; --accent-grad: linear-gradient(135deg, #0EA5E9 0%, #4F46E5 100%);
+  --accent-glow: 0 0 0 1px rgba(56,189,248,0.55), 0 8px 26px rgba(14,165,233,0.34); --btn-text: #FFFFFF;
+  --border-strong: rgba(56,189,248,0.72); --price-color: #7DD3FC;
+  --bg-gradient: radial-gradient(circle at 16% 0%, rgba(14,165,233,0.22), transparent 46%), radial-gradient(circle at 84% 12%, rgba(99,102,241,0.18), transparent 42%), var(--bg-page);
+}
+html[data-festival="jul_waso"] {
+  --accent: #DB2777; --accent-light: #F472B6; --accent-grad: linear-gradient(135deg, #EC4899 0%, #D97706 100%);
+  --accent-glow: 0 0 0 1px rgba(236,72,153,0.55), 0 8px 26px rgba(236,72,153,0.30); --btn-text: #FFFFFF;
+  --border-strong: rgba(244,114,182,0.70); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(236,72,153,0.20), transparent 46%), radial-gradient(circle at 86% 12%, rgba(245,158,11,0.16), transparent 42%), var(--bg-page);
+}
+html[data-festival="aug_esports"] {
+  --accent: #7C3AED; --accent-light: #A78BFA; --accent-grad: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
+  --accent-glow: 0 0 0 1px rgba(139,92,246,0.58), 0 8px 26px rgba(139,92,246,0.36); --btn-text: #FFFFFF;
+  --border-strong: rgba(167,139,250,0.72); --price-color: #38BDF8;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(139,92,246,0.24), transparent 46%), radial-gradient(circle at 86% 12%, rgba(6,182,212,0.18), transparent 42%), var(--bg-page);
+}
+html[data-festival="sep_midautumn"] {
+  --accent: #4F46E5; --accent-light: #A5B4FC; --accent-grad: linear-gradient(135deg, #6366F1 0%, #3730A3 68%, #EAB308 100%);
+  --accent-glow: 0 0 0 1px rgba(129,140,248,0.58), 0 8px 26px rgba(99,102,241,0.34); --btn-text: #FFFFFF;
+  --border-strong: rgba(165,180,252,0.70); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(99,102,241,0.22), transparent 46%), radial-gradient(circle at 85% 12%, rgba(250,204,21,0.14), transparent 42%), var(--bg-page);
+}
+html[data-festival="oct_thadingyut"] {
+  --accent: #EA580C; --accent-light: #FDBA74; --accent-grad: linear-gradient(135deg, #F97316 0%, #FACC15 100%);
+  --accent-glow: 0 0 0 1px rgba(249,115,22,0.65), 0 8px 28px rgba(249,115,22,0.38); --btn-text: #0B0D12;
+  --border-strong: rgba(251,146,60,0.78); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(249,115,22,0.26), transparent 48%), radial-gradient(circle at 84% 12%, rgba(250,204,21,0.18), transparent 44%), var(--bg-page);
+}
+html[data-festival="nov_tazaungdaing"] {
+  --accent: #EA580C; --accent-light: #FDE047; --accent-grad: linear-gradient(135deg, #FB923C 0%, #D97706 55%, #7C3AED 100%);
+  --accent-glow: 0 0 0 1px rgba(251,146,60,0.62), 0 8px 28px rgba(251,146,60,0.34); --btn-text: #FFFFFF;
+  --border-strong: rgba(251,146,60,0.75); --price-color: #FDE047;
+  --bg-gradient: radial-gradient(circle at 18% 0%, rgba(251,146,60,0.24), transparent 48%), radial-gradient(circle at 84% 12%, rgba(124,58,237,0.18), transparent 44%), var(--bg-page);
+}
+html[data-festival="dec_christmas"] {
+  --accent: #DC2626; --accent-light: #34D399; --accent-grad: linear-gradient(135deg, #EF4444 0%, #B91C1C 58%, #059669 100%);
+  --accent-glow: 0 0 0 1px rgba(239,68,68,0.60), 0 8px 28px rgba(220,38,38,0.34); --btn-text: #FFFFFF;
+  --border-strong: rgba(239,68,68,0.72); --price-color: #34D399;
+  --bg-gradient: radial-gradient(circle at 16% 0%, rgba(239,68,68,0.22), transparent 46%), radial-gradient(circle at 86% 10%, rgba(16,185,129,0.20), transparent 44%), var(--bg-page);
+}
+
+/* Light-Mode high-contrast preservation across all 12 festivals */
+html[data-theme="light"][data-festival] {
+  --bg-page: #F1F5F9;
+  --price-color: var(--accent);
+}
+html[data-theme="light"][data-festival="oct_thadingyut"] { --accent-light: #EA580C; }
+html[data-theme="light"][data-festival="mar_tabaung"] { --accent-light: #B45309; }
+html[data-theme="light"][data-festival="jan_newyear"] { --accent-light: #1D4ED8; }
+html[data-theme="light"][data-festival="dec_christmas"] { --accent-light: #DC2626; }
+html[data-theme="light"][data-festival="apr_thingyan"] { --accent-light: #0284C7; }
+
+/* Make Topbar, Active Bottom Nav, Active Tabs, Hero Cards & AI FAB visibly adopt the Festival Theme! */
+html[data-festival] .topbar {
+  border-bottom: 1.5px solid var(--border-strong);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
+}
+html[data-festival] .mbn-item.active {
+  color: var(--accent-light) !important;
+  position: relative;
+}
+html[data-festival] .mbn-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 2.5px;
+  border-radius: 0 0 4px 4px;
+  background: var(--accent-grad);
+}
+html[data-festival] .lh-tab-btn.active,
+html[data-festival] .cur-tab-btn.active,
+html[data-festival] .mode-chip.active,
+html[data-festival] .cat-tab-btn.active {
+  background: var(--accent-grad) !important;
+  color: var(--btn-text) !important;
+  border-color: transparent !important;
+}
+html[data-festival] .prof-hero-card,
+html[data-festival] .tivo-ai-sheet {
+  border-color: var(--border-strong) !important;
+}
+html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
+  background: var(--accent-grad) !important;
+  border-color: var(--border-strong) !important;
+  box-shadow: var(--accent-glow) !important;
+}
