@@ -218,3 +218,126 @@ button, input, select, textarea { font-family: inherit; }
 .st-mbn-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 2px; border: none; background: transparent; color: var(--st-sub); font-size: 10px; font-weight: 800; cursor: pointer; position: relative; }
 .st-mbn-btn.active { color: var(--st-accent-light); }
 @media (max-width: 900px) { .st-nav-desktop { display: none; } .st-bottom-nav { display: block; } .st-chip-user span { display: none; } .st-chip-user { padding: 3px; } }
+
+/* =========================================================================
+   v33.0 FLOATING STUDIO TOAST, FULL-SCREEN TIKTOK/YT LIVE HUD, CREATOR MARK & ANTI-OVERFLOW
+========================================================================= */
+.st-toast-bar {
+  position: fixed !important;
+  top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  transform: translate(-50%, -18px);
+  z-index: 9999 !important;
+  max-width: min(92vw, 420px);
+  width: max-content;
+  margin: 0 !important;
+  padding: 10px 16px !important;
+  border-radius: 14px !important;
+  background: rgba(11, 18, 34, 0.95) !important;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 34px rgba(2, 6, 23, 0.56);
+  color: #F8FAFC !important;
+  opacity: 0;
+  pointer-events: none;
+  display: flex !important;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+.st-toast-bar.show { opacity: 1 !important; transform: translate(-50%, 0) !important; pointer-events: auto; }
+.st-toast-bar.err { background: rgba(34, 12, 18, 0.96) !important; border-color: rgba(239, 68, 68, 0.65) !important; }
+
+.st-creator-tick {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 17px; height: 17px; color: #FACC15; vertical-align: -2px; flex-shrink: 0;
+  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.55));
+}
+.st-creator-tick svg { width: 100%; height: 100%; display: block; }
+
+/* FULL-SCREEN IMMERSIVE BROADCAST MODE (TIKTOK / YOUTUBE / FACEBOOK LIVE STYLE) */
+.st-monitor-shell.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 970 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  display: flex;
+  flex-direction: column;
+}
+.st-monitor-shell.is-fullscreen .st-canvas-wrap {
+  flex: 1 1 auto;
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+}
+.st-monitor-shell.is-fullscreen .st-quick-bar,
+.st-monitor-shell.is-fullscreen .st-stage-hint {
+  display: none !important;
+}
+.st-fs-hud { display: none; }
+.st-monitor-shell.is-fullscreen .st-fs-hud {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.st-fs-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 10px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.72), transparent);
+  pointer-events: auto;
+}
+.st-fs-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px;
+  border-radius: 999px; background: rgba(0, 0, 0, 0.58); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2); color: #FFF; font-size: 12px; font-weight: 800;
+}
+.st-fs-pill.on-air { background: rgba(225, 29, 72, 0.85); border-color: rgba(255, 255, 255, 0.35); }
+.st-fs-rail {
+  position: absolute; right: 12px; bottom: 96px; z-index: 14;
+  display: flex; flex-direction: column; gap: 10px; align-items: center;
+  pointer-events: auto;
+}
+.st-fs-rail-btn {
+  width: 46px; height: 46px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(6, 10, 20, 0.62); backdrop-filter: blur(10px);
+  color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  cursor: pointer; font-size: 9.5px; font-weight: 800;
+}
+.st-fs-rail-btn.active { border-color: #38BDF8; color: #38BDF8; background: rgba(37, 99, 235, 0.45); }
+.st-fs-rail-btn.danger { background: rgba(225, 29, 72, 0.85); border-color: rgba(255, 255, 255, 0.35); }
+.st-fs-bottom {
+  padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(0deg, rgba(0,0,0,0.82), rgba(0,0,0,0.22) 70%, transparent);
+  pointer-events: auto;
+}
+.st-fs-chat {
+  max-width: 76%; max-height: 190px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 5px; margin-bottom: 8px; scrollbar-width: none;
+}
+.st-fs-cm {
+  display: inline-flex; align-items: flex-start; gap: 6px; padding: 5px 10px;
+  border-radius: 14px; background: rgba(0, 0, 0, 0.52); backdrop-filter: blur(6px);
+  color: #F8FAFC; font-size: 12px; line-height: 1.4; width: fit-content; max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.st-fs-cm img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+.st-fs-cm strong { color: #38BDF8; }
+.st-fs-form { display: flex; gap: 8px; max-width: 520px; }
+.st-fs-inp {
+  flex: 1; padding: 9px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.24); background: rgba(0,0,0,0.56);
+  color: #FFF; font-size: 12.5px; outline: none;
+}
+
+/* Global Anti-Overflow Typography Hardening */
+.st-card, .st-menu-body, .st-cm-body, .st-faq-body, .st-team-box, .st-screen-head > div {
+  min-width: 0;
+  overflow-wrap: break-word;
+}

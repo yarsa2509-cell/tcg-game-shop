@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '32.0.0';
+const APP_VERSION = '33.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -555,9 +555,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-3200',
-    latestVersion: '32.0.0',
-    title: 'TIVO SHOP v32.0.0',
+    releaseId: 'REL-3300',
+    latestVersion: '33.0.0',
+    title: 'TIVO SHOP v33.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -567,16 +567,33 @@ const DEFAULT_DB = {
   },
   studioUpdate: {
     enabled: false,
-    releaseId: 'SREL-3200',
-    latestVersion: '32.0.0',
-    title: 'TIVO STUDIO v32.0.0',
+    releaseId: 'SREL-3300',
+    latestVersion: '33.0.0',
+    title: 'TIVO STUDIO v33.0.0',
     changelog: '• Live Studio အဆင့်မြှင့်တင်မှုများ\n• HD WebRTC နှင့် Floating CM စွမ်းဆောင်ရည် မြှင့်တင်ခြင်း',
     forceUpdate: false,
     targetMode: 'all',
     targetUserIds: [],
     apkUrl: '/api/studio-apk',
     publishedAt: new Date().toISOString(),
-  }, highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
+  }, promoAds: [
+    {
+      id: 'ad-official-tivo-v33',
+      mediaType: 'video',
+      mediaUrl: '/assets/videos/tivo-official-ad.mp4',
+      posterUrl: '/assets/images/og-banner.png?v=330',
+      badge: 'OFFICIAL SPOT',
+      title: 'TIVO SHOP — အကုန်စုံလင် တီဗိုရှော့ပ်',
+      subtitle: 'ဂိမ်းပြိုင်ပွဲများ၊ ဒိုင်းမွန်း/UC ငွေဖြည့်မှု၊ AI ဝန်ဆောင်မှုနှင့် တိုက်ရိုက် Live ကြည့်ရှုမှု',
+      ctaLabel: 'Live Studio ကြည့်မည်',
+      ctaUrl: '/live.html',
+      placement: 'all',
+      active: true,
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  adConfig: { enabled: true, showInStore: true, showInLive: true, showInArena: false, autoPlayMuted: true },
+  highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -812,8 +829,13 @@ function sanitizeUser(u) {
     ban: getActiveBan(u.userId) || null,
     latestAppeal: (db.appeals || []).find((a) => a.userId === u.userId) || null,
     createdAt: u.createdAt, lastLoginAt: u.lastLoginAt,
-      verified: Boolean(u.verified),
-    verifiedCategory: u.verifiedCategory || '',
+      verified: Boolean(u.verified || u.userVerified || u.studioVerified),
+    userVerified: Boolean(u.userVerified || (u.verified && !u.studioVerified)),
+    userVerifiedCode: u.userVerifiedCode || '',
+    studioVerified: Boolean(u.studioVerified),
+    studioVerifiedCode: u.studioVerifiedCode || '',
+    studioVerifiedCategory: u.studioVerifiedCategory || u.verifiedCategory || '',
+    verifiedCategory: u.verifiedCategory || u.studioVerifiedCategory || '',
     studioBio: u.studioBio || '',
     completedLives: Number(u.liveStats?.completedLives || 0),
   };
@@ -2545,7 +2567,7 @@ function requireStudioActor(req, res, next) {
       req.streamerKeyObj = sk;
       req.streamerUserId = `KEY:${sk.id}`;
       req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
-      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=320';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=330';
       return next();
     }
   }
@@ -2566,7 +2588,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = authU;
     req.streamerUserId = authU.userId;
     req.streamerLabel = authU.name || 'TIVO Member';
-    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=320';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=330';
     return next();
   }
   return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
@@ -2681,9 +2703,11 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=320',
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=330',
       isOfficial: req.streamRole === 'admin',
-      isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
+      isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified || req.streamerUser?.userVerified || req.streamerUser?.studioVerified),
+      isStudioVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.studioVerified),
+      isUserVerified: Boolean(req.streamerUser?.userVerified),
       activePlatform: String(b.activePlatform || detPlat).trim(),
       streamUrl: rawUrl,
       youtubeUrl: String(b.youtubeUrl || (detPlat === 'youtube' ? rawUrl : '')).trim(),
@@ -2775,7 +2799,7 @@ app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=320') : '/assets/images/tivo-logo.png?v=320';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=330') : '/assets/images/tivo-logo.png?v=330';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -2843,7 +2867,7 @@ app.post('/api/admin/live/rooms', requireAdmin, (req, res) => {
     category: String(b.category || b.game || 'Gaming').trim(),
     aspectMode: 'landscape', pinnedComment: null,
     channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
-    channelAvatar: '/assets/images/tivo-logo.png?v=320',
+    channelAvatar: '/assets/images/tivo-logo.png?v=330',
     isOfficial: true, isVerified: true, activePlatform: detPlat,
     streamUrl: rawUrl,
     youtubeUrl: detPlat === 'youtube' ? rawUrl : '',
@@ -2997,8 +3021,10 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     role: req.streamRole,
     userId: req.streamerUserId,
     channelName: req.streamerLabel,
-    verified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=320',
+    verified: Boolean(req.streamerUser?.studioVerified),
+    studioVerified: Boolean(req.streamerUser?.studioVerified),
+    userVerified: Boolean(req.streamerUser?.userVerified),
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=330',
     profile: req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' },
     followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
     studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
@@ -3008,100 +3034,153 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
 
 
 // =========================================================================
-// v30.0 TIKTOK-STYLE OFFICIAL BLUE CHECKMARK VERIFICATION (HARD TO EARN)
+// v33.0 DISTINCT 18+ KYC VERIFICATION (USER BLUE MARK vs STUDIO CREATOR MARK)
 // =========================================================================
-function getUserBlueMarkEligibility(u) {
+function computeAgeYears(dobStr) {
+  const m = String(dobStr || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return -1;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  if (y < 1920 || y > 2025 || mo < 1 || mo > 12 || d < 1 || d > 31) return -1;
+  const now = new Date();
+  let age = now.getFullYear() - y;
+  const cm = now.getMonth() + 1;
+  const cd = now.getDate();
+  if (cm < mo || (cm === mo && cd < d)) age -= 1;
+  return age;
+}
+
+function getUserBlueMarkEligibility(u, badgeType = 'user') {
+  const track = badgeType === 'studio' ? 'studio' : 'user';
   const chKey = `ch-${String(u.userId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const followers = Array.isArray(db.channelFollowers?.[chKey]) ? db.channelFollowers[chKey].length : 0;
   const completedLives = Number(u.liveStats?.completedLives || 0);
   const hasRealName = String(u.name || '').trim().length >= 3;
   const hasCustomAvatar = Boolean(u.avatar && (u.avatar.startsWith('/uploads/') || u.avatar.startsWith('http')));
   const hasPhone = String(u.phone || '').replace(/\D/g, '').length >= 7;
-  const hasActivity = completedLives >= 1 || followers >= 10;
+  const hasActivity = track === 'studio' ? (completedLives >= 1 || followers >= 10) : true;
 
-  const existingReqs = (db.verificationRequests || []).filter((r) => r.userId === u.userId);
-  const pendingReq = existingReqs.find((r) => r.status === 'pending') || null;
-  const latestRejected = existingReqs.find((r) => r.status === 'rejected') || null;
+  const isTrackVerified = track === 'studio'
+    ? Boolean(u.studioVerified)
+    : Boolean(u.userVerified || (u.verified && !u.studioVerified));
+
+  const allReqs = (db.verificationRequests || []).filter((r) => r.userId === u.userId && (r.badgeType || 'user') === track);
+  const pendingReq = allReqs.find((r) => r.status === 'pending') || null;
+  const latestRejected = allReqs.find((r) => r.status === 'rejected') || null;
   let cooldownDaysLeft = 0;
   if (latestRejected && latestRejected.reviewedAt) {
     const diffDays = (Date.now() - new Date(latestRejected.reviewedAt).getTime()) / (1000 * 60 * 60 * 24);
     if (diffDays < 14) cooldownDaysLeft = Math.ceil(14 - diffDays);
   }
   return {
-    verified: Boolean(u.verified),
-    verifiedCategory: u.verifiedCategory || '',
-    verifiedAt: u.verifiedAt || '',
+    badgeType: track,
+    verified: isTrackVerified,
+    userVerified: Boolean(u.userVerified || (u.verified && !u.studioVerified)),
+    studioVerified: Boolean(u.studioVerified),
+    verifiedCode: track === 'studio' ? (u.studioVerifiedCode || '') : (u.userVerifiedCode || ''),
+    verifiedCategory: track === 'studio' ? (u.studioVerifiedCategory || 'Official Creator') : 'Verified Member',
+    verifiedAt: track === 'studio' ? (u.studioVerifiedAt || '') : (u.userVerifiedAt || ''),
     followers,
     completedLives,
-    checks: { hasRealName, hasCustomAvatar, hasPhone, hasActivity },
-    canApply: !u.verified && !pendingReq && cooldownDaysLeft === 0 && hasRealName && hasCustomAvatar && hasPhone,
+    checks: { hasRealName, hasCustomAvatar, hasPhone, hasActivity, requiresAge18: true, requires3ProofPhotos: true },
+    canApply: !isTrackVerified && !pendingReq && cooldownDaysLeft === 0 && hasRealName && hasCustomAvatar && hasPhone,
     cooldownDaysLeft,
-    pendingRequest: pendingReq ? { id: pendingReq.id, status: pendingReq.status, channelName: pendingReq.channelName, category: pendingReq.category, createdAt: pendingReq.createdAt } : null,
+    pendingRequest: pendingReq ? { id: pendingReq.id, badgeType: track, status: pendingReq.status, fullName: pendingReq.fullName, channelName: pendingReq.channelName, category: pendingReq.category, createdAt: pendingReq.createdAt } : null,
     lastRejectionReason: latestRejected?.adminNote || '',
   };
 }
 
 app.get('/api/verification/status', requireAuth, (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, ...getUserBlueMarkEligibility(req.authUser) });
+  const bt = req.query?.type === 'studio' ? 'studio' : 'user';
+  res.json({ ok: true, ...getUserBlueMarkEligibility(req.authUser, bt) });
 });
 
 app.post('/api/verification/apply', requireAuth, (req, res) => {
   const u = req.authUser;
-  const elig = getUserBlueMarkEligibility(u);
-  if (elig.verified) return res.status(400).json({ ok: false, error: 'သင့်အကောင့်သည် Official Blue Mark ရရှိပြီးဖြစ်ပါသည်' });
-  if (elig.pendingRequest) return res.status(400).json({ ok: false, error: 'သင့်လျှောက်လွှာကို Admin စစ်ဆေးနေဆဲဖြစ်ပါသည်' });
+  const b = req.body || {};
+  const badgeType = b.badgeType === 'studio' ? 'studio' : 'user';
+  const elig = getUserBlueMarkEligibility(u, badgeType);
+  if (elig.verified) return res.status(400).json({ ok: false, error: badgeType === 'studio' ? 'သင့်အကောင့်သည် Studio Creator Mark ရရှိပြီးဖြစ်ပါသည်' : 'သင့်အကောင့်သည် User Blue Mark ရရှိပြီးဖြစ်ပါသည်' });
+  if (elig.pendingRequest) return res.status(400).json({ ok: false, error: 'သင့်လျှောက်လွှာကို စိစစ်နေဆဲဖြစ်ပါသည်' });
   if (elig.cooldownDaysLeft > 0) return res.status(429).json({ ok: false, error: `နောက်ထပ် ${elig.cooldownDaysLeft} ရက်ပြည့်မှ ပြန်လည်လျှောက်ထားနိုင်ပါမည်` });
   if (!elig.checks.hasRealName || !elig.checks.hasCustomAvatar || !elig.checks.hasPhone) {
     return res.status(400).json({ ok: false, error: 'အမည်အပြည့်အစုံ၊ ကိုယ်ပိုင်ပရိုဖိုင်ပုံနှင့် ဖုန်းနံပါတ် အပြည့်အစုံ ဖြည့်သွင်းပြီးမှ လျှောက်ထားနိုင်ပါမည်' });
   }
 
-  const b = req.body || {};
+  // STRICT 18+ AGE CHECK
+  const dob = String(b.dob || '').trim();
+  const age = computeAgeYears(dob);
+  if (age < 0) return res.status(400).json({ ok: false, error: 'မွေးသက္ကရာဇ် (Date of Birth) မှန်ကန်စွာ ရွေးချယ်ဖြည့်သွင်းပါ' });
+  if (age < 18) return res.status(400).json({ ok: false, error: `အသက် ၁၈ နှစ်ပြည့်ပြီးသူများသာ တရားဝင် Blue Mark လျှောက်ထားနိုင်ပါသည် (လက်ရှိအသက်: ${age} နှစ်)` });
+
   const fullName = String(b.fullName || '').trim();
-  const channelName = String(b.channelName || '').trim();
-  const category = String(b.category || 'Gaming Creator').trim();
+  const idType = String(b.idType || 'NRC').trim();
+  const idNumber = String(b.idNumber || '').trim();
+  const region = String(b.region || '').trim();
+  const phone = String(b.phone || u.phone || '').trim();
+  const channelName = String(b.channelName || fullName).trim();
+  const category = String(b.category || (badgeType === 'studio' ? 'Gaming Creator' : 'Verified Member')).trim();
   const socialUrl = String(b.socialUrl || '').trim();
   const externalFollowers = String(b.externalFollowers || '').trim();
   const reason = String(b.reason || '').trim();
-  const idDocUrl = b.idDocBase64 ? saveBase64Image(b.idDocBase64, 'verify-id') : '';
 
-  if (fullName.length < 3 || channelName.length < 2) {
-    return res.status(400).json({ ok: false, error: 'တရားဝင်အမည်အရင်းနှင့် Channel/Brand အမည် မှန်ကန်စွာ ဖြည့်ပါ' });
+  if (fullName.length < 3) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင်အတိုင်း တရားဝင်အမည်အရင်း အပြည့်အစုံ ဖြည့်ပါ' });
+  if (idNumber.length < 5) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် (သို့) Passport နံပါတ် မှန်ကန်စွာ ထည့်သွင်းပါ' });
+  if (!b.agreeDeclaration) return res.status(400).json({ ok: false, error: 'အချက်အလက်များ မှန်ကန်ကြောင်း ဝန်ခံချက်ကို အမှန်ခြစ်ပေးပါ' });
+  if (reason.length < 12) return res.status(400).json({ ok: false, error: 'လျှောက်ထားလိုသည့် အကြောင်းအရာကို အနည်းဆုံး စာလုံး ၁၂ လုံး ရေးသားဖော်ပြပါ' });
+
+  if (badgeType === 'studio') {
+    if (channelName.length < 2) return res.status(400).json({ ok: false, error: 'Studio Channel / Brand အမည် ဖြည့်ပါ' });
+    if (!socialUrl || !/^https?:\/\//i.test(socialUrl)) return res.status(400).json({ ok: false, error: 'တရားဝင် YouTube / Facebook / TikTok Channel လင့်ခ် (https://...) ထည့်သွင်းပါ' });
   }
-  if (!socialUrl || !/^https?:\/\//i.test(socialUrl)) {
-    return res.status(400).json({ ok: false, error: 'တရားဝင် YouTube / Facebook / TikTok Channel လင့်ခ်အစစ် (https://...) ထည့်သွင်းပါ' });
-  }
-  if (!idDocUrl) {
-    return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / တရားဝင်အထောက်အထား ဓာတ်ပုံ တင်ပေးရန် မဖြစ်မနေ လိုအပ်ပါသည်' });
-  }
-  if (reason.length < 15) {
-    return res.status(400).json({ ok: false, error: 'တရားဝင်အကောင့်ဖြစ်ကြောင်း အကြောင်းအရာကို အနည်းဆုံး စာလုံး ၁၅ လုံး ရေးသားဖော်ပြပါ' });
-  }
+
+  // 3 MANDATORY KYC PROOF PHOTOS (+ Channel Ownership Screenshot for Studio Creator Mark!)
+  const idFrontUrl = b.idFrontBase64 ? saveBase64Image(b.idFrontBase64, 'kyc-front') : (b.idDocBase64 ? saveBase64Image(b.idDocBase64, 'kyc-front') : '');
+  const idBackUrl = b.idBackBase64 ? saveBase64Image(b.idBackBase64, 'kyc-back') : '';
+  const selfieUrl = b.selfieWithIdBase64 ? saveBase64Image(b.selfieWithIdBase64, 'kyc-selfie') : '';
+  const channelProofUrl = b.channelProofBase64 ? saveBase64Image(b.channelProofBase64, 'kyc-ch') : '';
+
+  if (!idFrontUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / Passport အရှေ့ဘက် ဓာတ်ပုံ တင်ပေးပါ' });
+  if (!idBackUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / Passport အနောက်ဘက် ဓာတ်ပုံ တင်ပေးပါ' });
+  if (!selfieUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင်ကိုင်၍ ရိုက်ထားသော မျက်နှာအစစ် Selfie ဓာတ်ပုံ တင်ပေးပါ' });
+  if (badgeType === 'studio' && !channelProofUrl) return res.status(400).json({ ok: false, error: 'Studio Creator Mark အတွက် Channel ပိုင်ဆိုင်ကြောင်း Screenshot ဓာတ်ပုံ တင်ပေးပါ' });
 
   db.verificationRequests = Array.isArray(db.verificationRequests) ? db.verificationRequests : [];
   const item = {
-    id: `VR-${Date.now().toString().slice(-6)}`,
+    id: `${badgeType === 'studio' ? 'VRS' : 'VRU'}-${Date.now().toString().slice(-6)}`,
+    badgeType,
     userId: u.userId,
     userName: u.name,
     userEmail: u.email,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=320',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=330',
     fullName,
+    dob,
+    age,
+    idType,
+    idNumber,
+    region,
+    phone,
     channelName,
     category,
     socialUrl,
     externalFollowers,
     reason,
-    idDocUrl,
+    idDocUrl: idFrontUrl,
+    idFrontUrl,
+    idBackUrl,
+    selfieUrl,
+    channelProofUrl,
     platformFollowers: elig.followers,
     completedLives: elig.completedLives,
     status: 'pending',
     adminNote: '',
+    verificationCode: '',
     createdAt: new Date().toISOString(),
     reviewedAt: '',
   };
   db.verificationRequests.unshift(item);
   saveDB();
-  addLog('INFO', `Blue Mark verification application submitted by ${u.userId} (${channelName})`);
+  addLog('INFO', `KYC ${badgeType.toUpperCase()} Blue Mark application submitted by ${u.userId} (Age ${age}, ${fullName})`);
   res.json({ ok: true, request: item });
 });
 
@@ -3114,23 +3193,35 @@ app.post('/api/admin/verifications/:id/review', requireAdmin, async (req, res) =
   if (!vr) return res.status(404).json({ ok: false, error: 'လျှောက်လွှာ မတွေ့ပါ' });
   const approve = req.body?.action === 'approve';
   const note = String(req.body?.adminNote || '').trim();
+  const track = vr.badgeType === 'studio' ? 'studio' : 'user';
   vr.status = approve ? 'approved' : 'rejected';
-  vr.adminNote = note || (approve ? 'Official Verified Creator' : 'အထောက်အထား မပြည့်စုံသေးပါ');
+  vr.adminNote = note || (approve ? (track === 'studio' ? 'Official Studio Creator Verified' : 'Official User Blue Mark Verified') : 'အထောက်အထား မပြည့်စုံသေးပါ');
   vr.reviewedAt = new Date().toISOString();
 
   const u = (db.users || []).find((x) => x.userId === vr.userId);
   if (u) {
     if (approve) {
+      const code = `${track === 'studio' ? 'TV-CRT' : 'TV-USR'}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+      vr.verificationCode = code;
+      if (track === 'studio') {
+        u.studioVerified = true;
+        u.studioVerifiedCode = code;
+        u.studioVerifiedCategory = vr.category || 'Official Creator';
+        u.studioVerifiedAt = new Date().toISOString();
+      } else {
+        u.userVerified = true;
+        u.userVerifiedCode = code;
+        u.userVerifiedAt = new Date().toISOString();
+      }
       u.verified = true;
-      u.verifiedCategory = vr.category || 'Official Creator';
-      u.verifiedAt = new Date().toISOString();
     }
+    const badgeLabel = track === 'studio' ? 'Studio Creator Mark' : 'User Blue Mark';
     pushToUserInbox(u.userId, {
-      title: approve ? '✓ Official Blue Mark အတည်ပြုပြီးပါပြီ!' : 'Blue Mark လျှောက်လွှာ ပယ်ချခံရပါသည်',
+      title: approve ? `${badgeLabel} အတည်ပြုပြီးပါပြီ` : `${badgeLabel} လျှောက်လွှာ ပယ်ချခံရပါသည်`,
       body: approve
-        ? `ဂုဏ်ယူပါတယ် ${vr.channelName} — သင့်အကောင့်တွင် တရားဝင် Blue Checkmark ✓ ရရှိသွားပါပြီ။`
+        ? `ဂုဏ်ယူပါတယ် ${vr.fullName || vr.channelName} — သင့်အကောင့်တွင် တရားဝင် ${badgeLabel} (${vr.verificationCode}) ရရှိသွားပါပြီ။`
         : `အကြောင်းရင်း: ${vr.adminNote} (၁၄ ရက်အကြာ ပြန်လည်လျှောက်ထားနိုင်ပါသည်)`,
-      url: '/profile.html',
+      url: track === 'studio' ? '/studio.html' : '/profile.html',
       type: 'system',
     });
   }
@@ -3143,18 +3234,131 @@ app.post('/api/admin/users/:userId/blue-mark', requireAdmin, (req, res) => {
   const u = (db.users || []).find((x) => x.userId === req.params.userId);
   if (!u) return res.status(404).json({ ok: false, error: 'User မတွေ့ပါ' });
   const grant = Boolean(req.body?.verified);
-  u.verified = grant;
-  u.verifiedCategory = grant ? String(req.body?.category || u.verifiedCategory || 'Official Verified').trim() : '';
-  u.verifiedAt = grant ? new Date().toISOString() : '';
+  const track = req.body?.badgeType === 'studio' ? 'studio' : 'user';
+  const code = grant ? `${track === 'studio' ? 'TV-CRT' : 'TV-USR'}-${crypto.randomBytes(3).toString('hex').toUpperCase()}` : '';
+  if (track === 'studio') {
+    u.studioVerified = grant;
+    u.studioVerifiedCode = code;
+    u.studioVerifiedCategory = grant ? String(req.body?.category || u.studioVerifiedCategory || 'Official Creator').trim() : '';
+    u.studioVerifiedAt = grant ? new Date().toISOString() : '';
+  } else {
+    u.userVerified = grant;
+    u.userVerifiedCode = code;
+    u.userVerifiedAt = grant ? new Date().toISOString() : '';
+  }
+  u.verified = Boolean(u.userVerified || u.studioVerified);
+  const lbl = track === 'studio' ? 'Studio Creator Mark' : 'User Blue Mark';
   pushToUserInbox(u.userId, {
-    title: grant ? '✓ Official Blue Mark ရရှိပါပြီ' : 'Blue Mark ရုပ်သိမ်းခံရပါသည်',
-    body: grant ? 'Admin မှ သင့်အကောင့်ကို တရားဝင် Blue Checkmark ✓ ပေးအပ်လိုက်ပါသည်။' : 'Admin မှ သင့်အကောင့်၏ Blue Mark ကို ရုပ်သိမ်းလိုက်ပါသည်။',
-    url: '/profile.html',
+    title: grant ? `${lbl} ရရှိပါပြီ` : `${lbl} ရုပ်သိမ်းခံရပါသည်`,
+    body: grant ? `တရားဝင် ${lbl} (${code}) ပေးအပ်လိုက်ပါသည်။` : `${lbl} ကို ရုပ်သိမ်းလိုက်ပါသည်။`,
+    url: track === 'studio' ? '/studio.html' : '/profile.html',
     type: 'system',
   });
   saveDB();
   broadcastLiveRooms();
-  res.json({ ok: true, verified: u.verified });
+  res.json({ ok: true, userVerified: Boolean(u.userVerified), studioVerified: Boolean(u.studioVerified) });
+});
+
+// =========================================================================
+// v33.0 OFFICIAL VIDEO & BANNER ADVERTISEMENT ENGINE (ADMIN CONTROLLED)
+// =========================================================================
+function getAdConfig() {
+  db.adConfig = { enabled: true, showInStore: true, showInLive: true, showInArena: false, autoPlayMuted: true, ...(db.adConfig || {}) };
+  return db.adConfig;
+}
+function getPromoAdsList() {
+  if (!Array.isArray(db.promoAds) || !db.promoAds.length) {
+    db.promoAds = JSON.parse(JSON.stringify(DEFAULT_DB.promoAds));
+  }
+  return db.promoAds;
+}
+
+app.get('/api/ads', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const cfg = getAdConfig();
+  const placement = String(req.query?.placement || 'all').toLowerCase();
+  const allowed = cfg.enabled && (
+    placement === 'all' ||
+    (placement === 'store' && cfg.showInStore !== false) ||
+    (placement === 'live' && cfg.showInLive !== false) ||
+    (placement === 'arena' && cfg.showInArena === true)
+  );
+  const ads = allowed
+    ? getPromoAdsList().filter((a) => a && a.active !== false && (a.placement === 'all' || a.placement === placement || placement === 'all'))
+    : [];
+  res.json({ ok: true, adConfig: cfg, ads });
+});
+
+app.post('/api/admin/ads/config', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const cfg = getAdConfig();
+  if (typeof b.enabled === 'boolean') cfg.enabled = b.enabled;
+  if (typeof b.showInStore === 'boolean') cfg.showInStore = b.showInStore;
+  if (typeof b.showInLive === 'boolean') cfg.showInLive = b.showInLive;
+  if (typeof b.showInArena === 'boolean') cfg.showInArena = b.showInArena;
+  if (typeof b.autoPlayMuted === 'boolean') cfg.autoPlayMuted = b.autoPlayMuted;
+  db.adConfig = cfg;
+  saveDB();
+  io.emit('ads:updated', { adConfig: cfg, ads: getPromoAdsList().filter((a) => a.active !== false) });
+  res.json({ ok: true, adConfig: cfg });
+});
+
+app.post('/api/admin/ads', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const title = String(b.title || '').trim();
+  if (!title) return res.status(400).json({ ok: false, error: 'ကြော်ငြာ ခေါင်းစဉ် ထည့်ပါ' });
+  const mediaType = b.mediaType === 'image' ? 'image' : 'video';
+  let mediaUrl = String(b.mediaUrl || '').trim();
+  if (!mediaUrl && b.videoBase64) {
+    const sv = saveBase64Media(b.videoBase64, 'ad-vid');
+    if (sv?.url) mediaUrl = sv.url;
+  }
+  if (!mediaUrl && b.imageBase64) {
+    const si = saveBase64Image(b.imageBase64, 'ad-img');
+    if (si) mediaUrl = si;
+  }
+  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=330';
+  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=330') : (String(b.posterUrl || '/assets/images/og-banner.png?v=330').trim());
+
+  const item = {
+    id: `ad-${Date.now().toString().slice(-6)}`,
+    mediaType,
+    mediaUrl,
+    posterUrl,
+    badge: String(b.badge || 'OFFICIAL AD').trim().slice(0, 28),
+    title: title.slice(0, 120),
+    subtitle: String(b.subtitle || '').trim().slice(0, 220),
+    ctaLabel: String(b.ctaLabel || 'ကြည့်ရှုမည်').trim().slice(0, 36),
+    ctaUrl: String(b.ctaUrl || '/').trim(),
+    placement: ['all', 'store', 'live', 'arena'].includes(b.placement) ? b.placement : 'all',
+    active: b.active !== false,
+    createdAt: new Date().toISOString(),
+  };
+  db.promoAds = getPromoAdsList();
+  db.promoAds.unshift(item);
+  saveDB();
+  io.emit('ads:updated', { adConfig: getAdConfig(), ads: db.promoAds.filter((a) => a.active !== false) });
+  res.json({ ok: true, ad: item });
+});
+
+app.put('/api/admin/ads/:id', requireAdmin, (req, res) => {
+  const ad = getPromoAdsList().find((a) => a.id === req.params.id);
+  if (!ad) return res.status(404).json({ ok: false, error: 'ကြော်ငြာ မတွေ့ပါ' });
+  const b = req.body || {};
+  if (typeof b.active === 'boolean') ad.active = b.active;
+  if (b.title !== undefined) ad.title = String(b.title).trim().slice(0, 120);
+  if (b.subtitle !== undefined) ad.subtitle = String(b.subtitle).trim().slice(0, 220);
+  if (b.placement && ['all', 'store', 'live', 'arena'].includes(b.placement)) ad.placement = b.placement;
+  saveDB();
+  io.emit('ads:updated', { adConfig: getAdConfig(), ads: getPromoAdsList().filter((a) => a.active !== false) });
+  res.json({ ok: true, ad });
+});
+
+app.delete('/api/admin/ads/:id', requireAdmin, (req, res) => {
+  db.promoAds = getPromoAdsList().filter((a) => a.id !== req.params.id);
+  saveDB();
+  io.emit('ads:updated', { adConfig: getAdConfig(), ads: db.promoAds.filter((a) => a.active !== false) });
+  res.json({ ok: true });
 });
 
 // Admin Live Monitor: Send Live Warning Directly to Broadcaster's Studio Screen!
@@ -4359,10 +4563,12 @@ io.on('connection', (socket) => {
       roomId,
       userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
       name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
-      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=320' : (u?.avatar || '/assets/images/tivo-logo.png?v=320'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=330' : (u?.avatar || '/assets/images/tivo-logo.png?v=330'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
-      isVerified: isAdmin || Boolean(u?.verified),
+      isVerified: isAdmin || Boolean(u?.verified || u?.userVerified || u?.studioVerified),
+      isStudioVerified: isAdmin || Boolean(u?.studioVerified),
+      isUserVerified: Boolean(u?.userVerified || (u?.verified && !u?.studioVerified)),
       text: clean,
       createdAt: new Date().toISOString(),
     };

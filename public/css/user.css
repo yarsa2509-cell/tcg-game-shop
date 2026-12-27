@@ -3876,3 +3876,78 @@ html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
 .tivo-blue-tick svg { width: 100%; height: 100%; display: block; }
 .yt-cm-row .tivo-blue-tick { width: 13.5px; height: 13.5px; margin-right: 4px; vertical-align: -2px; }
 .yt-chat-feed { contain: content; will-change: scroll-position; }
+
+/* =========================================================================
+   v33.0 POLISHED TOASTS, INBOX, PROMO VIDEO AD SHOWCASE, DISTINCT BADGES & MYANMAR UI HARDENING
+========================================================================= */
+.t4-toast.t4-toast-pro {
+  position: fixed !important;
+  top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translate(-50%, -18px) !important;
+  z-index: 9999 !important;
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  max-width: min(92vw, 420px);
+  width: max-content;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(11, 18, 34, 0.94);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 12px 34px rgba(2, 6, 23, 0.55);
+  color: #F8FAFC;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+.t4-toast.t4-toast-pro.is-visible { opacity: 1 !important; transform: translate(-50%, 0) !important; pointer-events: auto; }
+.t4-toast.t4-toast-pro.is-ok { border-color: rgba(16, 185, 129, 0.55); }
+.t4-toast.t4-toast-pro.is-err { border-color: rgba(239, 68, 68, 0.65); background: rgba(34, 12, 18, 0.95); }
+.t4-toast-ico { width: 17px; height: 17px; flex-shrink: 0; color: #34D399; }
+.t4-toast-pro.is-err .t4-toast-ico { color: #F87171; }
+.t4-toast-txt { overflow-wrap: anywhere; word-break: break-word; }
+
+.tivo-inbox-list { display: flex; flex-direction: column; gap: 8px; max-height: 64dvh; overflow-y: auto; padding-right: 2px; }
+.tivo-inbox-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); text-decoration: none; color: var(--text-primary); transition: border-color 0.14s ease; }
+.tivo-inbox-item:hover { border-color: var(--border-strong); }
+.tivo-inbox-item.is-unread { border-color: rgba(56, 189, 248, 0.48); background: rgba(37, 99, 235, 0.10); }
+.tivo-inbox-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); margin-top: 6px; flex-shrink: 0; }
+.tivo-inbox-item.is-unread .tivo-inbox-dot { background: #38BDF8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.7); }
+.tivo-inbox-body { flex: 1; min-width: 0; }
+.tivo-inbox-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.tivo-inbox-top strong { font-size: 13px; font-weight: 800; overflow-wrap: anywhere; }
+.tivo-inbox-top span { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+.tivo-inbox-body p { margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.5; overflow-wrap: anywhere; }
+
+.tivo-creator-tick { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; color: #FACC15; vertical-align: -3px; flex-shrink: 0; filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.55)); }
+.tivo-creator-tick svg { width: 100%; height: 100%; display: block; }
+.yt-cm-row .tivo-creator-tick { width: 14.5px; height: 14.5px; margin-right: 4px; vertical-align: -2px; }
+
+.tivo-ad-card { border-radius: 16px; overflow: hidden; background: var(--bg-surface); border: 1.5px solid var(--border-strong); box-shadow: var(--shadow-card); }
+.tivo-ad-media { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 300px; background: #04070F; overflow: hidden; }
+.tivo-ad-media video, .tivo-ad-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tivo-ad-badge { position: absolute; top: 10px; left: 10px; z-index: 3; padding: 3px 9px; border-radius: 999px; background: rgba(7, 11, 20, 0.82); border: 1px solid rgba(250, 204, 21, 0.55); color: #FACC15; font-size: 10px; font-weight: 900; letter-spacing: 0.05em; }
+.tivo-ad-mute-btn { position: absolute; right: 10px; bottom: 10px; z-index: 4; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(7, 11, 20, 0.78); backdrop-filter: blur(8px); color: #FFF; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.tivo-ad-body { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; }
+.tivo-ad-text { flex: 1; min-width: 190px; }
+.tivo-ad-text strong { display: block; font-size: 14px; font-weight: 900; line-height: 1.4; color: var(--text-primary); }
+.tivo-ad-text p { margin: 3px 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+.tivo-ad-actions { display: flex; gap: 7px; flex-wrap: wrap; flex-shrink: 0; }
+.tivo-ad-dots { display: flex; justify-content: center; gap: 6px; padding: 0 12px 10px; }
+.tivo-ad-dot { width: 8px; height: 8px; border-radius: 999px; border: none; background: var(--border-strong); opacity: 0.4; cursor: pointer; padding: 0; transition: all 0.15s ease; }
+.tivo-ad-dot.active { width: 22px; opacity: 1; background: var(--accent-light); }
+
+.sg-steps-list { display: flex; flex-direction: column; gap: 9px; }
+.sg-step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); }
+.sg-num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-grad); color: var(--btn-text); font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.sg-step strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.sg-step p { margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+
+.section-block, .prof-row-body, .chat-body, .yt-cm-content, .pkg-card, .game-card { min-width: 0; overflow-wrap: break-word; }
+.btn, .mode-chip, .lh-tab-btn, .yt-act-pill { line-height: 1.35; }

@@ -489,7 +489,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=320')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=330')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -546,7 +546,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=330')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -578,7 +578,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=320';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=330';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -802,35 +802,59 @@
     }
 
 
-    // 4F. Official Blue Mark Verification Review Queue
+    // 4F. Official Blue Mark 18+ KYC Security Review Queue (User Blue Mark vs Studio Creator Mark)
     const vReqs = dash.verificationRequests || [];
     const pendCnt = vReqs.filter((x) => x.status === 'pending').length;
     const vCntEl = document.getElementById('admVerifyPendingCnt');
     if (vCntEl) vCntEl.textContent = `${pendCnt} Pending`;
     const vWrap = document.getElementById('admVerifyQueueWrap');
     if (vWrap) {
-      vWrap.innerHTML = vReqs.slice(0, 30).map((vr) => `
-        <div style="padding:11px;border-radius:11px;background:var(--a-card);border:1px solid ${vr.status === 'pending' ? 'rgba(56,189,248,0.5)' : 'var(--a-border)'};display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">
-          ${vr.idDocUrl ? `<a href="${esc(vr.idDocUrl)}" target="_blank"><img src="${esc(vr.idDocUrl)}" style="width:92px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--a-border);" alt="ID" /></a>` : ''}
-          <div style="flex:1;min-width:200px;">
+      vWrap.innerHTML = vReqs.slice(0, 35).map((vr) => {
+        const isStudio = vr.badgeType === 'studio';
+        const trackBadge = isStudio
+          ? '<span class="slip-pill yellow" style="background:rgba(250,204,21,0.18);color:#FACC15;border-color:rgba(250,204,21,0.5);">STUDIO CREATOR MARK</span>'
+          : '<span class="slip-pill" style="background:rgba(32,213,236,0.16);color:#20D5EC;border:1px solid rgba(32,213,236,0.45);">USER BLUE MARK</span>';
+        const photos = [
+          [vr.idFrontUrl || vr.idDocUrl, 'ID Front'],
+          [vr.idBackUrl, 'ID Back'],
+          [vr.selfieUrl, 'Selfie+ID'],
+          [vr.channelProofUrl, 'Channel Proof'],
+        ].filter(([u]) => Boolean(u));
+        return `
+        <div style="padding:12px;border-radius:12px;background:var(--a-card);border:1px solid ${vr.status === 'pending' ? (isStudio ? 'rgba(250,204,21,0.55)' : 'rgba(56,189,248,0.5)') : 'var(--a-border)'};display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <strong style="font-size:13.5px;">${esc(vr.channelName)}</strong>
+              ${trackBadge}
+              <strong style="font-size:13.5px;">${esc(vr.fullName || vr.channelName)}</strong>
               <span class="slip-pill ${vr.status === 'approved' ? 'green' : vr.status === 'rejected' ? 'red' : 'yellow'}">${esc(vr.status.toUpperCase())}</span>
-              <span style="font-size:11px;color:var(--a-sub);">${esc(vr.userId)} • ${esc(vr.category)}</span>
             </div>
-            <div style="font-size:12px;color:var(--a-sub);margin-top:3px;">အမည်အရင်း: <strong>${esc(vr.fullName)}</strong> • Followers: ${esc(vr.externalFollowers || '0')} (TIVO: ${vr.platformFollowers || 0} / ${vr.completedLives || 0} Lives)</div>
-            <div style="font-size:11.5px;margin-top:3px;"><a href="${esc(vr.socialUrl)}" target="_blank" style="color:#38BDF8;">${esc(vr.socialUrl)} ↗</a></div>
-            <div style="font-size:12px;margin-top:4px;color:var(--a-text);">${esc(vr.reason)}</div>
-            ${vr.status === 'pending' ? `<div style="display:flex;gap:6px;margin-top:8px;">
-              <button type="button" class="adm-btn adm-btn-green adm-vr-approve" data-id="${esc(vr.id)}" style="padding:5px 11px;font-size:11.5px;">Blue Mark အတည်ပြုမည်</button>
-              <button type="button" class="adm-btn adm-btn-red adm-vr-reject" data-id="${esc(vr.id)}" style="padding:5px 11px;font-size:11.5px;">ပယ်ချမည်</button>
-            </div>` : ''}
+            <span style="font-size:11px;color:var(--a-sub);">${esc(vr.userId)} ${vr.age ? `• Age ${vr.age} (18+)` : ''} ${vr.dob ? `(${esc(vr.dob)})` : ''}</span>
           </div>
-        </div>`).join('') || '<div style="font-size:12px;color:var(--a-sub);">Blue Mark လျှောက်လွှာ မရှိသေးပါ</div>';
+          <div style="font-size:12px;color:var(--a-sub);line-height:1.5;">
+            ${vr.idNumber ? `<span>${esc(vr.idType || 'ID')}: <strong style="color:var(--a-text);">${esc(vr.idNumber)}</strong></span> • ` : ''}
+            ${vr.region ? `<span>ဒေသ: ${esc(vr.region)}</span> • ` : ''}
+            ${vr.phone ? `<span>ဖုန်း: ${esc(vr.phone)}</span> • ` : ''}
+            <span>Category: ${esc(vr.category || '-')}</span>
+            ${isStudio ? ` • Channel: <strong style="color:#FACC15;">${esc(vr.channelName)}</strong> (${esc(vr.externalFollowers || '0')})` : ''}
+          </div>
+          ${vr.socialUrl ? `<div style="font-size:11.5px;"><a href="${esc(vr.socialUrl)}" target="_blank" rel="noopener" style="color:#38BDF8;word-break:break-all;">${esc(vr.socialUrl)}</a></div>` : ''}
+          ${photos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">${photos.map(([u, lbl]) => `
+            <a href="${esc(u)}" target="_blank" rel="noopener" style="display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;">
+              <img src="${esc(u)}" style="width:92px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--a-border);background:#000;" alt="${esc(lbl)}" />
+              <span style="font-size:10px;color:var(--a-sub);font-weight:800;">${esc(lbl)}</span>
+            </a>`).join('')}</div>` : ''}
+          <div style="font-size:12px;color:var(--a-text);line-height:1.45;">${esc(vr.reason || '')}</div>
+          ${vr.verificationCode ? `<div style="font-size:11px;color:#34D399;font-weight:800;">Issued Code: ${esc(vr.verificationCode)}</div>` : ''}
+          ${vr.status === 'pending' ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="adm-btn adm-btn-green adm-vr-approve" data-id="${esc(vr.id)}" style="padding:6px 12px;font-size:11.5px;">${isStudio ? 'Studio Creator Mark အတည်ပြုမည်' : 'User Blue Mark အတည်ပြုမည်'}</button>
+            <button type="button" class="adm-btn adm-btn-red adm-vr-reject" data-id="${esc(vr.id)}" style="padding:6px 12px;font-size:11.5px;">ပယ်ချမည်</button>
+          </div>` : ''}
+        </div>`;
+      }).join('') || '<div style="font-size:12px;color:var(--a-sub);">Blue Mark လျှောက်လွှာ မရှိသေးပါ</div>';
       vWrap.querySelectorAll('.adm-vr-approve').forEach((b) => {
         b.onclick = async () => {
           await fetch(`/api/admin/verifications/${b.dataset.id}/review`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: 'approve' }) });
-          notifyBanner('Official Blue Mark အတည်ပြုပေးပြီးပါပြီ');
+          notifyBanner('18+ KYC Blue Mark အတည်ပြုပေးပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -840,6 +864,48 @@
           if (note === null) return;
           await fetch(`/api/admin/verifications/${b.dataset.id}/review`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: 'reject', adminNote: note }) });
           notifyBanner('Blue Mark လျှောက်လွှာ ပယ်ချပြီးပါပြီ');
+          loadDashboard();
+        };
+      });
+    }
+
+    // 4G. Official Video & Banner Ads Manager
+    const ac = dash.adConfig || { enabled: true, showInStore: true, showInLive: true, showInArena: false, autoPlayMuted: true };
+    if (document.getElementById('adCfgEnabled')) document.getElementById('adCfgEnabled').checked = ac.enabled !== false;
+    if (document.getElementById('adCfgStore')) document.getElementById('adCfgStore').checked = ac.showInStore !== false;
+    if (document.getElementById('adCfgLive')) document.getElementById('adCfgLive').checked = ac.showInLive !== false;
+    if (document.getElementById('adCfgArena')) document.getElementById('adCfgArena').checked = Boolean(ac.showInArena);
+    if (document.getElementById('adCfgAutoPlay')) document.getElementById('adCfgAutoPlay').checked = ac.autoPlayMuted !== false;
+
+    const adsWrap = document.getElementById('admPromoAdsWrap');
+    if (adsWrap) {
+      const adsList = dash.promoAds || [];
+      adsWrap.innerHTML = adsList.map((a) => `
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border-radius:11px;background:var(--a-card);border:1px solid ${a.active ? 'rgba(250,204,21,0.45)' : 'var(--a-border)'};">
+          ${a.mediaType === 'video'
+            ? `<video src="${esc(a.mediaUrl)}" muted playsinline style="width:110px;height:64px;border-radius:8px;object-fit:cover;background:#000;flex-shrink:0;"></video>`
+            : `<img src="${esc(a.mediaUrl)}" style="width:110px;height:64px;border-radius:8px;object-fit:cover;background:#000;flex-shrink:0;" alt="" />`}
+          <div style="flex:1;min-width:170px;">
+            <strong style="font-size:13px;display:block;">${esc(a.title)}</strong>
+            <div style="font-size:11.5px;color:var(--a-sub);">${esc(a.mediaType.toUpperCase())} • ${esc(a.placement.toUpperCase())} • ${esc(a.ctaLabel || '')} (${esc(a.ctaUrl || '')})</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="adm-btn ${a.active ? 'adm-btn-amber' : 'adm-btn-green'} adm-ad-toggle" data-id="${esc(a.id)}" data-act="${a.active ? '0' : '1'}" style="padding:5px 10px;font-size:11.5px;">${a.active ? 'ခဏပိတ်' : 'ပြန်ဖွင့်'}</button>
+            <button type="button" class="adm-btn adm-btn-red adm-ad-del" data-id="${esc(a.id)}" style="padding:5px 10px;font-size:11.5px;">ဖျက်မည်</button>
+          </div>
+        </div>`).join('') || '<div style="font-size:12px;color:var(--a-sub);">ကြော်ငြာ မရှိသေးပါ</div>';
+      adsWrap.querySelectorAll('.adm-ad-toggle').forEach((b) => {
+        b.onclick = async () => {
+          await fetch(`/api/admin/ads/${b.dataset.id}`, { method: 'PUT', headers: hdr(), body: JSON.stringify({ active: b.dataset.act === '1' }) });
+          notifyBanner('ကြော်ငြာ အခြေအနေ ပြောင်းလဲပြီးပါပြီ');
+          loadDashboard();
+        };
+      });
+      adsWrap.querySelectorAll('.adm-ad-del').forEach((b) => {
+        b.onclick = async () => {
+          if (!(await admConfirm('ဤကြော်ငြာကို ဖျက်မည်လား?', 'ကြော်ငြာဖျက်မည်', true))) return;
+          await fetch(`/api/admin/ads/${b.dataset.id}`, { method: 'DELETE', headers: hdr() });
+          notifyBanner('ကြော်ငြာ ဖျက်ပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -881,17 +947,75 @@
     document.getElementById('admLiveMonModal').style.display = 'none';
     document.getElementById('admMonFrame').src = 'about:blank';
   });
+
+  let admNewAdMediaB64 = '', admNewAdKind = '';
+  document.getElementById('adMediaFile')?.addEventListener('change', (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    if (f.size > 25 * 1024 * 1024) { notifyBanner('ဖိုင်အရွယ်အစား 25MB ထက်မကြီးရပါ', false); return; }
+    admNewAdKind = f.type.startsWith('video/') ? 'video' : 'image';
+    if (document.getElementById('adNewType')) document.getElementById('adNewType').value = admNewAdKind;
+    const lbl = document.getElementById('adMediaFileLbl');
+    if (lbl) lbl.textContent = `${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB)`;
+    const r = new FileReader();
+    r.onload = () => { admNewAdMediaB64 = String(r.result || ''); };
+    r.readAsDataURL(f);
+  });
+  document.getElementById('admSaveAdCfgBtn')?.addEventListener('click', async () => {
+    const d = await (await fetch('/api/admin/ads/config', {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({
+        enabled: Boolean(document.getElementById('adCfgEnabled')?.checked),
+        showInStore: Boolean(document.getElementById('adCfgStore')?.checked),
+        showInLive: Boolean(document.getElementById('adCfgLive')?.checked),
+        showInArena: Boolean(document.getElementById('adCfgArena')?.checked),
+        autoPlayMuted: Boolean(document.getElementById('adCfgAutoPlay')?.checked),
+      }),
+    })).json();
+    notifyBanner(d.ok ? 'ကြော်ငြာ Setting သိမ်းဆည်းပြီးပါပြီ' : (d.error || 'Error'), d.ok);
+    if (d.ok) loadDashboard();
+  });
+  document.getElementById('admCreateAdBtn')?.addEventListener('click', async () => {
+    const title = document.getElementById('adNewTitle')?.value.trim();
+    if (!title) return notifyBanner('ကြော်ငြာ ခေါင်းစဉ် ထည့်ပါ', false);
+    const btn = document.getElementById('admCreateAdBtn'); btn.disabled = true;
+    try {
+      const mType = document.getElementById('adNewType')?.value || 'video';
+      const body = {
+        title,
+        subtitle: document.getElementById('adNewSub')?.value.trim() || '',
+        mediaType: mType,
+        placement: document.getElementById('adNewPlace')?.value || 'all',
+        badge: document.getElementById('adNewBadge')?.value.trim() || 'OFFICIAL AD',
+        ctaLabel: document.getElementById('adNewCtaLbl')?.value.trim() || 'ကြည့်ရှုမည်',
+        ctaUrl: document.getElementById('adNewCtaUrl')?.value.trim() || '/live.html',
+        mediaUrl: document.getElementById('adNewUrl')?.value.trim() || '',
+        ...(admNewAdMediaB64 && mType === 'video' ? { videoBase64: admNewAdMediaB64 } : {}),
+        ...(admNewAdMediaB64 && mType === 'image' ? { imageBase64: admNewAdMediaB64 } : {}),
+      };
+      const d = await (await fetch('/api/admin/ads', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
+      if (d.ok) {
+        document.getElementById('adNewTitle').value = '';
+        document.getElementById('adNewSub').value = '';
+        document.getElementById('adNewUrl').value = '';
+        admNewAdMediaB64 = '';
+        if (document.getElementById('adMediaFileLbl')) document.getElementById('adMediaFileLbl').textContent = 'Video သို့မဟုတ် ပုံဖိုင် ရွေးတင်မည် (Optional)';
+        notifyBanner('ကြော်ငြာအသစ် တင်ပြီးပါပြီ');
+        loadDashboard();
+      } else notifyBanner(d.error || 'Error', false);
+    } finally { btn.disabled = false; }
+  });
+
   document.getElementById('admGrantBlueBtn')?.addEventListener('click', async () => {
     const uid = document.getElementById('admDirectBlueUid')?.value.trim();
     if (!uid) return notifyBanner('User ID ထည့်ပါ (ဥပမာ TV-938274)', false);
-    const d = await (await fetch(`/api/admin/users/${encodeURIComponent(uid)}/blue-mark`, { method: 'POST', headers: hdr(), body: JSON.stringify({ verified: true, category: 'Official Verified' }) })).json();
+    const d = await (await fetch(`/api/admin/users/${encodeURIComponent(uid)}/blue-mark`, { method: 'POST', headers: hdr(), body: JSON.stringify({ verified: true, badgeType: document.getElementById('admDirectBlueType')?.value || 'user', category: 'Official Verified' }) })).json();
     notifyBanner(d.ok ? `${uid} ကို Official Blue Mark ပေးအပ်ပြီးပါပြီ` : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('admRevokeBlueBtn')?.addEventListener('click', async () => {
     const uid = document.getElementById('admDirectBlueUid')?.value.trim();
     if (!uid) return notifyBanner('User ID ထည့်ပါ', false);
-    const d = await (await fetch(`/api/admin/users/${encodeURIComponent(uid)}/blue-mark`, { method: 'POST', headers: hdr(), body: JSON.stringify({ verified: false }) })).json();
+    const d = await (await fetch(`/api/admin/users/${encodeURIComponent(uid)}/blue-mark`, { method: 'POST', headers: hdr(), body: JSON.stringify({ verified: false, badgeType: document.getElementById('admDirectBlueType')?.value || 'user' }) })).json();
     notifyBanner(d.ok ? `${uid} ၏ Blue Mark ဖြုတ်သိမ်းပြီးပါပြီ` : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
@@ -1039,7 +1163,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=330')}" onerror="this.src='/assets/images/tivo-logo.png?v=330'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1479,7 +1603,7 @@
       const ov = overrides[u.userId] ? ` • ${esc(overrides[u.userId])}` : '';
       return `<label class="user-pick-item">
         <input type="checkbox" class="fest-u-chk" value="${esc(u.userId)}" ${festSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=330')}" onerror="this.src='/assets/images/tivo-logo.png?v=330'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)}${ov})</small></span>
       </label>`;
     }).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
@@ -1589,7 +1713,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="supd-u-chk" value="${esc(u.userId)}" ${sUpdSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=330')}" onerror="this.src='/assets/images/tivo-logo.png?v=330'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.supd-u-chk').forEach((chk) => {
@@ -1612,7 +1736,7 @@
   document.getElementById('sUpdBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('sUpdVersion');
     const tEl = document.getElementById('sUpdTitle');
-    const parts = String(vEl?.value || '32.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '33.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1655,7 +1779,7 @@
     if (!(await admConfirm('Live Studio အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'Studio အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/studio-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '32.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '33.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'Live Studio အပ်ဒိတ် ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
@@ -1663,7 +1787,7 @@
 
   document.getElementById('uiSendStudioUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('sUpdVersion')?.value.trim() || dash?.studioUpdate?.latestVersion || '32.0.0';
+    const ver = document.getElementById('sUpdVersion')?.value.trim() || dash?.studioUpdate?.latestVersion || '33.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ TIVO STUDIO v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း Studio အပ်ဒိတ်', false))) return;
     const d = await (await fetch('/api/admin/studio-update', {
       method: 'POST', headers: hdr(),
@@ -1688,7 +1812,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=330')}" onerror="this.src='/assets/images/tivo-logo.png?v=330'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -1765,10 +1889,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '32.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '32.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '33.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '33.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '32.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '33.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -1778,7 +1902,7 @@
     const su = dash.studioUpdate || {};
     const sBadge = document.getElementById('admCurrentStudioUpdBadge');
     if (sBadge) {
-      sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '32.0.0'} • ${su.targetMode === 'selected' ? `${(su.targetUserIds || []).length} ဦး` : 'အားလုံး'})` : 'ပိတ်ထားသည်';
+      sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '33.0.0'} • ${su.targetMode === 'selected' ? `${(su.targetUserIds || []).length} ဦး` : 'အားလုံး'})` : 'ပိတ်ထားသည်';
       sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`;
     }
     if (document.getElementById('sUpdVersion') && su.latestVersion) document.getElementById('sUpdVersion').value = su.latestVersion;
@@ -1811,7 +1935,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '32.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '33.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1858,14 +1982,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '32.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '33.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '32.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '33.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -2079,7 +2203,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=330')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -2142,7 +2266,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v32.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v33.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

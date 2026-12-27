@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "32.0.0",
-  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v32.0 — Strict Admin/User/Studio Separation, Zero-Emoji 6-Screen Studio Matching User UI, Detailed 3-Way Logins, Help & Support Center, Clean Sub-Tabbed Admin Panel & Complete Official Brand Assets",
+  "version": "33.0.0",
+  "description": "TIVO SHOP & TIVO STUDIO v33.0 — Official Video & Banner Ad Engine, User Studio APK Guide, Full-Screen TikTok/YouTube/FB Live Studio, HD Camera BG Blur & Chroma Removal, Distinct 18+ KYC User Blue Mark vs Studio Creator Mark, Polished Notifications & Zero Text Overflow",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

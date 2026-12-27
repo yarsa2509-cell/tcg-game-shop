@@ -24,6 +24,8 @@
   let ttOpen = false, ttMovedChild = null, ttOrigParent = null;
 
   // Check if TIVO-STUDIO.apk is ready for direct download
+  document.getElementById('userStudioGuideBtn')?.addEventListener('click', () => window.TCG.openStudioDownloadGuideModal());
+  window.TCG.mountPromoAds('livePromoAdSlot', 'live');
   fetch(window.TCG.api('/api/studio-apk/status'), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
     const btn = document.getElementById('userStudioApkBtn');
     if (btn && d?.available) {
@@ -157,8 +159,8 @@
         platform: (r.activePlatform || 'HD').toUpperCase(),
         url: r.streamUrl || r.youtubeUrl || r.facebookUrl || r.tiktokUrl || '',
         channelKey: r.channelKey || 'tivo-official', channelName: r.channelName || 'TIVO SHOP Official',
-        channelAvatar: r.channelAvatar || '/assets/images/tivo-logo.png?v=320',
-        isVerified: Boolean(r.isOfficial || r.isVerified),
+        channelAvatar: r.channelAvatar || '/assets/images/tivo-logo.png?v=330',
+        isVerified: Boolean(r.isOfficial || r.isVerified), isStudioVerified: Boolean(r.isOfficial || r.isStudioVerified), isUserVerified: Boolean(r.isUserVerified),
         followersCount: r.followersCount ?? officialFollowers, isFollowing: Boolean(r.isFollowing),
         viewers: r.viewers || 1, likes: r.likes || 0, comments: r.comments || [],
         pinnedComment: r.pinnedComment || null, onScreenTexts: r.onScreenTexts || [],
@@ -170,7 +172,7 @@
         list.push({
           id: 'legacy-regular', isRoom: false, webrtcActive: false, title: legacyReg.title || 'TIVO Live', description: legacyReg.description || 'Official Live Stream',
           platform: (legacyReg.activePlatform || 'YOUTUBE').toUpperCase(), url,
-          channelKey: 'tivo-official', channelName: 'TIVO SHOP Official', channelAvatar: '/assets/images/tivo-logo.png?v=320', isVerified: true,
+          channelKey: 'tivo-official', channelName: 'TIVO SHOP Official', channelAvatar: '/assets/images/tivo-logo.png?v=330', isVerified: true,
           followersCount: officialFollowers, isFollowing: isFollowingOfficial,
           viewers: legacyReg.viewers || 1, likes: legacyReg.likes || 0, comments: regComments, pinnedComment: null, onScreenTexts: [],
         });
@@ -184,10 +186,10 @@
     if (!box) return;
     const rows = (list || []).slice(-100);
     box.innerHTML = rows.map((c) => {
-      const blue = c.isOfficial || c.isVerified ? BLUE_TICK_SVG : '';
+      const blue = window.TCG.getBadgeHtml({ isOfficial: c.isOfficial, studioVerified: c.isStudioVerified, userVerified: c.isUserVerified || c.isVerified });
       const roleTag = c.isOfficial ? '<span class="yt-cm-badge official">Official</span>' : (c.isHost ? '<span class="yt-cm-badge host">Host</span>' : '');
       return `<div class="yt-cm-row ${c.isOfficial ? 'is-official' : c.isHost ? 'is-host' : ''}">
-        <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=320')}" class="yt-cm-av" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
+        <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=330')}" class="yt-cm-av" onerror="this.src='/assets/images/tivo-logo.png?v=330'" alt="" />
         <div class="yt-cm-content"><span class="yt-cm-name">${esc(c.name)}</span>${blue}${roleTag}<span class="yt-cm-text">${esc(c.text)}</span></div>
       </div>`;
     }).join('') || '<div class="yt-cm-empty">Live Chat တွင် ပထမဆုံး မှတ်ချက် ရေးလိုက်ပါ...</div>';
@@ -198,7 +200,7 @@
       if (ttBox) {
         ttBox.innerHTML = rows.slice(-14).map((c) => `
           <div class="tt-cm-bubble">
-            <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
+            <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=330')}" onerror="this.src='/assets/images/tivo-logo.png?v=330'" alt="" />
             <span><strong>${esc(c.name)}</strong>${c.isOfficial || c.isVerified ? ' ✓' : c.isHost ? ' ★' : ''}: ${esc(c.text)}</span>
           </div>`).join('');
         ttBox.scrollTop = ttBox.scrollHeight;
@@ -268,7 +270,7 @@
     document.getElementById('regLiveDesc').textContent = ch.description;
     document.getElementById('regChannelAvatar').src = ch.channelAvatar;
     document.getElementById('regChannelName').textContent = ch.channelName;
-    document.getElementById('regBlueTickSlot').innerHTML = ch.isVerified ? BLUE_TICK_SVG : '';
+    document.getElementById('regBlueTickSlot').innerHTML = window.TCG.getBadgeHtml({ isOfficial: ch.isStudioVerified, studioVerified: ch.isStudioVerified, userVerified: ch.isUserVerified || ch.isVerified });
     document.getElementById('regFollowersCount').textContent = String(ch.followersCount);
     document.getElementById('regLikeCount').textContent = String(ch.likes);
     bindFollowButton(document.getElementById('regFollowBtn'), document.getElementById('regFollowersCount'), ch);
@@ -405,7 +407,7 @@
     fetch(window.TCG.api(`/api/highlights/${hl.id}/view`), { method: 'POST' }).catch(() => {});
     document.getElementById('hlUpNextList').innerHTML = allHighlights.filter((x) => x.id !== hl.id).slice(0, 8).map((x) => `
       <button type="button" class="yt-upnext-card" data-hlid="${esc(x.id)}" style="display:flex;gap:8px;align-items:center;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:7px;cursor:pointer;color:var(--text-primary);">
-        <img src="${esc(x.thumbnail || '/assets/images/tivo-logo.png?v=320')}" style="width:92px;height:54px;border-radius:7px;object-fit:cover;flex-shrink:0;" alt="" />
+        <img src="${esc(x.thumbnail || '/assets/images/tivo-logo.png?v=330')}" style="width:92px;height:54px;border-radius:7px;object-fit:cover;flex-shrink:0;" alt="" />
         <div style="min-width:0;"><strong style="font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.title)}</strong><span style="font-size:11px;color:var(--text-secondary);">${esc(x.game || '')}</span></div>
       </button>`).join('');
     document.querySelectorAll('#hlUpNextList [data-hlid]').forEach((b) => { b.onclick = () => openHighlight(allHighlights.find((x) => x.id === b.dataset.hlid)); });
@@ -424,7 +426,7 @@
     const list = (allHighlights || []).filter((h) => (hlGameFilter === 'all' || String(h.game || '').toLowerCase().includes(hlGameFilter)) && (!q || String(h.title || '').toLowerCase().includes(q) || String(h.game || '').toLowerCase().includes(q)));
     document.getElementById('liveHighlightsGrid').innerHTML = list.map((h) => `
       <article class="yt-card" data-hlid="${esc(h.id)}" style="cursor:pointer;">
-        <div class="yt-thumb-wrap"><img src="${esc(h.thumbnail || '/assets/images/tivo-logo.png?v=320')}" alt="" />${h.duration ? `<span class="yt-dur-badge">${esc(h.duration)}</span>` : ''}</div>
+        <div class="yt-thumb-wrap"><img src="${esc(h.thumbnail || '/assets/images/tivo-logo.png?v=330')}" alt="" />${h.duration ? `<span class="yt-dur-badge">${esc(h.duration)}</span>` : ''}</div>
         <div class="yt-meta"><strong>${esc(h.title)}</strong><span>${esc(h.game || 'Esports')} • ${Number(h.views || 0).toLocaleString()} views</span></div>
       </article>`).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--text-secondary);padding:24px;font-size:13px;">Highlight ဗီဒီယို မရှိသေးပါ။</div>';
     document.querySelectorAll('#liveHighlightsGrid [data-hlid]').forEach((el) => { el.onclick = () => openHighlight(allHighlights.find((x) => x.id === el.dataset.hlid)); });
