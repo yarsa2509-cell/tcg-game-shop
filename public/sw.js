@@ -1,22 +1,45 @@
-const SW_VERSION = 'tivo-sw-netfirst-v36';
-const ACTIVE_CACHE = 'tivo-app-netfirst-v36';
+const SW_VERSION = 'tivo-sw-dual-gated-v37';
+const FROZEN_USER_CACHE = 'tivo-user-frozen-v37';
+const FROZEN_STUDIO_CACHE = 'tivo-studio-frozen-v37';
+
+const USER_PRECACHE = [
+  '/',
+  '/manifest.json?v=370',
+  '/assets/images/tivo-logo.png?v=370',
+  '/assets/images/icon-192.png?v=370',
+  '/css/user.css?v=370',
+  '/js/i18n.js?v=370',
+  '/js/config.js?v=370',
+  '/js/motion-engine.js?v=370',
+];
+
+const STUDIO_PRECACHE = [
+  '/studio.html',
+  '/manifest-studio.json?v=370',
+  '/assets/images/studio-logo.png?v=370',
+  '/assets/images/studio-icon-192.png?v=370',
+  '/css/studio.css?v=370',
+  '/js/studio.js?v=370',
+];
+
+function isStudioPath(pathname) {
+  return pathname === '/studio' || pathname === '/studio.html' || pathname === '/manifest-studio.json' || pathname.includes('/studio.') || pathname.includes('studio-logo') || pathname.includes('studio-icon');
+}
 
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
-  event.waitUntil(
-    caches.open(ACTIVE_CACHE).then((c) => c.addAll([
-      '/manifest.json?v=360',
-      '/assets/images/tivo-logo.png?v=360',
-      '/assets/images/studio-logo.png?v=360',
-      '/assets/images/icon-192.png?v=360',
-    ]).catch(() => {})).catch(() => {})
-  );
+  // Always activate v37 cleanly on first install; subsequent updates are strictly Admin-gated via message!
+  if (!self.registration.active) self.skipWaiting();
+  event.waitUntil(Promise.all([
+    caches.open(FROZEN_USER_CACHE).then((c) => c.addAll(USER_PRECACHE).catch(() => {})).catch(() => {}),
+    caches.open(FROZEN_STUDIO_CACHE).then((c) => c.addAll(STUDIO_PRECACHE).catch(() => {})).catch(() => {}),
+  ]));
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([FROZEN_USER_CACHE, FROZEN_STUDIO_CACHE]);
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== ACTIVE_CACHE).map((k) => caches.delete(k))
+      keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });
@@ -24,7 +47,17 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   const msg = event.data || {};
   if (msg.type === 'SKIP_WAITING') self.skipWaiting();
-  if (msg.type === 'CLEAR_CACHES' || msg.type === 'APPLY_ADMIN_UPDATE') {
+  if (msg.type === 'APPLY_ADMIN_UPDATE' || msg.type === 'CLEAR_USER_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.filter((k) => k.includes('user') || k.includes('app-')).map((k) => caches.delete(k)))).then(() => self.skipWaiting())
+    );
+  }
+  if (msg.type === 'APPLY_STUDIO_UPDATE' || msg.type === 'CLEAR_STUDIO_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.filter((k) => k.includes('studio')).map((k) => caches.delete(k)))).then(() => self.skipWaiting())
+    );
+  }
+  if (msg.type === 'CLEAR_CACHES') {
     event.waitUntil(
       caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => self.skipWaiting())
     );
@@ -37,7 +70,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept API, Socket.IO, Uploads, Downloads, Videos, Admin, or Studio!
+  // Always live Network-Only for APIs, Socket.IO, Uploads, Downloads, Videos & Admin Panel
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io/') ||
@@ -47,35 +80,44 @@ self.addEventListener('fetch', (event) => {
     /\.(mp4|webm|mov)$/i.test(url.pathname) ||
     url.pathname === '/admin' ||
     url.pathname === '/admin.html' ||
-    url.pathname === '/studio' ||
-    url.pathname === '/studio.html' ||
-    url.pathname.includes('/admin.') ||
-    url.pathname.includes('/studio.')
+    url.pathname.includes('/admin.')
   ) {
     return;
   }
 
-  // NETWORK-FIRST for HTML, JS, CSS so phones ALWAYS display the newest version immediately!
-  if (req.mode === 'navigate' || /\.(html|css|js|json)$/i.test(url.pathname) || (req.headers.get('accept') || '').includes('text/html')) {
+  const studioReq = isStudioPath(url.pathname);
+  const cacheName = studioReq ? FROZEN_STUDIO_CACHE : FROZEN_USER_CACHE;
+  const forceFresh = url.searchParams.has('reset_cache') || (studioReq ? url.searchParams.has('_supd') : url.searchParams.has('_upd'));
+  const cleanKey = new Request(url.origin + (url.pathname === '/studio' ? '/studio.html' : url.pathname), { method: 'GET' });
+
+  // STRICT CACHE-FIRST FOR BOTH USER APP & LIVE STUDIO (ZERO AUTO-UPDATE!)
+  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      fetch(req, { cache: 'no-cache' }).then((res) => {
-        if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(ACTIVE_CACHE).then((c) => c.put(req, clone).catch(() => {}));
+      caches.open(cacheName).then((cache) => {
+        if (forceFresh) {
+          return fetch(req, { cache: 'no-store' }).then((res) => {
+            if (res && res.ok) cache.put(cleanKey, res.clone()).catch(() => {});
+            return res;
+          }).catch(() => cache.match(cleanKey));
         }
-        return res;
-      }).catch(() => caches.match(req).then((c) => c || caches.match('/')))
+        return cache.match(cleanKey).then((cached) => {
+          if (cached) return cached;
+          return fetch(req, { cache: 'no-cache' }).then((res) => {
+            if (res && res.ok) cache.put(cleanKey, res.clone()).catch(() => {});
+            return res;
+          }).catch(() => cache.match(studioReq ? '/studio.html' : '/'));
+        });
+      })
     );
     return;
   }
 
-  // Cache-first only for immutable images/fonts
-  if (/\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname)) {
+  if (/\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|json)$/i.test(url.pathname)) {
     event.respondWith(
-      caches.open(ACTIVE_CACHE).then((cache) =>
+      caches.open(cacheName).then((cache) =>
         cache.match(req).then((cached) => {
-          if (cached) return cached;
-          return fetch(req).then((res) => {
+          if (cached && !forceFresh) return cached;
+          return fetch(req, { cache: forceFresh ? 'no-store' : 'default' }).then((res) => {
             if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
             return res;
           });
@@ -88,11 +130,11 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('push', (event) => {
   let data = {
     title: 'TIVO SHOP',
-    body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
+    body: 'New notification received',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=360',
-    badge: '/assets/images/icon-192.png?v=360',
+    icon: '/assets/images/icon-192.png?v=370',
+    badge: '/assets/images/icon-192.png?v=370',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -100,8 +142,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=360',
-      badge: data.badge || '/assets/images/icon-192.png?v=360',
+      icon: data.icon || '/assets/images/icon-192.png?v=370',
+      badge: data.badge || '/assets/images/icon-192.png?v=370',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

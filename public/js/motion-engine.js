@@ -231,6 +231,8 @@
     document.documentElement.setAttribute('data-festival', state.festivalId);
     if (season.accent) document.documentElement.style.setProperty('--fest-accent', season.accent);
     if (season.accent2) document.documentElement.style.setProperty('--fest-accent-2', season.accent2);
+    if (season.btnGrad) document.documentElement.style.setProperty('--fest-btn-grad', season.btnGrad);
+    if (season.btnGlow) document.documentElement.style.setProperty('--fest-btn-glow', season.btnGlow);
     if (state.w && state.h) state.particles = makeParticles(state.particleMode, state.w, state.h);
     renderCapCutSeasonalDecor(season);
   }

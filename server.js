@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '36.0.0';
+const APP_VERSION = '37.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -96,6 +96,7 @@ const _ipCountryCache = new Map();
 
 function getCountryPolicy() {
   db.countryPolicy = {
+    enabled: false,
     mode: 'allow_all_except_banned',
     scope: 'both', // 'both' | 'user' | 'studio'
     bannedCountries: [],
@@ -160,7 +161,7 @@ app.use(async (req, res, next) => {
     return next();
   }
   const pol = getCountryPolicy();
-  if (!pol.bannedCountries.length) return next();
+  if (!pol.enabled || !pol.bannedCountries.length) return next();
 
   const isStudioReq = p === '/studio' || p === '/studio.html' || p.startsWith('/api/studio');
   if (pol.scope === 'user' && isStudioReq) return next();
@@ -644,9 +645,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-3600',
-    latestVersion: '36.0.0',
-    title: 'TIVO SHOP v36.0.0',
+    releaseId: 'REL-3700',
+    latestVersion: '37.0.0',
+    title: 'TIVO SHOP v37.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -656,9 +657,9 @@ const DEFAULT_DB = {
   },
   studioUpdate: {
     enabled: false,
-    releaseId: 'SREL-3600',
-    latestVersion: '36.0.0',
-    title: 'TIVO STUDIO v36.0.0',
+    releaseId: 'SREL-3700',
+    latestVersion: '37.0.0',
+    title: 'TIVO STUDIO v37.0.0',
     changelog: '• Live Studio အဆင့်မြှင့်တင်မှုများ\n• HD WebRTC နှင့် Floating CM စွမ်းဆောင်ရည် မြှင့်တင်ခြင်း',
     forceUpdate: false,
     targetMode: 'all',
@@ -670,11 +671,11 @@ const DEFAULT_DB = {
       id: 'ad-official-tivo-v33',
       mediaType: 'video',
       mediaUrl: '/assets/videos/tivo-official-ad.mp4',
-      posterUrl: '/assets/images/og-banner.png?v=360',
-      badge: 'OFFICIAL SPOT',
-      title: 'TIVO SHOP & TIVO STUDIO — Official Live & Gaming Platform',
-      subtitle: 'ဂိမ်းပြိုင်ပွဲများ၊ ဒိုင်းမွန်း/UC ငွေဖြည့်မှု၊ AI ဝန်ဆောင်မှုနှင့် တိုက်ရိုက် Live ကြည့်ရှုမှု',
-      ctaLabel: 'Live Studio ကြည့်မည်',
+      posterUrl: '/assets/images/og-banner.png?v=370',
+      badge: 'SPONSORED',
+      title: 'Official Platform Spotlight',
+      subtitle: 'Official Digital Store & Live Broadcast Experience',
+      ctaLabel: 'Explore',
       ctaUrl: '/live.html',
       placement: 'store',
       active: true,
@@ -682,7 +683,7 @@ const DEFAULT_DB = {
     },
   ],
   adConfig: { enabled: true, showInStore: true, showInLive: false, showInArena: false, autoPlayMuted: true },
-  countryPolicy: { mode: 'allow_all_except_banned', scope: 'both', bannedCountries: [], blockMessage: 'TIVO Service is currently unavailable in your country/region.' },
+  countryPolicy: { enabled: false, mode: 'allow_all_except_banned', scope: 'both', bannedCountries: [], blockMessage: 'TIVO Service is currently unavailable in your country/region.' },
   highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
 
@@ -704,28 +705,40 @@ dbStore.initCloudSync(db, DEFAULT_DB, (cloudDb) => {
 });
 
 const FESTIVAL_THEMES = {
-  jan_newyear:      { id: 'jan_newyear',      month: 1,  name: 'နှစ်သစ်ကူး (New Year)',        short: 'New Year',      badge: String(new Date().getFullYear()), particle: 'fireworks', accent: '#FACC15', accent2: '#38BDF8', banner: `နှစ်သစ်ကူး အထူးပွဲတော် ${new Date().getFullYear()} • Happy New Year` },
-  feb_union:        { id: 'feb_union',        month: 2,  name: 'ပြည်ထောင်စု & ချစ်သူများနေ့', short: 'Valentine',     badge: 'LOVE',     particle: 'hearts',    accent: '#F43F5E', accent2: '#FB7185', banner: 'ဖေဖော်ဝါရီ အထူးအစီအစဉ် • Union & Love Glow' },
-  mar_tabaung:      { id: 'mar_tabaung',      month: 3,  name: 'တပေါင်းပွဲတော် (Tabaung)',      short: 'Tabaung',       badge: 'တပေါင်း',       particle: 'blossom',   accent: '#F59E0B', accent2: '#FDE047', banner: 'တပေါင်းလပြည့် ရွှေရောင်ပွဲတော်' },
-  apr_thingyan:     { id: 'apr_thingyan',     month: 4,  name: 'သင်္ကြန်ရေသဘင် (Thingyan)',     short: 'Thingyan',      badge: 'သင်္ကြန်',      particle: 'thingyan',  accent: '#06B6D4', accent2: '#FACC15', banner: 'မဟာသင်္ကြန် ရေသဘင်ပွဲတော် • ပိတောက်ရွှေဝါ' },
-  may_kason:        { id: 'may_kason',        month: 5,  name: 'ကဆုန်ညောင်ရေသွန်း (Kason)',     short: 'Kason',         badge: 'ကဆုန်',         particle: 'leaves',    accent: '#10B981', accent2: '#34D399', banner: 'ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲတော်' },
-  jun_monsoon:      { id: 'jun_monsoon',      month: 6,  name: 'မိုးဦးမိုးစက် (Monsoon)',       short: 'Monsoon',       badge: 'မိုးဦး',       particle: 'rain',      accent: '#38BDF8', accent2: '#6366F1', banner: 'မိုးရာသီ အေးမြသော ဂိမ်းပွဲတော်' },
-  jul_waso:         { id: 'jul_waso',         month: 7,  name: 'ဝါဆိုလပြည့် (Waso)',            short: 'Waso',          badge: 'ဝါဆို',          particle: 'lotus',     accent: '#F59E0B', accent2: '#EC4899', banner: 'ဝါဆိုလပြည့် ရွှေကြာပန်းပွဲတော်' },
-  aug_esports:      { id: 'aug_esports',      month: 8,  name: 'Esports Cyber Neon',             short: 'Cyber Neon',    badge: 'ESPORTS',    particle: 'neon',      accent: '#8B5CF6', accent2: '#06B6D4', banner: 'TIVO Esports Cyber Arena Season' },
-  sep_midautumn:    { id: 'sep_midautumn',    month: 9,  name: 'လပြည့်ကြယ်စင် (Mid-Autumn)',    short: 'Mid-Autumn',    badge: 'MOON',    particle: 'stars',     accent: '#818CF8', accent2: '#FDE047', banner: 'ဆောင်းဦးလပြည့် ကြယ်စင်ည' },
-  oct_thadingyut:   { id: 'oct_thadingyut',   month: 10, name: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',   short: 'Thadingyut',    badge: 'သီတင်းကျွတ်',    particle: 'lanterns',  accent: '#F97316', accent2: '#FACC15', banner: 'သီတင်းကျွတ် မီးထွန်းပွဲတော် • မီးပုံးလေးများ' },
-  nov_tazaungdaing: { id: 'nov_tazaungdaing', month: 11, name: 'တန်ဆောင်တိုင် မီးပုံးပျံ',      short: 'Tazaungdaing',  badge: 'တန်ဆောင်တိုင်',  particle: 'balloons',  accent: '#FB923C', accent2: '#FDE047', banner: 'တန်ဆောင်တိုင် မီးပုံးပျံပွဲတော်' },
-  dec_christmas:    { id: 'dec_christmas',    month: 12, name: 'ခရစ်စမတ် & ဆောင်းရာသီ',         short: 'Christmas',     badge: 'XMAS',     particle: 'christmas', accent: '#EF4444', accent2: '#10B981', banner: 'Merry Christmas & Winter Snow Festival' },
+  jan_newyear:      { id: 'jan_newyear',      month: 1,  name: 'နှစ်သစ်ကူး (New Year)',        short: 'New Year',     badge: String(new Date().getFullYear()), particle: 'fireworks', accent: '#FACC15', accent2: '#38BDF8', btnGrad: 'linear-gradient(135deg,#F59E0B 0%,#2563EB 100%)', btnGlow: 'rgba(250,204,21,0.38)', banner: `Happy New Year ${new Date().getFullYear()}` },
+  feb_union:        { id: 'feb_union',        month: 2,  name: 'ဖေဖော်ဝါရီ & Valentine',        short: 'Valentine',    badge: 'LOVE',         particle: 'hearts',    accent: '#F43F5E', accent2: '#FB7185', btnGrad: 'linear-gradient(135deg,#F43F5E 0%,#DB2777 100%)', btnGlow: 'rgba(244,63,94,0.40)', banner: 'Valentine & Union Special' },
+  mar_tabaung:      { id: 'mar_tabaung',      month: 3,  name: 'တပေါင်းလပြည့် (Tabaung)',       short: 'Tabaung',      badge: 'TABAUNG',      particle: 'blossom',   accent: '#F59E0B', accent2: '#FDE047', btnGrad: 'linear-gradient(135deg,#F59E0B 0%,#D97706 100%)', btnGlow: 'rgba(245,158,11,0.38)', banner: 'Tabaung Golden Festival' },
+  apr_thingyan:     { id: 'apr_thingyan',     month: 4,  name: 'သင်္ကြန် / Songkran',           short: 'Thingyan',     badge: 'WATER FEST',   particle: 'thingyan',  accent: '#06B6D4', accent2: '#FACC15', btnGrad: 'linear-gradient(135deg,#06B6D4 0%,#0284C7 100%)', btnGlow: 'rgba(6,182,212,0.42)', banner: 'Thingyan & Songkran Water Festival' },
+  may_kason:        { id: 'may_kason',        month: 5,  name: 'ကဆုန်လပြည့် (Vesak)',          short: 'Kason',        badge: 'VESAK',        particle: 'leaves',    accent: '#10B981', accent2: '#34D399', btnGrad: 'linear-gradient(135deg,#10B981 0%,#059669 100%)', btnGlow: 'rgba(16,185,129,0.38)', banner: 'Kason & Vesak Festival' },
+  jun_monsoon:      { id: 'jun_monsoon',      month: 6,  name: 'မိုးဦးရာသီ (Monsoon)',         short: 'Monsoon',      badge: 'MONSOON',      particle: 'rain',      accent: '#38BDF8', accent2: '#6366F1', btnGrad: 'linear-gradient(135deg,#0EA5E9 0%,#4F46E5 100%)', btnGlow: 'rgba(56,189,248,0.38)', banner: 'Monsoon Esports Season' },
+  jul_waso:         { id: 'jul_waso',         month: 7,  name: 'ဝါဆိုလပြည့် (Waso)',           short: 'Waso',         badge: 'WASO',         particle: 'lotus',     accent: '#F59E0B', accent2: '#EC4899', btnGrad: 'linear-gradient(135deg,#D97706 0%,#BE185D 100%)', btnGlow: 'rgba(236,72,153,0.36)', banner: 'Waso Full Moon Festival' },
+  aug_esports:      { id: 'aug_esports',      month: 8,  name: 'Esports Cyber Neon',             short: 'Cyber Neon',   badge: 'ESPORTS',      particle: 'neon',      accent: '#8B5CF6', accent2: '#06B6D4', btnGrad: 'linear-gradient(135deg,#7C3AED 0%,#0891B2 100%)', btnGlow: 'rgba(139,92,246,0.42)', banner: 'Global Esports Cyber Season' },
+  sep_midautumn:    { id: 'sep_midautumn',    month: 9,  name: 'လပြည့်ကြယ်စင် (Mid-Autumn)',    short: 'Mid-Autumn',   badge: 'MID-AUTUMN',   particle: 'stars',     accent: '#818CF8', accent2: '#FDE047', btnGrad: 'linear-gradient(135deg,#4F46E5 0%,#D97706 100%)', btnGlow: 'rgba(129,140,248,0.40)', banner: 'Mid-Autumn Moon Festival' },
+  oct_thadingyut:   { id: 'oct_thadingyut',   month: 10, name: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',   short: 'Thadingyut',   badge: 'LIGHTS',       particle: 'lanterns',  accent: '#F97316', accent2: '#FACC15', btnGrad: 'linear-gradient(135deg,#EA580C 0%,#CA8A04 100%)', btnGlow: 'rgba(249,115,22,0.42)', banner: 'Thadingyut Festival of Lights' },
+  nov_tazaungdaing: { id: 'nov_tazaungdaing', month: 11, name: 'တန်ဆောင်တိုင် မီးပုံးပျံ',      short: 'Tazaungdaing', badge: 'LANTERN',      particle: 'balloons',  accent: '#FB923C', accent2: '#FDE047', btnGrad: 'linear-gradient(135deg,#F97316 0%,#E11D48 100%)', btnGlow: 'rgba(251,146,60,0.40)', banner: 'Tazaungdaing Sky Lantern Festival' },
+  dec_christmas:    { id: 'dec_christmas',    month: 12, name: 'ခရစ်စမတ် & ဆောင်းရာသီ',        short: 'Christmas',    badge: 'XMAS',         particle: 'christmas', accent: '#EF4444', accent2: '#10B981', btnGrad: 'linear-gradient(135deg,#DC2626 0%,#059669 100%)', btnGlow: 'rgba(239,68,68,0.40)', banner: 'Merry Christmas & Winter Festival' },
+  sp_halloween:     { id: 'sp_halloween',     month: 10, name: 'Halloween Special (Oct 31)',     short: 'Halloween',    badge: 'OCT 31',       particle: 'neon',      accent: '#F97316', accent2: '#A855F7', btnGrad: 'linear-gradient(135deg,#EA580C 0%,#7E22CE 100%)', btnGlow: 'rgba(168,85,247,0.45)', banner: 'Halloween Night Special' },
+  sp_1111_sale:     { id: 'sp_1111_sale',     month: 11, name: '11.11 Global Mega Festival',     short: '11.11 Mega',   badge: '11.11',        particle: 'fireworks', accent: '#EC4899', accent2: '#38BDF8', btnGrad: 'linear-gradient(135deg,#EC4899 0%,#2563EB 100%)', btnGlow: 'rgba(236,72,153,0.45)', banner: '11.11 Global Mega Festival' },
+  sp_newyear_eve:   { id: 'sp_newyear_eve',   month: 12, name: 'New Year Eve Countdown (Dec 31)',short: 'NYE',          badge: 'DEC 31',       particle: 'fireworks', accent: '#FACC15', accent2: '#EC4899', btnGrad: 'linear-gradient(135deg,#EAB308 0%,#DB2777 100%)', btnGlow: 'rgba(250,204,21,0.45)', banner: 'New Year Countdown Celebration' },
 };
-const MONTH_TO_FESTIVAL = [
-  'jan_newyear', 'feb_union', 'mar_tabaung', 'apr_thingyan', 'may_kason', 'jun_monsoon',
-  'jul_waso', 'aug_esports', 'sep_midautumn', 'oct_thadingyut', 'nov_tazaungdaing', 'dec_christmas',
-];
-const LEGACY_SEASON_MAP = { winter: 'dec_christmas', lunar: 'mar_tabaung', cyber: 'aug_esports', blaze: 'apr_thingyan' };
 
-function resolveFestivalById(rawId) {
-  const mapped = LEGACY_SEASON_MAP[rawId] || rawId;
-  return FESTIVAL_THEMES[mapped] || FESTIVAL_THEMES[MONTH_TO_FESTIVAL[new Date().getMonth()]] || FESTIVAL_THEMES.dec_christmas;
+const MONTH_TO_FESTIVAL = ['jan_newyear', 'feb_union', 'mar_tabaung', 'apr_thingyan', 'may_kason', 'jun_monsoon', 'jul_waso', 'aug_esports', 'sep_midautumn', 'oct_thadingyut', 'nov_tazaungdaing', 'dec_christmas'];
+
+function resolveFestivalById(id) {
+  return FESTIVAL_THEMES[id] || FESTIVAL_THEMES[MONTH_TO_FESTIVAL[new Date().getMonth()]] || FESTIVAL_THEMES.dec_christmas;
+}
+
+function detectAutoFestivalByDate(now = new Date()) {
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  if (m === 1 && d <= 3) return FESTIVAL_THEMES.jan_newyear;
+  if (m === 2 && d >= 12 && d <= 15) return FESTIVAL_THEMES.feb_union;
+  if (m === 4 && d >= 12 && d <= 17) return FESTIVAL_THEMES.apr_thingyan;
+  if (m === 10 && d >= 29 && d <= 31) return FESTIVAL_THEMES.sp_halloween;
+  if (m === 11 && d >= 10 && d <= 12) return FESTIVAL_THEMES.sp_1111_sale;
+  if (m === 12 && d === 31) return FESTIVAL_THEMES.sp_newyear_eve;
+  if (m === 12 && d >= 22 && d <= 26) return FESTIVAL_THEMES.dec_christmas;
+  return FESTIVAL_THEMES[MONTH_TO_FESTIVAL[now.getMonth()]] || FESTIVAL_THEMES.dec_christmas;
 }
 
 function getEffectiveSeason(userId = '') {
@@ -736,8 +749,7 @@ function getEffectiveSeason(userId = '') {
     return { ...f, autoMode: false, isPersonalOverride: true };
   }
   if (cfg.autoMode !== false) {
-    const autoId = MONTH_TO_FESTIVAL[new Date().getMonth()];
-    return { ...FESTIVAL_THEMES[autoId], autoMode: true, isPersonalOverride: false };
+    return { ...detectAutoFestivalByDate(new Date()), autoMode: true, isPersonalOverride: false };
   }
   const f = resolveFestivalById(cfg.id);
   return { ...f, autoMode: false, isPersonalOverride: false };
@@ -925,6 +937,7 @@ function sanitizeUser(u) {
     studioVerified: Boolean(u.studioVerified),
     studioVerifiedCode: u.studioVerifiedCode || '',
     studioVerifiedCategory: u.studioVerifiedCategory || u.verifiedCategory || '',
+    securityShieldActive: Boolean(u.userVerified || u.studioVerified || u.verified),
     verifiedCategory: u.verifiedCategory || u.studioVerifiedCategory || '',
     studioBio: u.studioBio || '',
     completedLives: Number(u.liveStats?.completedLives || 0),
@@ -985,7 +998,7 @@ async function translateTextSimple(text, targetLang) {
 }
 
 async function buildNotificationTranslations(title, body) {
-  const langs = ['my', 'en', 'th'];
+  const langs = ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'];
   const translations = {};
   await Promise.all(langs.map(async (lg) => {
     const [tTr, bTr] = await Promise.all([
@@ -1715,12 +1728,24 @@ app.post('/api/auth/register', async (req, res) => {
   res.json({ ok: true, token, user: sanitizeUser(user) });
 });
 
+
+function sendVerifiedSecurityLoginAlert(user, req, method = 'Password') {
+  if (!user || !(user.userVerified || user.studioVerified || user.verified)) return;
+  const ip = getClientIp(req) || 'Unknown';
+  const ua = String(req.headers['user-agent'] || '').slice(0, 80);
+  const dev = /Android/i.test(ua) ? 'Android Device' : /iPhone|iPad/i.test(ua) ? 'iOS Device' : /Windows|Mac|Linux/i.test(ua) ? 'Desktop Browser' : 'Web Device';
+  const title = 'Verified Account Security Alert';
+  const body = `New ${method} login detected on ${dev} (${ip}). If this was not you, change your password immediately.`;
+  pushToUserInbox(user.userId, { title, body, url: '/profile.html', type: 'security' });
+}
+
 app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body || {};
   const user = (db.users || []).find((u) => u.email === String(email || '').trim().toLowerCase());
   if (!user || !user.passwordHash || !(await bcrypt.compare(String(password || ''), user.passwordHash))) {
     return res.status(401).json({ ok: false, error: 'Email သို့မဟုတ် Password မမှန်ကန်ပါ။' });
   }
+  sendVerifiedSecurityLoginAlert(user, req, 'Email/Password');
   res.json({ ok: true, token: createSessionForUser(user), user: sanitizeUser(user) });
 });
 
@@ -2666,7 +2691,7 @@ function requireStudioActor(req, res, next) {
       req.streamerKeyObj = sk;
       req.streamerUserId = `KEY:${sk.id}`;
       req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
-      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=360';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=370';
       return next();
     }
   }
@@ -2687,7 +2712,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = authU;
     req.streamerUserId = authU.userId;
     req.streamerLabel = authU.name || 'TIVO Member';
-    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=360';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=370';
     return next();
   }
   return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
@@ -2802,7 +2827,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=360',
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=370',
       isOfficial: req.streamRole === 'admin',
       isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified || req.streamerUser?.userVerified || req.streamerUser?.studioVerified),
       isStudioVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.studioVerified),
@@ -2898,7 +2923,7 @@ app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=360') : '/assets/images/tivo-logo.png?v=360';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=370') : '/assets/images/tivo-logo.png?v=370';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -2966,7 +2991,7 @@ app.post('/api/admin/live/rooms', requireAdmin, (req, res) => {
     category: String(b.category || b.game || 'Gaming').trim(),
     aspectMode: 'landscape', pinnedComment: null,
     channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
-    channelAvatar: '/assets/images/tivo-logo.png?v=360',
+    channelAvatar: '/assets/images/tivo-logo.png?v=370',
     isOfficial: true, isVerified: true, activePlatform: detPlat,
     streamUrl: rawUrl,
     youtubeUrl: detPlat === 'youtube' ? rawUrl : '',
@@ -3123,7 +3148,7 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     verified: Boolean(req.streamerUser?.studioVerified),
     studioVerified: Boolean(req.streamerUser?.studioVerified),
     userVerified: Boolean(req.streamerUser?.userVerified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=360',
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=370',
     profile: req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' },
     followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
     studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
@@ -3226,9 +3251,8 @@ app.post('/api/verification/apply', requireAuth, (req, res) => {
   if (!b.agreeDeclaration) return res.status(400).json({ ok: false, error: 'အချက်အလက်များ မှန်ကန်ကြောင်း ဝန်ခံချက်ကို အမှန်ခြစ်ပေးပါ' });
   if (reason.length < 12) return res.status(400).json({ ok: false, error: 'လျှောက်ထားလိုသည့် အကြောင်းအရာကို အနည်းဆုံး စာလုံး ၁၂ လုံး ရေးသားဖော်ပြပါ' });
 
-  if (badgeType === 'studio') {
-    if (channelName.length < 2) return res.status(400).json({ ok: false, error: 'Studio Channel / Brand အမည် ဖြည့်ပါ' });
-    if (!socialUrl || !/^https?:\/\//i.test(socialUrl)) return res.status(400).json({ ok: false, error: 'တရားဝင် YouTube / Facebook / TikTok Channel လင့်ခ် (https://...) ထည့်သွင်းပါ' });
+  if (badgeType === 'studio' && channelName.length < 2) {
+    return res.status(400).json({ ok: false, error: 'Studio Channel အမည် ဖြည့်ပါ' });
   }
 
   // 3 MANDATORY KYC PROOF PHOTOS (+ Channel Ownership Screenshot for Studio Creator Mark!)
@@ -3237,10 +3261,8 @@ app.post('/api/verification/apply', requireAuth, (req, res) => {
   const selfieUrl = b.selfieWithIdBase64 ? saveBase64Image(b.selfieWithIdBase64, 'kyc-selfie') : '';
   const channelProofUrl = b.channelProofBase64 ? saveBase64Image(b.channelProofBase64, 'kyc-ch') : '';
 
-  if (!idFrontUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / Passport အရှေ့ဘက် ဓာတ်ပုံ တင်ပေးပါ' });
-  if (!idBackUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / Passport အနောက်ဘက် ဓာတ်ပုံ တင်ပေးပါ' });
-  if (!selfieUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင်ကိုင်၍ ရိုက်ထားသော မျက်နှာအစစ် Selfie ဓာတ်ပုံ တင်ပေးပါ' });
-  if (badgeType === 'studio' && !channelProofUrl) return res.status(400).json({ ok: false, error: 'Studio Creator Mark အတွက် Channel ပိုင်ဆိုင်ကြောင်း Screenshot ဓာတ်ပုံ တင်ပေးပါ' });
+  // Smooth & Accessible Verification: Only 1 clear official ID/Proof photo is mandatory; extra photos are optional!
+  if (!idFrontUrl) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / Passport အထောက်အထား ဓာတ်ပုံ ၁ ပုံ တင်ပေးပါ' });
 
   db.verificationRequests = Array.isArray(db.verificationRequests) ? db.verificationRequests : [];
   const item = {
@@ -3249,7 +3271,7 @@ app.post('/api/verification/apply', requireAuth, (req, res) => {
     userId: u.userId,
     userName: u.name,
     userEmail: u.email,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=360',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=370',
     fullName,
     dob,
     age,
@@ -3393,6 +3415,7 @@ app.get('/api/admin/country-policy', requireAdmin, (req, res) => {
 app.post('/api/admin/country-policy', requireAdmin, (req, res) => {
   const b = req.body || {};
   const pol = getCountryPolicy();
+  if (typeof b.enabled === 'boolean') pol.enabled = b.enabled;
   if (['both', 'user', 'studio'].includes(b.scope)) pol.scope = b.scope;
   if (b.blockMessage !== undefined) pol.blockMessage = String(b.blockMessage).trim().slice(0, 260) || 'TIVO Service is currently unavailable in your country/region.';
   if (Array.isArray(b.bannedCountries)) {
@@ -3440,8 +3463,8 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     const si = saveBase64Image(b.imageBase64, 'ad-img');
     if (si) mediaUrl = si;
   }
-  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=360';
-  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=360') : (String(b.posterUrl || '/assets/images/og-banner.png?v=360').trim());
+  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=370';
+  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=370') : (String(b.posterUrl || '/assets/images/og-banner.png?v=370').trim());
 
   const item = {
     id: `ad-${Date.now().toString().slice(-6)}`,
@@ -4686,7 +4709,7 @@ io.on('connection', (socket) => {
       roomId,
       userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
       name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
-      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=360' : (u?.avatar || '/assets/images/tivo-logo.png?v=360'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=370' : (u?.avatar || '/assets/images/tivo-logo.png?v=370'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
       isVerified: isAdmin || Boolean(u?.verified || u?.userVerified || u?.studioVerified),

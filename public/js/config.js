@@ -1,3 +1,23 @@
+(function () {
+  if (new URLSearchParams(location.search).has('reset_cache')) {
+    (async () => {
+      try {
+        if ('caches' in window) {
+          const ks = await caches.keys();
+          await Promise.all(ks.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch (_) {}
+      const u = new URL(location.href);
+      u.searchParams.delete('reset_cache');
+      u.searchParams.set('_upd', String(Date.now()));
+      location.replace(u.toString());
+    })();
+  }
+})();
 // TIVO_V210_EARLY_BOOT: Synchronous Install Prompt Capture + APK Deep-Link Token Handoff
 window.__TIVO_INSTALL_PROMPT = window.__TIVO_INSTALL_PROMPT || null;
 (function () {
@@ -79,7 +99,7 @@ window.TCG = {
   },
   getUser() {
     try { const s = JSON.parse(localStorage.getItem('tcg_user_profile') || 'null'); if (s && s.userId && this.getToken()) return { ...s, isLoggedIn: true }; } catch (_) {}
-    return { userId: '', name: '', avatar: '/assets/images/tivo-logo.png?v=360', isLoggedIn: false };
+    return { userId: '', name: '', avatar: '/assets/images/tivo-logo.png?v=370', isLoggedIn: false };
   },
   saveUser(p) {
     localStorage.setItem('tcg_user_profile', JSON.stringify(p));
@@ -337,6 +357,43 @@ window.TCG = {
     clearTimeout(window.__t4ToastTimer);
     window.__t4ToastTimer = setTimeout(() => { el.classList.remove('is-visible'); }, 3400);
   },
+
+  getLocalizedNotif(n) {
+    const lang = window.TCG_I18N ? window.TCG_I18N.detectLang() : 'en';
+    const tr = n?.translations?.[lang] || n?.translations?.en || null;
+    return {
+      title: String(tr?.title || n?.title || 'TIVO SHOP'),
+      body: String(tr?.body || n?.body || ''),
+    };
+  },
+  showAppNotificationBanner(entry) {
+    if (!entry) return;
+    const loc = this.getLocalizedNotif(entry);
+    let el = document.getElementById('tivoOsNotifBanner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'tivoOsNotifBanner';
+      el.className = 'tivo-os-notif';
+      document.body.appendChild(el);
+    }
+    const targetUrl = entry.externalUrl || entry.url || '/';
+    el.innerHTML = `
+      <a class="tivo-os-notif-link" href="${this.escapeHtml(targetUrl)}" ${entry.externalUrl ? 'target="_blank" rel="noopener"' : ''}>
+        <img src="/assets/images/icon-192.png?v=370" class="tivo-os-notif-ico" alt="TIVO" />
+        <div class="tivo-os-notif-body">
+          <div class="tivo-os-notif-head">
+            <strong>${this.escapeHtml(loc.title)}</strong>
+            <span>Now</span>
+          </div>
+          <p>${this.escapeHtml(loc.body)}</p>
+        </div>
+      </a>
+      <button type="button" class="tivo-os-notif-close" aria-label="Dismiss"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+    el.querySelector('.tivo-os-notif-close')?.addEventListener('click', () => el.classList.remove('is-open'));
+    requestAnimationFrame(() => el.classList.add('is-open'));
+    clearTimeout(window.__tivoOsNotifTmr);
+    window.__tivoOsNotifTmr = setTimeout(() => el.classList.remove('is-open'), 5200);
+  },
   getBadgeHtml({ userVerified = false, studioVerified = false, isOfficial = false } = {}) {
     if (isOfficial || studioVerified) {
       return '<span class="tivo-creator-tick" title="TIVO STUDIO Official Creator Verified"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.8l2.5 2.4 3.4-.5.9 3.3 3 1.7-1 3.3 1 3.3-3 1.7-.9 3.3-3.4-.5L12 22.2l-2.5-2.4-3.4.5-.9-3.3-3-1.7 1-3.3-1-3.3 3-1.7.9-3.3 3.4.5L12 1.8z"/><path fill="#070B14" d="M10.8 15.6l-3-3 1.3-1.3 1.7 1.7 4.1-4.1 1.3 1.3-5.4 5.4z"/></svg></span>';
@@ -358,7 +415,7 @@ window.TCG = {
     ov.innerHTML = `<div class="sheet-box" style="max-width:480px;max-height:90dvh;overflow-y:auto;">
       <div class="section-head sheet-sticky-head">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-          <img src="/assets/images/studio-logo.png?v=360" style="width:40px;height:40px;border-radius:11px;flex-shrink:0;" alt="TIVO STUDIO" />
+          <img src="/assets/images/studio-logo.png?v=370" style="width:40px;height:40px;border-radius:11px;flex-shrink:0;" alt="TIVO STUDIO" />
           <div style="min-width:0;">
             <strong class="section-label" style="display:block;">TIVO STUDIO App ဒေါင်းလုဒ်နှင့် လမ်းညွှန်</strong>
             <div style="font-size:11.5px;color:var(--text-secondary);">Official Live Broadcaster &amp; Esports Studio</div>
@@ -412,18 +469,16 @@ window.TCG = {
         const isVid = ad.mediaType !== 'image';
         const autoMute = cfg?.autoPlayMuted !== false;
         const studioPrimaryBtn = isApp
-          ? `<a href="/api/studio-apk" class="btn btn-primary btn-sm" style="text-decoration:none;border-radius:999px;">TIVO STUDIO App ဒေါင်းမည်</a>`
-          : `<a href="/studio.html" class="btn btn-primary btn-sm" style="text-decoration:none;border-radius:999px;">TIVO STUDIO Website ဖွင့်မည်</a>`;
-        const studioSecondBtn = isApp
-          ? `<button type="button" class="btn btn-ghost btn-sm" id="tivoAdStudioGuide_${containerId}" style="border-radius:999px;">လမ်းညွှန်ကြည့်မည်</button>`
-          : `<button type="button" class="btn btn-ghost btn-sm" id="tivoAdStudioGuide_${containerId}" style="border-radius:999px;">Studio APK ဒေါင်းမည်</button>`;
-        const modeTag = isApp ? 'OFFICIAL APP AD' : 'OFFICIAL WEB AD';
+          ? `<a href="/api/studio-apk" class="btn btn-primary btn-sm" style="text-decoration:none;border-radius:999px;">Get Studio App</a>`
+          : `<a href="/studio.html" class="btn btn-primary btn-sm" style="text-decoration:none;border-radius:999px;">Open Web Studio</a>`;
+        const studioSecondBtn = `<button type="button" class="btn btn-ghost btn-sm" id="tivoAdStudioGuide_${containerId}" style="border-radius:999px;">${isApp ? 'Guide' : 'Download APK'}</button>`;
+        const modeTag = 'SPONSORED';
 
         slot.innerHTML = `
           <div class="tivo-ad-card tivo-ad-169">
             <div class="tivo-ad-media tivo-ad-media-169">
               ${isVid
-                ? `<video id="tivoAdVid_${containerId}" src="${this.escapeHtml(ad.mediaUrl)}" poster="${this.escapeHtml(ad.posterUrl || '/assets/images/og-banner.png?v=360')}" ${autoMute ? 'autoplay muted' : ''} loop playsinline preload="metadata"></video>`
+                ? `<video id="tivoAdVid_${containerId}" src="${this.escapeHtml(ad.mediaUrl)}" poster="${this.escapeHtml(ad.posterUrl || '/assets/images/og-banner.png?v=370')}" ${autoMute ? 'autoplay muted' : ''} loop playsinline preload="metadata"></video>`
                 : `<img src="${this.escapeHtml(ad.mediaUrl)}" alt="${this.escapeHtml(ad.title)}" />`}
               <span class="tivo-ad-badge">${this.escapeHtml(ad.badge || modeTag)}</span>
               <button type="button" class="tivo-ad-close-btn" id="tivoAdClose_${containerId}" aria-label="Close Ad" title="ကြော်ငြာ ပိတ်မည်">
@@ -436,7 +491,7 @@ window.TCG = {
             </div>
             <div class="tivo-ad-body tivo-ad-body-pro">
               <div class="tivo-ad-brand-row">
-                <img src="/assets/images/studio-logo.png?v=360" alt="TIVO STUDIO" class="tivo-ad-mini-logo" />
+                <img src="/assets/images/studio-logo.png?v=370" alt="TIVO STUDIO" class="tivo-ad-mini-logo" />
                 <div class="tivo-ad-text">
                   <strong>${this.escapeHtml(ad.title || 'TIVO STUDIO Official Live')}</strong>
                   ${ad.subtitle ? `<p>${this.escapeHtml(ad.subtitle)}</p>` : ''}
@@ -480,7 +535,7 @@ window.TCG = {
     let ov = document.getElementById('t4DialogOverlay');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 't4DialogOverlay'; ov.className = 't4-dialog-overlay';
-      ov.innerHTML = `<div class="t4-dialog-box" style="max-width:440px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="/assets/images/tivo-logo.png?v=360" style="width:28px;height:28px;" /><strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIVO</strong></div><p id="t4DlgMsg" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;"></p><input id="t4DlgInput" class="field-input" style="display:none;margin-bottom:14px;" /><div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="btn btn-ghost btn-sm" id="t4DlgCancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="t4DlgOk">OK</button></div></div>`;
+      ov.innerHTML = `<div class="t4-dialog-box" style="max-width:440px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="/assets/images/tivo-logo.png?v=370" style="width:28px;height:28px;" /><strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIVO</strong></div><p id="t4DlgMsg" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;"></p><input id="t4DlgInput" class="field-input" style="display:none;margin-bottom:14px;" /><div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="btn btn-ghost btn-sm" id="t4DlgCancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="t4DlgOk">OK</button></div></div>`;
       document.body.appendChild(ov);
     }
     return ov;
@@ -1018,7 +1073,7 @@ window.TCG = {
   getClientVersion() {
     let v = localStorage.getItem('tivo_client_version');
     if (!v) {
-      v = '36.0.0';
+      v = '37.0.0';
       localStorage.setItem('tivo_client_version', v);
     }
     return v;
@@ -1124,7 +1179,7 @@ window.TCG = {
       this._latestUpdateInfo = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
       const curVer = this.getClientVersion();
       const curRel = this.getClientReleaseId();
-      const latest = d.update.latestVersion || d.serverVersion || '36.0.0';
+      const latest = d.update.latestVersion || d.serverVersion || '37.0.0';
       const relId = d.update.releaseId || '';
       // STRICT GATE: Update is ONLY active when Admin explicitly turns it ON for all or this user!
       const eligible = Boolean(d.eligible);
@@ -1142,7 +1197,7 @@ window.TCG = {
     }
   },
   openUpdateModal(upd, hasNew = false) {
-    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '36.0.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
+    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '37.0.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
     const curVer = this.getClientVersion();
     const isForce = Boolean(info.forceUpdate) && hasNew;
     const skipKey = `tivo_skip_rel_${info.releaseId || info.latestVersion}`;
@@ -1158,7 +1213,7 @@ window.TCG = {
       <div class="tivo-upd-hero">
         <div class="ps-icon-ring-wrap">
           <svg class="ps-ring-svg" viewBox="0 0 84 84"><circle class="ps-ring-bg" cx="42" cy="42" r="36" /><circle class="ps-ring-fg" id="tivoUpdRing" cx="42" cy="42" r="36" /></svg>
-          <img src="/assets/images/tivo-logo.png?v=360" class="ps-ring-logo" alt="TIVO" />
+          <img src="/assets/images/tivo-logo.png?v=370" class="ps-ring-logo" alt="TIVO" />
         </div>
         <span class="status-pill ${hasNew ? 'pill-green' : 'pill-blue'}" style="margin-bottom:6px;">${hasNew ? `ဗားရှင်းအသစ် v${this.escapeHtml(info.latestVersion)}` : `နောက်ဆုံးဗားရှင်း v${this.escapeHtml(curVer)}`}</span>
         <h3 style="font-size:17px;font-weight:900;line-height:1.35;">${hasNew ? this.escapeHtml(info.title || `TIVO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်'}</h3>
@@ -1233,7 +1288,7 @@ window.TCG = {
           'အပ်ဒိတ်ပြီးဆုံးပါပြီ — ပြန်လည်ဖွင့်နေသည်...'
         ],
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '36.0.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '37.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           this.showToast(`TIVO v${info.latestVersion} အပ်ဒိတ်ပြီးပါပြီ`);
@@ -1247,13 +1302,13 @@ window.TCG = {
       startProgressUi();
       this._streamDownloadApk(
         this.api('/api/app-apk'),
-        `TIVO-v${info.latestVersion || '36.0.0'}.apk`,
+        `TIVO-v${info.latestVersion || '37.0.0'}.apk`,
         ov.querySelector('#tivoUpdBarFill'),
         ov.querySelector('#tivoUpdPctTxt'),
         ov.querySelector('#tivoUpdStatusTxt'),
         ov.querySelector('#tivoUpdRing'),
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '36.0.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '37.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           this.showToast('APK ဒေါင်းလုဒ်ပြီးပါပြီ — ဖွင့်ပြီး ထည့်သွင်းပါ');
           setTimeout(() => ov.classList.remove('open'), 900);
@@ -1278,7 +1333,7 @@ window.TCG = {
     } catch (_) {}
 
     const hasApk = Boolean(apkStatus.available);
-    const sizeLabel = hasApk && apkStatus.sizeMb ? `${apkStatus.sizeMb} MB` : 'v36.0';
+    const sizeLabel = hasApk && apkStatus.sizeMb ? `${apkStatus.sizeMb} MB` : 'v37.0';
 
     let ov = document.getElementById('tivoInstallModal');
     if (!ov) {
@@ -1294,7 +1349,7 @@ window.TCG = {
       <div class="ps-store-header">
         <div class="ps-icon-ring-wrap" id="psRingWrap">
           <svg class="ps-ring-svg" viewBox="0 0 84 84"><circle class="ps-ring-bg" cx="42" cy="42" r="36" /><circle class="ps-ring-fg" id="psInstallRing" cx="42" cy="42" r="36" /></svg>
-          <img src="/assets/images/tivo-logo.png?v=360" class="ps-ring-logo" alt="TIVO SHOP" />
+          <img src="/assets/images/tivo-logo.png?v=370" class="ps-ring-logo" alt="TIVO SHOP" />
         </div>
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1652,10 +1707,10 @@ window.TCG = {
           <span class="tivo-inbox-dot"></span>
           <div class="tivo-inbox-body">
             <div class="tivo-inbox-top">
-              <strong>${this.escapeHtml(n.title || 'TIVO SHOP')}</strong>
+              <strong>${this.escapeHtml(this.getLocalizedNotif(n).title)}</strong>
               <span>${this.escapeHtml(fmtTime(n.createdAt))}</span>
             </div>
-            <p>${this.escapeHtml(n.body || '')}</p>
+            <p>${this.escapeHtml(this.getLocalizedNotif(n).body)}</p>
           </div>
         </a>`).join('') : '<div style="text-align:center;color:var(--text-secondary);padding:28px 12px;font-size:13px;">အသိပေးချက်အသစ် မရှိသေးပါ</div>'}
       </div>
@@ -1708,7 +1763,7 @@ window.TCG = {
     if (requireAuth && !user) { location.replace('/auth.html'); return null; }
     if (user) {
       const av = document.getElementById('headerUserAvatar'), nm = document.getElementById('headerUserName');
-      if (av) av.src = user.avatar || '/assets/images/tivo-logo.png?v=360';
+      if (av) av.src = user.avatar || '/assets/images/tivo-logo.png?v=370';
       if (nm) nm.textContent = user.name || 'Member';
       const bell = document.getElementById('headerInboxBtn'), badge = document.getElementById('headerInboxBadge');
       if (bell) {

@@ -507,3 +507,25 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 480px) {
   .st-scene-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* v37.0 Sleek 3-Button Clean Monitor Bar (Zero Direct Button Clutter!) + Holiday Button Engine */
+.st-clean-bar {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--st-surface);
+  border-top: 1px solid var(--st-border);
+}
+.st-clean-bar .st-btn { width: 100%; min-height: 42px; font-size: 12.5px; }
+@media (max-width: 480px) {
+  .st-clean-bar { grid-template-columns: 1fr 1fr; }
+  .st-clean-bar #stGoLiveBtn, .st-clean-bar #stStopLiveBtn { grid-column: 1 / -1; min-height: 44px; font-size: 13.5px; }
+}
+.st-monitor-shell.is-fullscreen .st-clean-bar { display: none !important; }
+
+[data-festival] .st-btn-primary,
+[data-festival] .st-scene-btn.active {
+  background: var(--fest-btn-grad, var(--st-accent-grad)) !important;
+  box-shadow: 0 5px 16px var(--fest-btn-glow, rgba(37,99,235,0.34));
+}
