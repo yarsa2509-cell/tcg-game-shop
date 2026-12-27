@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
-const ver = String(rootPkg.version || '24.0.0').trim();
+const ver = String(rootPkg.version || '25.0.0').trim();
 const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
 const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 
@@ -221,7 +221,7 @@ public class MainActivity extends BridgeActivity {
                 if (segs != null && !segs.isEmpty()) {
                     String first = segs.get(0);
                     if (first.startsWith("+") && first.length() > 1) {
-                        String hash = first.substring(1);
+                        String hash = first.substring(1).replace("/", "").trim();
                         try {
                             Intent tgInv = new Intent(Intent.ACTION_VIEW, Uri.parse("tg://join?invite=" + Uri.encode(hash)));
                             tgInv.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

@@ -220,7 +220,7 @@ function buildSmartLocalReply({ userText, page, lang, ctx, hasImage = false }) {
   return `မင်္ဂလာပါ **${ctx.userName || 'Member'}**!\n**TIVO AI** မှ ကူညီပေးနိုင်သည်များ:\n• ဂိမ်းစိန်/UC၊ AI Plan နှင့် Pro Apps ဈေးနှုန်းများ\n• သင့်အော်ဒါအခြေအနေနှင့် TIVO Card လက်ကျန်ငွေ စစ်ဆေးခြင်း\n• ပြိုင်ပွဲဖောင်တင်နည်းနှင့် MLBB/PUBG ကြေးပွဲနည်းဗျူဟာများ\n• ငွေလွှဲဘဏ်များနှင့် တရားဝင် ဆက်သွယ်ရန်လင့်ခ်များ` + (socBlock ? `\n\n${socBlock}` : '');
 }
 
-async function generateContextualAiReply({ userText, imageBase64 = '', history = [], page = 'store', userName = 'Member', lang = 'my', ctx = {} }, env) {
+async function generateContextualAiReply({ userText, imageBase64 = '', history = [], page = 'store', userName = 'Member', lang = 'my', voiceMode = false, ctx = {} }, env) {
   const langLabel = lang === 'th' ? 'Thai' : lang === 'en' ? 'English' : 'Burmese (Myanmar)';
   const dealsStr = (ctx.discountedPackages || []).slice(0, 12).map((d) => `${d.game} ${d.title}: ${d.finalPriceMmk} MMK (-${d.discountPct}%)`).join('; ') || 'Standard official rates';
   const gamesDetailStr = (ctx.gamesCatalog || []).slice(0, 22).map((g) => `${g.name} [${(g.samplePacks || []).slice(0, 3).map((p) => `${p.title}=${p.finalPriceMmk}MMK`).join(', ')}]`).join(' | ');
@@ -243,7 +243,7 @@ async function generateContextualAiReply({ userText, imageBase64 = '', history =
 RULES:
 1. Your sole identity is **TIVO AI**. Never claim to be Groq, OpenAI, Llama, Anthropic, or mention any API key or backend provider.
 2. Never say "Admin" to users; say "TIVO Official" or "TIVO Support".
-3. Reply clearly, accurately, and concisely in ${langLabel}. Use clean **bold** headings and bullet points.
+3. Reply clearly, accurately, and naturally in ${langLabel}. ${voiceMode ? 'The user is speaking to you in LIVE VOICE MODE — reply warmly like a friendly real human partner in 2-4 smooth spoken sentences without markdown bullets, asterisks, or raw URLs.' : 'Use clean **bold** headings and bullet points.'}
 4. Format URLs as clickable markdown links like [Label](https://...). You can also link to store pages: [စတိုး](/), [ငွေဖြည့်](/wallet.html), [ပွဲစဉ်](/arena.html), [တိုက်ရိုက်](/live.html).
 5. You can calculate prices in MMK, THB, and USD using the live exchange rates below, help with MLBB/PUBG builds & counters, guide AI/App subscriptions sold in the store, check user's live orders/balance/deposits/registrations, and analyze uploaded screenshots.
 

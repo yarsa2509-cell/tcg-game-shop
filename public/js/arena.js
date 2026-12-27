@@ -134,7 +134,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=240')}" onerror="this.src='/assets/images/tivo-logo.png?v=240'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=250')}" onerror="this.src='/assets/images/tivo-logo.png?v=250'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -204,18 +204,26 @@
 
     const defTpl = CAT.officialTournamentTemplates[tr.gameKey] || CAT.officialTournamentTemplates.mlbb;
     const srvInfo = tr.serverInfo || defTpl.server;
-    const rulesTxt = tr.rulesText || defTpl.rules;
-    const rulesHtml = `
-      <div style="font-size:12px;font-weight:900;color:var(--accent-light);margin-bottom:4px;">Server: ${esc(srvInfo)}</div>
-      <div style="font-size:11.5px;color:var(--text-secondary);white-space:pre-line;line-height:1.55;">${esc(rulesTxt)}</div>`;
-    document.getElementById('rgServerRulesBanner').innerHTML = rulesHtml;
-    document.getElementById('rgRulesReviewBox').innerHTML = `<strong style="font-size:12px;display:block;margin-bottom:4px;">တရားဝင် ပြိုင်ပွဲစည်းကမ်းချက်များ</strong>${rulesHtml}`;
+    const rawRules = (Array.isArray(tr.rulesList) && tr.rulesList.length)
+      ? tr.rulesList.slice(0, 50)
+      : String(tr.rulesText || defTpl.rules || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 50);
+    const rulesItemsHtml = rawRules.map((line, i) => {
+      const clean = line.replace(/^\d+\s*[.။)]\s*/, '');
+      return `<div class="trn-rule-item"><span class="trn-rule-num">${i + 1}</span><span>${esc(clean)}</span></div>`;
+    }).join('');
+    document.getElementById('rgRulesReviewBox').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <strong style="font-size:13px;color:var(--accent-light);">တရားဝင် ပြိုင်ပွဲစည်းကမ်းချက်များ (${rawRules.length} ချက်)</strong>
+        <span style="font-size:11px;color:var(--text-secondary);">Server: ${esc(srvInfo)}</span>
+      </div>
+      <div class="trn-rules-list">${rulesItemsHtml || '<div style="font-size:12px;color:var(--text-secondary);">တရားဝင် Fair Play စည်းကမ်းများ လိုက်နာရမည်။</div>'}</div>`;
 
     document.getElementById('rgSquadName').value = '';
     document.getElementById('rgLeaderName').value = user.name || '';
+    document.getElementById('rgGameName').value = user.name || '';
+    document.getElementById('rgGameId').value = tr.gameKey === 'mlbb' ? (user.mlbbId || '') : tr.gameKey === 'pubg' ? (user.pubgId || '') : (user.ffId || '');
     document.getElementById('rgPhone').value = user.phone || '';
     document.getElementById('rgPlayersList').innerHTML = '';
-    addPlayerRow(user.name || '', tr.gameKey === 'mlbb' ? (user.mlbbId || '') : tr.gameKey === 'pubg' ? (user.pubgId || '') : (user.ffId || ''));
 
     const fee = Number(tr.entryFeeMmk || 0);
     const feeBox = document.getElementById('rgFeeBox');
@@ -340,6 +348,8 @@
   document.getElementById('rgNext1Btn').onclick = () => {
     const sq = document.getElementById('rgSquadName').value.trim();
     const ld = document.getElementById('rgLeaderName').value.trim();
+    const gn = document.getElementById('rgGameName').value.trim();
+    const gid = document.getElementById('rgGameId').value.trim();
     const tg = document.getElementById('rgTelegram').value.trim();
     const ph = document.getElementById('rgPhone').value.trim();
     const ct = document.getElementById('rgCountry').value.trim();
@@ -347,8 +357,8 @@
       document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">Squad Logo ပုံ မဖြစ်မနေ တင်ပေးပါ။</div>';
       return;
     }
-    if (!sq || !ld || !tg || !ph || !ct) {
-      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">အသင်းအမည်၊ Leader အမည်၊ Telegram Username၊ ဖုန်းနံပါတ်နှင့် နိုင်ငံ အားလုံး မဖြစ်မနေ ဖြည့်သွင်းပါ။</div>';
+    if (!sq || !ld || !gn || !gid || !tg || !ph || !ct) {
+      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">အသင်းအမည်၊ Leader၊ Game Name၊ Game ID၊ Telegram Username၊ ဖုန်းနံပါတ်နှင့် နိုင်ငံ အားလုံး မဖြစ်မနေ ဖြည့်သွင်းပါ။</div>';
       return;
     }
     document.getElementById('regModalAlert').innerHTML = '';
@@ -357,11 +367,6 @@
   document.getElementById('rgPrev2Btn').onclick = () => { document.getElementById('regModalAlert').innerHTML = ''; setRegStep(1); };
 
   document.getElementById('rgNext2Btn').onclick = () => {
-    const players = [...document.querySelectorAll('#rgPlayersList > div')].map((row) => row.querySelector('.rg-p-ign')?.value.trim() || '').filter(Boolean);
-    if (!players.length) {
-      document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">အနည်းဆုံး ကစားသမား ၁ ဦး IGN ထည့်သွင်းပါ။</div>';
-      return;
-    }
     if (!document.getElementById('rgAgreeRules').checked) {
       document.getElementById('regModalAlert').innerHTML = '<div class="alert alert-danger">ပြိုင်ပွဲစည်းကမ်းချက်များကို သဘောတူအမှန်ခြစ်ပြီးမှသာ အဆင့် (၃) သို့ ဆက်သွားနိုင်ပါမည်။</div>';
       return;
@@ -372,10 +377,13 @@
   document.getElementById('rgPrev3Btn').onclick = () => { document.getElementById('regModalAlert').innerHTML = ''; setRegStep(2); };
 
   document.getElementById('rgSubmitBtn').onclick = async () => {
-    const players = [...document.querySelectorAll('#rgPlayersList > div')].map((row) => ({
+    const leadIgn = document.getElementById('rgGameName').value.trim();
+    const leadGid = document.getElementById('rgGameId').value.trim();
+    const extraPlayers = [...document.querySelectorAll('#rgPlayersList > div')].map((row) => ({
       ign: row.querySelector('.rg-p-ign')?.value.trim() || '',
       gameId: row.querySelector('.rg-p-gid')?.value.trim() || '',
     })).filter((p) => p.ign);
+    const players = [{ ign: leadIgn, gameId: leadGid }, ...extraPlayers];
     const btn = document.getElementById('rgSubmitBtn');
     btn.disabled = true;
     try {
@@ -384,6 +392,8 @@
         body: JSON.stringify({
           squadName: document.getElementById('rgSquadName').value.trim(),
           leaderName: document.getElementById('rgLeaderName').value.trim(),
+          leaderGameName: leadIgn,
+          leaderGameId: leadGid,
           leaderTelegram: document.getElementById('rgTelegram').value.trim(),
           leaderPhone: document.getElementById('rgPhone').value.trim(),
           country: document.getElementById('rgCountry').value.trim(),
@@ -750,7 +760,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=240')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=250')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

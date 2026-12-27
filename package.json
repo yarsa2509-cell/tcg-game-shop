@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "24.0.0",
-  "description": "TIVO SHOP v24.0 — Crowned Crystal Crest Logo, Fixed Native APK & Web Image/Video Uploads, Restored All Admin & User Buttons, Single Clean Google Login, Firebase+Render Dual-Host Ready & Ultra-Snappy UI",
+  "version": "25.0.0",
+  "description": "TIVO SHOP v25.0 — 12-Month Festival Live UI Engine (All/Individual Users), Facebook-Style Media Posts & Full-Screen Lightbox, 3-Step Tournament (Game Name/ID in Step 1, Up to 50 Rules in Step 2), Gemini-Style Voice AI (Speed/Pitch/Volume), Direct Link Router & Zero Dead Buttons",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -78,7 +78,7 @@ window.TCG = {
   },
   getUser() {
     try { const s = JSON.parse(localStorage.getItem('tcg_user_profile') || 'null'); if (s && s.userId && this.getToken()) return { ...s, isLoggedIn: true }; } catch (_) {}
-    return { userId: '', name: '', avatar: '/assets/images/tivo-logo.png?v=240', isLoggedIn: false };
+    return { userId: '', name: '', avatar: '/assets/images/tivo-logo.png?v=250', isLoggedIn: false };
   },
   saveUser(p) {
     localStorage.setItem('tcg_user_profile', JSON.stringify(p));
@@ -146,99 +146,74 @@ window.TCG = {
     if (!imgs.length && !vids.length) return '';
     const galId = `gal-${Math.random().toString(36).slice(2, 9)}`;
     window._tivoGalleries = window._tivoGalleries || {};
-    window._tivoGalleries[galId] = imgs;
+    window._tivoGalleries[galId] = { images: imgs, videos: vids };
     let html = '';
     if (imgs.length === 1) {
-      html += `<div class="wager-media-box" style="cursor:zoom-in;" onclick="window.TCG.openLightbox('${galId}',0)"><img src="${this.escapeHtml(imgs[0])}" onerror="this.parentElement.style.display='none'" alt="Media" /></div>`;
-    } else if (imgs.length > 1) {
+      html += `<div class="fb-media-single" onclick="window.TCG.openLightbox('${galId}',0)"><img src="${this.escapeHtml(imgs[0])}" loading="lazy" onerror="this.parentElement.style.display='none'" alt="Photo" /><span class="fb-media-zoom-pill">အပြည့်ကြည့်မည်</span></div>`;
+    } else if (imgs.length === 2) {
+      html += `<div class="fb-media-grid fb-g2">${imgs.map((u, idx) => `<button type="button" class="fb-tile" onclick="window.TCG.openLightbox('${galId}',${idx})"><img src="${this.escapeHtml(u)}" loading="lazy" alt="Photo ${idx + 1}" /></button>`).join('')}</div>`;
+    } else if (imgs.length === 3) {
+      html += `<div class="fb-media-grid fb-g3">${imgs.map((u, idx) => `<button type="button" class="fb-tile ${idx === 0 ? 'fb-tile-wide' : ''}" onclick="window.TCG.openLightbox('${galId}',${idx})"><img src="${this.escapeHtml(u)}" loading="lazy" alt="Photo ${idx + 1}" /></button>`).join('')}</div>`;
+    } else if (imgs.length >= 4) {
       const show = imgs.slice(0, 4);
-      const extra = imgs.length - show.length;
-      html += `<div class="compact-media-grid">${show.map((u, idx) => `
-        <button type="button" class="cmg-tile" onclick="window.TCG.openLightbox('${galId}',${idx})">
-          <img src="${this.escapeHtml(u)}" onerror="this.style.opacity='0.2'" alt="Photo ${idx + 1}" />
-          ${idx === 3 && extra > 0 ? `<span class="cmg-more">+${extra}</span>` : ''}
-        </button>`).join('')}</div>`;
+      const extra = imgs.length - 4;
+      html += `<div class="fb-media-grid fb-g4">${show.map((u, idx) => `<button type="button" class="fb-tile" onclick="window.TCG.openLightbox('${galId}',${idx})"><img src="${this.escapeHtml(u)}" loading="lazy" alt="Photo ${idx + 1}" />${idx === 3 && extra > 0 ? `<span class="fb-more-overlay">+${extra}</span>` : ''}</button>`).join('')}</div>`;
     }
     if (vids.length) {
-      html += `<div class="compact-video-row">${vids.map((v, i) => `
-        <button type="button" class="cvr-chip" onclick="window.TCG.openVideoModal('${this.escapeHtml(v)}')">
-          <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          <span>Video ${i + 1}</span>
-        </button>`).join('')}</div>`;
+      html += `<div class="fb-video-stack">${vids.map((v, i) => `<div class="fb-video-card"><video src="${this.escapeHtml(v)}" controls playsinline preload="metadata" class="fb-inline-vid"></video><div class="fb-video-bar"><span>ဗီဒီယို ${i + 1}${vids.length > 1 ? ` / ${vids.length}` : ''}</span><button type="button" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px;" onclick="window.TCG.openVideoModal('${this.escapeHtml(v)}')">အပြည့်ကြည့်မည် ↗</button></div></div>`).join('')}</div>`;
     }
     return html;
   },
   openLightbox(galId, startIdx = 0) {
-    const imgs = (window._tivoGalleries && window._tivoGalleries[galId]) || [];
+    const entry = window._tivoGalleries && window._tivoGalleries[galId];
+    const imgs = Array.isArray(entry) ? entry : (entry?.images || []);
     if (!imgs.length) return;
     let cur = Math.max(0, Math.min(imgs.length - 1, Number(startIdx) || 0));
+    let touchStartX = 0;
     let ov = document.getElementById('tivoLightboxModal');
-    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoLightboxModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
+    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoLightboxModal'; ov.className = 'sheet-overlay fb-lightbox-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
     const draw = () => {
-      ov.innerHTML = `<div class="sheet-box" style="max-width:740px;padding:12px;text-align:center;">
-        <div class="section-head" style="margin-bottom:8px;">
-          <strong style="font-size:13px;">ပုံ (${cur + 1} / ${imgs.length})</strong>
-          <button type="button" class="btn btn-ghost btn-sm" id="lbCloseBtn">✕</button>
+      ov.innerHTML = `<div class="fb-lightbox-shell">
+        <div class="fb-lb-topbar">
+          <strong style="font-size:13.5px;color:#F8FAFC;">ပုံ ${cur + 1} / ${imgs.length}</strong>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <a href="${this.escapeHtml(imgs[cur])}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="color:#E2E8F0;text-decoration:none;padding:5px 10px;font-size:11.5px;">မူရင်းပုံ ↗</a>
+            <button type="button" class="btn btn-ghost btn-sm" id="lbCloseBtn" style="color:#FFF;padding:5px 10px;">✕</button>
+          </div>
         </div>
-        <img src="${this.escapeHtml(imgs[cur])}" style="max-width:100%;max-height:70dvh;border-radius:10px;object-fit:contain;background:#000;" />
-        ${imgs.length > 1 ? `<div style="display:flex;justify-content:center;gap:10px;margin-top:10px;">
-          <button type="button" class="btn btn-ghost btn-sm" id="lbPrevBtn">← ရှေ့ပုံ</button>
-          <button type="button" class="btn btn-primary btn-sm" id="lbNextBtn">နောက်ပုံ →</button>
-        </div>` : ''}
+        <div class="fb-lb-stage" id="lbStage">
+          ${imgs.length > 1 ? '<button type="button" class="fb-lb-arrow left" id="lbPrevBtn" aria-label="Previous">‹</button>' : ''}
+          <img src="${this.escapeHtml(imgs[cur])}" class="fb-lb-img" alt="Full Photo" />
+          ${imgs.length > 1 ? '<button type="button" class="fb-lb-arrow right" id="lbNextBtn" aria-label="Next">›</button>' : ''}
+        </div>
+        ${imgs.length > 1 ? `<div class="fb-lb-thumbs">${imgs.map((u, idx) => `<button type="button" class="fb-lb-thumb ${idx === cur ? 'active' : ''}" data-idx="${idx}"><img src="${this.escapeHtml(u)}" alt="" /></button>`).join('')}</div>` : ''}
       </div>`;
       ov.querySelector('#lbCloseBtn').onclick = () => ov.classList.remove('open');
-      ov.querySelector('#lbPrevBtn')?.addEventListener('click', () => { cur = (cur - 1 + imgs.length) % imgs.length; draw(); });
-      ov.querySelector('#lbNextBtn')?.addEventListener('click', () => { cur = (cur + 1) % imgs.length; draw(); });
+      ov.querySelector('#lbPrevBtn')?.addEventListener('click', (e) => { e.stopPropagation(); cur = (cur - 1 + imgs.length) % imgs.length; draw(); });
+      ov.querySelector('#lbNextBtn')?.addEventListener('click', (e) => { e.stopPropagation(); cur = (cur + 1) % imgs.length; draw(); });
+      ov.querySelectorAll('.fb-lb-thumb').forEach((b) => { b.onclick = () => { cur = Number(b.dataset.idx); draw(); }; });
+      const stage = ov.querySelector('#lbStage');
+      stage.ontouchstart = (e) => { touchStartX = e.touches?.[0]?.clientX || 0; };
+      stage.ontouchend = (e) => { const dx = (e.changedTouches?.[0]?.clientX || 0) - touchStartX; if (Math.abs(dx) > 45 && imgs.length > 1) { cur = dx < 0 ? (cur + 1) % imgs.length : (cur - 1 + imgs.length) % imgs.length; draw(); } };
+      ov.onclick = (e) => { if (e.target === ov || e.target === stage) ov.classList.remove('open'); };
     };
     draw();
     ov.classList.add('open');
-    ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
   },
-  openVideoModal(url) {
-    let ov = document.getElementById('tivoVideoPopModal');
-    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoVideoPopModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="sheet-box" style="max-width:720px;padding:12px;">
-      <div class="section-head" style="margin-bottom:8px;"><strong style="font-size:13.5px;">Video Player</strong><button type="button" class="btn btn-ghost btn-sm" id="vpCloseBtn">✕</button></div>
-      <video src="${this.escapeHtml(url)}" controls autoplay playsinline style="width:100%;max-height:72dvh;border-radius:10px;background:#000;"></video>
+  openVideoModal(videoUrl) {
+    if (!videoUrl) return;
+    let ov = document.getElementById('tivoVideoModal');
+    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoVideoModal'; ov.className = 'sheet-overlay fb-lightbox-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
+    ov.innerHTML = `<div class="fb-lightbox-shell">
+      <div class="fb-lb-topbar"><strong style="font-size:13.5px;color:#F8FAFC;">ဗီဒီယို အပြည့်ကြည့်ရန်</strong><button type="button" class="btn btn-ghost btn-sm" id="vmCloseBtn" style="color:#FFF;padding:5px 10px;">✕</button></div>
+      <div class="fb-lb-stage"><video src="${this.escapeHtml(videoUrl)}" controls autoplay playsinline style="width:100%;max-width:920px;max-height:80dvh;border-radius:12px;background:#000;"></video></div>
     </div>`;
-    ov.classList.add('open');
-    const close = () => { const v = ov.querySelector('video'); if (v) v.pause(); ov.classList.remove('open'); };
-    ov.querySelector('#vpCloseBtn').onclick = close;
+    const close = () => { const v = ov.querySelector('video'); if (v) { v.pause(); v.src = ''; } ov.classList.remove('open'); };
+    ov.querySelector('#vmCloseBtn').onclick = close;
     ov.onclick = (e) => { if (e.target === ov) close(); };
-  },
-  async openLinkBuilder(targetEl) {
-    let ov = document.getElementById('tivoLinkBuilderModal');
-    if (!ov) { ov = document.createElement('div'); ov.id = 'tivoLinkBuilderModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '999'; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="sheet-box" style="max-width:440px;">
-      <div class="section-head" style="margin-bottom:10px;"><strong class="section-label">လင့်ခ် ထည့်သွင်းမည် (Link Builder)</strong><button type="button" class="btn btn-ghost btn-sm" id="lbldClose">✕</button></div>
-      <div style="margin-bottom:10px;"><label class="field-label">လင့်ခ် URL *</label><input id="lbldUrl" class="field-input" placeholder="https://t.me/... သို့မဟုတ် https://..." /></div>
-      <div style="margin-bottom:10px;"><label class="field-label">ပေါ်စေချင်သော စာသား (ဗလာထားလျှင် Link အပြည့်ပေါ်မည်)</label><input id="lbldLabel" class="field-input" placeholder="ဥပမာ - နှိပ်ပါ / Group ဝင်ရန် / ဆက်သွယ်ရန်" /></div>
-      <div class="mode-chip-row" style="margin-bottom:12px;">
-        <button type="button" class="mode-chip lbld-q" data-txt="နှိပ်ပါ">နှိပ်ပါ</button>
-        <button type="button" class="mode-chip lbld-q" data-txt="Group ဝင်ရန်">Group ဝင်ရန်</button>
-        <button type="button" class="mode-chip lbld-q" data-txt="Telegram ဆက်သွယ်ရန်">Telegram ဆက်သွယ်ရန်</button>
-      </div>
-      <button type="button" class="btn btn-primary" style="width:100%;" id="lbldInsertBtn">စာသားထဲသို့ လင့်ခ်ထည့်မည်</button>
-    </div>`;
     ov.classList.add('open');
-    ov.querySelector('#lbldClose').onclick = () => ov.classList.remove('open');
-    ov.onclick = (e) => { if (e.target === ov) ov.classList.remove('open'); };
-    ov.querySelectorAll('.lbld-q').forEach((b) => { b.onclick = () => { ov.querySelector('#lbldLabel').value = b.dataset.txt; }; });
-    ov.querySelector('#lbldInsertBtn').onclick = () => {
-      const rawUrl = ov.querySelector('#lbldUrl').value.trim();
-      if (!rawUrl) return this.showToast('URL ထည့်ပါ');
-      const fullUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
-      const lbl = ov.querySelector('#lbldLabel').value.trim();
-      const snippet = lbl ? `[${lbl}](${fullUrl})` : fullUrl;
-      if (targetEl) {
-        targetEl.value = (targetEl.value ? `${targetEl.value.trim()}
-` : '') + snippet;
-        targetEl.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      ov.classList.remove('open');
-      this.showToast('လင့်ခ် ထည့်ပြီးပါပြီ!');
-    };
   },
+
   compressImageFile(file, maxW = 1280) {
     return new Promise((resolve) => {
       if (!file || !file.type.startsWith('image/')) return resolve('');
@@ -354,12 +329,15 @@ window.TCG = {
     let ov = document.getElementById('t4DialogOverlay');
     if (!ov) {
       ov = document.createElement('div'); ov.id = 't4DialogOverlay'; ov.className = 't4-dialog-overlay';
-      ov.innerHTML = `<div class="t4-dialog-box" style="max-width:440px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="/assets/images/tivo-logo.png?v=240" style="width:28px;height:28px;" /><strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIVO</strong></div><p id="t4DlgMsg" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;"></p><input id="t4DlgInput" class="field-input" style="display:none;margin-bottom:14px;" /><div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="btn btn-ghost btn-sm" id="t4DlgCancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="t4DlgOk">OK</button></div></div>`;
+      ov.innerHTML = `<div class="t4-dialog-box" style="max-width:440px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><img src="/assets/images/tivo-logo.png?v=250" style="width:28px;height:28px;" /><strong id="t4DlgTitle" style="font-size:15.5px;font-weight:900;">TIVO</strong></div><p id="t4DlgMsg" style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;"></p><input id="t4DlgInput" class="field-input" style="display:none;margin-bottom:14px;" /><div style="display:flex;gap:10px;justify-content:flex-end;"><button type="button" class="btn btn-ghost btn-sm" id="t4DlgCancel">Cancel</button><button type="button" class="btn btn-primary btn-sm" id="t4DlgOk">OK</button></div></div>`;
       document.body.appendChild(ov);
     }
     return ov;
   },
-  confirmDialog({ title = 'TIVO', message = '', confirmText = 'OK', cancelText = 'Cancel', danger = false } = {}) {
+  confirm(message = '', title = 'အတည်ပြုပါ', danger = true) {
+    return this.confirmDialog({ title, message, confirmText: danger ? 'ဖျက်မည်' : 'အတည်ပြုမည်', cancelText: 'မလုပ်တော့ပါ', danger });
+  },
+  confirmDialog({ title = 'TIVO SHOP', message = '', confirmText = 'အတည်ပြုမည်', cancelText = 'မလုပ်တော့ပါ', danger = false } = {}) {
     return new Promise((resolve) => {
       const ov = this._ensureDialog();
       document.getElementById('t4DlgTitle').textContent = title;
@@ -401,7 +379,7 @@ window.TCG = {
   },
   openShareSheet({ title = 'TIVO', text = '', url = location.href } = {}) {
     let ov = document.getElementById('t4ShareSheet');
-    if (!ov) { ov = document.createElement('div'); ov.id = 't4ShareSheet'; ov.className = 'sheet-overlay'; document.body.appendChild(ov); }
+    if (!ov) { ov = document.createElement('div'); ov.id = 't4ShareSheet'; ov.className = 'sheet-overlay'; ov.style.zIndex = '950'; document.body.appendChild(ov); }
     const encU = encodeURIComponent(url), encT = encodeURIComponent(`${title} — ${text}`);
     ov.innerHTML = `<div class="sheet-box" style="max-width:460px;">
       <div class="section-head"><strong class="section-label">${this.escapeHtml(window.TCG_I18N.t('fb_share', 'Share'))}</strong><button type="button" class="btn btn-ghost btn-sm" id="closeShareBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -451,19 +429,81 @@ window.TCG = {
     }).join('')}</div>`;
     return true;
   },
-  _aiFlags: { enabled: true, visionEnabled: true, orderLookup: true },
+  _aiFlags: { enabled: true, visionEnabled: true, orderLookup: true, voiceEnabled: true, voiceRate: 1.0, voicePitch: 1.0 },
+  getVoicePrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('tivo_ai_voice_prefs') || '{}');
+      return {
+        enabled: raw.enabled !== undefined ? Boolean(raw.enabled) : (this._aiFlags.voiceEnabled !== false),
+        autoSpeak: raw.autoSpeak !== undefined ? Boolean(raw.autoSpeak) : false,
+        rate: Number(raw.rate) || Number(this._aiFlags.voiceRate) || 1.0,
+        pitch: Number(raw.pitch) || Number(this._aiFlags.voicePitch) || 1.0,
+        volume: raw.volume !== undefined ? Number(raw.volume) : 1.0,
+        voiceName: String(raw.voiceName || ''),
+      };
+    } catch (_) {
+      return { enabled: true, autoSpeak: false, rate: 1.0, pitch: 1.0, volume: 1.0, voiceName: '' };
+    }
+  },
+  saveVoicePrefs(patch = {}) {
+    const next = { ...this.getVoicePrefs(), ...patch };
+    try { localStorage.setItem('tivo_ai_voice_prefs', JSON.stringify(next)); } catch (_) {}
+    return next;
+  },
+  _cleanTextForSpeech(raw) {
+    return String(raw || '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/[*_`#>~•]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 750);
+  },
+  stopAiVoice() {
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (_) {}
+    document.getElementById('tivoVoiceLiveOrb')?.classList.remove('is-speaking');
+    const st = document.getElementById('tivoVoiceLiveState');
+    if (st && st.dataset.mode === 'speaking') { st.textContent = 'အဝိုင်းကို နှိပ်ပြီး စကားပြောပါ'; st.dataset.mode = 'idle'; }
+  },
+  speakAiText(text, onEnd = null) {
+    const vp = this.getVoicePrefs();
+    if (!vp.enabled || this._aiFlags.voiceEnabled === false || !('speechSynthesis' in window)) { if (onEnd) onEnd(); return false; }
+    const clean = this._cleanTextForSpeech(text);
+    if (!clean) { if (onEnd) onEnd(); return false; }
+    try {
+      window.speechSynthesis.cancel();
+      const utt = new SpeechSynthesisUtterance(clean);
+      const voices = window.speechSynthesis.getVoices() || [];
+      const hasMy = /[\u1000-\u109F]/.test(clean);
+      const hasTh = /[\u0E00-\u0E7F]/.test(clean);
+      const targetLang = hasMy ? 'my-MM' : hasTh ? 'th-TH' : 'en-US';
+      utt.lang = targetLang;
+      utt.rate = Math.min(1.8, Math.max(0.6, Number(vp.rate) || 1.0));
+      utt.pitch = Math.min(1.4, Math.max(0.7, Number(vp.pitch) || 1.0));
+      utt.volume = Math.min(1.0, Math.max(0.0, Number(vp.volume ?? 1.0)));
+      let picked = vp.voiceName ? voices.find((v) => v.name === vp.voiceName) : null;
+      if (!picked) {
+        const langPrefix = targetLang.slice(0, 2);
+        const matches = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(langPrefix));
+        picked = matches.find((v) => /(google|natural|neural|online)/i.test(v.name)) || matches[0] || voices.find((v) => /(google|natural|neural)/i.test(v.name) && String(v.lang || '').startsWith('en')) || voices[0] || null;
+      }
+      if (picked) utt.voice = picked;
+      utt.onstart = () => { document.getElementById('tivoVoiceLiveOrb')?.classList.add('is-speaking'); };
+      utt.onend = () => { document.getElementById('tivoVoiceLiveOrb')?.classList.remove('is-speaking'); if (onEnd) onEnd(); };
+      utt.onerror = () => { document.getElementById('tivoVoiceLiveOrb')?.classList.remove('is-speaking'); if (onEnd) onEnd(); };
+      window.speechSynthesis.speak(utt);
+      return true;
+    } catch (_) { if (onEnd) onEnd(); return false; }
+  },
   _applyAiFlags(flags = {}) {
     this._aiFlags = {
-      enabled: flags.enabled !== false,
-      visionEnabled: flags.visionEnabled !== false,
-      orderLookup: flags.orderLookup !== false,
+      enabled: flags.enabled !== false, visionEnabled: flags.visionEnabled !== false, orderLookup: flags.orderLookup !== false,
+      voiceEnabled: flags.voiceEnabled !== false, voiceRate: Number(flags.voiceRate) || 1.0, voicePitch: Number(flags.voicePitch) || 1.0,
     };
     const fab = document.getElementById('tivoAiFab');
     const drawer = document.getElementById('tivoAiDrawer');
     const attach = document.querySelector('.tivo-ai-attach-btn');
+    const liveBtn = document.getElementById('tivoAiLiveVoiceBtn');
+    const micBtn = document.getElementById('tivoAiMicBtn');
     if (fab) fab.style.display = this._aiFlags.enabled ? 'inline-flex' : 'none';
-    if (drawer && !this._aiFlags.enabled) drawer.classList.remove('open');
+    if (drawer && !this._aiFlags.enabled) { this.stopAiVoice(); drawer.classList.remove('open'); }
     if (attach) attach.style.display = this._aiFlags.visionEnabled ? 'inline-flex' : 'none';
+    if (liveBtn) liveBtn.style.display = this._aiFlags.voiceEnabled ? 'inline-flex' : 'none';
+    if (micBtn) micBtn.style.display = this._aiFlags.voiceEnabled ? 'inline-flex' : 'none';
   },
   _initSiteWideAi(user) {
     if (!user || document.getElementById('tivoAiFab')) return;
@@ -471,51 +511,57 @@ window.TCG = {
     const pageKey = p.includes('wallet') ? 'wallet' : p.includes('arena') ? 'arena' : p.includes('live') ? 'live' : p.includes('profile') ? 'profile' : p.includes('support') ? 'support' : 'store';
 
     const fab = document.createElement('button');
-    fab.type = 'button';
-    fab.id = 'tivoAiFab';
-    fab.className = 'tivo-ai-fab tivo-ai-living-fab';
-    fab.setAttribute('aria-label', 'Open TIVO AI');
-    fab.innerHTML = `
-      <span class="tivo-orb-wrap" aria-hidden="true">
-        <span class="tivo-orb-aura"></span>
-        <span class="tivo-orb-ring"></span>
-        <span class="tivo-orb-core">
-          <svg class="tivo-orb-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z" fill="currentColor"/><circle cx="18.5" cy="18" r="1.7" fill="#FEF08A"/></svg>
-        </span>
-        <span class="tivo-orb-live-dot"></span>
-      </span>
-      <span class="tivo-fab-text"><strong>TIVO AI</strong><small>Online</small></span>`;
+    fab.type = 'button'; fab.id = 'tivoAiFab'; fab.className = 'tivo-ai-fab tivo-ai-living-fab'; fab.setAttribute('aria-label', 'Open TIVO AI');
+    fab.innerHTML = `<span class="tivo-orb-wrap" aria-hidden="true"><span class="tivo-orb-aura"></span><span class="tivo-orb-ring"></span><span class="tivo-orb-core"><svg class="tivo-orb-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z" fill="currentColor"/><circle cx="18.5" cy="18" r="1.7" fill="#FEF08A"/></svg></span><span class="tivo-orb-live-dot"></span></span><span class="tivo-fab-text"><strong>TIVO AI</strong><small>Voice</small></span>`;
     document.body.appendChild(fab);
 
     const drawer = document.createElement('div');
-    drawer.id = 'tivoAiDrawer';
-    drawer.className = 'sheet-overlay tivo-ai-overlay';
+    drawer.id = 'tivoAiDrawer'; drawer.className = 'sheet-overlay tivo-ai-overlay';
     drawer.innerHTML = `<div class="sheet-box tivo-ai-sheet">
       <div class="tivo-ai-head">
         <div class="tivo-ai-head-left">
-          <span class="tivo-orb-wrap sm" id="tivoAiHeaderOrb" aria-hidden="true">
-            <span class="tivo-orb-aura"></span>
-            <span class="tivo-orb-ring"></span>
-            <span class="tivo-orb-core">
-              <svg class="tivo-orb-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z" fill="currentColor"/></svg>
-            </span>
-          </span>
+          <span class="tivo-orb-wrap sm" id="tivoAiHeaderOrb" aria-hidden="true"><span class="tivo-orb-aura"></span><span class="tivo-orb-ring"></span><span class="tivo-orb-core"><svg class="tivo-orb-spark" viewBox="0 0 24 24"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z" fill="currentColor"/></svg></span></span>
           <div style="min-width:0;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <strong style="font-size:15.5px;line-height:1.3;color:var(--text-primary);">TIVO AI</strong>
-              <span class="tivo-ai-online-pill">Online</span>
-            </div>
-            <span id="tivoAiStatusSub" style="font-size:11px;color:var(--text-secondary);display:block;line-height:1.4;">TIVO အကူအညီ • အွန်လိုင်း</span>
+            <div style="display:flex;align-items:center;gap:6px;"><strong style="font-size:15px;line-height:1.25;color:var(--text-primary);">TIVO AI</strong><span class="tivo-ai-online-pill">Voice</span></div>
+            <span id="tivoAiStatusSub" style="font-size:11px;color:var(--text-secondary);display:block;line-height:1.35;">စာနှင့် အသံဖြင့် မေးမြန်းနိုင်သည်</span>
           </div>
         </div>
         <div class="tivo-ai-head-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="tivoAiClearBtn" style="white-space:nowrap;">အသစ်</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="tivoAiCloseBtn" aria-label="Close">✕</button>
+          <button type="button" class="btn btn-primary btn-sm" id="tivoAiLiveVoiceBtn" style="padding:5px 9px;font-size:11px;white-space:nowrap;">Live Voice</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tivoAiVoiceSetBtn" title="အသံစက်တင်" style="padding:5px 8px;">⚙</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tivoAiClearBtn" style="padding:5px 8px;font-size:11px;white-space:nowrap;">အသစ်</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tivoAiCloseBtn" aria-label="Close" style="padding:5px 8px;">✕</button>
+        </div>
+      </div>
+
+      <div id="tivoAiVoiceSettings" class="tivo-voice-settings" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:12.5px;">AI အသံစနစ် စက်တင်များ (Voice Settings)</strong><button type="button" class="btn btn-ghost btn-sm" id="tivoVsCloseBtn" style="padding:2px 7px;font-size:11px;">ပိတ်</button></div>
+        <div class="tivo-vs-toggles">
+          <label class="tivo-vs-chk"><input type="checkbox" id="vsVoiceEnabled" checked /><span>အသံစနစ် ဖွင့်မည်</span></label>
+          <label class="tivo-vs-chk"><input type="checkbox" id="vsAutoSpeak" /><span>အဖြေ အော်တိုဖတ်ပြမည်</span></label>
+        </div>
+        <div class="tivo-vs-slider-row"><div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>စကားပြောနှုန်း (Speed)</span><strong id="vsRateVal">1.0x</strong></div><input type="range" id="vsRateSlider" min="0.6" max="1.8" step="0.1" value="1.0" /></div>
+        <div class="tivo-vs-slider-row"><div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>အသံအနိမ့်/အမြင့် (Pitch)</span><strong id="vsPitchVal">1.0</strong></div><input type="range" id="vsPitchSlider" min="0.7" max="1.4" step="0.05" value="1.0" /></div>
+        <div class="tivo-vs-slider-row"><div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>အသံအတိုး/အကျယ် (Volume)</span><strong id="vsVolVal">100%</strong></div><input type="range" id="vsVolSlider" min="0" max="1" step="0.1" value="1" /></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:6px;"><select id="vsVoiceSelect" class="field-select" style="flex:1;padding:6px 8px;font-size:11.5px;"><option value="">Auto (အကောင်းဆုံးအသံ)</option></select><button type="button" class="btn btn-primary btn-sm" id="vsTestBtn" style="white-space:nowrap;padding:6px 10px;font-size:11.5px;">အသံစမ်းမည်</button></div>
+      </div>
+
+      <div id="tivoVoiceLivePane" class="tivo-voice-live-pane" style="display:none;">
+        <div style="font-size:12px;font-weight:800;color:#38BDF8;letter-spacing:0.06em;">TIVO LIVE VOICE</div>
+        <button type="button" id="tivoVoiceLiveOrb" class="tivo-live-orb-btn" aria-label="Tap to speak">
+          <span class="tivo-live-orb-ring r1"></span><span class="tivo-live-orb-ring r2"></span>
+          <span class="tivo-live-orb-core"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></span>
+        </button>
+        <div id="tivoVoiceLiveState" data-mode="idle" style="font-size:14px;font-weight:900;color:var(--text-primary);">အဝိုင်းကို နှိပ်ပြီး စကားပြောပါ</div>
+        <div id="tivoVoiceLiveCaption" class="tivo-live-caption">စကားပြောမေးမြန်းနိုင်ပါတယ် — ဂိမ်းဈေးနှုန်း၊ အော်ဒါ၊ ပြိုင်ပွဲအကြောင်း မေးကြည့်ပါ။</div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="button" class="btn btn-danger btn-sm" id="tivoVoiceStopSpeakBtn">အသံရပ်မည်</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="tivoVoiceExitBtn">စာရိုက်ခန်းပြန်မည်</button>
         </div>
       </div>
 
       <div id="tivoAiMessages" class="tivo-ai-feed-pro">
-        <div class="tivo-ai-msg ai"><strong>မင်္ဂလာပါ ${this.escapeHtml(user.name || 'Member')}!</strong><br/>ဂိမ်းနှင့် AI Plan ဈေးနှုန်းများ၊ သင့်အော်ဒါနှင့် လက်ကျန်ငွေ၊ ပြိုင်ပွဲနှင့် ကြေးပွဲများအကြောင်း မေးမြန်းနိုင်ပါတယ်။</div>
+        <div class="tivo-ai-msg ai"><strong>မင်္ဂလာပါ ${this.escapeHtml(user.name || 'Member')}!</strong><br/>ဂိမ်းနှင့် AI Plan ဈေးနှုန်းများ၊ သင့်အော်ဒါနှင့် လက်ကျန်ငွေ၊ ပြိုင်ပွဲများအကြောင်း စာဖြင့်ဖြစ်စေ <strong>Live Voice</strong> အသံဖြင့်ဖြစ်စေ မေးမြန်းနိုင်ပါတယ်။</div>
       </div>
 
       <div id="tivoAiImgPrevBar" class="tivo-ai-prevbar" style="display:none;">
@@ -525,126 +571,153 @@ window.TCG = {
       </div>
 
       <form id="tivoAiForm" class="tivo-ai-inputbar">
-        <label class="btn btn-ghost btn-sm tivo-ai-attach-btn" title="ပုံတင်ရန်">
+        <label class="btn btn-ghost btn-sm tivo-ai-attach-btn" title="ပုံတင်ရန်" style="position:relative;overflow:hidden;">
           <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-          <span>ပုံတင်</span>
-          <input type="file" id="tivoAiImgInp" accept="image/*" data-no-dropzone="1" style="display:none;" />
+          <input type="file" id="tivoAiImgInp" accept="image/*" data-no-dropzone="1" class="tivo-native-file-overlay" />
         </label>
-        <input id="tivoAiInp" class="field-input tivo-ai-inp" placeholder="မေးခွန်းရေးထည့်ပါ..." autocomplete="off" />
+        <button type="button" class="btn btn-ghost btn-sm" id="tivoAiMicBtn" title="အသံဖြင့် မေးမည်" style="padding:7px 9px;flex-shrink:0;">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        </button>
+        <input id="tivoAiInp" class="field-input tivo-ai-inp" placeholder="မေးခွန်းရေးပါ (သို့) Mic နှိပ်ပြောပါ..." autocomplete="off" />
         <button type="submit" class="btn btn-primary btn-sm tivo-ai-send" id="tivoAiSendBtn">ပို့မည်</button>
       </form>
     </div>`;
     document.body.appendChild(drawer);
 
-    // Sync live Admin AI ON/OFF flags immediately + via Socket.IO
-    fetch(this.api('/api/bootstrap'), { cache: 'no-store' })
-      .then((r) => r.json())
-      .then((b) => { if (b?.aiFlags) this._applyAiFlags(b.aiFlags); })
-      .catch(() => {});
+    fetch(this.api('/api/bootstrap'), { cache: 'no-store' }).then((r) => r.json()).then((b) => { if (b?.aiFlags) this._applyAiFlags(b.aiFlags); }).catch(() => {});
     if (typeof io !== 'undefined' && !window._tivoAiFlagSocket) {
       window._tivoAiFlagSocket = true;
-      io(window.TCG_API_BASE || undefined).on('ai:config-updated', (flags) => {
-        if (flags) this._applyAiFlags(flags);
-      });
+      io(window.TCG_API_BASE || undefined).on('ai:config-updated', (flags) => { if (flags) this._applyAiFlags(flags); });
     }
 
     const history = [];
-    let pendingImgB64 = '';
-    const feed = drawer.querySelector('#tivoAiMessages');
-    const inp = drawer.querySelector('#tivoAiInp');
-    const sendBtn = drawer.querySelector('#tivoAiSendBtn');
-    const imgInp = drawer.querySelector('#tivoAiImgInp');
-    const prevBar = drawer.querySelector('#tivoAiImgPrevBar');
-    const prevThumb = drawer.querySelector('#tivoAiImgPrevThumb');
-    const hdrOrb = drawer.querySelector('#tivoAiHeaderOrb');
-    const statusSub = drawer.querySelector('#tivoAiStatusSub');
+    let pendingImgB64 = '', isLiveVoiceOpen = false, activeRecog = null;
+    const feed = drawer.querySelector('#tivoAiMessages'), inp = drawer.querySelector('#tivoAiInp'), sendBtn = drawer.querySelector('#tivoAiSendBtn');
+    const imgInp = drawer.querySelector('#tivoAiImgInp'), prevBar = drawer.querySelector('#tivoAiImgPrevBar'), prevThumb = drawer.querySelector('#tivoAiImgPrevThumb');
+    const hdrOrb = drawer.querySelector('#tivoAiHeaderOrb'), statusSub = drawer.querySelector('#tivoAiStatusSub'), vsPanel = drawer.querySelector('#tivoAiVoiceSettings');
+    const livePane = drawer.querySelector('#tivoVoiceLivePane'), liveOrb = drawer.querySelector('#tivoVoiceLiveOrb'), liveState = drawer.querySelector('#tivoVoiceLiveState'), liveCaption = drawer.querySelector('#tivoVoiceLiveCaption');
 
-    fab.onclick = () => {
-      if (!this._aiFlags.enabled) return;
-      drawer.classList.add('open');
-      setTimeout(() => { feed.scrollTop = feed.scrollHeight; }, 50);
+    const populateVoices = () => {
+      const sel = drawer.querySelector('#vsVoiceSelect');
+      if (!sel || !('speechSynthesis' in window)) return;
+      const vp = this.getVoicePrefs();
+      const list = window.speechSynthesis.getVoices() || [];
+      sel.innerHTML = '<option value="">Auto (အကောင်းဆုံးအသံ)</option>' + list.slice(0, 40).map((v) => `<option value="${this.escapeHtml(v.name)}" ${v.name === vp.voiceName ? 'selected' : ''}>${this.escapeHtml(v.name)} (${this.escapeHtml(v.lang)})</option>`).join('');
     };
-    drawer.querySelector('#tivoAiCloseBtn').onclick = () => drawer.classList.remove('open');
-    drawer.onclick = (e) => { if (e.target === drawer) drawer.classList.remove('open'); };
-    drawer.querySelector('#tivoAiClearBtn').onclick = () => {
-      history.length = 0;
-      feed.innerHTML = '<div class="tivo-ai-msg ai">စကားဝိုင်းအသစ် စတင်ပြီးပါပြီ — မေးလိုသည်များ မေးမြန်းနိုင်ပါသည်။</div>';
+    if ('speechSynthesis' in window) { populateVoices(); window.speechSynthesis.onvoiceschanged = populateVoices; }
+    const syncVoiceSettingsUi = () => {
+      const vp = this.getVoicePrefs();
+      drawer.querySelector('#vsVoiceEnabled').checked = vp.enabled;
+      drawer.querySelector('#vsAutoSpeak').checked = vp.autoSpeak;
+      drawer.querySelector('#vsRateSlider').value = vp.rate; drawer.querySelector('#vsRateVal').textContent = `${Number(vp.rate).toFixed(1)}x`;
+      drawer.querySelector('#vsPitchSlider').value = vp.pitch; drawer.querySelector('#vsPitchVal').textContent = Number(vp.pitch).toFixed(2);
+      drawer.querySelector('#vsVolSlider').value = vp.volume; drawer.querySelector('#vsVolVal').textContent = `${Math.round(vp.volume * 100)}%`;
+      populateVoices();
     };
-    imgInp.onchange = async (e) => {
-      if (!this._aiFlags.visionEnabled) return;
-      const f = e.target.files?.[0];
-      if (!f) return;
-      pendingImgB64 = await this.compressImageFile(f, 1024);
-      if (pendingImgB64) {
-        prevThumb.src = pendingImgB64;
-        prevBar.style.display = 'flex';
-      }
-    };
-    drawer.querySelector('#tivoAiImgRmBtn').onclick = () => {
-      pendingImgB64 = '';
-      imgInp.value = '';
-      prevBar.style.display = 'none';
-    };
-
-    const setThinking = (on) => {
-      hdrOrb?.classList.toggle('is-thinking', on);
-      fab.classList.toggle('is-thinking', on);
-      if (statusSub) statusSub.textContent = on ? 'စဉ်းစားနေသည်...' : 'TIVO အကူအညီ • အွန်လိုင်း';
-      sendBtn.disabled = on;
+    drawer.querySelector('#tivoAiVoiceSetBtn').onclick = () => { const show = vsPanel.style.display === 'none'; vsPanel.style.display = show ? 'block' : 'none'; if (show) syncVoiceSettingsUi(); };
+    drawer.querySelector('#tivoVsCloseBtn').onclick = () => { vsPanel.style.display = 'none'; };
+    drawer.querySelector('#vsVoiceEnabled').onchange = (e) => { this.saveVoicePrefs({ enabled: e.target.checked }); if (!e.target.checked) this.stopAiVoice(); };
+    drawer.querySelector('#vsAutoSpeak').onchange = (e) => this.saveVoicePrefs({ autoSpeak: e.target.checked });
+    drawer.querySelector('#vsRateSlider').oninput = (e) => { const v = Number(e.target.value); drawer.querySelector('#vsRateVal').textContent = `${v.toFixed(1)}x`; this.saveVoicePrefs({ rate: v }); };
+    drawer.querySelector('#vsPitchSlider').oninput = (e) => { const v = Number(e.target.value); drawer.querySelector('#vsPitchVal').textContent = v.toFixed(2); this.saveVoicePrefs({ pitch: v }); };
+    drawer.querySelector('#vsVolSlider').oninput = (e) => { const v = Number(e.target.value); drawer.querySelector('#vsVolVal').textContent = `${Math.round(v * 100)}%`; this.saveVoicePrefs({ volume: v }); };
+    drawer.querySelector('#vsVoiceSelect').onchange = (e) => this.saveVoicePrefs({ voiceName: e.target.value });
+    drawer.querySelector('#vsTestBtn').onclick = () => {
+      this.saveVoicePrefs({ enabled: true }); drawer.querySelector('#vsVoiceEnabled').checked = true;
+      this.speakAiText('မင်္ဂလာပါ၊ ကျွန်တော် TIVO AI ပါ။ အသံနှုန်းနှင့် အသံအနေအထား အဆင်ပြေပါသလား။');
     };
 
-    const askAi = async (txt, imgData = '') => {
+    const stopRecog = () => { try { if (activeRecog) activeRecog.stop(); } catch (_) {} activeRecog = null; liveOrb.classList.remove('is-listening'); drawer.querySelector('#tivoAiMicBtn')?.classList.remove('mic-recording'); };
+    const startSpeechListen = (onResultText, forLive = false) => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { this.showToast('ဤ Browser တွင် အသံဖမ်းစနစ် မပံ့ပိုးသေးပါ — Chrome ဖြင့် သုံးကြည့်ပါ'); return; }
+      this.stopAiVoice(); stopRecog();
+      const rec = new SR(); activeRecog = rec;
+      const curLang = window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my';
+      rec.lang = curLang === 'en' ? 'en-US' : curLang === 'th' ? 'th-TH' : 'my-MM';
+      rec.interimResults = true; rec.continuous = false;
+      let finalStr = '';
+      if (forLive) { liveOrb.classList.add('is-listening'); liveState.textContent = 'နားထောင်နေသည်... ပြောပါ'; liveState.dataset.mode = 'listening'; }
+      else { drawer.querySelector('#tivoAiMicBtn')?.classList.add('mic-recording'); }
+      rec.onresult = (ev) => {
+        let interim = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0]?.transcript || ''; if (ev.results[i].isFinal) finalStr += t; else interim += t; }
+        const shown = (finalStr + ' ' + interim).trim();
+        if (forLive && shown) liveCaption.textContent = shown;
+        if (!forLive && shown) inp.value = shown;
+      };
+      rec.onerror = () => { stopRecog(); if (forLive) { liveState.textContent = 'အသံမကြားလိုက်ပါ — ထပ်နှိပ်ပြောပါ'; liveState.dataset.mode = 'idle'; } };
+      rec.onend = () => {
+        stopRecog();
+        const spoken = finalStr.trim() || (!forLive ? inp.value.trim() : '');
+        if (spoken && onResultText) onResultText(spoken);
+        else if (forLive) { liveState.textContent = 'အဝိုင်းကို နှိပ်ပြီး စကားပြောပါ'; liveState.dataset.mode = 'idle'; }
+      };
+      try { rec.start(); } catch (_) { stopRecog(); }
+    };
+
+    const setLivePane = (open) => { isLiveVoiceOpen = open; livePane.style.display = open ? 'flex' : 'none'; feed.style.display = open ? 'none' : 'flex'; drawer.querySelector('#tivoAiForm').style.display = open ? 'none' : 'flex'; if (!open) { stopRecog(); this.stopAiVoice(); } };
+    drawer.querySelector('#tivoAiLiveVoiceBtn').onclick = () => { setLivePane(!isLiveVoiceOpen); if (isLiveVoiceOpen) { this.saveVoicePrefs({ enabled: true }); liveState.textContent = 'အဝိုင်းကို နှိပ်ပြီး စကားပြောပါ'; } };
+    drawer.querySelector('#tivoVoiceExitBtn').onclick = () => setLivePane(false);
+    drawer.querySelector('#tivoVoiceStopSpeakBtn').onclick = () => { stopRecog(); this.stopAiVoice(); liveState.textContent = 'အသံရပ်လိုက်ပါပြီ — ထပ်ပြောရန် နှိပ်ပါ'; };
+    liveOrb.onclick = () => { if (activeRecog) { stopRecog(); return; } startSpeechListen((spoken) => askAi(spoken, '', true), true); };
+    drawer.querySelector('#tivoAiMicBtn').onclick = () => { if (activeRecog) { stopRecog(); return; } startSpeechListen((spoken) => { inp.value = ''; askAi(spoken, '', false); }, false); };
+
+    fab.onclick = () => { if (!this._aiFlags.enabled) return; drawer.classList.add('open'); setTimeout(() => { feed.scrollTop = feed.scrollHeight; }, 50); };
+    const closeDrawer = () => { stopRecog(); this.stopAiVoice(); setLivePane(false); drawer.classList.remove('open'); };
+    drawer.querySelector('#tivoAiCloseBtn').onclick = closeDrawer;
+    drawer.onclick = (e) => { if (e.target === drawer) closeDrawer(); };
+    drawer.querySelector('#tivoAiClearBtn').onclick = () => { this.stopAiVoice(); history.length = 0; feed.innerHTML = '<div class="tivo-ai-msg ai">စကားဝိုင်းအသစ် စတင်ပြီးပါပြီ — စာ သို့မဟုတ် အသံဖြင့် မေးမြန်းနိုင်ပါသည်။</div>'; };
+    imgInp.onchange = async (e) => { if (!this._aiFlags.visionEnabled) return; const f = e.target.files?.[0]; if (!f) return; pendingImgB64 = await this.compressImageFile(f, 1024); if (pendingImgB64) { prevThumb.src = pendingImgB64; prevBar.style.display = 'flex'; } };
+    drawer.querySelector('#tivoAiImgRmBtn').onclick = () => { pendingImgB64 = ''; imgInp.value = ''; prevBar.style.display = 'none'; };
+
+    const setThinking = (on) => { hdrOrb?.classList.toggle('is-thinking', on); fab.classList.toggle('is-thinking', on); if (statusSub) statusSub.textContent = on ? 'စဉ်းစားနေသည်...' : 'စာနှင့် အသံဖြင့် မေးမြန်းနိုင်သည်'; sendBtn.disabled = on; };
+    const askAi = async (txt, imgData = '', voiceMode = false) => {
       const q = String(txt || '').trim();
       const useImg = this._aiFlags.visionEnabled ? (imgData || pendingImgB64) : '';
       if (!q && !useImg) return;
-      pendingImgB64 = '';
-      imgInp.value = '';
-      prevBar.style.display = 'none';
+      pendingImgB64 = ''; imgInp.value = ''; prevBar.style.display = 'none'; this.stopAiVoice();
 
       history.push({ role: 'user', text: q || '[Image]' });
-      const uEl = document.createElement('div');
-      uEl.className = 'tivo-ai-msg user';
+      const uEl = document.createElement('div'); uEl.className = 'tivo-ai-msg user';
       uEl.innerHTML = `${useImg ? `<img src="${useImg}" style="max-width:200px;max-height:160px;border-radius:8px;display:block;margin-bottom:6px;cursor:zoom-in;" onclick="window.open(this.src,'_blank')" />` : ''}${q ? `<div>${this.escapeHtml(q)}</div>` : ''}`;
       feed.appendChild(uEl);
-
-      const waitEl = document.createElement('div');
-      waitEl.className = 'tivo-ai-msg ai';
+      const waitEl = document.createElement('div'); waitEl.className = 'tivo-ai-msg ai';
       waitEl.innerHTML = '<div class="tivo-ai-thinking-row"><div class="tivo-ai-wave"><span></span><span></span><span></span><span></span><span></span></div><span>စဉ်းစားနေသည်...</span></div>';
-      feed.appendChild(waitEl);
-      feed.scrollTop = feed.scrollHeight;
+      feed.appendChild(waitEl); feed.scrollTop = feed.scrollHeight;
+      if (voiceMode) { liveState.textContent = 'TIVO AI စဉ်းစားနေသည်...'; liveState.dataset.mode = 'thinking'; }
       setThinking(true);
       try {
         const res = await (await fetch(this.api('/api/ai/assist'), {
           method: 'POST', headers: this.authHeaders(),
-          body: JSON.stringify({ text: q, imageBase64: useImg, page: pageKey, lang: window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my', history: history.slice(-6) }),
+          body: JSON.stringify({ text: q, imageBase64: useImg, page: pageKey, voiceMode, lang: window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my', history: history.slice(-6) }),
         })).json();
         const ans = res.reply || res.error || 'ခဏအကြာ ထပ်မံမေးမြန်းပေးပါ။';
-        waitEl.innerHTML = `<div>${this.formatAiMarkdown(ans)}</div><div class="ai-msg-tools"><button type="button" class="ai-copy-btn">ကူးယူမည်</button></div>`;
-        waitEl.querySelector('.ai-copy-btn')?.addEventListener('click', () => {
-          navigator.clipboard?.writeText(ans);
-          this.showToast('စာသား ကူးယူပြီးပါပြီ');
+        waitEl.innerHTML = `<div>${this.formatAiMarkdown(ans)}</div><div class="ai-msg-tools"><button type="button" class="ai-copy-btn ai-speak-btn">🔊 နားထောင်</button><button type="button" class="ai-copy-btn ai-cp-btn">ကူးယူမည်</button></div>`;
+        waitEl.querySelector('.ai-cp-btn')?.addEventListener('click', () => { navigator.clipboard?.writeText(ans); this.showToast('စာသား ကူးယူပြီးပါပြီ'); });
+        waitEl.querySelector('.ai-speak-btn')?.addEventListener('click', (ev) => {
+          const b = ev.currentTarget;
+          if (b.dataset.playing === '1') { this.stopAiVoice(); b.dataset.playing = '0'; b.textContent = '🔊 နားထောင်'; return; }
+          b.dataset.playing = '1'; b.textContent = '⏹ ရပ်မည်';
+          this.speakAiText(ans, () => { b.dataset.playing = '0'; b.textContent = '🔊 နားထောင်'; });
         });
         if (res.socialUrls && /(facebook|fb|tiktok|telegram|tg|link|ဆက်သွယ်|လင့်|လင့်)/i.test(q)) {
-          const cardDock = document.createElement('div');
-          cardDock.style.marginTop = '8px';
+          const cardDock = document.createElement('div'); cardDock.style.marginTop = '8px';
           if (this.renderSocialLogos(cardDock, res.socialUrls, res.socialLogos || {})) waitEl.appendChild(cardDock);
         }
         history.push({ role: 'assistant', text: ans });
+        const vp = this.getVoicePrefs();
+        if (voiceMode) {
+          liveCaption.textContent = this._cleanTextForSpeech(ans);
+          liveState.textContent = 'TIVO AI ပြောနေသည်...'; liveState.dataset.mode = 'speaking';
+          this.speakAiText(ans, () => { if (isLiveVoiceOpen) { liveState.textContent = 'အဝိုင်းကို နှိပ်ပြီး ဆက်ပြောပါ'; liveState.dataset.mode = 'idle'; } });
+        } else if (vp.enabled && vp.autoSpeak) { this.speakAiText(ans); }
       } catch (_) {
         waitEl.textContent = 'ချိတ်ဆက်မှု ခဏနှေးနေပါသည် — ထပ်မံကြိုးစားပါ။';
-      } finally {
-        setThinking(false);
-        feed.scrollTop = feed.scrollHeight;
-      }
+        if (voiceMode) liveState.textContent = 'ချိတ်ဆက်မှု ခဏနှေးနေပါသည်';
+      } finally { setThinking(false); feed.scrollTop = feed.scrollHeight; }
     };
-
-    drawer.querySelector('#tivoAiForm').onsubmit = (e) => {
-      e.preventDefault();
-      const v = inp.value.trim();
-      if (!v && !pendingImgB64) return;
-      inp.value = '';
-      askAi(v, pendingImgB64);
-    };
+    drawer.querySelector('#tivoAiForm').onsubmit = (e) => { e.preventDefault(); const v = inp.value.trim(); if (!v && !pendingImgB64) return; inp.value = ''; askAi(v, pendingImgB64, false); };
   },
 
   // =========================================================================
@@ -666,7 +739,7 @@ window.TCG = {
   getClientVersion() {
     let v = localStorage.getItem('tivo_client_version');
     if (!v) {
-      v = '24.0.0';
+      v = '25.0.0';
       localStorage.setItem('tivo_client_version', v);
     }
     return v;
@@ -772,7 +845,7 @@ window.TCG = {
       this._latestUpdateInfo = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
       const curVer = this.getClientVersion();
       const curRel = this.getClientReleaseId();
-      const latest = d.update.latestVersion || d.serverVersion || '24.0.0';
+      const latest = d.update.latestVersion || d.serverVersion || '25.0.0';
       const relId = d.update.releaseId || '';
       // STRICT GATE: Update is ONLY active when Admin explicitly turns it ON for all or this user!
       const eligible = Boolean(d.eligible);
@@ -790,7 +863,7 @@ window.TCG = {
     }
   },
   openUpdateModal(upd, hasNew = false) {
-    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '24.0.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
+    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '25.0.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
     const curVer = this.getClientVersion();
     const isForce = Boolean(info.forceUpdate) && hasNew;
     const skipKey = `tivo_skip_rel_${info.releaseId || info.latestVersion}`;
@@ -798,7 +871,7 @@ window.TCG = {
     if (!ov) {
       ov = document.createElement('div');
       ov.id = 'tivoUpdateModal';
-      ov.className = 'sheet-overlay';
+      ov.className = 'sheet-overlay'; ov.style.zIndex = '950';
       ov.style.zIndex = '245';
       document.body.appendChild(ov);
     }
@@ -806,7 +879,7 @@ window.TCG = {
       <div class="tivo-upd-hero">
         <div class="ps-icon-ring-wrap">
           <svg class="ps-ring-svg" viewBox="0 0 84 84"><circle class="ps-ring-bg" cx="42" cy="42" r="36" /><circle class="ps-ring-fg" id="tivoUpdRing" cx="42" cy="42" r="36" /></svg>
-          <img src="/assets/images/tivo-logo.png?v=240" class="ps-ring-logo" alt="TIVO" />
+          <img src="/assets/images/tivo-logo.png?v=250" class="ps-ring-logo" alt="TIVO" />
         </div>
         <span class="status-pill ${hasNew ? 'pill-green' : 'pill-blue'}" style="margin-bottom:6px;">${hasNew ? `ဗားရှင်းအသစ် v${this.escapeHtml(info.latestVersion)}` : `နောက်ဆုံးဗားရှင်း v${this.escapeHtml(curVer)}`}</span>
         <h3 style="font-size:17px;font-weight:900;line-height:1.35;">${hasNew ? this.escapeHtml(info.title || `TIVO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်'}</h3>
@@ -881,7 +954,7 @@ window.TCG = {
           'အပ်ဒိတ်ပြီးဆုံးပါပြီ — ပြန်လည်ဖွင့်နေသည်...'
         ],
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '24.0.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '25.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           this.showToast(`TIVO v${info.latestVersion} အပ်ဒိတ်ပြီးပါပြီ`);
@@ -895,13 +968,13 @@ window.TCG = {
       startProgressUi();
       this._streamDownloadApk(
         this.api('/api/app-apk'),
-        `TIVO-v${info.latestVersion || '24.0.0'}.apk`,
+        `TIVO-v${info.latestVersion || '25.0.0'}.apk`,
         ov.querySelector('#tivoUpdBarFill'),
         ov.querySelector('#tivoUpdPctTxt'),
         ov.querySelector('#tivoUpdStatusTxt'),
         ov.querySelector('#tivoUpdRing'),
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '24.0.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '25.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           this.showToast('APK ဒေါင်းလုဒ်ပြီးပါပြီ — ဖွင့်ပြီး ထည့်သွင်းပါ');
           setTimeout(() => ov.classList.remove('open'), 900);
@@ -926,7 +999,7 @@ window.TCG = {
     } catch (_) {}
 
     const hasApk = Boolean(apkStatus.available);
-    const sizeLabel = hasApk && apkStatus.sizeMb ? `${apkStatus.sizeMb} MB` : 'v24.0';
+    const sizeLabel = hasApk && apkStatus.sizeMb ? `${apkStatus.sizeMb} MB` : 'v25.0';
 
     let ov = document.getElementById('tivoInstallModal');
     if (!ov) {
@@ -942,7 +1015,7 @@ window.TCG = {
       <div class="ps-store-header">
         <div class="ps-icon-ring-wrap" id="psRingWrap">
           <svg class="ps-ring-svg" viewBox="0 0 84 84"><circle class="ps-ring-bg" cx="42" cy="42" r="36" /><circle class="ps-ring-fg" id="psInstallRing" cx="42" cy="42" r="36" /></svg>
-          <img src="/assets/images/tivo-logo.png?v=240" class="ps-ring-logo" alt="TIVO SHOP" />
+          <img src="/assets/images/tivo-logo.png?v=250" class="ps-ring-logo" alt="TIVO SHOP" />
         </div>
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1265,7 +1338,7 @@ window.TCG = {
   },
   _openInboxModal(items) {
     let ov = document.getElementById('t4InboxModal');
-    if (!ov) { ov = document.createElement('div'); ov.id = 't4InboxModal'; ov.className = 'sheet-overlay'; document.body.appendChild(ov); }
+    if (!ov) { ov = document.createElement('div'); ov.id = 't4InboxModal'; ov.className = 'sheet-overlay'; ov.style.zIndex = '950'; document.body.appendChild(ov); }
     ov.innerHTML = `<div class="sheet-box" style="max-width:480px;"><div class="section-head"><strong class="section-label">${this.escapeHtml(window.TCG_I18N.t('inbox_title'))}</strong><button type="button" class="btn btn-ghost btn-sm" id="closeInboxBtn"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div style="display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow-y:auto;">${items.length ? items.map((n) => `<a href="${this.escapeHtml(n.externalUrl || n.url || '/')}" ${n.externalUrl ? 'target="_blank" rel="noopener"' : ''} style="display:block;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid ${n.read ? 'var(--border)' : 'var(--border-strong)'};"><div style="font-size:13px;font-weight:900;">${this.escapeHtml(n.title)}</div><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${this.linkify(n.body)}</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:4px;">${this.timeAgo(n.createdAt)}</div></a>`).join('') : `<div style="text-align:center;padding:24px;color:var(--text-secondary);font-size:13px;">${this.escapeHtml(window.TCG_I18N.t('inbox_empty'))}</div>`}</div></div>`;
     ov.classList.add('open');
     ov.querySelector('#closeInboxBtn').onclick = () => ov.classList.remove('open');
@@ -1285,15 +1358,27 @@ window.TCG = {
       };
     }
     if (window.TIVO_MOTION) {
-      fetch(this.api('/api/season')).then((r) => r.json()).then((d) => {
-        window.TIVO_MOTION.initSeasonCanvas(d?.season?.id || 'winter');
-      }).catch(() => window.TIVO_MOTION.initSeasonCanvas('winter'));
+      fetch(this.api('/api/season'), { headers: this.authHeaders(), cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => { if (d?.season) window.TIVO_MOTION.initSeasonCanvas(d.season); else window.TIVO_MOTION.initSeasonCanvas(); })
+        .catch(() => window.TIVO_MOTION.initSeasonCanvas());
+      if (typeof io !== 'undefined' && !window._tivoSeasonSocketBound) {
+        window._tivoSeasonSocketBound = true;
+        io(window.TCG_API_BASE || undefined).on('season:updated', (payload) => {
+          if (!payload) return;
+          const curU = this.getUser();
+          const uid = curU?.userId || '';
+          const ovId = uid && payload.userOverrides ? payload.userOverrides[uid] : '';
+          const nextSeason = ovId && payload.themes?.[ovId] ? { ...payload.themes[ovId], isPersonalOverride: true } : (payload.globalSeason || payload);
+          if (nextSeason && window.TIVO_MOTION?.applyFestivalTheme) window.TIVO_MOTION.applyFestivalTheme(nextSeason);
+        });
+      }
     }
     const user = await this.syncAuthSession();
     if (requireAuth && !user) { location.replace('/auth.html'); return null; }
     if (user) {
       const av = document.getElementById('headerUserAvatar'), nm = document.getElementById('headerUserName');
-      if (av) av.src = user.avatar || '/assets/images/tivo-logo.png?v=240';
+      if (av) av.src = user.avatar || '/assets/images/tivo-logo.png?v=250';
       if (nm) nm.textContent = user.name || 'Member';
       const bell = document.getElementById('headerInboxBtn'), badge = document.getElementById('headerInboxBadge');
       if (bell) {
@@ -1322,10 +1407,10 @@ window.TCG = {
   window.__TIVO_TG_LINK_HOOKED = true;
 
   function toTelegramDeepLink(raw) {
-    const url = String(raw || '').trim();
+    const url = String(raw || '').trim().split('?')[0].replace(/\/+$/, '');
     const inv = url.match(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?:\+|joinchat\/)([A-Za-z0-9_\-]+)/i);
     if (inv) return `tg://join?invite=${encodeURIComponent(inv[1])}`;
-    const pub = url.match(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/([A-Za-z0-9_]{3,})(?:\/(\d+))?/i);
+    const pub = url.match(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/([A-Za-z0-9_]{3,})(?:\/(\d+))?$/i);
     if (pub) return `tg://resolve?domain=${encodeURIComponent(pub[1])}${pub[2] ? `&post=${pub[2]}` : ''}`;
     return '';
   }

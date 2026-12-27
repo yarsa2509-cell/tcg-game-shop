@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '24.0.0';
+const APP_VERSION = '25.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -442,13 +442,16 @@ const DEFAULT_DB = {
     supportAutoReply: true,
     adminCopilot: true,
     orderLookup: true,
+    voiceEnabled: true,
+    voiceRate: 1.0,
+    voicePitch: 1.0,
     customKnowledge: '',
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2400',
-    latestVersion: '24.0.0',
-    title: 'TIVO SHOP v24.0.0',
+    releaseId: 'REL-2500',
+    latestVersion: '25.0.0',
+    title: 'TIVO SHOP v25.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -474,20 +477,44 @@ dbStore.initCloudSync(db, DEFAULT_DB, (cloudDb) => {
   syncVapidWithDb();
 });
 
-const AUTO_SEASONS = {
-  lunar: { id: 'lunar', name: 'Lunar Gold', particle: 'gold', mlbbTag: 'LUNAR FEST EVENT', pubgTag: 'LUNAR ROYALE PASS', ffTag: 'LUNAR BOOYAH PASS' },
-  blaze: { id: 'blaze', name: 'Summer Blaze', particle: 'ember', mlbbTag: 'SUMMER BLAZE EVENT', pubgTag: 'SUMMER ROYALE PASS', ffTag: 'SUMMER BOOYAH PASS' },
-  cyber: { id: 'cyber', name: 'Cyber Neon', particle: 'neon', mlbbTag: 'CYBER ARENA EVENT', pubgTag: 'CYBER ROYALE PASS', ffTag: 'CYBER BOOYAH PASS' },
-  winter: { id: 'winter', name: 'Winter Frost', particle: 'snow', mlbbTag: 'WINTER GALA EVENT', pubgTag: 'FROST ROYALE PASS', ffTag: 'WINTER BOOYAH PASS' },
+const FESTIVAL_THEMES = {
+  jan_newyear:      { id: 'jan_newyear',      month: 1,  name: 'နှစ်သစ်ကူး (New Year)',        short: 'New Year',      particle: 'fireworks', accent: '#FACC15', accent2: '#38BDF8', banner: 'နှစ်သစ်ကူး အထူးပွဲတော် • Happy New Year' },
+  feb_union:        { id: 'feb_union',        month: 2,  name: 'ပြည်ထောင်စု & ချစ်သူများနေ့', short: 'Valentine',     particle: 'hearts',    accent: '#F43F5E', accent2: '#FB7185', banner: 'ဖေဖော်ဝါရီ အထူးအစီအစဉ် • Union & Love Glow' },
+  mar_tabaung:      { id: 'mar_tabaung',      month: 3,  name: 'တပေါင်းပွဲတော် (Tabaung)',      short: 'Tabaung',       particle: 'blossom',   accent: '#F59E0B', accent2: '#FDE047', banner: 'တပေါင်းလပြည့် ရွှေရောင်ပွဲတော်' },
+  apr_thingyan:     { id: 'apr_thingyan',     month: 4,  name: 'သင်္ကြန်ရေသဘင် (Thingyan)',     short: 'Thingyan',      particle: 'thingyan',  accent: '#06B6D4', accent2: '#FACC15', banner: 'မဟာသင်္ကြန် ရေသဘင်ပွဲတော် • ပိတောက်ရွှေဝါ' },
+  may_kason:        { id: 'may_kason',        month: 5,  name: 'ကဆုန်ညောင်ရေသွန်း (Kason)',     short: 'Kason',         particle: 'leaves',    accent: '#10B981', accent2: '#34D399', banner: 'ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲတော်' },
+  jun_monsoon:      { id: 'jun_monsoon',      month: 6,  name: 'မိုးဦးမိုးစက် (Monsoon)',       short: 'Monsoon',       particle: 'rain',      accent: '#38BDF8', accent2: '#6366F1', banner: 'မိုးရာသီ အေးမြသော ဂိမ်းပွဲတော်' },
+  jul_waso:         { id: 'jul_waso',         month: 7,  name: 'ဝါဆိုလပြည့် (Waso)',            short: 'Waso',          particle: 'lotus',     accent: '#F59E0B', accent2: '#EC4899', banner: 'ဝါဆိုလပြည့် ရွှေကြာပန်းပွဲတော်' },
+  aug_esports:      { id: 'aug_esports',      month: 8,  name: 'Esports Cyber Neon',             short: 'Cyber Neon',    particle: 'neon',      accent: '#8B5CF6', accent2: '#06B6D4', banner: 'TIVO Esports Cyber Arena Season' },
+  sep_midautumn:    { id: 'sep_midautumn',    month: 9,  name: 'လပြည့်ကြယ်စင် (Mid-Autumn)',    short: 'Mid-Autumn',    particle: 'stars',     accent: '#818CF8', accent2: '#FDE047', banner: 'ဆောင်းဦးလပြည့် ကြယ်စင်ည' },
+  oct_thadingyut:   { id: 'oct_thadingyut',   month: 10, name: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',   short: 'Thadingyut',    particle: 'lanterns',  accent: '#F97316', accent2: '#FACC15', banner: 'သီတင်းကျွတ် မီးထွန်းပွဲတော် • မီးပုံးလေးများ' },
+  nov_tazaungdaing: { id: 'nov_tazaungdaing', month: 11, name: 'တန်ဆောင်တိုင် မီးပုံးပျံ',      short: 'Tazaungdaing',  particle: 'balloons',  accent: '#FB923C', accent2: '#FDE047', banner: 'တန်ဆောင်တိုင် မီးပုံးပျံပွဲတော်' },
+  dec_christmas:    { id: 'dec_christmas',    month: 12, name: 'ခရစ်စမတ် & ဆောင်းရာသီ',         short: 'Christmas',     particle: 'christmas', accent: '#EF4444', accent2: '#10B981', banner: 'Merry Christmas & Winter Snow Festival' },
 };
-function getEffectiveSeason() {
+const MONTH_TO_FESTIVAL = [
+  'jan_newyear', 'feb_union', 'mar_tabaung', 'apr_thingyan', 'may_kason', 'jun_monsoon',
+  'jul_waso', 'aug_esports', 'sep_midautumn', 'oct_thadingyut', 'nov_tazaungdaing', 'dec_christmas',
+];
+const LEGACY_SEASON_MAP = { winter: 'dec_christmas', lunar: 'mar_tabaung', cyber: 'aug_esports', blaze: 'apr_thingyan' };
+
+function resolveFestivalById(rawId) {
+  const mapped = LEGACY_SEASON_MAP[rawId] || rawId;
+  return FESTIVAL_THEMES[mapped] || FESTIVAL_THEMES[MONTH_TO_FESTIVAL[new Date().getMonth()]] || FESTIVAL_THEMES.dec_christmas;
+}
+
+function getEffectiveSeason(userId = '') {
   const cfg = db.seasonConfig || DEFAULT_DB.seasonConfig;
-  if (cfg.autoMode !== false) {
-    const m = new Date().getMonth() + 1;
-    const key = (m <= 2) ? 'lunar' : (m <= 5) ? 'blaze' : (m <= 10) ? 'cyber' : 'winter';
-    return { ...AUTO_SEASONS[key], autoMode: true };
+  const overrides = cfg.userOverrides && typeof cfg.userOverrides === 'object' ? cfg.userOverrides : {};
+  if (userId && overrides[userId]) {
+    const f = resolveFestivalById(overrides[userId]);
+    return { ...f, autoMode: false, isPersonalOverride: true };
   }
-  return { ...cfg, autoMode: false };
+  if (cfg.autoMode !== false) {
+    const autoId = MONTH_TO_FESTIVAL[new Date().getMonth()];
+    return { ...FESTIVAL_THEMES[autoId], autoMode: true, isPersonalOverride: false };
+  }
+  const f = resolveFestivalById(cfg.id);
+  return { ...f, autoMode: false, isPersonalOverride: false };
 }
 
 function isBankAvailable(bank) {
@@ -825,30 +852,47 @@ app.post('/api/upload-user-media', requireAuth, (req, res) => {
 
 app.get('/api/season', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ ok: true, season: getEffectiveSeason() });
+  const authU = getAuthUser(req);
+  const uid = authU ? authU.userId : '';
+  res.json({ ok: true, season: getEffectiveSeason(uid), catalog: Object.values(FESTIVAL_THEMES) });
 });
 
 app.post('/api/admin/season', requireAdmin, (req, res) => {
-  const { autoMode, id = 'winter', name, particle, mlbbTag, pubgTag, ffTag } = req.body || {};
-  if (autoMode === true) {
-    db.seasonConfig = { ...(db.seasonConfig || DEFAULT_DB.seasonConfig), autoMode: true, updatedAt: new Date().toISOString() };
-  } else {
-    db.seasonConfig = {
-      ...(db.seasonConfig || DEFAULT_DB.seasonConfig),
-      autoMode: false,
-      id: String(id).trim(),
-      ...(name ? { name: String(name).trim() } : {}),
-      ...(particle ? { particle: String(particle).trim() } : {}),
-      ...(mlbbTag ? { mlbbTag: String(mlbbTag).trim() } : {}),
-      ...(pubgTag ? { pubgTag: String(pubgTag).trim() } : {}),
-      ...(ffTag ? { ffTag: String(ffTag).trim() } : {}),
-      updatedAt: new Date().toISOString(),
-    };
+  const { autoMode, id = 'dec_christmas', targetMode = 'all', targetUserIds = [], clearOverrides = false } = req.body || {};
+  db.seasonConfig = { autoMode: true, id: 'dec_christmas', userOverrides: {}, ...(db.seasonConfig || {}) };
+  if (!db.seasonConfig.userOverrides || typeof db.seasonConfig.userOverrides !== 'object') db.seasonConfig.userOverrides = {};
+
+  if (targetMode === 'selected') {
+    const uids = [...new Set((Array.isArray(targetUserIds) ? targetUserIds : []).map((x) => String(x || '').trim()).filter(Boolean))];
+    if (!uids.length) return res.status(400).json({ ok: false, error: 'Theme ပြောင်းပေးမည့် အသုံးပြုသူ အနည်းဆုံး ၁ ဦး ရွေးပါ' });
+    if (autoMode === true) {
+      uids.forEach((uid) => { delete db.seasonConfig.userOverrides[uid]; });
+    } else {
+      const f = resolveFestivalById(id);
+      uids.forEach((uid) => { db.seasonConfig.userOverrides[uid] = f.id; });
+    }
+    db.seasonConfig.updatedAt = new Date().toISOString();
+    saveDB();
+    const effGlobal = getEffectiveSeason();
+    io.emit('season:updated', { globalSeason: effGlobal, userOverrides: db.seasonConfig.userOverrides, themes: FESTIVAL_THEMES });
+    return res.json({ ok: true, season: effGlobal, userOverrides: db.seasonConfig.userOverrides });
   }
+
+  if (autoMode === true) {
+    db.seasonConfig.autoMode = true;
+    if (clearOverrides) db.seasonConfig.userOverrides = {};
+  } else {
+    const f = resolveFestivalById(id);
+    db.seasonConfig.autoMode = false;
+    db.seasonConfig.id = f.id;
+    if (clearOverrides) db.seasonConfig.userOverrides = {};
+  }
+  db.seasonConfig.updatedAt = new Date().toISOString();
   saveDB();
   const eff = getEffectiveSeason();
-  io.emit('season:updated', eff);
-  res.json({ ok: true, season: eff });
+  io.emit('season:updated', { globalSeason: eff, userOverrides: db.seasonConfig.userOverrides, themes: FESTIVAL_THEMES });
+  addLog('INFO', `Admin updated Festival Theme -> ${eff.name} (auto=${eff.autoMode})`);
+  res.json({ ok: true, season: eff, userOverrides: db.seasonConfig.userOverrides });
 });
 
 
@@ -885,7 +929,7 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
   if (aiCfg.enabled === false) {
     return res.status(503).json({ ok: false, error: 'TIVO AI ဝန်ဆောင်မှုကို ယာယီပိတ်ထားပါသည်။' });
   }
-  const { text = '', imageBase64 = '', page = 'store', lang = 'my', history = [] } = req.body || {};
+  const { text = '', imageBase64 = '', page = 'store', lang = 'my', history = [], voiceMode = false } = req.body || {};
   const hasImg = String(imageBase64 || '').startsWith('data:image/');
   if (hasImg && aiCfg.visionEnabled === false) {
     return res.status(403).json({ ok: false, error: 'ပုံဖတ်စနစ်ကို ယာယီပိတ်ထားပါသည်။ စာသားဖြင့် မေးမြန်းနိုင်ပါသည်။' });
@@ -946,6 +990,7 @@ app.post('/api/ai/assist', requireAuth, async (req, res) => {
       page: String(page || 'store'),
       userName: req.authUser.name,
       lang: ['my', 'en', 'th'].includes(lang) ? lang : (req.authUser.lang || 'my'),
+      voiceMode: Boolean(voiceMode),
       ctx,
     }, getEnvRuntime());
     return res.json({ ok: true, reply: out.text, socialUrls, socialLogos });
@@ -965,18 +1010,29 @@ app.post('/api/admin/ai/generate', requireAdmin, async (req, res) => {
 
 app.post('/api/admin/ai-config', requireAdmin, (req, res) => {
   const b = req.body || {};
+  const clamp = (v, lo, hi, fb) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fb; };
   db.aiConfig = {
     enabled: typeof b.enabled === 'boolean' ? b.enabled : (db.aiConfig?.enabled !== false),
     visionEnabled: typeof b.visionEnabled === 'boolean' ? b.visionEnabled : (db.aiConfig?.visionEnabled !== false),
     supportAutoReply: typeof b.supportAutoReply === 'boolean' ? b.supportAutoReply : (db.aiConfig?.supportAutoReply !== false),
     adminCopilot: typeof b.adminCopilot === 'boolean' ? b.adminCopilot : (db.aiConfig?.adminCopilot !== false),
     orderLookup: typeof b.orderLookup === 'boolean' ? b.orderLookup : (db.aiConfig?.orderLookup !== false),
+    voiceEnabled: typeof b.voiceEnabled === 'boolean' ? b.voiceEnabled : (db.aiConfig?.voiceEnabled !== false),
+    voiceRate: clamp(b.voiceRate, 0.6, 1.8, Number(db.aiConfig?.voiceRate || 1.0)),
+    voicePitch: clamp(b.voicePitch, 0.7, 1.4, Number(db.aiConfig?.voicePitch || 1.0)),
     customKnowledge: b.customKnowledge !== undefined ? String(b.customKnowledge).trim().slice(0, 3000) : (db.aiConfig?.customKnowledge || ''),
   };
   saveDB();
-  const publicFlags = { enabled: db.aiConfig.enabled, visionEnabled: db.aiConfig.visionEnabled, orderLookup: db.aiConfig.orderLookup };
+  const publicFlags = {
+    enabled: db.aiConfig.enabled,
+    visionEnabled: db.aiConfig.visionEnabled,
+    orderLookup: db.aiConfig.orderLookup,
+    voiceEnabled: db.aiConfig.voiceEnabled,
+    voiceRate: db.aiConfig.voiceRate,
+    voicePitch: db.aiConfig.voicePitch,
+  };
   io.emit('ai:config-updated', publicFlags);
-  addLog('INFO', `Admin updated AI Config (enabled=${db.aiConfig.enabled}, vision=${db.aiConfig.visionEnabled}, support=${db.aiConfig.supportAutoReply})`);
+  addLog('INFO', `Admin updated AI Config (enabled=${db.aiConfig.enabled}, voice=${db.aiConfig.voiceEnabled}, rate=${db.aiConfig.voiceRate})`);
   res.json({ ok: true, aiConfig: db.aiConfig, aiFlags: publicFlags });
 });
 
@@ -1314,7 +1370,7 @@ app.get('/api/bootstrap', (req, res) => {
   const { socialUrls, socialLogos } = getNormalizedSocialPayload(v);
   res.json({
     ok: true, version: APP_VERSION, googleClientId: env.googleClientId || '', stripeEnabled: Boolean(env.stripeSecretKey),
-    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, paymentConfig: db.paymentConfig || { allBanksEnabled: true }, socialUrls, socialLogos, aiFlags: { enabled: db.aiConfig?.enabled !== false, visionEnabled: db.aiConfig?.visionEnabled !== false, orderLookup: db.aiConfig?.orderLookup !== false },
+    supplierMode: env.supplierMode, exchangeRates: db.exchangeRates, paymentConfig: db.paymentConfig || { allBanksEnabled: true }, socialUrls, socialLogos, aiFlags: { enabled: db.aiConfig?.enabled !== false, visionEnabled: db.aiConfig?.visionEnabled !== false, orderLookup: db.aiConfig?.orderLookup !== false, voiceEnabled: db.aiConfig?.voiceEnabled !== false, voiceRate: Number(db.aiConfig?.voiceRate || 1.0), voicePitch: Number(db.aiConfig?.voicePitch || 1.0) },
     gameEvents: (db.gameEvents || []).filter((e) => e.active !== false),
     games: (db.games || []).filter((g) => g.active !== false).map((g) => ({
       ...g, logo: withAssetVersion(g.logo, v), heroIcon: withAssetVersion(g.heroIcon, v),
@@ -1548,7 +1604,7 @@ app.post('/api/tournaments/:id/register', requireAuth, (req, res) => {
   const t = db.tournaments.find((x) => x.id === req.params.id && x.active);
   if (!t) return res.status(404).json({ ok: false, error: 'ပြိုင်ပွဲ မတွေ့ပါ။' });
   const authUser = req.authUser;
-  const { squadName, squadLogoBase64, leaderName, leaderTelegram, leaderPhone, country, players, payMethod, bankKey, txnId, slipBase64, agreedRules } = req.body || {};
+  const { squadName, squadLogoBase64, leaderName, leaderGameName, leaderGameId, leaderTelegram, leaderPhone, country, players, payMethod, bankKey, txnId, slipBase64, agreedRules } = req.body || {};
 
   if (!squadLogoBase64) return res.status(400).json({ ok: false, error: 'Squad Logo ပုံ မဖြစ်မနေ တင်ပေးပါ။' });
   if (!String(squadName || '').trim() || !String(leaderName || '').trim() || !String(leaderTelegram || '').trim() || !String(leaderPhone || '').trim() || !String(country || '').trim()) {
@@ -1595,6 +1651,8 @@ app.post('/api/tournaments/:id/register', requireAuth, (req, res) => {
     squadName: String(squadName).trim(),
     squadLogoUrl: saveBase64Image(squadLogoBase64, 'sq-logo') || '/assets/images/tivo-logo.png',
     leaderName: String(leaderName).trim(),
+    leaderGameName: String(leaderGameName || (savedPlayers[0]?.ign || '')).trim(),
+    leaderGameId: String(leaderGameId || (savedPlayers[0]?.gameId || '')).trim(),
     leaderTelegram: cleanTg,
     leaderPhone: String(leaderPhone).trim(),
     country: String(country).trim(),
@@ -2491,7 +2549,10 @@ app.post('/api/admin/tournaments', requireAdmin, (req, res) => {
   const images = saveMediaBatch(imagesBase64, `trn-img-${cleanGameKey}`, 'image', 15);
   const videos = saveMediaBatch(videosBase64, `trn-vid-${cleanGameKey}`, 'video', 5);
   const bannerUrl = posterBase64 ? (saveBase64Image(posterBase64, `trn-${cleanGameKey}`) || '') : (images[0] || '');
-  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, images, videos, adminTelegramUrl: normalizeSocialUrl('telegram', adminTelegramUrl), format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesText: String(rulesText || '').trim(), description: String(description).trim(), publicLink: String(publicLink || '').trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
+  const trn = { id: `TRN-${Date.now().toString().slice(-5)}`, title: String(title).trim(), gameKey: cleanGameKey, game: gObj?.name || cleanGameKey.toUpperCase(), gameShort: gObj?.shortName || cleanGameKey.toUpperCase(), gameLogo: gObj?.logo || `/assets/images/game-${cleanGameKey}.svg`, bannerUrl, images, videos, adminTelegramUrl: normalizeSocialUrl('telegram', adminTelegramUrl), format: String(format), prizePool: String(prizePool).trim(), entryFeeMmk: Math.max(0, Number(entryFeeMmk) || 0), scheduleText: String(scheduleText).trim(), eventDate: String(eventDate || '').trim(), regDeadline: String(regDeadline || '').trim(), serverInfo: String(serverInfo || 'SEA / Asia Official Server').trim(), rulesList: (Array.isArray(req.body?.rulesList) && req.body.rulesList.length
+      ? req.body.rulesList.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50)
+      : String(rulesText || '').split(/\r?\n/).map((x) => x.trim()).filter(Boolean).slice(0, 50)),
+    rulesText: String(rulesText || (Array.isArray(req.body?.rulesList) ? req.body.rulesList.map((r, i) => `${i + 1}။ ${String(r || '').trim()}`).filter((x) => x.length > 3).join('\n') : '')).trim(), description: String(description).trim(), publicLink: String(publicLink || '').trim(), officialGroupUrl: String(officialGroupUrl).trim(), active: true, createdAt: new Date().toISOString() };
   db.tournaments.unshift(trn); saveDB(); io.emit('tournaments:updated');
   pushToUserInbox(null, { title: `ပြိုင်ပွဲအသစ် — ${trn.title}`, body: `${trn.game} • ${trn.prizePool}`, url: '/arena.html#tournaments', type: 'tournament' });
   notifyUsersPush({ eventType: 'tournament_announced', prefKey: 'tournaments', ctx: { title: trn.title, game: trn.game, prize: trn.prizePool }, url: '/arena.html#tournaments' });

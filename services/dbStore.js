@@ -43,15 +43,16 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '24.0.0';
+  merged.appVersion = '25.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.mediaFiles = { ...(raw.mediaFiles || {}) };
   merged.exchangeRates = { ...defaultDb.exchangeRates, ...(raw.exchangeRates || {}) };
-  merged.seasonConfig = { ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
+  merged.seasonConfig = { autoMode: true, id: 'dec_christmas', userOverrides: {}, ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
+  if (!merged.seasonConfig.userOverrides || typeof merged.seasonConfig.userOverrides !== 'object') merged.seasonConfig.userOverrides = {};
   merged.appUpdate = { ...(defaultDb.appUpdate || {}), ...(raw.appUpdate || {}) };
   merged.appConfig = { ...(defaultDb.appConfig || {}), ...(raw.appConfig || {}) };
-  merged.aiConfig = { ...(defaultDb.aiConfig || {}), ...(raw.aiConfig || {}) };
+  merged.aiConfig = { voiceEnabled: true, voiceRate: 1.0, voicePitch: 1.0, ...(defaultDb.aiConfig || {}), ...(raw.aiConfig || {}) };
   merged.paymentConfig = { allBanksEnabled: true, ...(defaultDb.paymentConfig || {}), ...(raw.paymentConfig || {}) };
   if (raw.vapidKeys && raw.vapidKeys.publicKey && raw.vapidKeys.privateKey) {
     merged.vapidKeys = { publicKey: raw.vapidKeys.publicKey, privateKey: raw.vapidKeys.privateKey };

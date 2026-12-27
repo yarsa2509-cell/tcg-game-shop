@@ -471,7 +471,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=240')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=250')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -528,7 +528,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=240')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=250')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -560,7 +560,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=240';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=250';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -942,7 +942,7 @@
         if (document.getElementById('tEventDate')) document.getElementById('tEventDate').value = tr.eventDate || '';
         if (document.getElementById('tRegDeadline')) document.getElementById('tRegDeadline').value = tr.regDeadline || '';
         if (document.getElementById('tServerInfo')) document.getElementById('tServerInfo').value = tr.serverInfo || '';
-        if (document.getElementById('tRulesText')) document.getElementById('tRulesText').value = tr.rulesText || '';
+        setRulesFromText((Array.isArray(tr.rulesList) && tr.rulesList.length) ? tr.rulesList.join('\n') : (tr.rulesText || ''));
         if (document.getElementById('tPublicLink')) document.getElementById('tPublicLink').value = tr.publicLink || '';
         if (document.getElementById('tAdminTgUrl')) document.getElementById('tAdminTgUrl').value = tr.adminTelegramUrl || '';
         tOfficialUrl.value = tr.officialGroupUrl || '';
@@ -974,7 +974,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=240')}" onerror="this.src='/assets/images/tivo-logo.png?v=240'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=250')}" onerror="this.src='/assets/images/tivo-logo.png?v=250'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1103,11 +1103,74 @@
   }
   hydrateAdminGamePickerLogos();
 
+  let tRulesArr = [];
+  function syncRulesTextarea() {
+    const ta = document.getElementById('tRulesText');
+    const clean = tRulesArr.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50);
+    if (ta) ta.value = clean.map((r, i) => `${i + 1}။ ${r.replace(/^\d+\s*[.။)]\s*/, '')}`).join('\n');
+    const bdg = document.getElementById('tRulesCountBadge');
+    if (bdg) bdg.textContent = `${clean.length} / 50 ချက်`;
+  }
+  function renderRulesBuilder() {
+    const wrap = document.getElementById('tRulesBuilderWrap');
+    if (!wrap) return;
+    if (!tRulesArr.length) tRulesArr = [''];
+    wrap.innerHTML = tRulesArr.slice(0, 50).map((txt, idx) => `
+      <div class="adm-rule-row">
+        <span class="adm-rule-num">${idx + 1}</span>
+        <input class="adm-input adm-rule-inp" data-ridx="${idx}" placeholder="စည်းကမ်းချက် (${idx + 1}) ရေးထည့်ပါ..." value="${esc(txt.replace(/^\d+\s*[.။)]\s*/, ''))}" />
+        <button type="button" class="adm-btn adm-btn-red adm-rule-rm" data-ridx="${idx}" style="padding:6px 9px;">✕</button>
+      </div>`).join('');
+    wrap.querySelectorAll('.adm-rule-inp').forEach((inp) => {
+      inp.oninput = () => { tRulesArr[Number(inp.dataset.ridx)] = inp.value; syncRulesTextarea(); };
+    });
+    wrap.querySelectorAll('.adm-rule-rm').forEach((b) => {
+      b.onclick = () => {
+        tRulesArr.splice(Number(b.dataset.ridx), 1);
+        renderRulesBuilder();
+        syncRulesTextarea();
+      };
+    });
+    syncRulesTextarea();
+  }
+  function setRulesFromText(raw) {
+    tRulesArr = String(raw || '').split(/\r?\n/).map((x) => x.trim().replace(/^\d+\s*[.။)]\s*/, '')).filter(Boolean).slice(0, 50);
+    renderRulesBuilder();
+  }
+  document.getElementById('tAddRuleRowBtn')?.addEventListener('click', () => {
+    if (tRulesArr.length >= 50) return notifyBanner('စည်းကမ်းချက် အများဆုံး အချက် ၅၀ အထိသာ ထည့်သွင်းနိုင်ပါသည်', false);
+    tRulesArr.push('');
+    renderRulesBuilder();
+    const wrap = document.getElementById('tRulesBuilderWrap');
+    const lastInp = wrap?.querySelector('.adm-rule-row:last-child input');
+    if (lastInp) lastInp.focus();
+  });
+  document.getElementById('tToggleBulkRulesBtn')?.addEventListener('click', () => {
+    const ta = document.getElementById('tRulesText');
+    const wrap = document.getElementById('tRulesBuilderWrap');
+    if (!ta || !wrap) return;
+    const bulkOpen = ta.style.display !== 'none';
+    if (bulkOpen) {
+      setRulesFromText(ta.value);
+      ta.style.display = 'none';
+      wrap.style.display = 'flex';
+    } else {
+      syncRulesTextarea();
+      ta.style.display = 'block';
+      wrap.style.display = 'none';
+    }
+  });
+  document.getElementById('tRulesText')?.addEventListener('input', (e) => {
+    tRulesArr = String(e.target.value || '').split(/\r?\n/).map((x) => x.trim().replace(/^\d+\s*[.။)]\s*/, '')).filter(Boolean).slice(0, 50);
+    const bdg = document.getElementById('tRulesCountBadge');
+    if (bdg) bdg.textContent = `${tRulesArr.length} / 50 ချက်`;
+  });
+
   function applyTournamentOfficialRulesTemplate(gk) {
     const tpl = window.TIVO_CATALOG?.officialTournamentTemplates?.[gk] || window.TIVO_CATALOG?.officialTournamentTemplates?.mlbb;
     if (!tpl) return;
     if (document.getElementById('tServerInfo')) document.getElementById('tServerInfo').value = tpl.server;
-    if (document.getElementById('tRulesText')) document.getElementById('tRulesText').value = tpl.rules;
+    setRulesFromText(tpl.rules);
   }
   applyTournamentOfficialRulesTemplate('mlbb');
 
@@ -1190,7 +1253,7 @@
         body: JSON.stringify({ task: 'tournament_rules', gameKey: tGameKey.value, context: `${tTitle.value} ${tFormat.value} ${tPrize.value}` }),
       })).json();
       if (d.ok && d.text && document.getElementById('tRulesText')) {
-        document.getElementById('tRulesText').value = d.text;
+        setRulesFromText(d.text);
         notifyBanner('AI ပြိုင်ပွဲစည်းကမ်း ရေးပေးပြီးပါပြီ ✓');
       } else {
         notifyBanner(d.error || 'AI စည်းကမ်းရေးမရပါ', false);
@@ -1211,7 +1274,7 @@
         eventDate: document.getElementById('tEventDate')?.value || '',
         regDeadline: document.getElementById('tRegDeadline')?.value || '',
         serverInfo: document.getElementById('tServerInfo')?.value || '',
-        rulesText: document.getElementById('tRulesText')?.value || '',
+        rulesList: tRulesArr.map((x) => String(x || '').trim()).filter(Boolean).slice(0, 50), rulesText: document.getElementById('tRulesText')?.value || '',
         publicLink: document.getElementById('tPublicLink')?.value || '', officialGroupUrl: tOfficialUrl.value, adminTelegramUrl: document.getElementById('tAdminTgUrl')?.value || '', description: tDesc.value, posterBase64, imagesBase64: tImagesB64, videosBase64: tVideosB64,
       };
       const ep = editId ? `/api/admin/tournaments/${editId}` : '/api/admin/tournaments';
@@ -1303,7 +1366,7 @@
         loadDashboard();
       };
     });
-    document.querySelectorAll('.aw-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/wagers/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
+    document.querySelectorAll('.aw-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤကြေးပွဲကို အပြီးဖျက်မည်လား?', 'ကြေးပွဲဖျက်မည်', true))) return; await fetch(`/api/admin/wagers/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('ကြေးပွဲ ဖျက်ပြီးပါပြီ ✓'); loadDashboard(); }; });
   }
 
   document.getElementById('awCreateBtn').onclick = async () => {
@@ -1337,28 +1400,80 @@
     };
   }
 
-  // Auto-Season & Manual Seasonal Live Switcher
+  // 12-Month Iconic Festival Live UI Engine (All Users OR Selected Individual Users)
+  let festTargetMode = 'all';
+  let festSelectedIds = new Set();
+
+  function renderFestUserChecklist() {
+    const box = document.getElementById('festUserChecklist');
+    if (!box) return;
+    const q = String(document.getElementById('festUserSearch')?.value || '').trim().toLowerCase();
+    const overrides = dash?.seasonConfig?.userOverrides || {};
+    const list = (dash?.users || []).filter((u) => !q || String(u.name || '').toLowerCase().includes(q) || String(u.userId || '').toLowerCase().includes(q) || String(u.email || '').toLowerCase().includes(q));
+    box.innerHTML = list.map((u) => {
+      const ov = overrides[u.userId] ? ` • ${esc(overrides[u.userId])}` : '';
+      return `<label class="user-pick-item">
+        <input type="checkbox" class="fest-u-chk" value="${esc(u.userId)}" ${festSelectedIds.has(u.userId) ? 'checked' : ''} />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=250')}" onerror="this.src='/assets/images/tivo-logo.png?v=250'" alt="" />
+        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)}${ov})</small></span>
+      </label>`;
+    }).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
+    box.querySelectorAll('.fest-u-chk').forEach((chk) => {
+      chk.onchange = () => { if (chk.checked) festSelectedIds.add(chk.value); else festSelectedIds.delete(chk.value); };
+    });
+  }
+
+  function setFestTargetMode(mode) {
+    festTargetMode = mode === 'selected' ? 'selected' : 'all';
+    document.getElementById('festModeAllBtn')?.classList.toggle('active', festTargetMode === 'all');
+    document.getElementById('festModeSelBtn')?.classList.toggle('active', festTargetMode === 'selected');
+    const wrap = document.getElementById('festUserPickerWrap');
+    if (wrap) wrap.style.display = festTargetMode === 'selected' ? 'block' : 'none';
+    if (festTargetMode === 'selected') renderFestUserChecklist();
+  }
+  document.getElementById('festModeAllBtn')?.addEventListener('click', () => setFestTargetMode('all'));
+  document.getElementById('festModeSelBtn')?.addEventListener('click', () => setFestTargetMode('selected'));
+  document.getElementById('festUserSearch')?.addEventListener('input', renderFestUserChecklist);
+
   function renderSeasonBadge() {
     const b = document.getElementById('admSeasonBadge');
     const sc = dash?.seasonConfig;
     if (!b || !sc) return;
-    b.textContent = sc.autoMode !== false ? `Auto • ${sc.name || sc.id}` : `Manual • ${sc.name || sc.id}`;
+    const ovCnt = Object.keys(sc.userOverrides || {}).length;
+    b.textContent = (sc.autoMode !== false ? `Auto • ${sc.name || sc.id}` : `${sc.name || sc.id}`) + (ovCnt ? ` (+${ovCnt} ဦး)` : '');
     b.className = `slip-pill ${sc.autoMode !== false ? 'green' : 'yellow'}`;
+    document.querySelectorAll('.season-pick-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.sid === sc.id);
+    });
+    if (festTargetMode === 'selected') renderFestUserChecklist();
   }
-  document.getElementById('seasonAutoBtn')?.addEventListener('click', async () => {
-    const d = await (await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify({ autoMode: true }) })).json();
-    if (d.ok) {
-      notifyBanner(`အလိုအလျောက် ရာသီပြောင်းစနစ် ဖွင့်ပြီးပါပြီ (လက်ရှိ: ${d.season?.name || ''})`);
-      loadDashboard();
+
+  async function applyAdminFestival(payload, successMsg) {
+    if (festTargetMode === 'selected') {
+      const ids = [...festSelectedIds];
+      if (!ids.length) return notifyBanner('Theme ပြောင်းပေးမည့် အသုံးပြုသူ အနည်းဆုံး ၁ ဦး ရွေးပါ', false);
+      payload.targetMode = 'selected';
+      payload.targetUserIds = ids;
+    } else {
+      payload.targetMode = 'all';
     }
+    const d = await (await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
+    notifyBanner(d.ok ? successMsg : (d.error || 'Error'), d.ok);
+    if (d.ok) loadDashboard();
+  }
+
+  document.getElementById('seasonAutoBtn')?.addEventListener('click', () => {
+    applyAdminFestival({ autoMode: true }, festTargetMode === 'selected' ? 'ရွေးထားသူများကို Auto ၁၂ လ Theme သို့ ပြန်ပြောင်းပြီးပါပြီ ✓' : 'အလိုအလျောက် ၁၂ လပွဲတော် Theme စနစ် ဖွင့်ပြီးပါပြီ ✓');
+  });
+  document.getElementById('seasonResetOverridesBtn')?.addEventListener('click', async () => {
+    const d = await (await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify({ autoMode: dash?.seasonConfig?.autoMode !== false, id: dash?.seasonConfig?.id || 'dec_christmas', targetMode: 'all', clearOverrides: true }) })).json();
+    notifyBanner(d.ok ? 'တစ်ဦးချင်း သီးသန့်ရွေးထားသော Theme များ အားလုံးရှင်းပြီးပါပြီ ✓' : 'Error', d.ok);
+    if (d.ok) loadDashboard();
   });
   document.querySelectorAll('.season-pick-btn').forEach((btn) => {
-    btn.onclick = async () => {
-      const sc = window.TIVO_CATALOG?.seasons?.[btn.dataset.sid];
-      if (!sc) return;
-      await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify({ ...sc, autoMode: false }) });
-      notifyBanner(`ရာသီ Theme ကို ${sc.name} သို့ ပြောင်းလိုက်ပါပြီ`);
-      loadDashboard();
+    btn.onclick = () => {
+      const label = btn.querySelector('strong')?.textContent || btn.dataset.sid;
+      applyAdminFestival({ autoMode: false, id: btn.dataset.sid }, `${label} UI Theme ကို ${festTargetMode === 'selected' ? 'ရွေးထားသူများထံ' : 'အသုံးပြုသူအားလုံးထံ'} ချက်ချင်းပြောင်းပေးပြီးပါပြီ ✓`);
     };
   });
 
@@ -1377,7 +1492,7 @@
     document.getElementById('evGameKey').innerHTML = opts;
     document.getElementById('pkGameKey').innerHTML = opts;
     document.getElementById('evListWrap').innerHTML = (dash.gameEvents || []).map((e) => `<div style="padding:8px 10px;border-radius:8px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;"><span><strong>[${esc(e.tag)}]</strong> ${esc(e.title)}</span><button class="adm-btn adm-btn-red ev-del" data-id="${e.id}" style="padding:4px 9px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
-    document.querySelectorAll('.ev-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/events/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
+    document.querySelectorAll('.ev-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Event Banner ကို ဖျက်မည်လား?', 'Event ဖျက်မည်', true))) return; await fetch(`/api/admin/events/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Event Banner ဖျက်ပြီးပါပြီ ✓'); loadDashboard(); }; });
   }
   document.getElementById('ngCreateBtn').onclick = async () => {
     const f = document.getElementById('ngLogoFile').files?.[0];
@@ -1405,7 +1520,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=240')}" onerror="this.src='/assets/images/tivo-logo.png?v=240'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=250')}" onerror="this.src='/assets/images/tivo-logo.png?v=250'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -1433,6 +1548,11 @@
     setC('aiCfgSupport', c.supportAutoReply);
     setC('aiCfgCopilot', c.adminCopilot);
     setC('aiCfgOrderLookup', c.orderLookup);
+    setC('aiCfgVoice', c.voiceEnabled);
+    const vr = document.getElementById('aiCfgVoiceRate');
+    const vp = document.getElementById('aiCfgVoicePitch');
+    if (vr) { vr.value = c.voiceRate || 1.0; document.getElementById('aiCfgRateLbl').textContent = `${Number(vr.value).toFixed(1)}x`; }
+    if (vp) { vp.value = c.voicePitch || 1.0; document.getElementById('aiCfgPitchLbl').textContent = Number(vp.value).toFixed(2); }
     const kn = document.getElementById('aiCfgKnowledge');
     if (kn && document.activeElement !== kn) kn.value = c.customKnowledge || '';
     const bdg = document.getElementById('admAiMasterBadge');
@@ -1441,6 +1561,8 @@
       bdg.className = `slip-pill ${c.enabled !== false ? 'green' : 'red'}`;
     }
   }
+  document.getElementById('aiCfgVoiceRate')?.addEventListener('input', (e) => { document.getElementById('aiCfgRateLbl').textContent = `${Number(e.target.value).toFixed(1)}x`; });
+  document.getElementById('aiCfgVoicePitch')?.addEventListener('input', (e) => { document.getElementById('aiCfgPitchLbl').textContent = Number(e.target.value).toFixed(2); });
   document.getElementById('saveAiCfgBtn')?.addEventListener('click', async () => {
     const payload = {
       enabled: Boolean(document.getElementById('aiCfgEnabled')?.checked),
@@ -1448,6 +1570,9 @@
       supportAutoReply: Boolean(document.getElementById('aiCfgSupport')?.checked),
       adminCopilot: Boolean(document.getElementById('aiCfgCopilot')?.checked),
       orderLookup: Boolean(document.getElementById('aiCfgOrderLookup')?.checked),
+      voiceEnabled: Boolean(document.getElementById('aiCfgVoice')?.checked),
+      voiceRate: Number(document.getElementById('aiCfgVoiceRate')?.value || 1.0),
+      voicePitch: Number(document.getElementById('aiCfgVoicePitch')?.value || 1.0),
       customKnowledge: document.getElementById('aiCfgKnowledge')?.value || '',
     };
     const d = await (await fetch('/api/admin/ai-config', { method: 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
@@ -1472,10 +1597,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '24.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '24.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '25.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '25.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '24.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '25.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -1502,7 +1627,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '24.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '25.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1549,14 +1674,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '24.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '25.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '24.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '25.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -1730,7 +1855,7 @@
   // 9. HIGHLIGHTS
   function renderHighlights() {
     document.getElementById('hlAdminList').innerHTML = (dash.highlights || []).map((h) => `<div class="adm-card" style="margin:0;"><strong>${esc(h.title)}</strong><div style="font-size:12px;color:var(--a-sub);margin:4px 0;">${esc(h.game)} • ${Number(h.views || 0)} views • ${Number(h.likes || 0)}</div><button class="adm-btn adm-btn-red hl-del" data-id="${h.id}" style="margin-top:6px;">Delete</button></div>`).join('') || '<div style="color:var(--a-sub);">No highlights yet.</div>';
-    document.querySelectorAll('.hl-del').forEach((b) => { b.onclick = async () => { await fetch(`/api/admin/highlights/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); loadDashboard(); }; });
+    document.querySelectorAll('.hl-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Highlight ဗီဒီယိုကို ဖျက်မည်လား?', 'Highlight ဖျက်မည်', true))) return; await fetch(`/api/admin/highlights/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Highlight ဖျက်ပြီးပါပြီ ✓'); loadDashboard(); }; });
   }
   document.getElementById('hlPublishBtn').onclick = async () => {
     let uploadedVideoUrl = '';
@@ -1770,7 +1895,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=240')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=250')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -1833,7 +1958,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v24.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v25.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

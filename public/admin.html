@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=240" />
+  <link rel="stylesheet" href="/css/admin.css?v=250" />
   <title>TIVO Admin Command Center v20.1</title>
-<link rel="icon" href="/favicon.ico?v=240" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=240" /></head>
+<link rel="icon" href="/favicon.ico?v=250" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=250" /></head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
-      <img src="/assets/images/tivo-logo.png?v=240" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v24.0</h1>
+      <img src="/assets/images/tivo-logo.png?v=250" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
+      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v25.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v24.0</strong>
+      <strong style="font-size:14px;">TIVO SHOP Admin v25.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -31,7 +31,7 @@
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
-          <img src="/assets/images/tivo-logo.png?v=240" style="width:34px;height:34px;" />
+          <img src="/assets/images/tivo-logo.png?v=250" style="width:34px;height:34px;" />
           <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
@@ -261,7 +261,15 @@
                 <label class="adm-field-lbl" style="margin:0;">တရားဝင် ပြိုင်ပွဲစည်းကမ်းချက်များ (Admin စိတ်ကြိုက်ပြင်နိုင်)</label>
                 <button type="button" id="tAiRulesBtn" class="adm-btn adm-btn-ghost" style="padding:4px 9px;font-size:11px;color:var(--a-accent);border-color:var(--a-accent);">AI စည်းကမ်းရေးပေးမည်</button>
               </div>
-              <textarea id="tRulesText" rows="4" class="adm-textarea"></textarea>
+              <div class="adm-rules-builder-bar">
+                <span id="tRulesCountBadge" class="slip-pill green">0 / 50 ချက်</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="tAddRuleRowBtn" class="adm-btn adm-btn-primary" style="padding:4px 10px;font-size:11.5px;">+ စည်းကမ်းချက် ထပ်ထည့်မည်</button>
+                  <button type="button" id="tToggleBulkRulesBtn" class="adm-btn adm-btn-ghost" style="padding:4px 10px;font-size:11.5px;">စာပိုဒ်ဖြင့် ပြင်မည်</button>
+                </div>
+              </div>
+              <div id="tRulesBuilderWrap" class="adm-rules-list-wrap"></div>
+              <textarea id="tRulesText" rows="5" class="adm-textarea" style="display:none;margin-top:6px;" placeholder="တစ်ကြောင်းလျှင် စည်းကမ်း ၁ ချက် ရေးထည့်ပါ (အများဆုံး အချက် ၅၀)..."></textarea>
             </div>
             <div style="margin-bottom:10px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
@@ -347,19 +355,45 @@
             </div>
           </div>
           <div class="adm-card" style="border-color:rgba(56,189,248,0.45);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <div>
-                <h2 style="font-size:15.5px;font-weight:900;">ရာသီအလိုက် Theme စနစ် (Auto-Season Engine)</h2>
-                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">အလိုအလျောက်ဖွင့်ထားပါက လအလိုက် ရာသီ Theme နှင့် Effects များ အော်တိုပြောင်းလဲပေးမည်</div>
+                <h2 style="font-size:15.5px;font-weight:900;">၁၂ လပွဲတော် Live UI Theme စနစ် (12-Month Festival Engine)</h2>
+                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">သီတင်းကျွတ် မီးပုံး၊ သင်္ကြန် ရေစက်+ပိတောက်၊ ခရစ်စမတ် နှင်းပွင့် စသည့် ၁၂ လပွဲတော် UI များကို အားလုံး (သို့) တစ်ဦးချင်း ရွေးချယ်ပြောင်းလဲနိုင်သည်</div>
               </div>
-              <span id="admSeasonBadge" class="slip-pill green">Auto-Season</span>
+              <span id="admSeasonBadge" class="slip-pill green">Auto • 12 Months</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="seasonSwitcherWrap">
-              <button type="button" class="adm-btn adm-btn-green" id="seasonAutoBtn">အလိုအလျောက် ရာသီပြောင်းမည် (Auto)</button>
-              <button type="button" class="adm-btn adm-btn-primary season-pick-btn" data-sid="winter">Winter Frost</button>
-              <button type="button" class="adm-btn adm-btn-amber season-pick-btn" data-sid="lunar">Lunar Gold</button>
-              <button type="button" class="adm-btn adm-btn-ghost season-pick-btn" data-sid="cyber">Cyber Neon</button>
-              <button type="button" class="adm-btn adm-btn-red season-pick-btn" data-sid="blaze">Summer Blaze</button>
+
+            <div class="adm-upd-target-box" style="margin-bottom:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <label class="adm-field-lbl" style="margin:0;">Theme ပြောင်းပေးမည့် ပစ်မှတ်</label>
+                <div class="slip-filter-bar" style="margin:0;">
+                  <button type="button" class="slip-filter-btn active" id="festModeAllBtn" data-fmode="all">အသုံးပြုသူအားလုံး</button>
+                  <button type="button" class="slip-filter-btn" id="festModeSelBtn" data-fmode="selected">တစ်ဦးချင်း ရွေးမည်</button>
+                </div>
+              </div>
+              <div id="festUserPickerWrap" style="display:none;">
+                <input id="festUserSearch" class="adm-input" style="margin-bottom:8px;" placeholder="အမည် / ID / Email ဖြင့် ရှာရန်..." />
+                <div id="festUserChecklist" class="user-pick-checklist"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="adm-btn adm-btn-green" id="seasonAutoBtn">အလိုအလျောက် ၁၂ လပြောင်းမည် (Auto)</button>
+              <button type="button" class="adm-btn adm-btn-ghost" id="seasonResetOverridesBtn">တစ်ဦးချင်းရွေးထားမှု ရှင်းမည်</button>
+            </div>
+            <div class="adm-festival-grid" id="seasonSwitcherWrap">
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="jan_newyear"><strong>Jan • နှစ်သစ်ကူး</strong><small>New Year Fireworks</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="feb_union"><strong>Feb • ချစ်သူများနေ့</strong><small>Union &amp; Love Glow</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="mar_tabaung"><strong>Mar • တပေါင်းပွဲတော်</strong><small>Golden Blossom</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="apr_thingyan"><strong>Apr • သင်္ကြန်ရေသဘင်</strong><small>Water &amp; Padauk</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="may_kason"><strong>May • ကဆုန်လပြည့်</strong><small>Banyan Leaves</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="jun_monsoon"><strong>Jun • မိုးဦးမိုးစက်</strong><small>Monsoon Rain</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="jul_waso"><strong>Jul • ဝါဆိုလပြည့်</strong><small>Sacred Lotus</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="aug_esports"><strong>Aug • Esports Neon</strong><small>Cyber Arena Glow</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="sep_midautumn"><strong>Sep • လပြည့်ကြယ်စင်</strong><small>Starry Night</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="oct_thadingyut"><strong>Oct • သီတင်းကျွတ်</strong><small>မီးပုံးလေးများ (Lanterns)</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="nov_tazaungdaing"><strong>Nov • တန်ဆောင်တိုင်</strong><small>မီးပုံးပျံ (Balloons)</small></button>
+              <button type="button" class="adm-fest-btn season-pick-btn" data-sid="dec_christmas"><strong>Dec • ခရစ်စမတ်</strong><small>Snow &amp; Festive Lights</small></button>
             </div>
           </div>
           <div class="adm-card">
@@ -518,8 +552,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="24.0.0" placeholder="24.1.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v24.0.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="25.0.0" placeholder="25.1.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v25.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -585,6 +619,20 @@
                 <div><strong>အော်ဒါနှင့် လက်ကျန်ငွေ ဖတ်ရှုမှု</strong><small>အသုံးပြုသူ၏ အော်ဒါနှင့် Wallet အခြေအနေကို AI မှ စစ်ဆေးဖြေကြားခြင်း</small></div>
                 <input type="checkbox" id="aiCfgOrderLookup" checked />
               </label>
+              <label class="adm-toggle-card">
+                <div><strong>AI အသံစနစ် (Voice AI)</strong><small>Gemini ပုံစံ Live Voice နှင့် စကားပြောဖတ်ပြစနစ် ဖွင့်/ပိတ်</small></div>
+                <input type="checkbox" id="aiCfgVoice" checked />
+              </label>
+            </div>
+            <div class="adm-form-grid" style="margin-bottom:10px;">
+              <div>
+                <label class="adm-field-lbl">မူလ စကားပြောနှုန်း (Default Speed): <strong id="aiCfgRateLbl">1.0x</strong></label>
+                <input type="range" id="aiCfgVoiceRate" min="0.6" max="1.8" step="0.1" value="1.0" style="width:100%;" />
+              </div>
+              <div>
+                <label class="adm-field-lbl">မူလ အသံအနိမ့်/အမြင့် (Default Pitch): <strong id="aiCfgPitchLbl">1.00</strong></label>
+                <input type="range" id="aiCfgVoicePitch" min="0.7" max="1.4" step="0.05" value="1.0" style="width:100%;" />
+              </div>
             </div>
 
             <div style="margin:10px 0;">
@@ -630,7 +678,7 @@
     <div class="adm-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--a-border);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=240" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
+          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=250" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="uiName" style="font-size:16px;">User</strong>
@@ -735,6 +783,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=240"></script><script src="/js/admin.js?v=240"></script>
+  <script src="/js/gameCatalog.js?v=250"></script><script src="/js/admin.js?v=250"></script>
 </body>
 </html>
