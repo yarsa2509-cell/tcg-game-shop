@@ -1,21 +1,19 @@
-const SW_VERSION = 'tivo-sw-admin-gated-v1';
-const FROZEN_CACHE = 'tivo-app-frozen-v1';
+const SW_VERSION = 'tivo-sw-admin-gated-v26';
+const FROZEN_CACHE = 'tivo-app-frozen-v26';
 const PRECACHE_URLS = [
   '/',
-  '/manifest.json?v=251',
-  '/assets/images/tivo-logo.png?v=251',
-  '/assets/images/icon-192.png?v=251',
-  '/assets/images/icon-512.png?v=251',
-  '/css/user.css?v=251',
-  '/js/i18n.js?v=251',
-  '/js/config.js?v=251',
-  '/js/motion-engine.js?v=251',
+  '/manifest.json?v=260',
+  '/assets/images/tivo-logo.png?v=260',
+  '/assets/images/icon-192.png?v=260',
+  '/assets/images/icon-512.png?v=260',
+  '/css/user.css?v=260',
+  '/js/i18n.js?v=260',
+  '/js/config.js?v=260',
+  '/js/motion-engine.js?v=260',
 ];
 
 self.addEventListener('install', (event) => {
-  if (!self.registration.active) {
-    self.skipWaiting();
-  }
+  if (!self.registration.active) self.skipWaiting();
   event.waitUntil(
     caches.open(FROZEN_CACHE).then((c) => c.addAll(PRECACHE_URLS).catch(() => {})).catch(() => {})
   );
@@ -31,14 +29,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   const msg = event.data || {};
-  if (msg.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+  if (msg.type === 'SKIP_WAITING') self.skipWaiting();
   if (msg.type === 'CLEAR_CACHES' || msg.type === 'APPLY_ADMIN_UPDATE') {
     event.waitUntil(
-      caches.keys()
-        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-        .then(() => self.skipWaiting())
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => self.skipWaiting())
     );
   }
 });
@@ -49,7 +43,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always live Network-Only for API, Socket.IO, APK downloads & Admin Panel
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io/') ||
@@ -57,12 +50,14 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/uploads/') ||
     url.pathname === '/admin' ||
     url.pathname === '/admin.html' ||
-    url.pathname.includes('/admin.')
+    url.pathname === '/studio' ||
+    url.pathname === '/studio.html' ||
+    url.pathname.includes('/admin.') ||
+    url.pathname.includes('/studio.')
   ) {
     return;
   }
 
-  // Only bypass frozen snapshot when user explicitly clicks Admin Update (?_upd=...)
   const forceFresh = url.searchParams.has('_upd');
   const cleanKey = new Request(url.origin + url.pathname, { method: 'GET' });
 
@@ -87,7 +82,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Strict Cache-First for CSS/JS/Images (no silent background auto-update)
   const isStaticAsset = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
   if (isStaticAsset) {
     event.respondWith(
@@ -110,8 +104,8 @@ self.addEventListener('push', (event) => {
     body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=251',
-    badge: '/assets/images/icon-192.png?v=251',
+    icon: '/assets/images/icon-192.png?v=260',
+    badge: '/assets/images/icon-192.png?v=260',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -123,8 +117,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=251',
-      badge: data.badge || '/assets/images/icon-192.png?v=251',
+      icon: data.icon || '/assets/images/icon-192.png?v=260',
+      badge: data.badge || '/assets/images/icon-192.png?v=260',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,
@@ -147,9 +141,7 @@ self.addEventListener('notificationclick', (event) => {
         if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
       }
       const fullUrl = new URL(targetUrl, self.location.origin).href;
-      for (const c of clients) {
-        if (c.url === fullUrl && 'focus' in c) return c.focus();
-      }
+      for (const c of clients) { if (c.url === fullUrl && 'focus' in c) return c.focus(); }
       for (const c of clients) {
         if (c.url.startsWith(self.location.origin) && 'focus' in c) {
           if (c.navigate) c.navigate(fullUrl);

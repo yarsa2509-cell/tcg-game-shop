@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=251" />
+  <link rel="stylesheet" href="/css/admin.css?v=260" />
   <title>TIVO Admin Command Center v20.1</title>
-<link rel="icon" href="/favicon.ico?v=251" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=251" /></head>
+<link rel="icon" href="/favicon.ico?v=260" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=260" /></head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
-      <img src="/assets/images/tivo-logo.png?v=251" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v25.1</h1>
+      <img src="/assets/images/tivo-logo.png?v=260" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
+      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v26.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v25.1</strong>
+      <strong style="font-size:14px;">TIVO SHOP Admin v26.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -31,7 +31,7 @@
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
-          <img src="/assets/images/tivo-logo.png?v=251" style="width:34px;height:34px;" />
+          <img src="/assets/images/tivo-logo.png?v=260" style="width:34px;height:34px;" />
           <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
@@ -139,6 +139,44 @@
 
         <!-- PANEL: LIVE (REGULAR YT/FB/TT AUTO-END + ADMIN AUDIO+VIDEO RECORD-TO-LIVE -> HIGHLIGHT) -->
         <section class="adm-panel" id="panel-live" style="display:none;">
+          <!-- v26.0 PRO ESPORTS + DUAL-PHONE STUDIO & GUEST STREAMER MANAGER -->
+          <div class="adm-card" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,58,138,0.28));">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div>
+                <strong style="font-size:15.5px;display:block;color:#38BDF8;">🎬 Pro Esports Studio (PC-OBS Style + ဖုန်း ၂ လုံး ချိတ်လွှင့်စနစ်)</strong>
+                <div style="font-size:12px;color:var(--a-sub);margin-top:3px;">Team A/B Logo + Score၊ စခရင်ပေါ် စာသားအကန့်အသတ်မရှိ၊ ဖုန်းအတွင်းအသံသီးသန့် (ပြင်ပအသံမပါ)၊ ရှေ့/နောက် ကင်မရာ HD နှင့် Phone 2 Wireless Link အားလုံးပါဝင်သည်။</div>
+              </div>
+              <a href="/studio.html" target="_blank" class="adm-btn adm-btn-green" style="text-decoration:none;white-space:nowrap;">▶ Pro Live Studio ဖွင့်မည် ↗</a>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <h2 style="font-size:15px;font-weight:900;">Multi-Room Live ချန်နယ်များ (ဘယ်နှခုမဆို တစ်ပြိုင်နက် လွှင့်နိုင်)</h2>
+              <span id="admMultiLiveCnt" class="slip-pill green">0 Live</span>
+            </div>
+            <div class="adm-form-grid" style="margin-bottom:8px;">
+              <input id="mrNewTitle" class="adm-input" placeholder="Live ခေါင်းစဉ် *" />
+              <select id="mrNewKind" class="adm-select"><option value="regular">Regular Live (YouTube / FB / TikTok)</option><option value="tournament">Tournament Live (Scoreboard ပါ)</option></select>
+              <input id="mrNewGame" class="adm-input" placeholder="Game (MLBB / PUBG)" value="Mobile Legends: Bang Bang" />
+              <input id="mrNewUrl" class="adm-input" placeholder="YouTube / Facebook / TikTok Live URL *" />
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" id="mrAddRoomBtn" class="adm-btn adm-btn-green">+ Live အသစ် တန်းဖွင့်မည် (Auto-End ပါ)</button>
+            </div>
+            <div id="admMultiRoomsWrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+          </div>
+
+          <div class="adm-card">
+            <h2 style="font-size:15px;font-weight:900;margin-bottom:6px;">တခြားသူများ (Co-Host / Guest Streamer) ချိတ်ဆက်လွှင့်ခွင့် ပေးရန်</h2>
+            <p style="font-size:12px;color:var(--a-sub);margin-bottom:10px;">Admin သာမက တခြား Caster / Streamer များကိုပါ Invite Link ထုတ်ပေး၍ TIVO SHOP တွင် တိုက်ရိုက် Live လွှင့်ခွင့်ပေးနိုင်သည်။</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <input id="skNewName" class="adm-input" style="flex:1;min-width:160px;" placeholder="Caster / Streamer အမည် *" />
+              <input id="skNewChannel" class="adm-input" style="flex:1;min-width:160px;" placeholder="Channel အမည် (ဥပမာ BZTV Caster)" />
+              <button type="button" id="skCreateBtn" class="adm-btn adm-btn-primary">+ Invite Link ထုတ်မည်</button>
+            </div>
+            <div id="admStreamerKeysWrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+          </div>
           <div class="adm-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
               <h2 style="font-size:15.5px;font-weight:900;">Admin ဗီဒီယို + အသံ တိုက်ရိုက် Live (Record-to-Live → Highlight)</h2>
@@ -552,8 +590,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="25.1.0" placeholder="25.1.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v25.1.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="26.0.0" placeholder="26.0.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v26.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -678,7 +716,7 @@
     <div class="adm-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--a-border);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=251" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
+          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=260" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="uiName" style="font-size:16px;">User</strong>
@@ -783,6 +821,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=251"></script><script src="/js/admin.js?v=251"></script>
+  <script src="/js/gameCatalog.js?v=260"></script><script src="/js/admin.js?v=260"></script>
 </body>
 </html>

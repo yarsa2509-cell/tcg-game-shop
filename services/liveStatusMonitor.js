@@ -6,7 +6,7 @@ async function fetchTextWithTimeout(url, ms = 7000) {
   try {
     const res = await fetch(url, {
       signal: ctrl.signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36' },
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36' },
       redirect: 'follow',
     });
     if (!res.ok) return { ok: false, status: res.status, text: '' };
@@ -53,10 +53,11 @@ async function probeExternalLive(url) {
   return { status: 'unknown' };
 }
 
-function startMonitor({ getDb, onAutoEndRegular, onAutoEndTournament, intervalMs = 45000 }) {
+function startMonitor({ getDb, onAutoEndRegular, onAutoEndTournament, onAutoEndRoom, intervalMs = 35000 }) {
   async function tick() {
     const db = getDb();
     if (!db) return;
+
     const rl = db.regularLive;
     if (rl && rl.isLive && rl.autoEndEnabled !== false) {
       const activeUrl = (rl.activePlatform === 'youtube' && rl.youtubeUrl) || (rl.activePlatform === 'facebook' && rl.facebookUrl) || (rl.activePlatform === 'tiktok' && rl.tiktokUrl) || rl.youtubeUrl || rl.facebookUrl || rl.tiktokUrl || '';
@@ -86,9 +87,34 @@ function startMonitor({ getDb, onAutoEndRegular, onAutoEndTournament, intervalMs
         } else offlineStrikes.set('tournament', 0);
       }
     } else offlineStrikes.set('tournament', 0);
+
+    // Auto-End Monitor for ALL active Multi-Room External Live Channels (YouTube / Facebook / TikTok)
+    const rooms = Array.isArray(db.liveRooms) ? db.liveRooms : [];
+    for (const rm of rooms) {
+      if (!rm || !rm.isLive || rm.recordLiveActive || rm.autoEndEnabled === false) {
+        offlineStrikes.delete(rm?.id);
+        continue;
+      }
+      const activeUrl = rm.streamUrl || rm.youtubeUrl || rm.facebookUrl || rm.tiktokUrl || '';
+      if (activeUrl && detectPlatform(activeUrl) !== 'other') {
+        const probe = await probeExternalLive(activeUrl);
+        rm.lastProbeStatus = probe.status;
+        rm.lastCheckedAt = new Date().toISOString();
+        if (probe.status === 'ended') {
+          const s = (offlineStrikes.get(rm.id) || 0) + 1;
+          offlineStrikes.set(rm.id, s);
+          if (s >= 2) {
+            offlineStrikes.delete(rm.id);
+            onAutoEndRoom && onAutoEndRoom(rm.id, probe.reason);
+          }
+        } else {
+          offlineStrikes.set(rm.id, 0);
+        }
+      }
+    }
   }
   const handle = setInterval(() => tick().catch(() => {}), intervalMs);
   return { stop: () => clearInterval(handle), checkNow: tick };
 }
 
-module.exports = { startMonitor, probeExternalLive };
+module.exports = { startMonitor, probeExternalLive, detectPlatform };

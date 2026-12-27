@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "25.1.0",
-  "description": "TIVO SHOP v25.1 — Real Multi-Language Server TTS Voice Engine (Burmese/Thai/English MP3), Clean Non-Overlapping Live Voice & Settings UI, Unclipped Profile Camera Badge & Full 12-Month Seasonal UI Design Tokens",
+  "version": "26.0.0",
+  "description": "TIVO SHOP v26.0 — CapCut-Style Seasonal Logo & Nav Badges, Pro Esports PC-OBS Live Studio, Dual-Phone WebRTC Camera+Screen Link, Unlimited Multi-Room & Guest Streamers, YouTube/Facebook/TikTok Auto-End Live & Admin-Gated Updates",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

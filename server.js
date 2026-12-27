@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '25.1.0';
+const APP_VERSION = '26.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -449,16 +449,16 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2510',
-    latestVersion: '25.1.0',
-    title: 'TIVO SHOP v25.1.0',
+    releaseId: 'REL-2600',
+    latestVersion: '26.0.0',
+    title: 'TIVO SHOP v26.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
     targetUserIds: [],
     apkUrl: '/api/app-apk',
     publishedAt: new Date().toISOString(),
-  }, highlights: [], systemLogs: [],
+  }, highlights: [], liveRooms: [], streamerKeys: [], channelFollowers: {}, systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -478,18 +478,18 @@ dbStore.initCloudSync(db, DEFAULT_DB, (cloudDb) => {
 });
 
 const FESTIVAL_THEMES = {
-  jan_newyear:      { id: 'jan_newyear',      month: 1,  name: 'နှစ်သစ်ကူး (New Year)',        short: 'New Year',      particle: 'fireworks', accent: '#FACC15', accent2: '#38BDF8', banner: 'နှစ်သစ်ကူး အထူးပွဲတော် • Happy New Year' },
-  feb_union:        { id: 'feb_union',        month: 2,  name: 'ပြည်ထောင်စု & ချစ်သူများနေ့', short: 'Valentine',     particle: 'hearts',    accent: '#F43F5E', accent2: '#FB7185', banner: 'ဖေဖော်ဝါရီ အထူးအစီအစဉ် • Union & Love Glow' },
-  mar_tabaung:      { id: 'mar_tabaung',      month: 3,  name: 'တပေါင်းပွဲတော် (Tabaung)',      short: 'Tabaung',       particle: 'blossom',   accent: '#F59E0B', accent2: '#FDE047', banner: 'တပေါင်းလပြည့် ရွှေရောင်ပွဲတော်' },
-  apr_thingyan:     { id: 'apr_thingyan',     month: 4,  name: 'သင်္ကြန်ရေသဘင် (Thingyan)',     short: 'Thingyan',      particle: 'thingyan',  accent: '#06B6D4', accent2: '#FACC15', banner: 'မဟာသင်္ကြန် ရေသဘင်ပွဲတော် • ပိတောက်ရွှေဝါ' },
-  may_kason:        { id: 'may_kason',        month: 5,  name: 'ကဆုန်ညောင်ရေသွန်း (Kason)',     short: 'Kason',         particle: 'leaves',    accent: '#10B981', accent2: '#34D399', banner: 'ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲတော်' },
-  jun_monsoon:      { id: 'jun_monsoon',      month: 6,  name: 'မိုးဦးမိုးစက် (Monsoon)',       short: 'Monsoon',       particle: 'rain',      accent: '#38BDF8', accent2: '#6366F1', banner: 'မိုးရာသီ အေးမြသော ဂိမ်းပွဲတော်' },
-  jul_waso:         { id: 'jul_waso',         month: 7,  name: 'ဝါဆိုလပြည့် (Waso)',            short: 'Waso',          particle: 'lotus',     accent: '#F59E0B', accent2: '#EC4899', banner: 'ဝါဆိုလပြည့် ရွှေကြာပန်းပွဲတော်' },
-  aug_esports:      { id: 'aug_esports',      month: 8,  name: 'Esports Cyber Neon',             short: 'Cyber Neon',    particle: 'neon',      accent: '#8B5CF6', accent2: '#06B6D4', banner: 'TIVO Esports Cyber Arena Season' },
-  sep_midautumn:    { id: 'sep_midautumn',    month: 9,  name: 'လပြည့်ကြယ်စင် (Mid-Autumn)',    short: 'Mid-Autumn',    particle: 'stars',     accent: '#818CF8', accent2: '#FDE047', banner: 'ဆောင်းဦးလပြည့် ကြယ်စင်ည' },
-  oct_thadingyut:   { id: 'oct_thadingyut',   month: 10, name: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',   short: 'Thadingyut',    particle: 'lanterns',  accent: '#F97316', accent2: '#FACC15', banner: 'သီတင်းကျွတ် မီးထွန်းပွဲတော် • မီးပုံးလေးများ' },
-  nov_tazaungdaing: { id: 'nov_tazaungdaing', month: 11, name: 'တန်ဆောင်တိုင် မီးပုံးပျံ',      short: 'Tazaungdaing',  particle: 'balloons',  accent: '#FB923C', accent2: '#FDE047', banner: 'တန်ဆောင်တိုင် မီးပုံးပျံပွဲတော်' },
-  dec_christmas:    { id: 'dec_christmas',    month: 12, name: 'ခရစ်စမတ် & ဆောင်းရာသီ',         short: 'Christmas',     particle: 'christmas', accent: '#EF4444', accent2: '#10B981', banner: 'Merry Christmas & Winter Snow Festival' },
+  jan_newyear:      { id: 'jan_newyear',      month: 1,  name: 'နှစ်သစ်ကူး (New Year)',        short: 'New Year',      badge: '2027',      particle: 'fireworks', accent: '#FACC15', accent2: '#38BDF8', banner: 'နှစ်သစ်ကူး အထူးပွဲတော် • Happy New Year' },
+  feb_union:        { id: 'feb_union',        month: 2,  name: 'ပြည်ထောင်စု & ချစ်သူများနေ့', short: 'Valentine',     badge: 'LOVE',     particle: 'hearts',    accent: '#F43F5E', accent2: '#FB7185', banner: 'ဖေဖော်ဝါရီ အထူးအစီအစဉ် • Union & Love Glow' },
+  mar_tabaung:      { id: 'mar_tabaung',      month: 3,  name: 'တပေါင်းပွဲတော် (Tabaung)',      short: 'Tabaung',       badge: 'တပေါင်း',       particle: 'blossom',   accent: '#F59E0B', accent2: '#FDE047', banner: 'တပေါင်းလပြည့် ရွှေရောင်ပွဲတော်' },
+  apr_thingyan:     { id: 'apr_thingyan',     month: 4,  name: 'သင်္ကြန်ရေသဘင် (Thingyan)',     short: 'Thingyan',      badge: 'သင်္ကြန်',      particle: 'thingyan',  accent: '#06B6D4', accent2: '#FACC15', banner: 'မဟာသင်္ကြန် ရေသဘင်ပွဲတော် • ပိတောက်ရွှေဝါ' },
+  may_kason:        { id: 'may_kason',        month: 5,  name: 'ကဆုန်ညောင်ရေသွန်း (Kason)',     short: 'Kason',         badge: 'ကဆုန်',         particle: 'leaves',    accent: '#10B981', accent2: '#34D399', banner: 'ကဆုန်လပြည့် ညောင်ရေသွန်းပွဲတော်' },
+  jun_monsoon:      { id: 'jun_monsoon',      month: 6,  name: 'မိုးဦးမိုးစက် (Monsoon)',       short: 'Monsoon',       badge: 'မိုးဦး',       particle: 'rain',      accent: '#38BDF8', accent2: '#6366F1', banner: 'မိုးရာသီ အေးမြသော ဂိမ်းပွဲတော်' },
+  jul_waso:         { id: 'jul_waso',         month: 7,  name: 'ဝါဆိုလပြည့် (Waso)',            short: 'Waso',          badge: 'ဝါဆို',          particle: 'lotus',     accent: '#F59E0B', accent2: '#EC4899', banner: 'ဝါဆိုလပြည့် ရွှေကြာပန်းပွဲတော်' },
+  aug_esports:      { id: 'aug_esports',      month: 8,  name: 'Esports Cyber Neon',             short: 'Cyber Neon',    badge: 'ESPORTS',    particle: 'neon',      accent: '#8B5CF6', accent2: '#06B6D4', banner: 'TIVO Esports Cyber Arena Season' },
+  sep_midautumn:    { id: 'sep_midautumn',    month: 9,  name: 'လပြည့်ကြယ်စင် (Mid-Autumn)',    short: 'Mid-Autumn',    badge: 'MOON',    particle: 'stars',     accent: '#818CF8', accent2: '#FDE047', banner: 'ဆောင်းဦးလပြည့် ကြယ်စင်ည' },
+  oct_thadingyut:   { id: 'oct_thadingyut',   month: 10, name: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',   short: 'Thadingyut',    badge: 'သီတင်းကျွတ်',    particle: 'lanterns',  accent: '#F97316', accent2: '#FACC15', banner: 'သီတင်းကျွတ် မီးထွန်းပွဲတော် • မီးပုံးလေးများ' },
+  nov_tazaungdaing: { id: 'nov_tazaungdaing', month: 11, name: 'တန်ဆောင်တိုင် မီးပုံးပျံ',      short: 'Tazaungdaing',  badge: 'တန်ဆောင်တိုင်',  particle: 'balloons',  accent: '#FB923C', accent2: '#FDE047', banner: 'တန်ဆောင်တိုင် မီးပုံးပျံပွဲတော်' },
+  dec_christmas:    { id: 'dec_christmas',    month: 12, name: 'ခရစ်စမတ် & ဆောင်းရာသီ',         short: 'Christmas',     badge: 'XMAS',     particle: 'christmas', accent: '#EF4444', accent2: '#10B981', banner: 'Merry Christmas & Winter Snow Festival' },
 };
 const MONTH_TO_FESTIVAL = [
   'jan_newyear', 'feb_union', 'mar_tabaung', 'apr_thingyan', 'may_kason', 'jun_monsoon',
@@ -825,6 +825,15 @@ const liveMonitor = liveStatusMonitor.startMonitor({
     const safe = { ...db.regularLive }; delete safe.userReactions;
     io.emit('regular-live:updated', safe);
     io.emit('admin:live-auto-ended', { channel: 'regular', reason });
+  },
+  onAutoEndRoom: (roomId, reason) => {
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (!rm) return;
+    db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== roomId);
+    saveDB();
+    broadcastLiveRooms();
+    io.emit('live:room-ended', { roomId, reason });
+    addLog('INFO', `Auto-ended & removed Live Room ${rm.title} (${reason})`);
   },
   onAutoEndTournament: (reason) => {
     db.liveMatch.isLive = false; db.liveMatch.streamUrl = ''; db.liveMatch.streamSources = { youtube: '', facebook: '', tiktok: '', hls: '' };
@@ -2164,6 +2173,215 @@ app.get('/api/live/state', (req, res) => {
   const safeMatch = { ...db.liveMatch, myReaction: uid ? db.liveMatch.userReactions?.[uid] || null : null }; delete safeMatch.userReactions; delete safeMatch.multistream;
   res.json({ ok: true, regularLive: safeReg, liveMatch: safeMatch, regularComments: (db.regularComments || []).slice(-120), comments: (db.comments || []).slice(-120), viewers: Math.max(1, liveViewerSockets.size), ban: getActiveBan(uid) });
 });
+
+// =========================================================================
+// v26.0 MULTI-ROOM LIVE CHANNELS, GUEST/CO-HOST STREAMERS & FOLLOW SYSTEM
+// =========================================================================
+const activeRoomStreams = new Map(); // roomId -> { socketId, mimeType, hasAudio, initChunk, fileUrl, fileStream, startedMs }
+const studioPairRooms = new Map();   // pairCode -> { hostSocketId, camSocketIds: Set, createdAt }
+
+function requireAdminOrStreamerKey(req, res, next) {
+  const pin = String(req.headers['x-admin-pin'] || req.body?.pin || '').trim();
+  if (pin && pin === String(ADMIN_PIN)) {
+    req.streamRole = 'admin';
+    req.streamerLabel = 'TIVO SHOP Official';
+    return next();
+  }
+  const key = String(req.headers['x-streamer-key'] || req.body?.streamerKey || req.query?.key || '').trim().toUpperCase();
+  const sk = (db.streamerKeys || []).find((k) => k.active !== false && String(k.key || '').toUpperCase() === key);
+  if (sk) {
+    req.streamRole = 'guest';
+    req.streamerKeyObj = sk;
+    req.streamerLabel = sk.channelName || sk.name || 'Guest Streamer';
+    return next();
+  }
+  return res.status(401).json({ ok: false, error: 'Admin PIN သို့မဟုတ် တရားဝင် Streamer Key မှန်ကန်စွာ ထည့်ပါ' });
+}
+
+function sanitizeLiveRoom(rm) {
+  const safe = { ...rm };
+  delete safe.userReactions;
+  safe.followersCount = Array.isArray(db.channelFollowers?.[safe.channelKey || safe.id]) ? db.channelFollowers[safe.channelKey || safe.id].length : 0;
+  return safe;
+}
+
+function broadcastLiveRooms() {
+  const active = (db.liveRooms || []).filter((r) => r.isLive).map(sanitizeLiveRoom);
+  io.emit('live:rooms-updated', { rooms: active });
+}
+
+app.get('/api/live/rooms', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const authU = getAuthUser(req);
+  const uid = authU ? authU.userId : '';
+  const active = (db.liveRooms || []).filter((r) => r.isLive).map((r) => {
+    const s = sanitizeLiveRoom(r);
+    const ck = s.channelKey || 'tivo-official';
+    s.isFollowing = Boolean(uid && Array.isArray(db.channelFollowers?.[ck]) && db.channelFollowers[ck].includes(uid));
+    return s;
+  });
+  const officialFollowers = Array.isArray(db.channelFollowers?.['tivo-official']) ? db.channelFollowers['tivo-official'] : [];
+  res.json({
+    ok: true,
+    rooms: active,
+    officialFollowersCount: officialFollowers.length,
+    isFollowingOfficial: Boolean(uid && officialFollowers.includes(uid)),
+  });
+});
+
+app.post('/api/live/follow', requireAuth, (req, res) => {
+  const channelKey = String(req.body?.channelKey || 'tivo-official').trim().slice(0, 64);
+  const uid = req.authUser.userId;
+  db.channelFollowers = db.channelFollowers || {};
+  db.channelFollowers[channelKey] = Array.isArray(db.channelFollowers[channelKey]) ? db.channelFollowers[channelKey] : [];
+  const idx = db.channelFollowers[channelKey].indexOf(uid);
+  let following = false;
+  if (idx >= 0) {
+    db.channelFollowers[channelKey].splice(idx, 1);
+    following = false;
+  } else {
+    db.channelFollowers[channelKey].push(uid);
+    following = true;
+  }
+  saveDB();
+  io.emit('live:followers-updated', { channelKey, count: db.channelFollowers[channelKey].length });
+  res.json({ ok: true, channelKey, following, count: db.channelFollowers[channelKey].length });
+});
+
+// Admin & Approved Guest Streamers: Create / Update a Multi-Room Live Stream!
+app.post('/api/studio/rooms', requireAdminOrStreamerKey, (req, res) => {
+  const b = req.body || {};
+  db.liveRooms = Array.isArray(db.liveRooms) ? db.liveRooms : [];
+  const existingId = String(b.id || '').trim();
+  let rm = existingId ? db.liveRooms.find((x) => x.id === existingId) : null;
+  const isNew = !rm;
+
+  const teamALogo = b.teamALogoBase64 ? (saveBase64Image(b.teamALogoBase64, 'rm-ta') || '/assets/images/team-alpha.svg') : (b.teamALogoUrl || rm?.teamA?.logo || '/assets/images/team-alpha.svg');
+  const teamBLogo = b.teamBLogoBase64 ? (saveBase64Image(b.teamBLogoBase64, 'rm-tb') || '/assets/images/team-omega.svg') : (b.teamBLogoUrl || rm?.teamB?.logo || '/assets/images/team-omega.svg');
+  const cleanTexts = Array.isArray(b.onScreenTexts)
+    ? b.onScreenTexts.map((x, i) => ({ id: String(x?.id || `ot-${Date.now()}-${i}`), text: String(x?.text || '').trim(), position: String(x?.position || 'bottom_ticker'), color: String(x?.color || '#38BDF8'), active: x?.active !== false })).filter((x) => x.text).slice(0, 30)
+    : (rm?.onScreenTexts || []);
+
+  const rawUrl = String(b.streamUrl || b.youtubeUrl || b.facebookUrl || b.tiktokUrl || rm?.streamUrl || '').trim();
+  const detPlat = liveMonitor.detectPlatform ? liveMonitor.detectPlatform(rawUrl) : (rawUrl.includes('youtu') ? 'youtube' : rawUrl.includes('facebook') || rawUrl.includes('fb.watch') ? 'facebook' : rawUrl.includes('tiktok') ? 'tiktok' : 'studio');
+
+  if (isNew) {
+    rm = {
+      id: `LIVE-${Date.now().toString().slice(-6)}`,
+      kind: b.kind === 'regular' ? 'regular' : 'tournament',
+      isLive: b.isLive !== false,
+      title: String(b.title || 'TIVO Official Live').trim(),
+      description: String(b.description || '').trim(),
+      game: String(b.game || 'Mobile Legends: Bang Bang').trim(),
+      channelKey: req.streamRole === 'admin' ? 'tivo-official' : `guest-${req.streamerKeyObj?.id || Date.now()}`,
+      channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
+      channelAvatar: req.streamRole === 'admin' ? '/assets/images/tivo-logo.png?v=260' : (req.streamerKeyObj?.avatar || '/assets/images/tivo-logo.png?v=260'),
+      isOfficial: req.streamRole === 'admin',
+      activePlatform: String(b.activePlatform || detPlat || 'studio').trim(),
+      streamUrl: rawUrl,
+      youtubeUrl: String(b.youtubeUrl || (detPlat === 'youtube' ? rawUrl : '')).trim(),
+      facebookUrl: String(b.facebookUrl || (detPlat === 'facebook' ? rawUrl : '')).trim(),
+      tiktokUrl: String(b.tiktokUrl || (detPlat === 'tiktok' ? rawUrl : '')).trim(),
+      autoEndEnabled: b.autoEndEnabled !== false,
+      recordLiveActive: Boolean(b.recordLiveActive),
+      recordHasAudio: b.recordHasAudio !== false,
+      seriesLabel: String(b.seriesLabel || 'GROUP STAGE • BO3').trim(),
+      casterName: String(b.casterName || req.streamerLabel || 'TIVO Caster').trim(),
+      layoutMode: String(b.layoutMode || 'esports_top_cam').trim(),
+      teamA: { name: String(b.teamAName || 'Team A').trim(), logo: teamALogo, score: Math.max(0, Number(b.teamAScore) || 0) },
+      teamB: { name: String(b.teamBName || 'Team B').trim(), logo: teamBLogo, score: Math.max(0, Number(b.teamBScore) || 0) },
+      onScreenTexts: cleanTexts,
+      viewers: 1,
+      likes: 0,
+      reactions: { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0 },
+      userReactions: {},
+      comments: [],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    db.liveRooms.unshift(rm);
+  } else {
+    if (b.kind) rm.kind = b.kind === 'regular' ? 'regular' : 'tournament';
+    if (typeof b.isLive === 'boolean') rm.isLive = b.isLive;
+    if (b.title !== undefined) rm.title = String(b.title).trim();
+    if (b.description !== undefined) rm.description = String(b.description).trim();
+    if (b.game !== undefined) rm.game = String(b.game).trim();
+    if (b.channelName !== undefined) rm.channelName = String(b.channelName).trim();
+    if (b.activePlatform !== undefined) rm.activePlatform = String(b.activePlatform).trim();
+    if (b.streamUrl !== undefined) rm.streamUrl = String(b.streamUrl).trim();
+    if (b.youtubeUrl !== undefined) rm.youtubeUrl = String(b.youtubeUrl).trim();
+    if (b.facebookUrl !== undefined) rm.facebookUrl = String(b.facebookUrl).trim();
+    if (b.tiktokUrl !== undefined) rm.tiktokUrl = String(b.tiktokUrl).trim();
+    if (typeof b.autoEndEnabled === 'boolean') rm.autoEndEnabled = b.autoEndEnabled;
+    if (b.seriesLabel !== undefined) rm.seriesLabel = String(b.seriesLabel).trim();
+    if (b.casterName !== undefined) rm.casterName = String(b.casterName).trim();
+    if (b.layoutMode !== undefined) rm.layoutMode = String(b.layoutMode).trim();
+    if (b.teamAName !== undefined) rm.teamA.name = String(b.teamAName).trim();
+    if (b.teamBName !== undefined) rm.teamB.name = String(b.teamBName).trim();
+    if (b.teamAScore !== undefined) rm.teamA.score = Math.max(0, Number(b.teamAScore) || 0);
+    if (b.teamBScore !== undefined) rm.teamB.score = Math.max(0, Number(b.teamBScore) || 0);
+    if (b.teamALogoBase64 || b.teamALogoUrl) rm.teamA.logo = teamALogo;
+    if (b.teamBLogoBase64 || b.teamBLogoUrl) rm.teamB.logo = teamBLogo;
+    if (Array.isArray(b.onScreenTexts)) rm.onScreenTexts = cleanTexts;
+    rm.updatedAt = new Date().toISOString();
+  }
+
+  saveDB();
+  broadcastLiveRooms();
+  if (isNew && rm.isLive) {
+    pushToUserInbox(null, { title: `LIVE — ${rm.title}`, body: `${rm.channelName} • ${rm.game}`, url: `/live.html?room=${rm.id}`, type: 'live' });
+    notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: rm.game, title: rm.title, matchTitle: rm.title }, url: `/live.html?room=${rm.id}` }).catch(() => {});
+  }
+  res.json({ ok: true, room: sanitizeLiveRoom(rm) });
+});
+
+app.delete('/api/studio/rooms/:id', requireAdminOrStreamerKey, (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  const st = activeRoomStreams.get(rid);
+  if (st) {
+    try { st.fileStream?.end(); } catch (_) {}
+    activeRoomStreams.delete(rid);
+  }
+  db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== rid);
+  saveDB();
+  broadcastLiveRooms();
+  io.emit('live:room-ended', { roomId: rid });
+  res.json({ ok: true });
+});
+
+// Admin Guest / Co-Host Streamer Keys Manager
+app.get('/api/admin/streamer-keys', requireAdmin, (req, res) => {
+  res.json({ ok: true, keys: db.streamerKeys || [] });
+});
+
+app.post('/api/admin/streamer-keys', requireAdmin, (req, res) => {
+  const name = String(req.body?.name || 'Guest Caster').trim();
+  const channelName = String(req.body?.channelName || name).trim();
+  const key = 'LIVE-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  const item = { id: `sk-${Date.now()}`, name, channelName, key, active: true, createdAt: new Date().toISOString() };
+  db.streamerKeys = Array.isArray(db.streamerKeys) ? db.streamerKeys : [];
+  db.streamerKeys.unshift(item);
+  saveDB();
+  res.json({ ok: true, streamerKey: item });
+});
+
+app.delete('/api/admin/streamer-keys/:id', requireAdmin, (req, res) => {
+  db.streamerKeys = (db.streamerKeys || []).filter((k) => k.id !== req.params.id);
+  saveDB();
+  res.json({ ok: true });
+});
+
+app.get('/api/studio/auth-check', requireAdminOrStreamerKey, (req, res) => {
+  res.json({
+    ok: true,
+    role: req.streamRole,
+    channelName: req.streamerLabel,
+    rooms: (db.liveRooms || []).filter((r) => r.isLive).map(sanitizeLiveRoom),
+  });
+});
+
+app.get('/studio', (req, res) => res.sendFile(path.join(__dirname, 'public', 'studio.html')));
+
 app.post('/api/live/report', requireAuth, (req, res) => {
   const rpt = { id: `RPT-${Date.now().toString().slice(-6)}`, ...req.body, reporterId: req.authUser.userId, reporterName: req.authUser.name, status: 'OPEN', createdAt: new Date().toISOString() };
   db.reports.unshift(rpt); saveDB(); io.emit('admin:new-report', rpt); res.json({ ok: true });
@@ -2599,6 +2817,19 @@ app.post('/api/admin/live', requireAdmin, (req, res) => {
   if (b.teamBName !== undefined) lm.teamB.name = String(b.teamBName);
   if (b.teamAScore !== undefined) lm.teamA.score = Math.max(0, Number(b.teamAScore) || 0);
   if (b.teamBScore !== undefined) lm.teamB.score = Math.max(0, Number(b.teamBScore) || 0);
+  if (b.teamALogoBase64) { const u = saveBase64Image(b.teamALogoBase64, 'live-ta'); if (u) lm.teamA.logo = u; }
+  else if (b.teamALogoUrl !== undefined) lm.teamA.logo = String(b.teamALogoUrl).trim();
+  if (b.teamBLogoBase64) { const u = saveBase64Image(b.teamBLogoBase64, 'live-tb'); if (u) lm.teamB.logo = u; }
+  else if (b.teamBLogoUrl !== undefined) lm.teamB.logo = String(b.teamBLogoUrl).trim();
+  if (b.seriesLabel !== undefined) lm.seriesLabel = String(b.seriesLabel).trim();
+  if (b.casterName !== undefined) lm.casterName = String(b.casterName).trim();
+  if (b.layoutMode !== undefined) lm.layoutMode = String(b.layoutMode).trim();
+  if (Array.isArray(b.onScreenTexts)) {
+    lm.onScreenTexts = b.onScreenTexts
+      .map((x, i) => ({ id: String(x?.id || `ot-${Date.now()}-${i}`), text: String(x?.text || '').trim(), position: String(x?.position || 'bottom_ticker'), color: String(x?.color || '#38BDF8'), active: x?.active !== false }))
+      .filter((x) => x.text)
+      .slice(0, 30);
+  }
   lm.updatedAt = new Date().toISOString(); saveDB();
   const safe = { ...lm }; delete safe.multistream; delete safe.userReactions;
   io.emit('live:match-updated', safe);
@@ -3185,6 +3416,144 @@ io.on('connection', (socket) => {
 
 
   // Live Broadcasting is strictly Admin-Only (appears on Tournament Live for users)
+  
+  // =========================================================================
+  // v26.0 MULTI-ROOM LIVE STREAM CHUNKS + DUAL-PHONE WEBRTC STUDIO SIGNALING
+  // =========================================================================
+  socket.on('live:room-join', ({ roomId } = {}) => {
+    if (!roomId) return;
+    socket.join(`room:${roomId}`);
+    const st = activeRoomStreams.get(roomId);
+    if (st && st.initChunk) {
+      socket.emit('live:room-started', { roomId, mimeType: st.mimeType, hasAudio: st.hasAudio });
+      socket.emit('live:room-chunk', { roomId, chunk: st.initChunk, mimeType: st.mimeType });
+    }
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (rm) {
+      const cnt = io.sockets.adapter.rooms.get(`room:${roomId}`)?.size || 1;
+      rm.viewers = cnt;
+      io.to(`room:${roomId}`).emit('live:room-viewers', { roomId, viewers: cnt });
+    }
+  });
+
+  socket.on('live:room-comment', ({ roomId, token, text } = {}, ack) => {
+    const u = token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null;
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    const clean = String(text || '').trim().slice(0, 300);
+    if (!rm || !clean) return ack && ack({ ok: false });
+    const c = {
+      id: `rc-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      roomId,
+      userId: u?.userId || 'guest',
+      name: u?.name || 'Viewer',
+      avatar: u?.avatar || '/assets/images/tivo-logo.png?v=260',
+      isOfficial: false,
+      text: clean,
+      createdAt: new Date().toISOString(),
+    };
+    rm.comments = Array.isArray(rm.comments) ? rm.comments : [];
+    rm.comments.push(c);
+    if (rm.comments.length > 200) rm.comments = rm.comments.slice(-200);
+    saveDB();
+    io.to(`room:${roomId}`).emit('live:room-new-comment', c);
+    ack && ack({ ok: true, comment: c });
+  });
+
+  socket.on('live:room-react', ({ roomId, token, type = 'like' } = {}) => {
+    const u = token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null;
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (!rm || !VALID_REACTIONS.includes(type)) return;
+    rm.userReactions = rm.userReactions || {};
+    const key = u?.userId || socket.id;
+    rm.userReactions[key] = rm.userReactions[key] === type ? null : type;
+    if (!rm.userReactions[key]) delete rm.userReactions[key];
+    const sum = computeReactionSummary(rm);
+    saveDB();
+    io.to(`room:${roomId}`).emit('live:room-reactions', { roomId, ...sum, trigger: type });
+  });
+
+  socket.on('studio:stream-start', ({ roomId, pin, streamerKey, mimeType, hasAudio = true } = {}, ack) => {
+    const okAdmin = String(pin || '') === String(ADMIN_PIN);
+    const okGuest = Boolean(streamerKey && (db.streamerKeys || []).some((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()));
+    if (!okAdmin && !okGuest) return ack && ack({ ok: false, error: 'Unauthorized' });
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (!rm) return ack && ack({ ok: false, error: 'Room not found' });
+    const fname = `studio-${roomId}-${Date.now()}.webm`;
+    activeRoomStreams.set(roomId, {
+      socketId: socket.id,
+      mimeType: mimeType || 'video/webm; codecs="vp8, opus"',
+      hasAudio: Boolean(hasAudio),
+      initChunk: null,
+      fileUrl: `/uploads/${fname}`,
+      fileStream: fs.createWriteStream(path.join(UPLOAD_DIR, fname)),
+      startedMs: Date.now(),
+    });
+    rm.isLive = true;
+    rm.recordLiveActive = true;
+    rm.recordHasAudio = Boolean(hasAudio);
+    rm.activePlatform = 'studio';
+    rm.updatedAt = new Date().toISOString();
+    saveDB();
+    broadcastLiveRooms();
+    io.to(`room:${roomId}`).emit('live:room-started', { roomId, mimeType: activeRoomStreams.get(roomId).mimeType, hasAudio: Boolean(hasAudio) });
+    ack && ack({ ok: true, fileUrl: `/uploads/${fname}` });
+  });
+
+  socket.on('studio:stream-chunk', ({ roomId, chunk } = {}) => {
+    const st = activeRoomStreams.get(roomId);
+    if (!st || st.socketId !== socket.id || !chunk) return;
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    if (!st.initChunk) st.initChunk = buf;
+    try { st.fileStream?.write(buf); } catch (_) {}
+    socket.to(`room:${roomId}`).emit('live:room-chunk', { roomId, chunk: buf, mimeType: st.mimeType });
+  });
+
+  socket.on('studio:stream-stop', ({ roomId, removeRoom = false } = {}, ack) => {
+    const st = activeRoomStreams.get(roomId);
+    let savedUrl = '', durSec = 0;
+    if (st && st.socketId === socket.id) {
+      savedUrl = st.fileUrl;
+      durSec = Math.max(1, Math.round((Date.now() - st.startedMs) / 1000));
+      try { st.fileStream?.end(); } catch (_) {}
+      activeRoomStreams.delete(roomId);
+    }
+    if (removeRoom) {
+      db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== roomId);
+    } else {
+      const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+      if (rm) { rm.isLive = false; rm.recordLiveActive = false; }
+    }
+    saveDB();
+    broadcastLiveRooms();
+    io.to(`room:${roomId}`).emit('live:room-ended', { roomId, savedUrl });
+    const mm = String(Math.floor(durSec / 60)).padStart(2, '0');
+    const ss = String(durSec % 60).padStart(2, '0');
+    ack && ack({ ok: true, savedUrl, duration: `${mm}:${ss}` });
+  });
+
+  // Dual-Phone WebRTC Signaling (Phone 1 Main Studio <-> Phone 2 Wireless Caster/Match Camera)
+  socket.on('studio:pair-host', ({ pairCode } = {}, ack) => {
+    const code = String(pairCode || Math.floor(100000 + Math.random() * 900000)).trim();
+    studioPairRooms.set(code, { hostSocketId: socket.id, camSocketIds: new Set(), createdAt: Date.now() });
+    socket.join(`pair:${code}`);
+    ack && ack({ ok: true, pairCode: code });
+  });
+
+  socket.on('studio:pair-join', ({ pairCode, label = 'Phone 2 Cam' } = {}, ack) => {
+    const code = String(pairCode || '').trim();
+    const pr = studioPairRooms.get(code);
+    if (!pr) return ack && ack({ ok: false, error: 'Pair Code မတွေ့ပါ — Phone 1 Studio ဖွင့်ထားကြောင်း စစ်ပါ' });
+    pr.camSocketIds.add(socket.id);
+    socket.join(`pair:${code}`);
+    io.to(pr.hostSocketId).emit('studio:pair-guest-joined', { pairCode: code, guestSocketId: socket.id, label });
+    ack && ack({ ok: true, hostSocketId: pr.hostSocketId });
+  });
+
+  socket.on('studio:webrtc-signal', ({ targetSocketId, pairCode, signal } = {}) => {
+    if (!targetSocketId || !signal) return;
+    io.to(targetSocketId).emit('studio:webrtc-signal', { fromSocketId: socket.id, pairCode, signal });
+  });
+
   socket.on('user:record-live-start', (_payload, ack) => {
     ack && ack({ ok: false, error: 'တိုက်ရိုက် Live ထုတ်လွှင့်မှုကို TIVO Official Admin မှသာ လွှင့်ခွင့်ရှိပါသည်။' });
   });

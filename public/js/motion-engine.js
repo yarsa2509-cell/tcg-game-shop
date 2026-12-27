@@ -16,9 +16,13 @@
     dec_christmas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1.1 2.2 2.4.4-1.7 1.7.4 2.4L12 8l-2.2 1.2.4-2.4-1.7-1.7 2.4-.4L12 2.5z" fill="#FACC15" stroke="none"/><path d="M12 7l5 6h-3l4 5.5H6L10 13H7l5-6z" fill="currentColor" fill-opacity="0.28"/><path d="M12 18.5V22M9.5 22h5"/></svg>',
   };
 
-  function getFestivalSvg(id) {
-    return FESTIVAL_SVGS[id] || FESTIVAL_SVGS.dec_christmas;
-  }
+  const FESTIVAL_BADGES = {
+    jan_newyear: '2027', feb_union: 'LOVE', mar_tabaung: 'တပေါင်း', apr_thingyan: 'သင်္ကြန်',
+    may_kason: 'ကဆုန်', jun_monsoon: 'မိုးဦး', jul_waso: 'ဝါဆို', aug_esports: 'PRO',
+    sep_midautumn: 'MOON', oct_thadingyut: 'သီတင်းကျွတ်', nov_tazaungdaing: 'မီးပုံးပျံ', dec_christmas: '2027',
+  };
+
+  function getFestivalSvg(id) { return FESTIVAL_SVGS[id] || FESTIVAL_SVGS.dec_christmas; }
 
   function initRipples() {
     document.addEventListener('pointerdown', (e) => {
@@ -42,9 +46,7 @@
   function ensureAuroraLayer() {
     if (document.getElementById('tivoAuroraBg')) return;
     const bg = document.createElement('div');
-    bg.id = 'tivoAuroraBg';
-    bg.className = 'tivo-aurora-bg';
-    bg.setAttribute('aria-hidden', 'true');
+    bg.id = 'tivoAuroraBg'; bg.className = 'tivo-aurora-bg'; bg.setAttribute('aria-hidden', 'true');
     bg.innerHTML = '<span class="tivo-aurora-orb orb-1"></span><span class="tivo-aurora-orb orb-2"></span><span class="tivo-aurora-orb orb-3"></span><span class="tivo-aurora-grid"></span>';
     document.body.prepend(bg);
   }
@@ -102,13 +104,37 @@
     ctx.fill(); ctx.restore();
   }
 
-  function renderFestivalSymbols(season) {
+  // CAPCUT-STYLE SEASONAL LOGO BADGE + BOTTOM NAV EMBLEM + FLOATING STICKER
+  function renderCapCutSeasonalDecor(season) {
     if (!season || !season.name) return;
-    if (document.body.classList.contains('auth-body-pro') || location.pathname.includes('admin')) return;
+    if (document.body.classList.contains('auth-body-pro') || location.pathname.includes('admin') || location.pathname.includes('studio')) return;
     const svgIcon = getFestivalSvg(season.id);
+    const badgeTxt = season.badge || FESTIVAL_BADGES[season.id] || '2027';
     const accent = season.accent || '#38BDF8';
     const accent2 = season.accent2 || '#FACC15';
 
+    // 1. CapCut-style Seasonal App Logo Ribbon overlaid directly on bottom of Topbar Logo Icon!
+    const shieldImg = document.querySelector('.topbar .brand-shield');
+    if (shieldImg) {
+      let frame = shieldImg.closest('.capcut-logo-frame');
+      if (!frame) {
+        frame = document.createElement('span');
+        frame.className = 'capcut-logo-frame';
+        shieldImg.parentNode.insertBefore(frame, shieldImg);
+        frame.appendChild(shieldImg);
+      }
+      frame.style.setProperty('--fest-c1', accent);
+      frame.style.setProperty('--fest-c2', accent2);
+      let pill = frame.querySelector('.capcut-logo-badge');
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.className = 'capcut-logo-badge';
+        frame.appendChild(pill);
+      }
+      pill.textContent = badgeTxt;
+    }
+
+    // 2. CapCut-style Seasonal Festival Ribbon with Glowing SVG Symbols
     const main = document.querySelector('main.page-container');
     if (main) {
       let bar = document.getElementById('tivoFestivalRibbon');
@@ -120,9 +146,10 @@
       }
       bar.style.setProperty('--fest-c1', accent);
       bar.style.setProperty('--fest-c2', accent2);
-      bar.innerHTML = `<span class="fest-svg-badge" aria-hidden="true">${svgIcon}</span><span class="fest-name">${String(season.banner || season.name).replace(/</g, '&lt;')}</span><span class="fest-svg-trail" aria-hidden="true">${svgIcon}</span>`;
+      bar.innerHTML = `<span class="fest-svg-badge" aria-hidden="true">${svgIcon}</span><span class="fest-name">${String(season.banner || season.name).replace(/</g, '&lt;')}</span><span class="fest-capcut-tag">${String(badgeTxt).replace(/</g, '&lt;')}</span>`;
     }
 
+    // 3. Topbar Brand Seasonal Symbol Badge next to TIVO SHOP
     const brandMain = document.querySelector('.topbar .brand-text-main');
     if (brandMain) {
       let badge = document.getElementById('tivoTopbarFestSymbol');
@@ -136,6 +163,23 @@
       badge.innerHTML = svgIcon;
     }
 
+    // 4. CapCut-style Bottom Nav Center Tab Seasonal Mini-Badge (like CapCut's "2027 AI Lab" icon!)
+    const navItems = document.querySelectorAll('.mobile-bottom-nav .mbn-item');
+    if (navItems.length >= 3) {
+      const centerTab = navItems[2];
+      centerTab.style.position = 'relative';
+      let nBadge = centerTab.querySelector('.mbn-fest-badge');
+      if (!nBadge) {
+        nBadge = document.createElement('span');
+        nBadge.className = 'mbn-fest-badge';
+        centerTab.appendChild(nBadge);
+      }
+      nBadge.style.setProperty('--fest-c1', accent);
+      nBadge.style.setProperty('--fest-c2', accent2);
+      nBadge.textContent = badgeTxt.slice(0, 6);
+    }
+
+    // 5. Profile / Hero Decorative Seasonal Crest
     const heroCard = document.querySelector('.prof-hero-card, .hero-banner-card');
     if (heroCard) {
       let crest = document.getElementById('tivoHeroFestCrest');
@@ -149,6 +193,34 @@
       }
       crest.innerHTML = svgIcon;
     }
+
+    // 6. CapCut-style Dismissible Floating Seasonal Sticker (bottom-left above nav so never collides with TIVO AI!)
+    const dismissedKey = `tivo_fest_sticker_off_${season.id}`;
+    if (sessionStorage.getItem(dismissedKey) !== '1') {
+      let stk = document.getElementById('tivoCapCutSticker');
+      if (!stk) {
+        stk = document.createElement('div');
+        stk.id = 'tivoCapCutSticker';
+        stk.className = 'capcut-float-sticker';
+        document.body.appendChild(stk);
+      }
+      stk.style.setProperty('--fest-c1', accent);
+      stk.style.setProperty('--fest-c2', accent2);
+      stk.innerHTML = `
+        <button type="button" class="cfs-close" aria-label="Close">✕</button>
+        <div class="cfs-body">
+          <span class="cfs-ico">${svgIcon}</span>
+          <strong class="cfs-txt">${String(badgeTxt).replace(/</g, '&lt;')}</strong>
+        </div>`;
+      stk.querySelector('.cfs-close').onclick = (e) => {
+        e.stopPropagation();
+        sessionStorage.setItem(dismissedKey, '1');
+        stk.remove();
+      };
+      stk.querySelector('.cfs-body').onclick = () => {
+        if (window.TCG?.showToast) window.TCG.showToast(`${season.banner || season.name}`);
+      };
+    }
   }
 
   function applyFestivalTheme(season) {
@@ -160,7 +232,7 @@
     if (season.accent) document.documentElement.style.setProperty('--fest-accent', season.accent);
     if (season.accent2) document.documentElement.style.setProperty('--fest-accent-2', season.accent2);
     if (state.w && state.h) state.particles = makeParticles(state.particleMode, state.w, state.h);
-    renderFestivalSymbols(season);
+    renderCapCutSeasonalDecor(season);
   }
 
   function initSeasonCanvas(seasonOrId) {

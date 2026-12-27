@@ -70,7 +70,11 @@
     const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
     if (ytMatch) return { kind: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
     if (u.includes('facebook.com') || u.includes('fb.watch')) return { kind: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=true` };
-    if (u.includes('tiktok.com')) return { kind: 'tiktok', url: u };
+    if (u.includes('tiktok.com')) {
+      const vidM = u.match(/\/video\/(\d+)/);
+      if (vidM) return { kind: 'iframe', src: `https://www.tiktok.com/embed/v2/${vidM[1]}` };
+      return { kind: 'tiktok', url: u };
+    }
     return { kind: 'iframe', src: u };
   }
 
@@ -82,7 +86,10 @@
     if (emb.kind === 'iframe') {
       container.innerHTML = `<iframe src="${window.TCG.escapeHtml(emb.src)}" style="width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
     } else if (emb.kind === 'tiktok') {
-      container.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#090D16;color:#FFF;padding:20px;text-align:center;"><strong>TikTok LIVE Active</strong><a href="${window.TCG.escapeHtml(emb.url)}" target="_blank" rel="noopener" class="btn btn-primary">Open TikTok LIVE ↗</a></div>`;
+      container.innerHTML = `<div style="position:relative;width:100%;height:100%;background:#060912;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;">
+        <iframe src="${window.TCG.escapeHtml(emb.url)}" style="width:100%;height:100%;border:none;border-radius:8px;" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        <a href="${window.TCG.escapeHtml(emb.url)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="position:absolute;bottom:12px;right:12px;z-index:4;">TikTok App ဖြင့် ဖွင့်ကြည့်မည် ↗</a>
+      </div>`;
     } else if (emb.kind === 'hls') {
       container.innerHTML = `<video id="hlsLiveVid" controls autoplay playsinline style="width:100%;height:100%;background:#000;"></video>`;
       const v = document.getElementById('hlsLiveVid');
@@ -420,4 +427,271 @@
   });
 
   socket.on('highlights:updated', () => loadHighlights(document.getElementById('liveHlSearch').value.trim()));
+
+  // =========================================================================
+  // v26.0 MULTI-ROOM LIVE CHANNELS (YOUTUBE/FB/TIKTOK + PRO ESPORTS STUDIO)
+  // =========================================================================
+  function renderOnScreenTexts(prefix, items = []) {
+    const active = (Array.isArray(items) ? items : []).filter((x) => x && x.active !== false && String(x.text || '').trim());
+    const topEl = document.getElementById(`${prefix}OnScreenTop`);
+    const promoEl = document.getElementById(`${prefix}OnScreenPromo`);
+    const tickEl = document.getElementById(`${prefix}OnScreenTicker`);
+    const tickInner = document.getElementById(`${prefix}OnScreenTickerInner`);
+    const topList = active.filter((x) => x.position === 'top_banner');
+    const promoList = active.filter((x) => x.position === 'promo_bar' || x.position === 'center_badge');
+    const tickList = active.filter((x) => x.position === 'bottom_ticker');
+
+    if (topEl) {
+      topEl.style.display = topList.length ? 'block' : 'none';
+      if (topList.length) {
+        topEl.style.borderColor = topList[0].color || '#38BDF8';
+        topEl.textContent = topList.map((x) => x.text).join(' • ');
+      }
+    }
+    if (promoEl) {
+      promoEl.style.display = promoList.length ? 'block' : 'none';
+      if (promoList.length) {
+        promoEl.style.background = promoList[0].color || '#2563EB';
+        promoEl.textContent = promoList.map((x) => x.text).join('  |  ');
+      }
+    }
+    if (tickEl && tickInner) {
+      tickEl.style.display = tickList.length ? 'block' : 'none';
+      if (tickList.length) {
+        tickEl.style.borderTopColor = tickList[0].color || '#38BDF8';
+        tickInner.textContent = tickList.map((x) => `★  ${x.text}`).join('        ');
+      }
+    }
+  }
+
+  let liveRooms = [];
+  let activeRoomId = new URLSearchParams(location.search).get('room') || '';
+  let mrMse = null, mrBuf = null, mrQueue = [], mrCurSrc = '';
+
+  function openRoomStreamMse(roomId, mimeType) {
+    const container = document.getElementById('mrPlayerContainer');
+    if (!container) return;
+    mrCurSrc = `mse:${roomId}`;
+    container.innerHTML = '<video id="mrLiveMseVid" autoplay muted playsinline controls style="width:100%;height:100%;background:#000;object-fit:contain;"></video>';
+    const vid = document.getElementById('mrLiveMseVid');
+    const unmuteBtn = document.getElementById('mrUnmuteBtn');
+    if (unmuteBtn) {
+      unmuteBtn.style.display = 'inline-flex';
+      unmuteBtn.onclick = () => { vid.muted = false; vid.play().catch(() => {}); unmuteBtn.style.display = 'none'; };
+    }
+    if (!window.MediaSource) return;
+    mrMse = new MediaSource();
+    mrQueue = [];
+    vid.src = URL.createObjectURL(mrMse);
+    mrMse.addEventListener('sourceopen', () => {
+      try {
+        const useMime = MediaSource.isTypeSupported(mimeType) ? mimeType : 'video/webm; codecs="vp8, opus"';
+        mrBuf = mrMse.addSourceBuffer(useMime);
+        mrBuf.addEventListener('updateend', () => {
+          if (mrQueue.length && !mrBuf.updating) {
+            try { mrBuf.appendBuffer(mrQueue.shift()); } catch (_) {}
+          }
+        });
+      } catch (_) {}
+    });
+  }
+
+  function renderMultiRooms() {
+    const sec = document.getElementById('multiLiveRoomsSec');
+    const strip = document.getElementById('multiLiveStrip');
+    const stageWrap = document.getElementById('multiRoomStageWrap');
+    const cntEl = document.getElementById('multiLiveCount');
+    if (!sec || !strip) return;
+    if (!liveRooms.length) {
+      sec.style.display = 'none';
+      stageWrap.style.display = 'none';
+      return;
+    }
+    sec.style.display = 'block';
+    if (cntEl) cntEl.textContent = String(liveRooms.length);
+    if (!activeRoomId || !liveRooms.some((r) => r.id === activeRoomId)) {
+      activeRoomId = liveRooms[0].id;
+    }
+
+    strip.innerHTML = liveRooms.map((r) => `
+      <button type="button" class="ml-room-chip ${r.id === activeRoomId ? 'active' : ''}" data-rmid="${window.TCG.escapeHtml(r.id)}">
+        <span class="live-pulse-dot" style="background:#EF4444;"></span>
+        <span class="ml-room-txt">
+          <strong>${window.TCG.escapeHtml(r.title)}</strong>
+          <small>${window.TCG.escapeHtml(r.channelName)} • ${window.TCG.escapeHtml((r.activePlatform || 'LIVE').toUpperCase())}</small>
+        </span>
+      </button>`).join('');
+    strip.querySelectorAll('.ml-room-chip').forEach((b) => {
+      b.onclick = () => {
+        activeRoomId = b.dataset.rmid;
+        mrCurSrc = '';
+        renderMultiRooms();
+      };
+    });
+
+    const rm = liveRooms.find((r) => r.id === activeRoomId);
+    if (!rm) { stageWrap.style.display = 'none'; return; }
+    stageWrap.style.display = 'grid';
+    socket.emit('live:room-join', { roomId: rm.id });
+
+    // Top Esports Scoreboard HUD for Tournament Live Rooms
+    const topHud = document.getElementById('mrEsportsTopHud');
+    const stdHud = document.getElementById('mrStdHudTop');
+    const isTrnRoom = rm.kind === 'tournament';
+    if (topHud) topHud.style.display = isTrnRoom ? 'grid' : 'none';
+    if (stdHud) stdHud.style.display = isTrnRoom ? 'none' : 'flex';
+    if (isTrnRoom) {
+      document.getElementById('mrTeamALogo').src = rm.teamA?.logo || '/assets/images/team-alpha.svg';
+      document.getElementById('mrTeamAName').textContent = rm.teamA?.name || 'TEAM A';
+      document.getElementById('mrTeamAScore').textContent = String(rm.teamA?.score ?? 0);
+      document.getElementById('mrTeamBLogo').src = rm.teamB?.logo || '/assets/images/team-omega.svg';
+      document.getElementById('mrTeamBName').textContent = rm.teamB?.name || 'TEAM B';
+      document.getElementById('mrTeamBScore').textContent = String(rm.teamB?.score ?? 0);
+      document.getElementById('mrSeriesLabel').textContent = rm.seriesLabel || 'BO3';
+    } else {
+      document.getElementById('mrPlatformBadge').textContent = (rm.activePlatform || 'LIVE').toUpperCase();
+    }
+
+    document.getElementById('mrViewerCount').textContent = String(rm.viewers || 1);
+    document.getElementById('mrViewersInline').textContent = String(rm.viewers || 1);
+    document.getElementById('mrChatWatching').textContent = String(rm.viewers || 1);
+    document.getElementById('mrLiveTitle').textContent = rm.title || 'TIVO Official Live';
+    document.getElementById('mrGameTag').textContent = rm.game || 'Esports Live';
+    document.getElementById('mrChannelAvatar').src = rm.channelAvatar || '/assets/images/tivo-logo.png?v=260';
+    document.getElementById('mrChannelName').textContent = rm.channelName || 'TIVO SHOP Official';
+    document.getElementById('mrOfficialTick').style.display = rm.isOfficial ? 'inline-flex' : 'none';
+    document.getElementById('mrFollowersCount').textContent = String(rm.followersCount || 0);
+    document.getElementById('mrLikeCount').textContent = String(rm.likes || 0);
+
+    const followBtn = document.getElementById('mrFollowBtn');
+    if (followBtn) {
+      followBtn.textContent = rm.isFollowing ? 'စာရင်းသွင်းပြီး ✓' : 'စာရင်းသွင်းရန်';
+      followBtn.className = `btn ${rm.isFollowing ? 'btn-ghost' : 'btn-primary'} btn-sm`;
+      followBtn.onclick = async () => {
+        const d = await (await fetch(window.TCG.api('/api/live/follow'), {
+          method: 'POST', headers: window.TCG.authHeaders(),
+          body: JSON.stringify({ channelKey: rm.channelKey || 'tivo-official' }),
+        })).json();
+        if (d.ok) {
+          rm.isFollowing = d.following;
+          rm.followersCount = d.count;
+          document.getElementById('mrFollowersCount').textContent = String(d.count);
+          followBtn.textContent = d.following ? 'စာရင်းသွင်းပြီး ✓' : 'စာရင်းသွင်းရန်';
+          followBtn.className = `btn ${d.following ? 'btn-ghost' : 'btn-primary'} btn-sm`;
+          window.TCG.showToast(d.following ? `${rm.channelName} ကို စာရင်းသွင်းပြီးပါပြီ ✓` : 'စာရင်းသွင်းမှု ပယ်ဖျက်ပြီးပါပြီ');
+        }
+      };
+    }
+
+    // Reactions Dock + Action Buttons
+    const dock = document.getElementById('mrReactDock');
+    if (dock && !dock.dataset.bound) {
+      dock.dataset.bound = '1';
+      dock.innerHTML = REACT_DEFS.map((r) => `<button type="button" class="fb-dock-item" data-rk="${r.key}" title="${r.key}">${r.svg}</button>`).join('');
+      dock.querySelectorAll('.fb-dock-item').forEach((b) => {
+        b.onclick = () => socket.emit('live:room-react', { roomId: activeRoomId, token: window.TCG.getToken(), type: b.dataset.rk });
+      });
+    }
+    document.getElementById('mrLikeBtn').onclick = () => socket.emit('live:room-react', { roomId: activeRoomId, token: window.TCG.getToken(), type: 'like' });
+    document.getElementById('mrShareBtn').onclick = () => window.TCG.openShareSheet({ title: rm.title, url: `${location.origin}/live.html?room=${rm.id}` });
+    document.getElementById('mrAskAiBtn').onclick = () => document.getElementById('tivoAiFab')?.click();
+    document.getElementById('mrSaveBtn').onclick = () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('tivo_saved_lives') || '[]');
+        if (!saved.includes(rm.id)) saved.push(rm.id);
+        localStorage.setItem('tivo_saved_lives', JSON.stringify(saved));
+      } catch (_) {}
+      window.TCG.showToast('Live ကို သိမ်းဆည်းပြီးပါပြီ ✓');
+    };
+    document.getElementById('mrReportBtn').onclick = async () => {
+      const reason = await window.TCG.promptDialog({ title: 'Live တိုင်ကြားရန်', message: 'တိုင်ကြားလိုသည့် အကြောင်းအရာ ရေးပါ:', placeholder: 'အကြောင်းအရာ...' });
+      if (!reason) return;
+      await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ channel: rm.id, reason }) });
+      window.TCG.showToast('တိုင်ကြားချက် ပေးပို့ပြီးပါပြီ');
+    };
+
+    // On-Screen Texts & Tickers
+    renderOnScreenTexts('mr', rm.onScreenTexts || []);
+
+    // Mount Video Stream (Direct Studio MSE OR YouTube/Facebook/TikTok Embed)
+    const extUrl = rm.streamUrl || rm.youtubeUrl || rm.facebookUrl || rm.tiktokUrl || '';
+    if (rm.recordLiveActive) {
+      if (mrCurSrc !== `mse:${rm.id}`) openRoomStreamMse(rm.id, 'video/webm; codecs="vp8, opus"');
+    } else if (extUrl && mrCurSrc !== extUrl) {
+      mrCurSrc = extUrl;
+      document.getElementById('mrUnmuteBtn').style.display = 'none';
+      mountPlayer(document.getElementById('mrPlayerContainer'), extUrl);
+    }
+
+    // Room Live Chat Messages
+    const chatBox = document.getElementById('mrChatMessages');
+    chatBox.innerHTML = (rm.comments || []).slice(-60).map((c) => `
+      <div class="chat-item">
+        <img src="${window.TCG.escapeHtml(c.avatar || '/assets/images/tivo-logo.png?v=260')}" class="chat-av" alt="" />
+        <div class="chat-body">
+          <div class="chat-meta"><strong>${window.TCG.escapeHtml(c.name)}</strong>${c.isOfficial ? '<span class="chat-official-badge">Official</span>' : ''}</div>
+          <div class="chat-txt">${window.TCG.escapeHtml(c.text)}</div>
+        </div>
+      </div>`).join('') || '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:18px;">ပထမဆုံး Live မှတ်ချက် ရေးလိုက်ပါ...</div>';
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  document.getElementById('mrChatForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('mrChatInput');
+    const txt = inp.value.trim();
+    if (!txt || !activeRoomId) return;
+    inp.value = '';
+    socket.emit('live:room-comment', { roomId: activeRoomId, token: window.TCG.getToken(), text: txt });
+  });
+
+  async function loadMultiRooms() {
+    try {
+      const d = await (await fetch(window.TCG.api('/api/live/rooms'), { headers: window.TCG.authHeaders(), cache: 'no-store' })).json();
+      if (d.ok) { liveRooms = d.rooms || []; renderMultiRooms(); }
+    } catch (_) {}
+  }
+  loadMultiRooms();
+
+  socket.on('live:rooms-updated', (p) => {
+    liveRooms = p?.rooms || [];
+    renderMultiRooms();
+  });
+  socket.on('live:room-started', ({ roomId, mimeType }) => {
+    if (roomId === activeRoomId) openRoomStreamMse(roomId, mimeType);
+  });
+  socket.on('live:room-chunk', ({ roomId, chunk }) => {
+    if (roomId !== activeRoomId || !mrBuf || !chunk) return;
+    const arr = new Uint8Array(chunk);
+    if (mrBuf.updating || mrQueue.length) mrQueue.push(arr);
+    else { try { mrBuf.appendBuffer(arr); } catch (_) {} }
+  });
+  socket.on('live:room-ended', ({ roomId }) => {
+    liveRooms = liveRooms.filter((r) => r.id !== roomId);
+    if (activeRoomId === roomId) { activeRoomId = ''; mrCurSrc = ''; }
+    renderMultiRooms();
+  });
+  socket.on('live:room-viewers', ({ roomId, viewers }) => {
+    const rm = liveRooms.find((r) => r.id === roomId);
+    if (rm) rm.viewers = viewers;
+    if (roomId === activeRoomId) {
+      document.getElementById('mrViewerCount').textContent = String(viewers);
+      document.getElementById('mrViewersInline').textContent = String(viewers);
+      document.getElementById('mrChatWatching').textContent = String(viewers);
+    }
+  });
+  socket.on('live:room-reactions', ({ roomId, likes }) => {
+    const rm = liveRooms.find((r) => r.id === roomId);
+    if (rm) rm.likes = likes;
+    if (roomId === activeRoomId) document.getElementById('mrLikeCount').textContent = String(likes);
+  });
+  socket.on('live:room-new-comment', (c) => {
+    const rm = liveRooms.find((r) => r.id === c.roomId);
+    if (rm) {
+      rm.comments = rm.comments || [];
+      rm.comments.push(c);
+      if (c.roomId === activeRoomId) renderMultiRooms();
+    }
+  });
+
 })();
