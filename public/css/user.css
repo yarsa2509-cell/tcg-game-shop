@@ -3785,3 +3785,17 @@ html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
   border: 1px solid var(--border);
   overflow: hidden;
 }
+
+/* v28.0 Sleek Official Live Studio CTA Bar on User Live Page */
+.studio-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-card);
+}

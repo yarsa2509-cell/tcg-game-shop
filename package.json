@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "27.1.0",
-  "description": "TIVO SHOP v27.0 — Real-Time WebRTC HD Broadcast Live, Clean 3-Tab User Live Arena, Compact Mute/Fullscreen Icons, One-Time Admin PIN, Dedicated Studio Website + Guest Streamers, Dual-Phone/PC Link, Internal+Mic Audio Mixer & Record-to-Highlight",
+  "version": "28.0.0",
+  "description": "TIVO SHOP v28.0 — 3-Pillar Architecture (Admin / User / Open Official Live Studio), Full Admin Studio Governance (Open/Approval/Key-Only/Closed, Force-Kill, Streamer Ban), Zero Ghost/Stopped Lives Auto-Purge & YouTube/FB/TikTok Regular+Tournament Live",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

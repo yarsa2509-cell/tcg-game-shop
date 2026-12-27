@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '27.1.0';
+const APP_VERSION = '28.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -449,16 +449,16 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2710',
-    latestVersion: '27.1.0',
-    title: 'TIVO SHOP v27.1.0',
+    releaseId: 'REL-2800',
+    latestVersion: '28.0.0',
+    title: 'TIVO SHOP v28.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
     targetUserIds: [],
     apkUrl: '/api/app-apk',
     publishedAt: new Date().toISOString(),
-  }, highlights: [], liveRooms: [], streamerKeys: [], channelFollowers: {}, systemLogs: [],
+  }, highlights: [], liveRooms: [], streamerKeys: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -475,6 +475,7 @@ syncVapidWithDb();
 dbStore.initCloudSync(db, DEFAULT_DB, (cloudDb) => {
   db = cloudDb;
   syncVapidWithDb();
+  setTimeout(() => purgeDeadStudioRooms('cloud-sync'), 800);
 });
 
 const FESTIVAL_THEMES = {
@@ -2175,47 +2176,155 @@ app.get('/api/live/state', (req, res) => {
 });
 
 // =========================================================================
-// v26.0 MULTI-ROOM LIVE CHANNELS, GUEST/CO-HOST STREAMERS & FOLLOW SYSTEM
+// v28.0 3-PILLAR LIVE ARCHITECTURE (ADMIN / USER / OPEN OFFICIAL STUDIO + ZERO GHOST LIVES)
 // =========================================================================
-const activeRoomStreams = new Map(); // roomId -> { socketId, mimeType, hasAudio, initChunk, fileUrl, fileStream, startedMs }
-const studioPairRooms = new Map();   // pairCode -> { hostSocketId, camSocketIds: Set, createdAt }
-const activeBroadcastHosts = new Map(); // roomId -> { hostSocketId, viewers: Set }
+const activeRoomStreams = new Map();    // legacy MSE fallback
+const studioPairRooms = new Map();      // pairCode -> { hostSocketId, camSocketIds: Set, createdAt }
+const activeBroadcastHosts = new Map(); // roomId -> { hostSocketId, viewers: Set, startedAt, lastPingAt }
 
-function requireAdminOrStreamerKey(req, res, next) {
+function getStudioConfig() {
+  db.studioConfig = {
+    accessMode: 'open', // 'open' | 'approval' | 'key_only' | 'closed'
+    allowUserHighlights: true,
+    maxConcurrentLives: 20,
+    bannedStreamerIds: [],
+    ...(db.studioConfig || {}),
+  };
+  if (!Array.isArray(db.studioConfig.bannedStreamerIds)) db.studioConfig.bannedStreamerIds = [];
+  return db.studioConfig;
+}
+
+function isExternalLinkRoom(rm) {
+  if (!rm) return false;
+  const u = String(rm.streamUrl || rm.youtubeUrl || rm.facebookUrl || rm.tiktokUrl || '').trim();
+  return Boolean(u && /^https?:\/\//i.test(u));
+}
+
+function isRoomTrulyLive(rm) {
+  if (!rm || !rm.isLive) return false;
+  if (rm.approvalStatus === 'pending' || rm.approvalStatus === 'rejected') return false;
+  if (isExternalLinkRoom(rm)) return true;
+  // Studio / WebRTC room MUST have a live connected broadcaster socket! (ZERO ghost/stopped rooms ever shown!)
+  const h = activeBroadcastHosts.get(rm.id);
+  if (!h || !h.hostSocketId) return false;
+  return Boolean(io.sockets.sockets.get(h.hostSocketId));
+}
+
+function purgeDeadStudioRooms(reason = 'auto-sweep', alsoResetLegacy = false) {
+  let changed = false;
+  const before = (db.liveRooms || []).length;
+  db.liveRooms = (db.liveRooms || []).filter((rm) => {
+    if (!rm) return false;
+    // Keep pending approval rooms up to 20 mins so Admin can approve them
+    if (rm.approvalStatus === 'pending') {
+      const ageMs = Date.now() - new Date(rm.createdAt || Date.now()).getTime();
+      if (ageMs > 20 * 60 * 1000) return false;
+      return true;
+    }
+    if (!rm.isLive) return false;
+    if (isExternalLinkRoom(rm)) return true;
+    // Drop any WebRTC/Studio room whose host socket is gone!
+    const h = activeBroadcastHosts.get(rm.id);
+    if (!h || !h.hostSocketId || !io.sockets.sockets.get(h.hostSocketId)) {
+      activeBroadcastHosts.delete(rm.id);
+      return false;
+    }
+    return true;
+  });
+  if ((db.liveRooms || []).length !== before) changed = true;
+
+  // Clear stale legacy recordLiveActive if no live stream exists
+  if (db.liveMatch && db.liveMatch.recordLiveActive && !activeRecordLiveStream) {
+    db.liveMatch.recordLiveActive = false;
+    if (!db.liveMatch.streamUrl) db.liveMatch.isLive = false;
+    changed = true;
+  }
+  if (alsoResetLegacy) {
+    if (db.liveMatch && db.liveMatch.isLive) { db.liveMatch.isLive = false; db.liveMatch.recordLiveActive = false; changed = true; }
+    if (db.regularLive && db.regularLive.isLive) { db.regularLive.isLive = false; changed = true; }
+  }
+  if (changed) {
+    saveDB();
+    broadcastLiveRooms();
+    if (alsoResetLegacy) {
+      io.emit('live:match-updated', { ...db.liveMatch, multistream: undefined, userReactions: undefined });
+      io.emit('regular-live:updated', { ...db.regularLive, userReactions: undefined });
+    }
+    addLog('INFO', `Purged stopped/stale live rooms (${reason})`);
+  }
+  return changed;
+}
+
+// Run startup & periodic zombie-live sweeper every 15s so stopped lives NEVER remain visible!
+setTimeout(() => purgeDeadStudioRooms('startup'), 3000);
+setInterval(() => purgeDeadStudioRooms('interval-sweep'), 15000);
+
+function requireStudioActor(req, res, next) {
+  const cfg = getStudioConfig();
   const pin = String(req.headers['x-admin-pin'] || req.body?.pin || '').trim();
   if (pin && pin === String(ADMIN_PIN)) {
     req.streamRole = 'admin';
+    req.streamerUserId = 'ADMIN';
     req.streamerLabel = 'TIVO SHOP Official';
+    req.streamerAvatar = '/assets/images/tivo-logo.png?v=280';
     return next();
   }
   const key = String(req.headers['x-streamer-key'] || req.body?.streamerKey || req.query?.key || '').trim().toUpperCase();
-  const sk = (db.streamerKeys || []).find((k) => k.active !== false && String(k.key || '').toUpperCase() === key);
-  if (sk) {
-    req.streamRole = 'guest';
-    req.streamerKeyObj = sk;
-    req.streamerLabel = sk.channelName || sk.name || 'Guest Streamer';
+  if (key) {
+    const sk = (db.streamerKeys || []).find((k) => k.active !== false && String(k.key || '').toUpperCase() === key);
+    if (sk) {
+      if (cfg.accessMode === 'closed') return res.status(403).json({ ok: false, error: 'Admin မှ Official Studio ကို ခဏပိတ်ထားပါသည်' });
+      req.streamRole = 'guest';
+      req.streamerKeyObj = sk;
+      req.streamerUserId = `KEY:${sk.id}`;
+      req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=280';
+      return next();
+    }
+  }
+  // Open / Approval Studio: ANY signed-in TIVO SHOP user can enter & stream!
+  const authU = getAuthUser(req);
+  if (authU) {
+    if (authU.banned) return res.status(403).json({ ok: false, error: 'သင့်အကောင့်ကို ပိတ်ထားပါသည်' });
+    if (cfg.bannedStreamerIds.includes(authU.userId)) {
+      return res.status(403).json({ ok: false, error: 'Admin မှ သင့်အကောင့်၏ Live လွှင့်ခွင့်ကို ပိတ်ထားပါသည်' });
+    }
+    if (cfg.accessMode === 'closed') {
+      return res.status(403).json({ ok: false, error: 'Admin မှ Official Live Studio ကို ခဏပိတ်ထားပါသည်' });
+    }
+    if (cfg.accessMode === 'key_only') {
+      return res.status(403).json({ ok: false, error: 'လက်ရှိတွင် Admin ခွင့်ပြု Streamer Key ရှိသူများသာ လွှင့်နိုင်ပါသည်' });
+    }
+    req.streamRole = 'user';
+    req.streamerUser = authU;
+    req.streamerUserId = authU.userId;
+    req.streamerLabel = authU.name || 'TIVO Member';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=280';
     return next();
   }
-  return res.status(401).json({ ok: false, error: 'Admin PIN သို့မဟုတ် တရားဝင် Streamer Key မှန်ကန်စွာ ထည့်ပါ' });
+  return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
 }
 
 function sanitizeLiveRoom(rm) {
   const safe = { ...rm };
   delete safe.userReactions;
   safe.followersCount = Array.isArray(db.channelFollowers?.[safe.channelKey || safe.id]) ? db.channelFollowers[safe.channelKey || safe.id].length : 0;
+  safe.hostAlive = isExternalLinkRoom(rm) ? true : Boolean(activeBroadcastHosts.has(rm.id) && io.sockets.sockets.get(activeBroadcastHosts.get(rm.id)?.hostSocketId));
   return safe;
 }
 
 function broadcastLiveRooms() {
-  const active = (db.liveRooms || []).filter((r) => r.isLive).map(sanitizeLiveRoom);
-  io.emit('live:rooms-updated', { rooms: active });
+  const active = (db.liveRooms || []).filter(isRoomTrulyLive).map(sanitizeLiveRoom);
+  io.emit('live:rooms-updated', { rooms: active, studioConfig: { accessMode: getStudioConfig().accessMode, allowUserHighlights: getStudioConfig().allowUserHighlights } });
 }
 
 app.get('/api/live/rooms', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  purgeDeadStudioRooms('rooms-get');
   const authU = getAuthUser(req);
   const uid = authU ? authU.userId : '';
-  const active = (db.liveRooms || []).filter((r) => r.isLive).map((r) => {
+  const cfg = getStudioConfig();
+  const active = (db.liveRooms || []).filter(isRoomTrulyLive).map((r) => {
     const s = sanitizeLiveRoom(r);
     const ck = s.channelKey || 'tivo-official';
     s.isFollowing = Boolean(uid && Array.isArray(db.channelFollowers?.[ck]) && db.channelFollowers[ck].includes(uid));
@@ -2225,6 +2334,11 @@ app.get('/api/live/rooms', (req, res) => {
   res.json({
     ok: true,
     rooms: active,
+    studioConfig: {
+      accessMode: cfg.accessMode,
+      allowUserHighlights: cfg.allowUserHighlights,
+      isBannedFromLive: Boolean(uid && cfg.bannedStreamerIds.includes(uid)),
+    },
     officialFollowersCount: officialFollowers.length,
     isFollowingOfficial: Boolean(uid && officialFollowers.includes(uid)),
   });
@@ -2236,26 +2350,35 @@ app.post('/api/live/follow', requireAuth, (req, res) => {
   db.channelFollowers = db.channelFollowers || {};
   db.channelFollowers[channelKey] = Array.isArray(db.channelFollowers[channelKey]) ? db.channelFollowers[channelKey] : [];
   const idx = db.channelFollowers[channelKey].indexOf(uid);
-  let following = false;
-  if (idx >= 0) {
-    db.channelFollowers[channelKey].splice(idx, 1);
-    following = false;
-  } else {
-    db.channelFollowers[channelKey].push(uid);
-    following = true;
-  }
+  const following = idx < 0;
+  if (following) db.channelFollowers[channelKey].push(uid);
+  else db.channelFollowers[channelKey].splice(idx, 1);
   saveDB();
   io.emit('live:followers-updated', { channelKey, count: db.channelFollowers[channelKey].length });
   res.json({ ok: true, channelKey, following, count: db.channelFollowers[channelKey].length });
 });
 
-// Admin & Approved Guest Streamers: Create / Update a Multi-Room Live Stream!
-app.post('/api/studio/rooms', requireAdminOrStreamerKey, (req, res) => {
+// Admin / Guest Key / Open Signed-In User: Create or Update a Live Room!
+app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
   const b = req.body || {};
+  const cfg = getStudioConfig();
   db.liveRooms = Array.isArray(db.liveRooms) ? db.liveRooms : [];
   const existingId = String(b.id || '').trim();
   let rm = existingId ? db.liveRooms.find((x) => x.id === existingId) : null;
+  if (rm && req.streamRole !== 'admin' && rm.ownerUserId && rm.ownerUserId !== req.streamerUserId) {
+    return res.status(403).json({ ok: false, error: 'တခြားသူ၏ Live ကို ပြင်ခွင့်မရှိပါ' });
+  }
   const isNew = !rm;
+  const rawUrl = String(b.streamUrl || b.youtubeUrl || b.facebookUrl || b.tiktokUrl || rm?.streamUrl || '').trim();
+  const hasExtUrl = Boolean(rawUrl && /^https?:\/\//i.test(rawUrl));
+
+  // Enforce maxConcurrentLives for non-admin users
+  if (isNew && req.streamRole !== 'admin') {
+    const liveCnt = db.liveRooms.filter(isRoomTrulyLive).length;
+    if (liveCnt >= Math.max(1, Number(cfg.maxConcurrentLives || 20))) {
+      return res.status(429).json({ ok: false, error: `လက်ရှိ Live အရေအတွက် ပြည့်နေပါပြီ (Max ${cfg.maxConcurrentLives})` });
+    }
+  }
 
   const teamALogo = b.teamALogoBase64 ? (saveBase64Image(b.teamALogoBase64, 'rm-ta') || '/assets/images/team-alpha.svg') : (b.teamALogoUrl || rm?.teamA?.logo || '/assets/images/team-alpha.svg');
   const teamBLogo = b.teamBLogoBase64 ? (saveBase64Image(b.teamBLogoBase64, 'rm-tb') || '/assets/images/team-omega.svg') : (b.teamBLogoUrl || rm?.teamB?.logo || '/assets/images/team-omega.svg');
@@ -2263,32 +2386,39 @@ app.post('/api/studio/rooms', requireAdminOrStreamerKey, (req, res) => {
     ? b.onScreenTexts.map((x, i) => ({ id: String(x?.id || `ot-${Date.now()}-${i}`), text: String(x?.text || '').trim(), position: String(x?.position || 'bottom_ticker'), color: String(x?.color || '#38BDF8'), active: x?.active !== false })).filter((x) => x.text).slice(0, 30)
     : (rm?.onScreenTexts || []);
 
-  const rawUrl = String(b.streamUrl || b.youtubeUrl || b.facebookUrl || b.tiktokUrl || rm?.streamUrl || '').trim();
-  const detPlat = liveMonitor.detectPlatform ? liveMonitor.detectPlatform(rawUrl) : (rawUrl.includes('youtu') ? 'youtube' : rawUrl.includes('facebook') || rawUrl.includes('fb.watch') ? 'facebook' : rawUrl.includes('tiktok') ? 'tiktok' : 'studio');
+  const detPlat = hasExtUrl
+    ? (liveMonitor.detectPlatform ? liveMonitor.detectPlatform(rawUrl) : (rawUrl.includes('youtu') ? 'youtube' : rawUrl.includes('facebook') || rawUrl.includes('fb.watch') ? 'facebook' : rawUrl.includes('tiktok') ? 'tiktok' : 'link'))
+    : 'webrtc';
+
+  // CRITICAL: Studio WebRTC rooms start with isLive = false until studio:broadcast-start actually attaches a live video stream!
+  // Only External URL rooms (YouTube/FB/TikTok) go immediately isLive: true!
+  const needsApproval = req.streamRole === 'user' && cfg.accessMode === 'approval';
 
   if (isNew) {
     rm = {
       id: `LIVE-${Date.now().toString().slice(-6)}`,
       kind: b.kind === 'regular' ? 'regular' : 'tournament',
-      isLive: b.isLive !== false,
-      title: String(b.title || 'TIVO Official Live').trim(),
+      isLive: hasExtUrl ? (b.isLive !== false) : false,
+      webrtcActive: false,
+      approvalStatus: needsApproval ? 'pending' : 'approved',
+      ownerRole: req.streamRole,
+      ownerUserId: req.streamerUserId || 'ADMIN',
+      ownerName: req.streamerLabel || 'TIVO SHOP Official',
+      title: String(b.title || `${req.streamerLabel || 'TIVO'} Live`).trim(),
       description: String(b.description || '').trim(),
       game: String(b.game || 'Mobile Legends: Bang Bang').trim(),
-      channelKey: req.streamRole === 'admin' ? 'tivo-official' : `guest-${req.streamerKeyObj?.id || Date.now()}`,
+      channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamRole === 'admin' ? '/assets/images/tivo-logo.png?v=260' : (req.streamerKeyObj?.avatar || '/assets/images/tivo-logo.png?v=260'),
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=280',
       isOfficial: req.streamRole === 'admin',
-      activePlatform: String(b.activePlatform || detPlat || 'studio').trim(),
+      activePlatform: String(b.activePlatform || detPlat).trim(),
       streamUrl: rawUrl,
       youtubeUrl: String(b.youtubeUrl || (detPlat === 'youtube' ? rawUrl : '')).trim(),
       facebookUrl: String(b.facebookUrl || (detPlat === 'facebook' ? rawUrl : '')).trim(),
       tiktokUrl: String(b.tiktokUrl || (detPlat === 'tiktok' ? rawUrl : '')).trim(),
       autoEndEnabled: b.autoEndEnabled !== false,
-      recordLiveActive: Boolean(b.recordLiveActive),
-      recordHasAudio: b.recordHasAudio !== false,
       seriesLabel: String(b.seriesLabel || 'GROUP STAGE • BO3').trim(),
       casterName: String(b.casterName || req.streamerLabel || 'TIVO Caster').trim(),
-      layoutMode: String(b.layoutMode || 'esports_top_cam').trim(),
       teamA: { name: String(b.teamAName || 'Team A').trim(), logo: teamALogo, score: Math.max(0, Number(b.teamAScore) || 0) },
       teamB: { name: String(b.teamBName || 'Team B').trim(), logo: teamBLogo, score: Math.max(0, Number(b.teamBScore) || 0) },
       onScreenTexts: cleanTexts,
@@ -2303,20 +2433,14 @@ app.post('/api/studio/rooms', requireAdminOrStreamerKey, (req, res) => {
     db.liveRooms.unshift(rm);
   } else {
     if (b.kind) rm.kind = b.kind === 'regular' ? 'regular' : 'tournament';
-    if (typeof b.isLive === 'boolean') rm.isLive = b.isLive;
+    if (hasExtUrl && typeof b.isLive === 'boolean') rm.isLive = b.isLive;
     if (b.title !== undefined) rm.title = String(b.title).trim();
     if (b.description !== undefined) rm.description = String(b.description).trim();
     if (b.game !== undefined) rm.game = String(b.game).trim();
     if (b.channelName !== undefined) rm.channelName = String(b.channelName).trim();
-    if (b.activePlatform !== undefined) rm.activePlatform = String(b.activePlatform).trim();
     if (b.streamUrl !== undefined) rm.streamUrl = String(b.streamUrl).trim();
-    if (b.youtubeUrl !== undefined) rm.youtubeUrl = String(b.youtubeUrl).trim();
-    if (b.facebookUrl !== undefined) rm.facebookUrl = String(b.facebookUrl).trim();
-    if (b.tiktokUrl !== undefined) rm.tiktokUrl = String(b.tiktokUrl).trim();
-    if (typeof b.autoEndEnabled === 'boolean') rm.autoEndEnabled = b.autoEndEnabled;
     if (b.seriesLabel !== undefined) rm.seriesLabel = String(b.seriesLabel).trim();
     if (b.casterName !== undefined) rm.casterName = String(b.casterName).trim();
-    if (b.layoutMode !== undefined) rm.layoutMode = String(b.layoutMode).trim();
     if (b.teamAName !== undefined) rm.teamA.name = String(b.teamAName).trim();
     if (b.teamBName !== undefined) rm.teamB.name = String(b.teamBName).trim();
     if (b.teamAScore !== undefined) rm.teamA.score = Math.max(0, Number(b.teamAScore) || 0);
@@ -2329,17 +2453,18 @@ app.post('/api/studio/rooms', requireAdminOrStreamerKey, (req, res) => {
 
   saveDB();
   broadcastLiveRooms();
-  if (isNew && rm.isLive) {
-    pushToUserInbox(null, { title: `LIVE — ${rm.title}`, body: `${rm.channelName} • ${rm.game}`, url: `/live.html?room=${rm.id}`, type: 'live' });
-    notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: rm.game, title: rm.title, matchTitle: rm.title }, url: `/live.html?room=${rm.id}` }).catch(() => {});
+  if (isNew && hasExtUrl && rm.isLive) {
+    pushToUserInbox(null, { title: `LIVE — ${rm.title}`, body: `${rm.channelName} • ${rm.game}`, url: `/live.html?room=${rm.id}#${rm.kind === 'regular' ? 'regular' : 'tournament'}`, type: 'live' });
+    notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: rm.game, title: rm.title, matchTitle: rm.title }, url: `/live.html?room=${rm.id}#${rm.kind === 'regular' ? 'regular' : 'tournament'}` }).catch(() => {});
   }
-  res.json({ ok: true, room: sanitizeLiveRoom(rm) });
+  res.json({ ok: true, room: sanitizeLiveRoom(rm), needsApproval: rm.approvalStatus === 'pending' });
 });
 
-app.post('/api/studio/rooms/:id/score', requireAdminOrStreamerKey, (req, res) => {
+app.post('/api/studio/rooms/:id/score', requireStudioActor, (req, res) => {
   const rid = String(req.params.id || '').trim();
   const rm = (db.liveRooms || []).find((r) => r.id === rid);
   if (!rm) return res.status(404).json({ ok: false, error: 'Live Room မတွေ့ပါ' });
+  if (req.streamRole !== 'admin' && rm.ownerUserId !== req.streamerUserId) return res.status(403).json({ ok: false, error: 'ခွင့်ပြုချက်မရှိပါ' });
   if (req.body?.teamAScore !== undefined) rm.teamA.score = Math.max(0, Number(req.body.teamAScore) || 0);
   if (req.body?.teamBScore !== undefined) rm.teamB.score = Math.max(0, Number(req.body.teamBScore) || 0);
   rm.updatedAt = new Date().toISOString();
@@ -2348,7 +2473,25 @@ app.post('/api/studio/rooms/:id/score', requireAdminOrStreamerKey, (req, res) =>
   res.json({ ok: true, room: sanitizeLiveRoom(rm) });
 });
 
-app.post('/api/studio/highlights', requireAdminOrStreamerKey, (req, res) => {
+// Instant Beacon Stop (called automatically if broadcaster closes tab or reloads!)
+app.post('/api/studio/rooms/:id/stop-beacon', (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  if (rid) {
+    activeBroadcastHosts.delete(rid);
+    activeRoomStreams.delete(rid);
+    db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== rid);
+    saveDB();
+    broadcastLiveRooms();
+    io.emit('live:room-ended', { roomId: rid });
+  }
+  res.json({ ok: true });
+});
+
+app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
+  const cfg = getStudioConfig();
+  if (req.streamRole === 'user' && cfg.allowUserHighlights === false) {
+    return res.status(403).json({ ok: false, error: 'Admin မှ User များ Highlight တင်ခွင့်ကို ပိတ်ထားပါသည်' });
+  }
   const { title, game = 'MLBB', summary = '', duration = '', videoBase64 = '', uploadedVideoUrl = '', videoUrl = '', thumbnailBase64 = '' } = req.body || {};
   if (!String(title || '').trim()) return res.status(400).json({ ok: false, error: 'Highlight ခေါင်းစဉ် ထည့်ပါ' });
   let finalVideo = String(uploadedVideoUrl || videoUrl || '').trim();
@@ -2357,7 +2500,7 @@ app.post('/api/studio/highlights', requireAdminOrStreamerKey, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=270') : '/assets/images/tivo-logo.png?v=270';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=280') : '/assets/images/tivo-logo.png?v=280';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -2381,19 +2524,106 @@ app.post('/api/studio/highlights', requireAdminOrStreamerKey, (req, res) => {
   res.json({ ok: true, highlight: item });
 });
 
-app.delete('/api/studio/rooms/:id', requireAdminOrStreamerKey, (req, res) => {
+app.delete('/api/studio/rooms/:id', requireStudioActor, (req, res) => {
   const rid = String(req.params.id || '').trim();
-  const st = activeRoomStreams.get(rid);
-  if (st) {
-    try { st.fileStream?.end(); } catch (_) {}
-    activeRoomStreams.delete(rid);
+  const rm = (db.liveRooms || []).find((r) => r.id === rid);
+  if (rm && req.streamRole !== 'admin' && rm.ownerUserId && rm.ownerUserId !== req.streamerUserId) {
+    return res.status(403).json({ ok: false, error: 'ခွင့်ပြုချက်မရှိပါ' });
   }
+  const hostInfo = activeBroadcastHosts.get(rid);
+  if (hostInfo && hostInfo.hostSocketId) {
+    io.to(hostInfo.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: req.streamRole === 'admin' ? 'Admin မှ ဤ Live ကို ပိတ်သိမ်းလိုက်ပါပြီ' : 'Live ရပ်တန့်လိုက်ပါပြီ' });
+  }
+  const st = activeRoomStreams.get(rid);
+  if (st) { try { st.fileStream?.end(); } catch (_) {} activeRoomStreams.delete(rid); }
   activeBroadcastHosts.delete(rid);
   db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== rid);
   saveDB();
   broadcastLiveRooms();
   io.emit('live:room-ended', { roomId: rid });
   res.json({ ok: true });
+});
+
+// =========================================================================
+// ADMIN STUDIO GOVERNANCE ENDPOINTS (FULL CONTROL OVER OFFICIAL STUDIO)
+// =========================================================================
+app.post('/api/admin/studio-config', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const cfg = getStudioConfig();
+  if (['open', 'approval', 'key_only', 'closed'].includes(b.accessMode)) cfg.accessMode = b.accessMode;
+  if (typeof b.allowUserHighlights === 'boolean') cfg.allowUserHighlights = b.allowUserHighlights;
+  if (b.maxConcurrentLives !== undefined) cfg.maxConcurrentLives = Math.max(1, Math.min(100, Number(b.maxConcurrentLives) || 20));
+  db.studioConfig = cfg;
+  saveDB();
+  broadcastLiveRooms();
+  io.emit('studio:config-updated', cfg);
+  addLog('INFO', `Admin updated Studio Policy: mode=${cfg.accessMode}, max=${cfg.maxConcurrentLives}`);
+  res.json({ ok: true, studioConfig: cfg });
+});
+
+app.post('/api/admin/live/approve/:id', requireAdmin, (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  const action = req.body?.action === 'reject' ? 'reject' : 'approve';
+  const rm = (db.liveRooms || []).find((r) => r.id === rid);
+  if (!rm) return res.status(404).json({ ok: false, error: 'Live Room မတွေ့ပါ' });
+  const hostInfo = activeBroadcastHosts.get(rid);
+  if (action === 'reject') {
+    if (hostInfo?.hostSocketId) io.to(hostInfo.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'Admin မှ Live လွှင့်ခွင့် မပြုပါ' });
+    activeBroadcastHosts.delete(rid);
+    db.liveRooms = db.liveRooms.filter((r) => r.id !== rid);
+    saveDB();
+    broadcastLiveRooms();
+    return res.json({ ok: true });
+  }
+  rm.approvalStatus = 'approved';
+  if (hostInfo && hostInfo.hostSocketId && io.sockets.sockets.get(hostInfo.hostSocketId)) {
+    rm.isLive = true;
+    rm.webrtcActive = true;
+    io.to(hostInfo.hostSocketId).emit('studio:approved', { roomId: rid });
+  }
+  saveDB();
+  broadcastLiveRooms();
+  res.json({ ok: true, room: sanitizeLiveRoom(rm) });
+});
+
+app.post('/api/admin/live/ban-streamer', requireAdmin, (req, res) => {
+  const uid = String(req.body?.userId || '').trim();
+  const ban = req.body?.ban !== false;
+  if (!uid || uid === 'ADMIN') return res.status(400).json({ ok: false, error: 'အသုံးပြုသူ ID မမှန်ကန်ပါ' });
+  const cfg = getStudioConfig();
+  if (ban) {
+    if (!cfg.bannedStreamerIds.includes(uid)) cfg.bannedStreamerIds.push(uid);
+    // Also immediately kill any active live room owned by this user!
+    (db.liveRooms || []).filter((r) => r.ownerUserId === uid).forEach((r) => {
+      const h = activeBroadcastHosts.get(r.id);
+      if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: r.id, reason: 'Admin မှ သင့် Live လွှင့်ခွင့်ကို ပိတ်လိုက်ပါပြီ' });
+      activeBroadcastHosts.delete(r.id);
+      io.emit('live:room-ended', { roomId: r.id });
+    });
+    db.liveRooms = (db.liveRooms || []).filter((r) => r.ownerUserId !== uid);
+  } else {
+    cfg.bannedStreamerIds = cfg.bannedStreamerIds.filter((x) => x !== uid);
+  }
+  saveDB();
+  broadcastLiveRooms();
+  res.json({ ok: true, studioConfig: cfg });
+});
+
+// One-Click Purge ALL Stopped / Ghost / Legacy Lives (including stale regularLive & liveMatch!)
+app.post('/api/admin/live/purge-stale', requireAdmin, (req, res) => {
+  const killAll = Boolean(req.body?.killAll);
+  if (killAll) {
+    activeBroadcastHosts.forEach((h, rid) => {
+      if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'Admin မှ Live အားလုံး ပိတ်သိမ်းလိုက်ပါပြီ' });
+      io.emit('live:room-ended', { roomId: rid });
+    });
+    activeBroadcastHosts.clear();
+    db.liveRooms = [];
+  }
+  purgeDeadStudioRooms(killAll ? 'admin-kill-all' : 'admin-purge-stale', true);
+  saveDB();
+  broadcastLiveRooms();
+  res.json({ ok: true, remaining: (db.liveRooms || []).filter(isRoomTrulyLive).length });
 });
 
 // Admin Guest / Co-Host Streamer Keys Manager
@@ -2418,12 +2648,16 @@ app.delete('/api/admin/streamer-keys/:id', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/api/studio/auth-check', requireAdminOrStreamerKey, (req, res) => {
+app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
+  purgeDeadStudioRooms('studio-auth-check');
+  const cfg = getStudioConfig();
   res.json({
     ok: true,
     role: req.streamRole,
+    userId: req.streamerUserId,
     channelName: req.streamerLabel,
-    rooms: (db.liveRooms || []).filter((r) => r.isLive).map(sanitizeLiveRoom),
+    studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
+    rooms: (db.liveRooms || []).filter(isRoomTrulyLive).map(sanitizeLiveRoom),
   });
 });
 
@@ -3507,35 +3741,51 @@ io.on('connection', (socket) => {
   });
 
   // Real-Time WebRTC HD Broadcast Host Registration
-  socket.on('studio:broadcast-start', ({ roomId, pin, streamerKey } = {}, ack) => {
-    const okAdmin = String(pin || '') === String(ADMIN_PIN);
-    const okGuest = Boolean(streamerKey && (db.streamerKeys || []).some((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()));
-    if (!okAdmin && !okGuest) return ack && ack({ ok: false, error: 'Unauthorized' });
+  socket.on('studio:broadcast-start', ({ roomId, pin, streamerKey, userToken } = {}, ack) => {
+    const cfg = getStudioConfig();
+    let actorRole = '', actorUid = '';
+    if (String(pin || '') === String(ADMIN_PIN)) {
+      actorRole = 'admin'; actorUid = 'ADMIN';
+    } else if (streamerKey && (db.streamerKeys || []).some((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase())) {
+      if (cfg.accessMode === 'closed') return ack && ack({ ok: false, error: 'Admin မှ Studio ခဏပိတ်ထားပါသည်' });
+      actorRole = 'guest';
+    } else if (userToken) {
+      const u = getAuthUser({ headers: { authorization: `Bearer ${userToken}` } });
+      if (!u || u.banned) return ack && ack({ ok: false, error: 'အကောင့်ဝင်ရောက်မှု မမှန်ကန်ပါ' });
+      if (cfg.bannedStreamerIds.includes(u.userId)) return ack && ack({ ok: false, error: 'Admin မှ သင့် Live လွှင့်ခွင့်ကို ပိတ်ထားပါသည်' });
+      if (cfg.accessMode === 'closed' || cfg.accessMode === 'key_only') return ack && ack({ ok: false, error: 'လက်ရှိတွင် Admin ခွင့်ပြုသူများသာ လွှင့်နိုင်ပါသည်' });
+      actorRole = 'user'; actorUid = u.userId;
+    }
+    if (!actorRole) return ack && ack({ ok: false, error: 'Unauthorized' });
+
     const rm = (db.liveRooms || []).find((r) => r.id === roomId);
     if (!rm) return ack && ack({ ok: false, error: 'Room not found' });
 
     const existingViewers = new Set();
     const roomSockets = io.sockets.adapter.rooms.get(`room:${roomId}`);
-    if (roomSockets) {
-      roomSockets.forEach((sid) => { if (sid !== socket.id) existingViewers.add(sid); });
-    }
-    activeBroadcastHosts.set(roomId, { hostSocketId: socket.id, viewers: existingViewers });
+    if (roomSockets) roomSockets.forEach((sid) => { if (sid !== socket.id) existingViewers.add(sid); });
+
+    activeBroadcastHosts.set(roomId, { hostSocketId: socket.id, viewers: existingViewers, startedAt: Date.now(), lastPingAt: Date.now() });
     socket.data = socket.data || {};
     socket.data.hostedRoomId = roomId;
 
-    rm.isLive = true;
-    rm.webrtcActive = true;
+    const pending = actorRole === 'user' && cfg.accessMode === 'approval' && rm.approvalStatus !== 'approved';
+    rm.approvalStatus = pending ? 'pending' : 'approved';
+    rm.isLive = !pending;
+    rm.webrtcActive = !pending;
     rm.recordLiveActive = false;
     rm.activePlatform = 'webrtc';
     rm.updatedAt = new Date().toISOString();
     saveDB();
     broadcastLiveRooms();
-    io.to(`room:${roomId}`).emit('live:webrtc-host-ready', { roomId });
-    // Notify host about any viewers already waiting in the room!
-    existingViewers.forEach((viewerSocketId) => {
-      socket.emit('studio:viewer-joined', { roomId, viewerSocketId });
-    });
-    ack && ack({ ok: true, roomId });
+
+    if (!pending) {
+      io.to(`room:${roomId}`).emit('live:webrtc-host-ready', { roomId });
+      existingViewers.forEach((viewerSocketId) => socket.emit('studio:viewer-joined', { roomId, viewerSocketId }));
+      pushToUserInbox(null, { title: `LIVE — ${rm.title}`, body: `${rm.channelName} • ${rm.game}`, url: `/live.html?room=${rm.id}#tournament`, type: 'live' });
+      notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: rm.game, title: rm.title, matchTitle: rm.title }, url: `/live.html?room=${rm.id}#tournament` }).catch(() => {});
+    }
+    ack && ack({ ok: true, roomId, pending });
   });
 
   socket.on('studio:broadcast-stop', ({ roomId, removeRoom = true } = {}, ack) => {

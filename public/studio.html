@@ -4,8 +4,8 @@
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0A131C" />
-<link rel="icon" href="/favicon.ico?v=271" sizes="any" />
-<link rel="stylesheet" href="/css/admin.css?v=271" />
+<link rel="icon" href="/favicon.ico?v=280" sizes="any" />
+<link rel="stylesheet" href="/css/admin.css?v=280" />
 <title>TIVO SHOP — Pro Broadcast Studio</title>
 <style>
   * { box-sizing: border-box; }
@@ -49,18 +49,18 @@
   <div class="st-shell">
     <div class="st-top">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/images/tivo-logo.png?v=271" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
+        <img src="/assets/images/tivo-logo.png?v=280" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
         <div>
           <strong style="font-size:15.5px;display:block;">TIVO SHOP Studio</strong>
           <span id="stRoleLabel" style="font-size:11.5px;color:#94A3B8;">Pro Esports Live • Dual-Phone / PC</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-        <span id="stApkCapBadge" class="st-badge-live">စစ်ဆေးနေ...</span>
+        <span id="stApkCapBadge" class="st-badge-live">Studio</span>
         <span id="stLiveBadge" class="st-badge-live">OFFLINE</span>
         <span id="stViewerBadge" class="st-badge-live">0 ကြည့်ရှုနေ</span>
         <a href="/live.html#tournament" target="_blank" class="adm-btn adm-btn-ghost" style="text-decoration:none;padding:6px 10px;font-size:12px;">User Live ↗</a>
-        <a href="/admin.html" class="adm-btn adm-btn-ghost" style="text-decoration:none;padding:6px 10px;font-size:12px;">Admin</a>
+        <a id="stAdminLinkBtn" href="/admin.html" class="adm-btn adm-btn-ghost" style="display:none;text-decoration:none;padding:6px 10px;font-size:12px;">Admin</a>
       </div>
     </div>
 
@@ -73,6 +73,7 @@
       <div style="display:flex;flex-direction:column;gap:10px;">
         <input id="stAuthCodeInp" class="adm-input" placeholder="Streamer Key (ဥပမာ LIVE-A1B2C3)" />
         <button type="button" id="stAuthSubmitBtn" class="adm-btn adm-btn-primary">Studio ဝင်မည်</button>
+        <a href="/auth.html" class="adm-btn adm-btn-ghost" style="text-decoration:none;text-align:center;">TIVO SHOP အကောင့်ဖြင့် ဝင်ပြီး Live လွှင့်မည်</a>
         <div style="border-top:1px solid rgba(148,163,184,0.2);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
           <label class="adm-field-lbl" style="margin:0;">သို့မဟုတ် Phone 2 စခရင်/ကင်မရာ ချိတ်ပို့မည် (၆ လုံး Pair Code)</label>
           <div style="display:flex;gap:6px;">
@@ -285,6 +286,7 @@
             <div class="adm-form-grid" style="margin-bottom:10px;">
               <div><label class="adm-field-lbl">Live ခေါင်းစဉ် *</label><input id="stTitleInp" class="adm-input" value="TIVO Official Esports Live" /></div>
               <div><label class="adm-field-lbl">Game</label><input id="stGameInp" class="adm-input" value="Mobile Legends: Bang Bang" /></div>
+              <div><label class="adm-field-lbl">Live အမျိုးအစား</label><select id="stRoomKindSel" class="adm-select"><option value="tournament">ပြိုင်ပွဲ Live (Scoreboard ပါ)</option><option value="regular">လိုက်ရိုးရိုး (Regular Studio Live)</option></select></div>
               <div><label class="adm-field-lbl">Series / Round</label><input id="stSeriesInp" class="adm-input" value="GROUP STAGE • BO3" /></div>
               <div><label class="adm-field-lbl">Caster / Channel</label><input id="stCasterInp" class="adm-input" value="TIVO SHOP Official" /></div>
             </div>
@@ -357,5 +359,5 @@
     </div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=271"></script>
+  <script src="/js/studio.js?v=280"></script>
 </body></html>

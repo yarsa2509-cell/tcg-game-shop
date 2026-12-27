@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
-const ver = String(rootPkg.version || '27.1.0').trim();
+const ver = String(rootPkg.version || '28.0.0').trim();
 const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
 const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 

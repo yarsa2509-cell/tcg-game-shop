@@ -5,6 +5,7 @@
   const qs = new URLSearchParams(location.search);
 
   let authPin = localStorage.getItem('tivo_admin_pin') || sessionStorage.getItem('tivo_admin_pin') || '';
+  let userToken = localStorage.getItem('tcg_auth_token') || '';
   let streamerKey = qs.get('key') || sessionStorage.getItem('tivo_streamer_key') || '';
   if (qs.get('key')) {
     streamerKey = qs.get('key').trim().toUpperCase();
@@ -15,8 +16,8 @@
   const apkBadge = document.getElementById('stApkCapBadge');
   if (apkBadge) {
     const hasNative = Boolean(window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function');
-    apkBadge.textContent = hasNative ? 'APK Screen Ready ✓' : 'Browser Mode';
-    apkBadge.style.color = hasNative ? '#34D399' : '#FBBF24';
+    apkBadge.textContent = hasNative ? 'APK Screen Ready ✓' : 'Web Studio';
+    apkBadge.style.color = hasNative ? '#34D399' : '#38BDF8';
   }
   document.getElementById('stPhone2QuickGoBtn')?.addEventListener('click', () => {
     const code = document.getElementById('stPhone2QuickCode')?.value.trim();
@@ -24,11 +25,11 @@
     location.href = '/studio.html?pair=' + encodeURIComponent(code);
   });
 
-
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const hdr = () => ({
     'Content-Type': 'application/json',
     ...(streamerKey ? { 'x-streamer-key': streamerKey } : authPin ? { 'x-admin-pin': authPin } : {}),
+    ...(userToken ? { Authorization: `Bearer ${userToken}` } : {}),
   });
 
   function showBanner(msg, ok = true) {
@@ -279,12 +280,18 @@
   });
 
   async function tryEnterStudio() {
-    if (!authPin && !streamerKey) return false;
+    if (!authPin && !streamerKey && !userToken) return false;
     const res = await (await fetch(api('/api/studio/auth-check'), { headers: hdr() })).json();
-    if (!res.ok) return false;
+    if (!res.ok) {
+      if (res.error && (userToken || streamerKey)) showBanner(res.error, false);
+      return false;
+    }
     document.getElementById('stAuthGate').style.display = 'none';
     document.getElementById('stMainPane').style.display = 'block';
-    document.getElementById('stRoleLabel').textContent = `${res.role === 'admin' ? 'Admin Studio' : 'Guest Streamer'}: ${res.channelName}`;
+    const admLink = document.getElementById('stAdminLinkBtn');
+    if (admLink) admLink.style.display = res.role === 'admin' ? 'inline-flex' : 'none';
+    const roleTag = res.role === 'admin' ? 'Admin Official Studio' : (res.role === 'guest' ? 'Official Caster' : 'Member Studio');
+    document.getElementById('stRoleLabel').textContent = `${roleTag}: ${res.channelName}`;
     document.getElementById('stCasterInp').value = res.channelName || 'TIVO SHOP Official';
     renderTextsEditor();
     renderRoomsList(res.rooms || []);
@@ -698,7 +705,7 @@
   async function syncRoomMetadata(showToastMsg = true) {
     const payload = {
       id: currentRoomId || undefined,
-      kind: 'tournament',
+      kind: document.getElementById('stRoomKindSel')?.value === 'regular' ? 'regular' : 'tournament',
       isLive: true,
       title: document.getElementById('stTitleInp').value.trim() || 'TIVO Official Live',
       game: document.getElementById('stGameInp').value.trim() || 'Mobile Legends: Bang Bang',
@@ -807,13 +814,13 @@
         mediaRec.start(1000);
       } catch (_) { mediaRec = null; }
 
-      socket.emit('studio:broadcast-start', { roomId: rm.id, pin: authPin, streamerKey }, (ack) => {
+      socket.emit('studio:broadcast-start', { roomId: rm.id, pin: authPin, streamerKey, userToken }, (ack) => {
         if (!ack?.ok) return showBanner(ack?.error || 'Live စတင်မရပါ', false);
         const b = document.getElementById('stLiveBadge');
-        b.textContent = '● ON AIR HD'; b.classList.add('on');
+        b.textContent = ack.pending ? '⏳ Admin ခွင့်ပြုချက်စောင့်နေ' : '● ON AIR HD'; b.classList.add('on');
         document.getElementById('stGoLiveBtn').disabled = true;
         document.getElementById('stStopLiveBtn').disabled = false;
-        showBanner('WebRTC HD Live စတင်ထုတ်လွှင့်နေပါပြီ (+ Auto Record) ✓');
+        showBanner(ack.pending ? 'Live တောင်းဆိုမှု ပို့ပြီးပါပြီ — Admin ခွင့်ပြုသည်နှင့် User ဘက်တန်းပေါ်ပါမည်' : 'WebRTC HD Live စတင်ထုတ်လွှင့်နေပါပြီ (+ Auto Record) ✓');
       });
     } catch (e) { showBanner(`Live Error: ${e.message}`, false); }
   };
@@ -905,4 +912,24 @@
     });
   }
   socket.on('live:rooms-updated', (p) => renderRoomsList(p?.rooms || []));
+
+  socket.on('studio:approved', ({ roomId }) => {
+    if (roomId && roomId === currentRoomId) {
+      const b = document.getElementById('stLiveBadge');
+      if (b) { b.textContent = '● ON AIR HD'; b.classList.add('on'); }
+      showBanner('Admin မှ ခွင့်ပြုလိုက်ပါပြီ — User ဘက်တွင် တိုက်ရိုက်ပေါ်နေပါပြီ ✓');
+    }
+  });
+  socket.on('studio:force-stop', ({ roomId, reason }) => {
+    if (!roomId || roomId === currentRoomId) {
+      document.getElementById('stStopLiveBtn')?.click();
+      showBanner(reason || 'Admin မှ Live ကို ပိတ်သိမ်းလိုက်ပါပြီ', false);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (currentRoomId) {
+      try { navigator.sendBeacon(api(`/api/studio/rooms/${encodeURIComponent(currentRoomId)}/stop-beacon`)); } catch (_) {}
+    }
+  });
+
 })();
