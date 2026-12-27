@@ -12,6 +12,19 @@
   }
   const pairParam = qs.get('pair') || '';
 
+  const apkBadge = document.getElementById('stApkCapBadge');
+  if (apkBadge) {
+    const hasNative = Boolean(window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function');
+    apkBadge.textContent = hasNative ? 'APK Screen Ready ✓' : 'Browser Mode';
+    apkBadge.style.color = hasNative ? '#34D399' : '#FBBF24';
+  }
+  document.getElementById('stPhone2QuickGoBtn')?.addEventListener('click', () => {
+    const code = document.getElementById('stPhone2QuickCode')?.value.trim();
+    if (!code) return showBanner('Phone 1 မှ Pair Code ၆ လုံး ထည့်ပါ', false);
+    location.href = '/studio.html?pair=' + encodeURIComponent(code);
+  });
+
+
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const hdr = () => ({
     'Content-Type': 'application/json',
