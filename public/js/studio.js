@@ -347,6 +347,8 @@
     document.getElementById('stCasterInp').value = res.channelName || 'TIVO SHOP Official';
     renderTextsEditor();
     renderRoomsList(res.rooms || []);
+    if (typeof hydrateStudioProfile === 'function') hydrateStudioProfile(res);
+    if (typeof checkStudioUpdate === 'function') checkStudioUpdate(false);
     startCanvasLoop();
     createPairCode();
     return true;
@@ -1170,6 +1172,326 @@
 
   socket.on('studio:admin-warning', ({ message }) => {
     showBanner(`⚠ ADMIN သတိပေးချက်: ${message || 'Live စည်းကမ်းချက်များကို လိုက်နာပါ'}`, false);
+  });
+
+
+  // =========================================================================
+  // v31.0 STUDIO SERVICE WORKER (FROZEN CACHE — ZERO AUTO-UPDATE!) + PWA INSTALL
+  // =========================================================================
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+  let deferredStudioPwa = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredStudioPwa = e;
+    const pb = document.getElementById('stInstallPwaBtn');
+    if (pb) pb.style.display = 'inline-flex';
+  });
+  document.getElementById('stInstallPwaBtn')?.addEventListener('click', async () => {
+    if (!deferredStudioPwa) return showBanner('Browser Menu မှ "Add to Home Screen" ဖြင့် ထည့်သွင်းနိုင်ပါသည်');
+    deferredStudioPwa.prompt();
+    try { await deferredStudioPwa.userChoice; } catch (_) {}
+    deferredStudioPwa = null;
+    document.getElementById('stInstallPwaBtn').style.display = 'none';
+  });
+
+  // =========================================================================
+  // v31.0 MULTI-LANGUAGE ENGINE FOR LIVE STUDIO (MY / EN / TH)
+  // =========================================================================
+  const ST_DICT = {
+    my: {
+      lang_btn: '🌐 မြန်မာ', tab_sources: '📷 ကင်မရာ & စခရင်', tab_audio: '🎙 အသံ Mixer',
+      tab_gfx: '🏆 Score & ပုံ', tab_rooms: '🔴 Live များ', tab_profile: '👤 ပရိုဖိုင်',
+      stat_lives: 'ပြီးစီးသော Live', stat_followers: 'Followers', stat_status: 'အကောင့်အဆင့်', stat_ver: 'Studio ဗားရှင်း',
+      prof_edit_title: 'ပရိုဖိုင်နှင့် ဘာသာစကား ပြင်ဆင်ရန်', lbl_ch_name: 'Channel / Creator အမည်',
+      lbl_phone: 'ဖုန်းနံပါတ်', lbl_lang: 'ဘာသာစကား (Language)', lbl_bio: 'Studio Bio / ဖော်ပြချက်',
+      btn_save_prof: 'ပရိုဖိုင် သိမ်းဆည်းမည်', upd_sec_title: 'TIVO STUDIO အပ်ဒိတ်စစ်ဆေးရန်',
+      btn_check_upd: '↻ Studio အပ်ဒိတ် စစ်ဆေးမည်', pw_sec_title: 'Password ပြောင်းရန် / သတ်မှတ်ရန်',
+      btn_save_pw: 'Password သိမ်းမည်', bm_title: 'Official Blue Mark ✓ လျှောက်ထားခြင်း',
+    },
+    en: {
+      lang_btn: '🌐 EN', tab_sources: '📷 Cam & Screen', tab_audio: '🎙 Audio Mixer',
+      tab_gfx: '🏆 Score & GFX', tab_rooms: '🔴 Lives', tab_profile: '👤 Profile',
+      stat_lives: 'Completed Lives', stat_followers: 'Followers', stat_status: 'Badge Tier', stat_ver: 'Studio Version',
+      prof_edit_title: 'Edit Studio Profile & Language', lbl_ch_name: 'Channel / Creator Name',
+      lbl_phone: 'Phone Number', lbl_lang: 'Language', lbl_bio: 'Studio Bio',
+      btn_save_prof: 'Save Profile', upd_sec_title: 'TIVO STUDIO Update Center',
+      btn_check_upd: '↻ Check Studio Update', pw_sec_title: 'Change / Set Password',
+      btn_save_pw: 'Save Password', bm_title: 'Official Blue Mark ✓ Application',
+    },
+    th: {
+      lang_btn: '🌐 ไทย', tab_sources: '📷 กล้อง & หน้าจอ', tab_audio: '🎙 มิกเซอร์เสียง',
+      tab_gfx: '🏆 สกอร์ & ภาพ', tab_rooms: '🔴 ไลฟ์สด', tab_profile: '👤 โปรไฟล์',
+      stat_lives: 'ไลฟ์ทั้งหมด', stat_followers: 'ผู้ติดตาม', stat_status: 'สถานะบัญชี', stat_ver: 'เวอร์ชันสตูดิโอ',
+      prof_edit_title: 'แก้ไขโปรไฟล์และภาษา', lbl_ch_name: 'ชื่อช่อง / ครีเอเตอร์',
+      lbl_phone: 'เบอร์โทรศัพท์', lbl_lang: 'ภาษา (Language)', lbl_bio: 'คำอธิบายช่อง',
+      btn_save_prof: 'บันทึกโปรไฟล์', upd_sec_title: 'ตรวจสอบอัปเดต TIVO STUDIO',
+      btn_check_upd: '↻ ตรวจสอบอัปเดตสตูดิโอ', pw_sec_title: 'เปลี่ยน / ตั้งรหัสผ่าน',
+      btn_save_pw: 'บันทึกรหัสผ่าน', bm_title: 'ขอเครื่องหมายยืนยัน Blue Mark ✓',
+    },
+  };
+  let studioLang = localStorage.getItem('tivo_studio_lang') || 'my';
+  function applyStudioLang(lang) {
+    studioLang = ST_DICT[lang] ? lang : 'my';
+    localStorage.setItem('tivo_studio_lang', studioLang);
+    const d = ST_DICT[studioLang];
+    const lb = document.getElementById('stLangCycleBtn');
+    if (lb) lb.textContent = d.lang_btn;
+    const sel = document.getElementById('stProfLangSel');
+    if (sel) sel.value = studioLang;
+    document.querySelectorAll('[data-st-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-st-i18n');
+      if (d[k]) el.textContent = d[k];
+    });
+  }
+  applyStudioLang(studioLang);
+  document.getElementById('stLangCycleBtn')?.addEventListener('click', () => {
+    const order = ['my', 'en', 'th'];
+    applyStudioLang(order[(order.indexOf(studioLang) + 1) % order.length]);
+  });
+
+  // =========================================================================
+  // v31.0 INDEPENDENT STUDIO UPDATE CHECKER & 0%->100% MODAL (ZERO AUTO-UPDATE!)
+  // =========================================================================
+  function getStudioClientVer() {
+    let v = localStorage.getItem('tivo_studio_version');
+    if (!v) { v = '31.0.0'; localStorage.setItem('tivo_studio_version', v); }
+    return v;
+  }
+  function getStudioReleaseId() { return localStorage.getItem('tivo_studio_release_id') || ''; }
+  function cmpVer(a, b) {
+    const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+      if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+    }
+    return 0;
+  }
+
+  let latestStudioUpd = null;
+  function openStudioUpdateModal(info, hasNew) {
+    const ov = document.getElementById('stUpdateModal');
+    if (!ov) return;
+    const curVer = getStudioClientVer();
+    const isForce = Boolean(info?.forceUpdate) && hasNew;
+    document.getElementById('stUpdVerPill').textContent = hasNew ? `ဗားရှင်းအသစ် v${info.latestVersion}` : `နောက်ဆုံးဗားရှင်း v${curVer}`;
+    document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'TIVO STUDIO နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
+    document.getElementById('stUpdModalSub').textContent = hasNew ? `လက်ရှိ v${curVer} → v${info.latestVersion}` : 'Admin မှ Studio အပ်ဒိတ်အသစ် မဖွင့်ရသေးပါ။';
+    const notes = document.getElementById('stUpdNotesBox');
+    notes.style.display = hasNew && info?.changelog ? 'block' : 'none';
+    notes.textContent = info?.changelog || '';
+    document.getElementById('stUpdProgWrap').style.display = 'none';
+    document.getElementById('stUpdBtnRow').style.display = 'flex';
+    document.getElementById('stUpdStartBtn').style.display = hasNew ? 'block' : 'none';
+    const apkL = document.getElementById('stUpdApkLink');
+    apkL.style.display = hasNew && info?.apkAvailable ? 'block' : 'none';
+    if (info?.apkSizeMb) apkL.textContent = `📲 TIVO-STUDIO.apk ဒေါင်းလုဒ် (${info.apkSizeMb} MB)`;
+    const closeBtn = document.getElementById('stUpdCloseBtn');
+    closeBtn.style.display = isForce ? 'none' : 'block';
+    closeBtn.textContent = hasNew ? 'နောက်မှ' : 'ပိတ်မည်';
+    ov.classList.add('open');
+
+    const skipKey = `tivo_studio_skip_${info?.releaseId || info?.latestVersion || ''}`;
+    closeBtn.onclick = () => { if (hasNew) sessionStorage.setItem(skipKey, '1'); ov.classList.remove('open'); };
+    document.getElementById('stUpdStartBtn').onclick = async () => {
+      document.getElementById('stUpdBtnRow').style.display = 'none';
+      document.getElementById('stUpdProgWrap').style.display = 'block';
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+          reg?.active?.postMessage({ type: 'APPLY_STUDIO_UPDATE' });
+          await reg?.update?.().catch(() => {});
+          reg?.waiting?.postMessage({ type: 'SKIP_WAITING' });
+        }
+        if ('caches' in window) await caches.delete('tivo-studio-frozen-v31').catch(() => {});
+      } catch (_) {}
+      let pct = 0;
+      const bar = document.getElementById('stUpdProgBar');
+      const pctEl = document.getElementById('stUpdProgPct');
+      const lbl = document.getElementById('stUpdProgLbl');
+      const steps = ['Studio ဗားရှင်းအသစ် ချိတ်ဆက်နေသည်...', 'စနစ်ဖိုင်များ ဒေါင်းလုဒ်ဆွဲနေသည်...', 'TIVO STUDIO ထည့်သွင်းနေသည်...', 'အပ်ဒိတ်ပြီးပါပြီ — ပြန်ဖွင့်နေသည်...'];
+      const tmr = setInterval(() => {
+        pct = Math.min(100, pct + 10);
+        bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`;
+        lbl.textContent = steps[Math.min(steps.length - 1, Math.floor((pct / 100) * steps.length))];
+        if (pct >= 100) {
+          clearInterval(tmr);
+          localStorage.setItem('tivo_studio_version', String(info.latestVersion || '31.0.0'));
+          if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
+          sessionStorage.removeItem(skipKey);
+          setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
+        }
+      }, 150);
+    };
+  }
+
+  async function checkStudioUpdate(manual = false) {
+    try {
+      const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json();
+      if (!d.ok || !d.update) return;
+      latestStudioUpd = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
+      const curVer = getStudioClientVer();
+      const curRel = getStudioReleaseId();
+      const eligible = Boolean(d.eligible);
+      const hasNew = eligible && (cmpVer(d.update.latestVersion, curVer) > 0 || (Boolean(d.update.releaseId) && d.update.releaseId !== curRel));
+      const dot = document.getElementById('stProfileUpdDot');
+      const pill = document.getElementById('stProfUpdStatusPill');
+      const vLbl = document.getElementById('stStatVer');
+      if (vLbl) vLbl.textContent = `v${curVer}`;
+      if (dot) dot.style.display = hasNew ? 'inline-block' : 'none';
+      if (pill) {
+        pill.textContent = hasNew ? `အပ်ဒိတ်အသစ် v${d.update.latestVersion}` : `နောက်ဆုံး v${curVer}`;
+        pill.className = `slip-pill ${hasNew ? 'yellow' : 'green'}`;
+      }
+      const skipKey = `tivo_studio_skip_${d.update.releaseId || d.update.latestVersion}`;
+      if (manual) openStudioUpdateModal(latestStudioUpd, hasNew);
+      else if (hasNew && (d.update.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(latestStudioUpd, true);
+    } catch (_) {}
+  }
+  document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));
+  socket.on('studio:update-available', () => checkStudioUpdate(false));
+
+  // =========================================================================
+  // v31.0 STUDIO PROFILE, AVATAR UPLOAD, BLUE MARK APPLICATION & PASSWORD
+  // =========================================================================
+  let stBmIdB64 = '';
+  async function loadStudioBlueMark() {
+    if (!userToken) {
+      const b = document.getElementById('stBmBanner');
+      if (b) b.textContent = 'Blue Mark လျှောက်ထားရန် TIVO SHOP / Email / Gmail အကောင့်ဖြင့် ဝင်ရောက်ထားရန် လိုအပ်ပါသည်။';
+      return;
+    }
+    try {
+      const d = await (await fetch(api('/api/verification/status'), { headers: hdr(), cache: 'no-store' })).json();
+      if (!d.ok) return;
+      const ban = document.getElementById('stBmBanner');
+      const chk = document.getElementById('stBmChecklist');
+      const frm = document.getElementById('stBmForm');
+      const stBlue = document.getElementById('stStatBlue');
+      if (stBlue) stBlue.textContent = d.verified ? 'Verified ✓' : (d.pendingRequest ? 'Pending' : 'Standard');
+      if (d.verified) {
+        ban.innerHTML = `<strong style="color:#38BDF8;">✓ ဂုဏ်ယူပါတယ် — သင့်အကောင့်သည် Official Blue Mark ရရှိထားပြီးဖြစ်ပါသည်။</strong>`;
+        frm.style.display = 'none';
+      } else if (d.pendingRequest) {
+        ban.innerHTML = `<strong style="color:#FACC15;">⏳ သင့် Blue Mark လျှောက်လွှာကို Admin စစ်ဆေးနေပါသည် (${esc(d.pendingRequest.channelName)})</strong>`;
+        frm.style.display = 'none';
+      } else if (d.cooldownDaysLeft > 0) {
+        ban.innerHTML = `<strong style="color:#F87171;">✕ ပယ်ချခံထားရပါသည် (${esc(d.lastRejectionReason || '')}) — ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်ပါမည်။</strong>`;
+        frm.style.display = 'none';
+      } else {
+        ban.innerHTML = `<strong>TikTok စတိုင် တရားဝင် Blue Mark ✓ စည်းကမ်းချက်များ:</strong><div style="color:#94A3B8;margin-top:3px;">အောက်ပါအချက်များ ပြည့်စုံပြီး မှတ်ပုံတင်/Channel အထောက်အထား အစစ်အမှန်ဖြင့် Admin စိစစ်အတည်ပြုမှသာ ရရှိပါမည်။</div>`;
+        frm.style.display = d.canApply ? 'flex' : 'none';
+      }
+      if (chk) {
+        const c = d.checks || {};
+        const row = (ok, txt) => `<div style="display:flex;gap:6px;padding:5px 8px;border-radius:7px;background:rgba(2,6,23,0.55);border:1px solid ${ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.35)'};"><span>${ok ? '✅' : '❌'}</span><span>${txt}</span></div>`;
+        chk.innerHTML = row(c.hasRealName, 'အမည်အပြည့်အစုံ (၃ လုံးအထက်)')
+          + row(c.hasCustomAvatar, 'ကိုယ်ပိုင် ပရိုဖိုင်ပုံ အစစ်တင်ထားခြင်း')
+          + row(c.hasPhone, 'ဖုန်းနံပါတ် ဖြည့်သွင်းထားခြင်း')
+          + row(c.hasActivity, `Live လှုပ်ရှားမှု (${d.completedLives || 0} Lives • ${d.followers || 0} Followers)`);
+      }
+    } catch (_) {}
+  }
+
+  function hydrateStudioProfile(res) {
+    const p = res.profile || {};
+    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=310';
+    document.getElementById('stProfNameLbl').textContent = p.name || res.channelName || 'Creator';
+    document.getElementById('stProfBlueTick').innerHTML = (p.verified || res.verified) ? BLUE_TICK_ST : '';
+    document.getElementById('stProfUidPill').textContent = p.userId || res.userId || 'STUDIO';
+    document.getElementById('stProfEmailLbl').textContent = p.email || (res.role === 'admin' ? 'Admin Official Studio' : '');
+    document.getElementById('stProfBioLbl').textContent = p.studioBio || '';
+    document.getElementById('stProfNameInp').value = p.name || res.channelName || '';
+    document.getElementById('stProfPhoneInp').value = p.phone || '';
+    document.getElementById('stProfMlbbInp').value = p.mlbbId || '';
+    document.getElementById('stProfBioInp').value = p.studioBio || '';
+    if (p.lang && ST_DICT[p.lang]) applyStudioLang(p.lang);
+    document.getElementById('stStatLives').textContent = String(p.completedLives || 0);
+    document.getElementById('stStatFollowers').textContent = String(res.followersCount || 0);
+    document.getElementById('stStatBlue').textContent = (p.verified || res.verified) ? 'Verified ✓' : 'Standard';
+    document.getElementById('stStatVer').textContent = `v${getStudioClientVer()}`;
+    loadStudioBlueMark();
+  }
+
+  document.getElementById('stProfAvatarFile')?.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f || !userToken) return;
+    const b64 = await compressLogoToDataUrl(f, 320);
+    const d = await (await fetch(api('/api/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ avatarBase64: b64 }) })).json();
+    if (d.ok && d.profile) {
+      document.getElementById('stProfAvatar').src = d.profile.avatar;
+      showBanner('Studio ပရိုဖိုင်ပုံ ပြောင်းလဲပြီးပါပြီ ✓');
+      loadStudioBlueMark();
+    }
+  });
+
+  document.getElementById('stProfSaveBtn')?.addEventListener('click', async () => {
+    const lang = document.getElementById('stProfLangSel').value;
+    applyStudioLang(lang);
+    if (!userToken) return showBanner('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ ✓');
+    const d = await (await fetch(api('/api/profile'), {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({
+        name: document.getElementById('stProfNameInp').value.trim(),
+        phone: document.getElementById('stProfPhoneInp').value.trim(),
+        mlbbId: document.getElementById('stProfMlbbInp').value.trim(),
+        studioBio: document.getElementById('stProfBioInp').value.trim(),
+        lang,
+      }),
+    })).json();
+    if (d.ok && d.profile) {
+      document.getElementById('stProfNameLbl').textContent = d.profile.name;
+      document.getElementById('stProfBioLbl').textContent = d.profile.studioBio || '';
+      document.getElementById('stCasterInp').value = d.profile.name;
+      showBanner('Studio ပရိုဖိုင် သိမ်းဆည်းပြီးပါပြီ ✓');
+      loadStudioBlueMark();
+    } else showBanner(d.error || 'Error', false);
+  });
+
+  document.getElementById('stSavePwBtn')?.addEventListener('click', async () => {
+    if (!userToken) return showBanner('အကောင့်ဝင်ထားမှ Password ပြောင်းနိုင်ပါသည်', false);
+    const newPassword = document.getElementById('stNewPwInp').value;
+    if (!newPassword || newPassword.length < 6) return showBanner('Password အသစ် အနည်းဆုံး ၆ လုံး ထည့်ပါ', false);
+    const d = await (await fetch(api('/api/auth/change-password'), {
+      method: 'POST', headers: hdr(),
+      body: JSON.stringify({ currentPassword: document.getElementById('stCurPwInp').value, newPassword }),
+    })).json();
+    if (d.ok) {
+      document.getElementById('stCurPwInp').value = '';
+      document.getElementById('stNewPwInp').value = '';
+      showBanner('Password ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ ✓');
+    } else showBanner(d.error || 'Password မမှန်ကန်ပါ', false);
+  });
+
+  document.getElementById('stBmIdFile')?.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    stBmIdB64 = await compressLogoToDataUrl(f, 900);
+    const pv = document.getElementById('stBmIdPrev');
+    if (pv) { pv.src = stBmIdB64; pv.style.display = 'block'; }
+  });
+
+  document.getElementById('stBmForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!stBmIdB64) return showBanner('မှတ်ပုံတင် / အထောက်အထား ဓာတ်ပုံ တင်ပေးပါ', false);
+    const btn = document.getElementById('stBmSubmitBtn');
+    btn.disabled = true; btn.textContent = 'တင်သွင်းနေသည်...';
+    try {
+      const d = await (await fetch(api('/api/verification/apply'), {
+        method: 'POST', headers: hdr(),
+        body: JSON.stringify({
+          fullName: document.getElementById('stBmFullName').value.trim(),
+          channelName: document.getElementById('stBmChannel').value.trim(),
+          category: document.getElementById('stBmCategory').value,
+          socialUrl: document.getElementById('stBmSocialUrl').value.trim(),
+          externalFollowers: document.getElementById('stBmExtFol').value.trim(),
+          reason: document.getElementById('stBmReason').value.trim(),
+          idDocBase64: stBmIdB64,
+        }),
+      })).json();
+      if (d.ok) { showBanner('Official Blue Mark ✓ လျှောက်လွှာ တင်သွင်းပြီးပါပြီ — Admin စစ်ဆေးပါမည်'); loadStudioBlueMark(); }
+      else showBanner(d.error || 'လျှောက်ထားမရပါ', false);
+    } finally { btn.disabled = false; btn.textContent = 'Blue Mark ✓ လျှောက်လွှာ တင်သွင်းမည်'; }
   });
 
 })();

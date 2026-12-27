@@ -1,28 +1,45 @@
-const SW_VERSION = 'tivo-sw-admin-gated-v30';
-const FROZEN_CACHE = 'tivo-app-frozen-v30';
-const PRECACHE_URLS = [
+const SW_VERSION = 'tivo-sw-dual-gated-v31';
+const FROZEN_USER_CACHE = 'tivo-user-frozen-v31';
+const FROZEN_STUDIO_CACHE = 'tivo-studio-frozen-v31';
+
+const USER_PRECACHE = [
   '/',
-  '/manifest.json?v=300',
-  '/assets/images/tivo-logo.png?v=300',
-  '/assets/images/icon-192.png?v=300',
-  '/assets/images/icon-512.png?v=300',
-  '/css/user.css?v=300',
-  '/js/i18n.js?v=300',
-  '/js/config.js?v=300',
-  '/js/motion-engine.js?v=300',
+  '/manifest.json?v=310',
+  '/assets/images/tivo-logo.png?v=310',
+  '/assets/images/icon-192.png?v=310',
+  '/assets/images/icon-512.png?v=310',
+  '/css/user.css?v=310',
+  '/js/i18n.js?v=310',
+  '/js/config.js?v=310',
+  '/js/motion-engine.js?v=310',
 ];
+
+const STUDIO_PRECACHE = [
+  '/studio.html',
+  '/manifest-studio.json?v=310',
+  '/assets/images/studio-logo.png?v=310',
+  '/assets/images/studio-icon-192.png?v=310',
+  '/css/admin.css?v=310',
+  '/js/studio.js?v=310',
+];
+
+function isStudioPath(pathname) {
+  return pathname === '/studio' || pathname === '/studio.html' || pathname === '/manifest-studio.json' || pathname.includes('/studio.') || pathname.includes('studio-logo') || pathname.includes('studio-icon');
+}
 
 self.addEventListener('install', (event) => {
   if (!self.registration.active) self.skipWaiting();
-  event.waitUntil(
-    caches.open(FROZEN_CACHE).then((c) => c.addAll(PRECACHE_URLS).catch(() => {})).catch(() => {})
-  );
+  event.waitUntil(Promise.all([
+    caches.open(FROZEN_USER_CACHE).then((c) => c.addAll(USER_PRECACHE).catch(() => {})).catch(() => {}),
+    caches.open(FROZEN_STUDIO_CACHE).then((c) => c.addAll(STUDIO_PRECACHE).catch(() => {})).catch(() => {}),
+  ]));
 });
 
 self.addEventListener('activate', (event) => {
+  const keep = new Set([FROZEN_USER_CACHE, FROZEN_STUDIO_CACHE]);
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== FROZEN_CACHE).map((k) => caches.delete(k))
+      keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });
@@ -30,7 +47,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   const msg = event.data || {};
   if (msg.type === 'SKIP_WAITING') self.skipWaiting();
-  if (msg.type === 'CLEAR_CACHES' || msg.type === 'APPLY_ADMIN_UPDATE') {
+  if (msg.type === 'APPLY_ADMIN_UPDATE' || msg.type === 'CLEAR_USER_CACHE') {
+    event.waitUntil(caches.delete(FROZEN_USER_CACHE).then(() => self.skipWaiting()));
+  }
+  if (msg.type === 'APPLY_STUDIO_UPDATE' || msg.type === 'CLEAR_STUDIO_CACHE') {
+    event.waitUntil(caches.delete(FROZEN_STUDIO_CACHE).then(() => self.skipWaiting()));
+  }
+  if (msg.type === 'CLEAR_CACHES') {
     event.waitUntil(
       caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))).then(() => self.skipWaiting())
     );
@@ -43,6 +66,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Always live Network-Only for APIs, Socket.IO, APK downloads, Uploads & Admin Panel
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io/') ||
@@ -50,44 +74,44 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/uploads/') ||
     url.pathname === '/admin' ||
     url.pathname === '/admin.html' ||
-    url.pathname === '/studio' ||
-    url.pathname === '/studio.html' ||
-    url.pathname.includes('/admin.') ||
-    url.pathname.includes('/studio.')
+    url.pathname.includes('/admin.js')
   ) {
     return;
   }
 
-  const forceFresh = url.searchParams.has('_upd');
-  const cleanKey = new Request(url.origin + url.pathname, { method: 'GET' });
+  const studioReq = isStudioPath(url.pathname);
+  const cacheName = studioReq ? FROZEN_STUDIO_CACHE : FROZEN_USER_CACHE;
+  const forceFresh = studioReq ? url.searchParams.has('_supd') : url.searchParams.has('_upd');
+  const cleanKey = new Request(url.origin + (url.pathname === '/studio' ? '/studio.html' : url.pathname), { method: 'GET' });
 
+  // STRICT CACHE-FIRST FOR BOTH USER APP AND LIVE STUDIO (ZERO AUTO-UPDATE!)
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      caches.open(FROZEN_CACHE).then((cache) => {
+      caches.open(cacheName).then((cache) => {
         if (forceFresh) {
           return fetch(req, { cache: 'no-store' }).then((res) => {
             if (res && res.ok) cache.put(cleanKey, res.clone()).catch(() => {});
             return res;
-          }).catch(() => cache.match(cleanKey).then((c) => c || cache.match('/')));
+          }).catch(() => cache.match(cleanKey));
         }
         return cache.match(cleanKey).then((cached) => {
           if (cached) return cached;
           return fetch(req).then((res) => {
             if (res && res.ok) cache.put(cleanKey, res.clone()).catch(() => {});
             return res;
-          }).catch(() => cache.match('/'));
+          }).catch(() => cache.match(studioReq ? '/studio.html' : '/'));
         });
       })
     );
     return;
   }
 
-  const isStaticAsset = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
+  const isStaticAsset = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|json)$/i.test(url.pathname);
   if (isStaticAsset) {
     event.respondWith(
-      caches.open(FROZEN_CACHE).then((cache) =>
+      caches.open(cacheName).then((cache) =>
         cache.match(req).then((cached) => {
-          if (cached) return cached;
+          if (cached && !forceFresh) return cached;
           return fetch(req).then((res) => {
             if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
             return res;
@@ -104,8 +128,8 @@ self.addEventListener('push', (event) => {
     body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=300',
-    badge: '/assets/images/icon-192.png?v=300',
+    icon: '/assets/images/icon-192.png?v=310',
+    badge: '/assets/images/icon-192.png?v=310',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -117,8 +141,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=300',
-      badge: data.badge || '/assets/images/icon-192.png?v=300',
+      icon: data.icon || '/assets/images/icon-192.png?v=310',
+      badge: data.badge || '/assets/images/icon-192.png?v=310',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

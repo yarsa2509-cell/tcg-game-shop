@@ -88,10 +88,11 @@ jobs:
           npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#070B14' --iconBackgroundColorDark '#070B14' --splashBackgroundColor '#060A14' --splashBackgroundColorDark '#060A14'
           npx cap sync android
           node scripts/configure-studio-android.js
-          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+          cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
           mkdir -p ../../public/downloads
           cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-STUDIO.apk
           cp app/build/outputs/apk/release/app-release.apk ../../TIVO-STUDIO.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../../TIVO-STUDIO-PlayStore.aab
           ls -lh ../../public/downloads/TIVO-SHOP.apk ../../public/downloads/TIVO-STUDIO.apk
 
       - name: Publish Signed APKs to Render Server Downloads
@@ -116,6 +117,7 @@ jobs:
             TIVO-SHOP.apk
             TIVO-STUDIO.apk
             TIVO-SHOP-PlayStore.aab
+            TIVO-STUDIO-PlayStore.aab
 
       - name: Publish Release APKs to GitHub Releases
         continue-on-error: true
@@ -129,6 +131,7 @@ jobs:
             TIVO-SHOP.apk
             TIVO-STUDIO.apk
             TIVO-SHOP-PlayStore.aab
+            TIVO-STUDIO-PlayStore.aab
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

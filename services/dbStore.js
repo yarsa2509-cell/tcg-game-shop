@@ -43,7 +43,7 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '30.0.0';
+  merged.appVersion = '31.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.mediaFiles = { ...(raw.mediaFiles || {}) };
@@ -51,6 +51,7 @@ function migrateDB(raw, defaultDb) {
   merged.seasonConfig = { autoMode: true, id: 'dec_christmas', userOverrides: {}, ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
   if (!merged.seasonConfig.userOverrides || typeof merged.seasonConfig.userOverrides !== 'object') merged.seasonConfig.userOverrides = {};
   merged.appUpdate = { ...(defaultDb.appUpdate || {}), ...(raw.appUpdate || {}) };
+  merged.studioUpdate = { ...(defaultDb.studioUpdate || {}), ...(raw.studioUpdate || {}) };
   merged.appConfig = { ...(defaultDb.appConfig || {}), ...(raw.appConfig || {}) };
   merged.aiConfig = { voiceEnabled: true, voiceRate: 1.0, voicePitch: 1.0, ...(defaultDb.aiConfig || {}), ...(raw.aiConfig || {}) };
   merged.paymentConfig = { allBanksEnabled: true, ...(defaultDb.paymentConfig || {}), ...(raw.paymentConfig || {}) };

@@ -3,11 +3,44 @@
 <meta charset="UTF-8" />
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#0A131C" />
-<link rel="icon" href="/favicon.ico?v=300" sizes="any" />
-<link rel="stylesheet" href="/css/admin.css?v=300" />
+<meta name="theme-color" content="#070B14" />
+<link rel="manifest" href="/manifest-studio.json?v=310" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://tcg-game-shop.onrender.com/studio.html" />
+<meta name="application-name" content="TIVO STUDIO" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="TIVO STUDIO" />
+<meta name="description" content="TIVO STUDIO — Official Live Broadcast Studio & Android APK for Esports, MLBB, PUBG, Free Fire, Dual-Phone HD Camera, Game Screen Live & Blue Mark Creators." />
+<meta name="keywords" content="TIVO STUDIO, TIVO SHOP Live Studio, Live Studio APK Myanmar, MLBB Esports Live, PUBG Live Broadcast, TikTok Live Studio Myanmar, Dual Phone Live" />
+<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=310" sizes="192x192" />
+<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=310" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="TIVO STUDIO" />
+<meta property="og:title" content="TIVO STUDIO — Official Esports & Creator Live Broadcast App" />
+<meta property="og:description" content="WebRTC HD Live, Dual-Phone Wireless Camera, Outer Game Screen Capture, Floating In-Game CM & Official Blue Mark Creator Studio." />
+<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=310" />
+<meta property="og:url" content="https://tcg-game-shop.onrender.com/studio.html" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="TIVO STUDIO — Official Live Broadcast" />
+<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=310" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "TIVO STUDIO",
+  "alternateName": "TIVO Official Live Studio",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "Android, Web",
+  "url": "https://tcg-game-shop.onrender.com/studio.html",
+  "image": "https://tcg-game-shop.onrender.com/assets/images/studio-logo.png",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MMK" },
+  "publisher": { "@type": "Organization", "name": "TIVO SHOP", "url": "https://tcg-game-shop.onrender.com/" }
+}
+</script>
+<link rel="stylesheet" href="/css/admin.css?v=310" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<title>TIVO STUDIO — Official Live Broadcast Studio</title>
+<title>TIVO STUDIO — Official Live Broadcast Studio &amp; APK</title>
 <style>
   * { box-sizing: border-box; }
   body { background: #070B14; color: #F8FAFC; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -20,7 +53,20 @@
   .st-stage-hint { position: absolute; left: 10px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); color: #CBD5E1; font-size: 10.5px; font-weight: 700; pointer-events: none; }
   .st-quick-bar { display: flex; align-items: center; gap: 6px; padding: 9px 10px; background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(148, 163, 184, 0.16); overflow-x: auto; scrollbar-width: none; }
   .st-quick-bar > button { flex-shrink: 0; white-space: nowrap; }
-  .st-tab-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 5px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.18); margin-bottom: 12px; }
+  .st-tab-bar { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 5px; padding: 5px; border-radius: 12px; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.18); margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
+  .st-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .st-stat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .st-stat-card { padding: 10px; border-radius: 11px; background: rgba(2, 6, 23, 0.58); border: 1px solid rgba(148, 163, 184, 0.16); text-align: center; }
+  .st-stat-card strong { display: block; font-size: 18px; color: #38BDF8; font-weight: 900; }
+  .st-stat-card span { font-size: 11px; color: #94A3B8; }
+  .st-av-wrap { position: relative; width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0; cursor: pointer; overflow: visible; }
+  .st-av-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid #38BDF8; display: block; }
+  .st-av-cam { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFF; display: flex; align-items: center; justify-content: center; border: 2px solid #0B1220; pointer-events: none; font-size: 11px; }
+  .st-av-wrap input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .st-modal-ov { position: fixed; inset: 0; z-index: 990; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .st-modal-ov.open { display: flex; }
+  .st-prog-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+  .st-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #38BDF8); transition: width 0.25s ease; }
   .st-tab-btn { border: none; border-radius: 9px; padding: 9px 6px; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.15s ease; }
   .st-tab-btn.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
   .st-panel { display: none; }
@@ -50,13 +96,14 @@
   <div class="st-shell">
     <div class="st-top">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/images/studio-logo.png?v=300" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
+        <img src="/assets/images/studio-logo.png?v=310" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
         <div>
           <strong style="font-size:15.5px;display:block;">TIVO STUDIO <span id="stHeaderBlueTick"></span></strong>
           <span id="stRoleLabel" style="font-size:11.5px;color:#94A3B8;">Pro Esports Live • Dual-Phone / PC</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <button type="button" id="stLangCycleBtn" class="adm-btn adm-btn-ghost" style="padding:5px 9px;font-size:11.5px;">🌐 မြန်မာ</button>
         <span id="stApkCapBadge" class="st-badge-live">Studio</span>
         <span id="stLiveBadge" class="st-badge-live">OFFLINE</span>
         <span id="stViewerBadge" class="st-badge-live">0 ကြည့်ရှုနေ</span>
@@ -72,14 +119,14 @@
     <!-- OFFICIAL TIVO STUDIO 3-WAY ACCOUNT LOGIN (TIVO SHOP / GMAIL / EMAIL + PASSWORD) -->
     <div id="stAuthGate" class="adm-card" style="max-width:450px;margin:20px auto;padding:20px;">
       <div style="text-align:center;margin-bottom:16px;">
-        <img src="/assets/images/studio-logo.png?v=300" style="width:68px;height:68px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 8px 24px rgba(225,29,72,0.35);" alt="TIVO STUDIO" />
+        <img src="/assets/images/studio-logo.png?v=310" style="width:68px;height:68px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 8px 24px rgba(225,29,72,0.35);" alt="TIVO STUDIO" />
         <h2 style="font-size:18px;font-weight:900;margin:0 0 4px;">TIVO Official Live Studio</h2>
         <p style="font-size:12.5px;color:var(--a-sub);margin:0;">TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် ဝင်ရောက်လွှင့်နိုင်ပါသည်</p>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
         <button type="button" id="stLoginTivoBtn" class="adm-btn adm-btn-primary" style="width:100%;padding:11px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;">
-          <img src="/assets/images/tivo-logo.png?v=300" style="width:20px;height:20px;border-radius:5px;" alt="" />
+          <img src="/assets/images/tivo-logo.png?v=310" style="width:20px;height:20px;border-radius:5px;" alt="" />
           <span>TIVO SHOP အကောင့်ဖြင့် ဆက်လက်ဝင်မည်</span>
         </button>
 
@@ -202,11 +249,12 @@
 
       <!-- CLEAN 4-TAB CONTROL DOCK (ZERO CLUTTER!) -->
       <div class="st-tab-bar" role="tablist">
-        <button type="button" class="st-tab-btn active" data-sttab="sources">📷 ကင်မရာ &amp; စခရင်</button>
-        <button type="button" class="st-tab-btn" data-sttab="audio">🎙 အသံ Mixer</button>
-        <button type="button" class="st-tab-btn" data-sttab="gfx">🏆 Score &amp; ပုံ</button>
+        <button type="button" class="st-tab-btn active" data-sttab="sources" data-st-i18n="tab_sources">📷 ကင်မရာ &amp; စခရင်</button>
+        <button type="button" class="st-tab-btn" data-sttab="audio" data-st-i18n="tab_audio">🎙 အသံ Mixer</button>
+        <button type="button" class="st-tab-btn" data-sttab="gfx" data-st-i18n="tab_gfx">🏆 Score &amp; ပုံ</button>
         <button type="button" class="st-tab-btn" data-sttab="chat">💬 Live CM <span id="stCmUnreadBadge" style="display:none;background:#EF4444;color:#FFF;padding:0 5px;border-radius:999px;font-size:10px;margin-left:3px;">0</span></button>
-        <button type="button" class="st-tab-btn" data-sttab="rooms">🔴 Live များ</button>
+        <button type="button" class="st-tab-btn" data-sttab="rooms" data-st-i18n="tab_rooms">🔴 Live များ</button>
+        <button type="button" class="st-tab-btn" data-sttab="profile"><span data-st-i18n="tab_profile">👤 ပရိုဖိုင်</span><span id="stProfileUpdDot" style="display:none;width:7px;height:7px;border-radius:50%;background:#EF4444;margin-left:4px;vertical-align:middle;"></span></button>
       </div>
 
       <!-- TAB 1: SOURCES, CAMERA ORIENTATION, BOX RESIZE/SHAPE & DUAL-PHONE LINK -->
@@ -422,8 +470,140 @@
           <div id="stActiveRoomsList" style="display:flex;flex-direction:column;gap:7px;"></div>
         </div>
       </section>
+      <!-- TAB 6: COMPLETE OFFICIAL LIVE STUDIO PROFILE, LANGUAGES, ANALYTICS, BLUE MARK & STUDIO UPDATE -->
+      <section class="st-panel" id="stPane-profile">
+        <!-- Profile Header + Live Stats -->
+        <div class="st-box">
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+            <label class="st-av-wrap" title="ပရိုဖိုင်ပုံ ပြောင်းရန်">
+              <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=310" alt="Avatar" />
+              <span class="st-av-cam">📷</span>
+              <input id="stProfAvatarFile" type="file" accept="image/*" />
+            </label>
+            <div style="flex:1;min-width:180px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong id="stProfNameLbl" style="font-size:17px;">Creator</strong>
+                <span id="stProfBlueTick"></span>
+                <span id="stProfUidPill" class="adm-reg-code-pill" style="font-size:11px;">ID</span>
+              </div>
+              <div id="stProfEmailLbl" style="font-size:12px;color:#94A3B8;margin-top:2px;">-</div>
+              <div id="stProfBioLbl" style="font-size:12px;color:#CBD5E1;margin-top:4px;"></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="stInstallPwaBtn" class="adm-btn adm-btn-primary" style="display:none;padding:7px 11px;font-size:12px;">📲 Studio App ထည့်မည်</button>
+              <a id="stProfApkBtn" href="/api/studio-apk" class="adm-btn adm-btn-green" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ TIVO-STUDIO.apk</a>
+            </div>
+          </div>
+
+          <div class="st-stat-grid">
+            <div class="st-stat-card"><strong id="stStatLives">0</strong><span data-st-i18n="stat_lives">ပြီးစီးသော Live</span></div>
+            <div class="st-stat-card"><strong id="stStatFollowers">0</strong><span data-st-i18n="stat_followers">Followers</span></div>
+            <div class="st-stat-card"><strong id="stStatBlue">Standard</strong><span data-st-i18n="stat_status">အကောင့်အဆင့်</span></div>
+            <div class="st-stat-card"><strong id="stStatVer">v31.0.0</strong><span data-st-i18n="stat_ver">Studio ဗားရှင်း</span></div>
+          </div>
+        </div>
+
+        <div class="st-row-2">
+          <!-- Left Column: Edit Profile + Language + Change Password + Studio Update Check -->
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="st-box" style="margin:0;">
+              <div class="st-box-title"><span data-st-i18n="prof_edit_title">ပရိုဖိုင်နှင့် ဘာသာစကား ပြင်ဆင်ရန်</span></div>
+              <div class="adm-form-grid" style="margin-bottom:8px;">
+                <div><label class="adm-field-lbl" data-st-i18n="lbl_ch_name">Channel / Creator အမည်</label><input id="stProfNameInp" class="adm-input" /></div>
+                <div><label class="adm-field-lbl" data-st-i18n="lbl_phone">ဖုန်းနံပါတ်</label><input id="stProfPhoneInp" class="adm-input" placeholder="09..." /></div>
+                <div><label class="adm-field-lbl" data-st-i18n="lbl_lang">ဘာသာစကား (Language)</label>
+                  <select id="stProfLangSel" class="adm-select">
+                    <option value="my">မြန်မာ (Myanmar)</option>
+                    <option value="en">English</option>
+                    <option value="th">ไทย (Thai)</option>
+                  </select>
+                </div>
+                <div><label class="adm-field-lbl">MLBB / Game ID</label><input id="stProfMlbbInp" class="adm-input" placeholder="123456789" /></div>
+              </div>
+              <div style="margin-bottom:8px;">
+                <label class="adm-field-lbl" data-st-i18n="lbl_bio">Studio Bio / ဖော်ပြချက်</label>
+                <input id="stProfBioInp" class="adm-input" placeholder="Esports Caster / MLBB & PUBG Live Creator..." />
+              </div>
+              <button type="button" id="stProfSaveBtn" class="adm-btn adm-btn-primary" style="width:100%;" data-st-i18n="btn_save_prof">ပရိုဖိုင် သိမ်းဆည်းမည်</button>
+            </div>
+
+            <div class="st-box" style="margin:0;">
+              <div class="st-box-title">
+                <span data-st-i18n="upd_sec_title">TIVO STUDIO အပ်ဒိတ်စစ်ဆေးရန်</span>
+                <span id="stProfUpdStatusPill" class="slip-pill green">နောက်ဆုံးဗားရှင်း</span>
+              </div>
+              <p style="font-size:12px;color:#94A3B8;margin:0 0 10px;line-height:1.5;">Live Studio သည် အော်တိုအပ်ဒိတ် မဖြစ်ပါ — Admin မှ ခွင့်ပြုဖွင့်ပေးမှသာ ဗားရှင်းအသစ် မြှင့်တင်နိုင်ပါသည်။</p>
+              <button type="button" id="stCheckUpdBtn" class="adm-btn adm-btn-primary" style="width:100%;" data-st-i18n="btn_check_upd">↻ Studio အပ်ဒိတ် စစ်ဆေးမည်</button>
+            </div>
+
+            <div class="st-box" style="margin:0;">
+              <div class="st-box-title"><span data-st-i18n="pw_sec_title">Password ပြောင်းရန် / သတ်မှတ်ရန်</span></div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <input id="stCurPwInp" type="password" class="adm-input" placeholder="လက်ရှိ Password (Gmail ဖြင့်ဝင်ထားပါက အလွတ်ထားနိုင်)" />
+                <input id="stNewPwInp" type="password" class="adm-input" placeholder="Password အသစ် (အနည်းဆုံး ၆ လုံး)" />
+                <button type="button" id="stSavePwBtn" class="adm-btn adm-btn-ghost" data-st-i18n="btn_save_pw">Password သိမ်းမည်</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Official Blue Mark ✓ Application & Eligibility Checklist -->
+          <div class="st-box" style="margin:0;border-color:rgba(56,189,248,0.45);">
+            <div class="st-box-title">
+              <span style="display:flex;align-items:center;gap:6px;color:#38BDF8;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>
+                <span data-st-i18n="bm_title">Official Blue Mark ✓ လျှောက်ထားခြင်း</span>
+              </span>
+            </div>
+            <div id="stBmBanner" style="padding:10px;border-radius:10px;background:rgba(2,6,23,0.6);border:1px solid rgba(148,163,184,0.2);font-size:12px;line-height:1.55;margin-bottom:10px;">စစ်ဆေးနေသည်...</div>
+            <div id="stBmChecklist" style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;font-size:11.5px;"></div>
+            <form id="stBmForm" style="display:none;flex-direction:column;gap:8px;">
+              <input id="stBmFullName" class="adm-input" placeholder="တရားဝင် အမည်အရင်း (မှတ်ပုံတင်အတိုင်း) *" required />
+              <input id="stBmChannel" class="adm-input" placeholder="Channel / Esports Team အမည် *" required />
+              <select id="stBmCategory" class="adm-select">
+                <option value="Esports Pro Player">Esports Pro Player</option>
+                <option value="Official Caster">Official Caster / Commentator</option>
+                <option value="Gaming Creator">Gaming Content Creator / Streamer</option>
+                <option value="Esports Organization">Official Esports Team / Org</option>
+                <option value="Public Figure">Public Figure / Partner</option>
+              </select>
+              <input id="stBmSocialUrl" type="url" class="adm-input" placeholder="YouTube / Facebook / TikTok Channel Link (https://...) *" required />
+              <input id="stBmExtFol" class="adm-input" placeholder="Follower / Subscriber အရေအတွက် *" required />
+              <div>
+                <label class="adm-field-lbl">မှတ်ပုံတင် / တရားဝင်အထောက်အထား ဓာတ်ပုံ *</label>
+                <input id="stBmIdFile" type="file" accept="image/*" class="adm-input" required />
+                <img id="stBmIdPrev" style="display:none;width:100%;max-height:130px;object-fit:contain;border-radius:8px;margin-top:6px;background:#000;" alt="" />
+              </div>
+              <textarea id="stBmReason" rows="2" class="adm-textarea" placeholder="တရားဝင်အကောင့်ဖြစ်ကြောင်း ဖော်ပြချက် (အနည်းဆုံး စာလုံး ၁၅ လုံး) *" required></textarea>
+              <button type="submit" id="stBmSubmitBtn" class="adm-btn adm-btn-primary" style="width:100%;">Blue Mark ✓ လျှောက်လွှာ တင်သွင်းမည်</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ADMIN-GATED TIVO STUDIO UPDATE MODAL (0% -> 100% — ZERO AUTO-UPDATE!) -->
+  <div id="stUpdateModal" class="st-modal-ov">
+    <div class="adm-card" style="max-width:420px;width:100%;margin:0;text-align:center;border-color:rgba(225,29,72,0.55);">
+      <img src="/assets/images/studio-logo.png?v=310" style="width:66px;height:66px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 8px 24px rgba(225,29,72,0.35);" alt="TIVO STUDIO" />
+      <span id="stUpdVerPill" class="slip-pill green" style="margin-bottom:6px;display:inline-block;">TIVO STUDIO</span>
+      <h3 id="stUpdModalTitle" style="font-size:17px;font-weight:900;margin:4px 0;">TIVO STUDIO အပ်ဒိတ်</h3>
+      <div id="stUpdModalSub" style="font-size:12px;color:#94A3B8;margin-bottom:10px;"></div>
+      <div id="stUpdNotesBox" style="display:none;text-align:left;padding:10px;border-radius:10px;background:rgba(2,6,23,0.6);border:1px solid rgba(148,163,184,0.18);font-size:12px;white-space:pre-line;margin-bottom:12px;color:#E2E8F0;"></div>
+      <div id="stUpdProgWrap" style="display:none;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#34D399;margin-bottom:5px;">
+          <span id="stUpdProgLbl">Studio အပ်ဒိတ် စတင်နေသည်...</span>
+          <strong id="stUpdProgPct">0%</strong>
+        </div>
+        <div class="st-prog-track"><div id="stUpdProgBar" class="st-prog-fill"></div></div>
+      </div>
+      <div id="stUpdBtnRow" style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="stUpdStartBtn" class="adm-btn adm-btn-green" style="width:100%;padding:10px;">Studio အပ်ဒိတ်တင်မည်</button>
+        <a id="stUpdApkLink" href="/api/studio-apk" class="adm-btn adm-btn-primary" style="display:none;width:100%;text-decoration:none;padding:10px;">📲 TIVO-STUDIO.apk ဒေါင်းလုဒ်</a>
+        <button type="button" id="stUpdCloseBtn" class="adm-btn adm-btn-ghost" style="width:100%;">ပိတ်မည်</button>
+      </div>
     </div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=300"></script>
+  <script src="/js/studio.js?v=310"></script>
 </body></html>

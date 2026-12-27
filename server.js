@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '30.0.0';
+const APP_VERSION = '31.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -64,6 +64,8 @@ app.get('/sitemap.xml', (req, res) => {
     ['/wallet.html', '0.9', 'daily'],
     ['/arena.html', '0.95', 'hourly'],
     ['/live.html', '0.9', 'hourly'],
+    ['/studio.html', '0.98', 'daily'],
+    ['/studio', '0.95', 'daily'],
     ['/profile.html', '0.7', 'weekly'],
     ['/support.html', '0.8', 'weekly'],
   ];
@@ -553,14 +555,26 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-3000',
-    latestVersion: '30.0.0',
-    title: 'TIVO SHOP v30.0.0',
+    releaseId: 'REL-3100',
+    latestVersion: '31.0.0',
+    title: 'TIVO SHOP v31.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
     targetUserIds: [],
     apkUrl: '/api/app-apk',
+    publishedAt: new Date().toISOString(),
+  },
+  studioUpdate: {
+    enabled: false,
+    releaseId: 'SREL-3100',
+    latestVersion: '31.0.0',
+    title: 'TIVO STUDIO v31.0.0',
+    changelog: '• Live Studio အဆင့်မြှင့်တင်မှုများ\n• HD WebRTC နှင့် Floating CM စွမ်းဆောင်ရည် မြှင့်တင်ခြင်း',
+    forceUpdate: false,
+    targetMode: 'all',
+    targetUserIds: [],
+    apkUrl: '/api/studio-apk',
     publishedAt: new Date().toISOString(),
   }, highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
@@ -800,6 +814,8 @@ function sanitizeUser(u) {
     createdAt: u.createdAt, lastLoginAt: u.lastLoginAt,
       verified: Boolean(u.verified),
     verifiedCategory: u.verifiedCategory || '',
+    studioBio: u.studioBio || '',
+    completedLives: Number(u.liveStats?.completedLives || 0),
   };
 }
 function createSessionForUser(user) {
@@ -1366,6 +1382,97 @@ app.get('/api/app-apk', async (req, res) => {
   return res.status(404).json({ ok: false, error: 'Android APK ဖိုင်ကို တည်ဆောက်နေဆဲဖြစ်ပါသည်။ ခဏအကြာ ထပ်မံစစ်ဆေးပါ။' });
 });
 
+
+// =========================================================================
+// v31.0 INDEPENDENT LIVE STUDIO UPDATE SYSTEM (STRICT ADMIN-GATED, PER-USER!)
+// =========================================================================
+app.get('/api/studio-update', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const u = db.studioUpdate || {};
+  const authUser = getAuthUser(req);
+  const uid = authUser ? authUser.userId : '';
+  const enabled = Boolean(u.enabled);
+  const targetMode = u.targetMode === 'selected' ? 'selected' : 'all';
+  const targetUserIds = Array.isArray(u.targetUserIds) ? u.targetUserIds : [];
+  const eligible = enabled && (targetMode === 'all' || (Boolean(uid) && targetUserIds.includes(uid)));
+  const localStudio = getLocalStudioApkMeta();
+  const apkUrl = localStudio.exists ? '/api/studio-apk' : (String(u.apkUrl || '').trim().startsWith('http') ? String(u.apkUrl).trim() : '/api/studio-apk');
+  res.json({
+    ok: true,
+    serverVersion: APP_VERSION,
+    apkAvailable: localStudio.exists,
+    apkSizeMb: localStudio.exists ? localStudio.sizeMb : '',
+    eligible,
+    update: {
+      enabled,
+      targetMode,
+      targetUserIds,
+      releaseId: String(u.releaseId || `SREL-${APP_VERSION}`).trim(),
+      latestVersion: String(u.latestVersion || APP_VERSION).trim(),
+      title: String(u.title || `TIVO STUDIO v${APP_VERSION}`).trim(),
+      changelog: String(u.changelog || '').trim(),
+      forceUpdate: Boolean(u.forceUpdate),
+      apkUrl,
+      publishedAt: u.publishedAt || new Date().toISOString(),
+    },
+  });
+});
+
+app.post('/api/admin/studio-update', requireAdmin, async (req, res) => {
+  const {
+    enabled = true,
+    latestVersion,
+    title,
+    changelog,
+    forceUpdate = false,
+    targetMode = 'all',
+    targetUserIds = [],
+    apkUrl = '',
+    notifyAll = true
+  } = req.body || {};
+  const cleanVer = String(latestVersion || db.studioUpdate?.latestVersion || APP_VERSION).trim().replace(/^v/i, '');
+  if (!cleanVer) return res.status(400).json({ ok: false, error: 'Studio Version နံပါတ် ထည့်ပါ' });
+  const cleanMode = targetMode === 'selected' ? 'selected' : 'all';
+  const cleanTargets = cleanMode === 'selected'
+    ? [...new Set((Array.isArray(targetUserIds) ? targetUserIds : []).map((x) => String(x || '').trim()).filter(Boolean))]
+    : [];
+  if (enabled && cleanMode === 'selected' && !cleanTargets.length) {
+    return res.status(400).json({ ok: false, error: 'Studio အပ်ဒိတ်ပေးမည့် အသုံးပြုသူ အနည်းဆုံး ၁ ဦး ရွေးချယ်ပါ' });
+  }
+  const localStudio = getLocalStudioApkMeta();
+  db.studioUpdate = {
+    enabled: Boolean(enabled),
+    releaseId: `SREL-${Date.now()}`,
+    latestVersion: cleanVer,
+    title: String(title || `TIVO STUDIO v${cleanVer}`).trim(),
+    changelog: String(changelog || 'Live Studio စွမ်းဆောင်ရည်နှင့် အသစ်ပြင်ဆင်ချက်များ ပါဝင်ပါသည်။').trim(),
+    forceUpdate: Boolean(forceUpdate),
+    targetMode: cleanMode,
+    targetUserIds: cleanTargets,
+    apkUrl: String(apkUrl || (localStudio.exists ? '/api/studio-apk' : '/api/studio-apk')).trim(),
+    publishedAt: new Date().toISOString(),
+  };
+  saveDB();
+
+  if (db.studioUpdate.enabled) {
+    io.emit('studio:update-available', { ...db.studioUpdate, apkAvailable: localStudio.exists, apkSizeMb: localStudio.exists ? localStudio.sizeMb : '' });
+    if (notifyAll) {
+      const ntTitle = `TIVO STUDIO v${cleanVer} အပ်ဒိတ်အသစ်`;
+      const ntBody = `${db.studioUpdate.title} — Live Studio အသစ်သို့ အပ်ဒိတ်တင်နိုင်ပါပြီ။`;
+      const translations = await buildNotificationTranslations(ntTitle, ntBody);
+      if (cleanMode === 'all') {
+        pushToUserInbox(null, { title: ntTitle, body: ntBody, translations, url: '/studio.html', type: 'update' });
+      } else {
+        cleanTargets.forEach((uid) => pushToUserInbox(uid, { title: ntTitle, body: ntBody, translations, url: '/studio.html', type: 'update' }));
+      }
+    }
+  } else {
+    io.emit('studio:update-available', { ...db.studioUpdate, enabled: false });
+  }
+  addLog('INFO', `Admin updated TIVO STUDIO release: v${cleanVer} enabled=${Boolean(enabled)} mode=${cleanMode}`);
+  res.json({ ok: true, studioUpdate: db.studioUpdate });
+});
+
 app.get('/api/app-update', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const u = db.appUpdate || {};
@@ -1571,7 +1678,8 @@ app.post('/api/auth/change-password', requireAuth, async (req, res) => {
 });
 app.post('/api/profile', requireAuth, (req, res) => {
   const u = req.authUser;
-  const { name, phone, avatarBase64, mlbbId, mlbbServer, pubgId, ffId, lang } = req.body || {};
+  const { name, phone, studioBio, avatarBase64, mlbbId, mlbbServer, pubgId, ffId, lang } = req.body || {};
+  if (studioBio !== undefined) u.studioBio = String(studioBio).trim().slice(0, 260);
   if (name && String(name).trim().length >= 2) u.name = String(name).trim();
   if (phone !== undefined) u.phone = String(phone).trim();
   if (mlbbId !== undefined) u.mlbbId = String(mlbbId).trim();
@@ -2831,7 +2939,9 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     userId: req.streamerUserId,
     channelName: req.streamerLabel,
     verified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=300',
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=310',
+    profile: req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' },
+    followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
     studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
     rooms: (db.liveRooms || []).filter(isRoomTrulyLive).map(sanitizeLiveRoom),
   });

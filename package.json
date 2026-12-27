@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "30.0.0",
-  "description": "TIVO SHOP v30.0 — Separate Tournament Live in Arena & Regular Live in Live, Dedicated TIVO STUDIO APK + Login (TIVO/Gmail/Email), Hard-to-Earn TikTok-Style Blue Mark Verification, Admin Live Monitor Wall, Crisp YouTube/FB/TikTok Live Chat & 10 New High-Demand Resell Products",
+  "version": "31.0.0",
+  "description": "TIVO SHOP & TIVO STUDIO v31.0 — Independent User & Live Studio Updates (Per-User & Zero Auto-Update), Complete Live Studio Profile/Languages/Blue-Mark/3-Way Auth, Google/Chrome SEO Indexing & Dual Signed APKs + Play Store AABs",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
