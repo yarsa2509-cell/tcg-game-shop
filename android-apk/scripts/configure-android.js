@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
-const ver = String(rootPkg.version || '27.0.0').trim();
+const ver = String(rootPkg.version || '27.1.0').trim();
 const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
 const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 
@@ -41,11 +41,11 @@ if (!g.includes('androidx.browser:browser:')) {
 }
 fs.writeFileSync(gradlePath, g, 'utf8');
 
-// 2. AndroidManifest.xml: Deep Link + Camera/Mic + Media Read Permissions (Android 13+ & Legacy)
+// 2. AndroidManifest.xml: Deep Link + Camera/Mic + Media Read + Foreground MediaProjection Service!
 const manifestPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let mf = fs.readFileSync(manifestPath, 'utf8');
-  if (!mf.includes('android.permission.CAMERA')) {
+  if (!mf.includes('android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION')) {
     const perms = [
       '    <uses-permission android:name="android.permission.CAMERA" />',
       '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
@@ -53,10 +53,23 @@ if (fs.existsSync(manifestPath)) {
       '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
       '    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />',
       '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
+      '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+      '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />',
+      '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
       '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
       '<application',
     ].join('\n');
     mf = mf.replace('<application', perms);
+  }
+  if (!mf.includes('TivoScreenCaptureService')) {
+    const svcXml = [
+      '        <service',
+      '            android:name=".TivoScreenCaptureService"',
+      '            android:exported="false"',
+      '            android:foregroundServiceType="mediaProjection" />',
+      '    </application>',
+    ].join('\n');
+    mf = mf.replace('</application>', svcXml);
   }
   if (!mf.includes('android:scheme="tivoshop"')) {
     const deepLinkFilter = `
@@ -81,19 +94,230 @@ if (fs.existsSync(stringsPath)) {
   fs.writeFileSync(stringsPath, st, 'utf8');
 }
 
-// 4. MainActivity.java:
-//    - Extends Capacitor's BridgeWebChromeClient so onShowFileChooser (Image + Video Picker!) works 100%!
-//    - Also grants Camera/Mic permissions for Live Broadcast!
-//    - Native Google Credential Picker + In-App Custom Tab fallback + Direct Telegram Deep-Link Router (zero regex escapes!)
-const mainActPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'tivogamingshop', 'app', 'MainActivity.java');
-if (fs.existsSync(mainActPath)) {
-  const javaCode = `package com.tivogamingshop.app;
+// 4. Write TivoScreenCaptureService.java (Real Android Outer-Screen Capture Service, Android 10-14 API 34 Safe!)
+const javaDir = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'tivogamingshop', 'app');
+if (fs.existsSync(javaDir)) {
+  const svcCode = `package com.tivogamingshop.app;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.PixelFormat;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.HandlerThread;
+import android.os.IBinder;
+import android.util.Base64;
+import android.util.DisplayMetrics;
+import android.view.WindowManager;
+import androidx.core.app.NotificationCompat;
+import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+
+public class TivoScreenCaptureService extends Service {
+    public static final String ACTION_START = "com.tivogamingshop.app.SCREEN_START";
+    public static final String ACTION_STOP = "com.tivogamingshop.app.SCREEN_STOP";
+    public static final String EXTRA_CODE = "resultCode";
+    public static final String EXTRA_DATA = "resultData";
+    private static final String CHANNEL_ID = "tivo_screen_live";
+    private static final int NOTIF_ID = 9901;
+
+    private MediaProjection projection;
+    private VirtualDisplay virtualDisplay;
+    private ImageReader imageReader;
+    private HandlerThread workerThread;
+    private Handler workerHandler;
+    private long lastFrameMs = 0L;
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null || ACTION_STOP.equals(intent.getAction())) {
+            stopCapture();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
+        if (ACTION_START.equals(intent.getAction())) {
+            int resultCode = intent.getIntExtra(EXTRA_CODE, 0);
+            Intent resultData = intent.getParcelableExtra(EXTRA_DATA);
+            if (resultData == null) {
+                MainActivity.notifyScreenStatus("error", "Screen permission data missing");
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            startForegroundNotice();
+            startCapture(resultCode, resultData);
+        }
+        return START_NOT_STICKY;
+    }
+
+    private void startForegroundNotice() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "TIVO Live Screen", NotificationManager.IMPORTANCE_LOW);
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.createNotificationChannel(ch);
+        }
+        Notification notif = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setContentTitle("TIVO SHOP Live Studio")
+                .setContentText("ဖုန်းစခရင် HD တိုက်ရိုက်ဖမ်းယူနေပါသည်")
+                .setSmallIcon(android.R.drawable.presence_video_online)
+                .setOngoing(true)
+                .build();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+        } else {
+            startForeground(NOTIF_ID, notif);
+        }
+    }
+
+    private void startCapture(int resultCode, Intent resultData) {
+        stopCapture();
+        try {
+            MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+            if (mpm == null) {
+                MainActivity.notifyScreenStatus("error", "MediaProjection unavailable");
+                stopSelf();
+                return;
+            }
+            projection = mpm.getMediaProjection(resultCode, resultData);
+            if (projection == null) {
+                MainActivity.notifyScreenStatus("error", "MediaProjection denied");
+                stopSelf();
+                return;
+            }
+
+            workerThread = new HandlerThread("TivoScreenCap");
+            workerThread.start();
+            workerHandler = new Handler(workerThread.getLooper());
+
+            projection.registerCallback(new MediaProjection.Callback() {
+                @Override
+                public void onStop() {
+                    stopCapture();
+                    stopSelf();
+                }
+            }, workerHandler);
+
+            DisplayMetrics dm = new DisplayMetrics();
+            WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
+            if (wm != null && wm.getDefaultDisplay() != null) {
+                wm.getDefaultDisplay().getRealMetrics(dm);
+            } else {
+                dm = getResources().getDisplayMetrics();
+            }
+
+            int srcW = Math.max(360, dm.widthPixels);
+            int srcH = Math.max(360, dm.heightPixels);
+            float scale = Math.min(1.0f, 960.0f / (float) Math.max(srcW, srcH));
+            final int capW = Math.max(320, ((int) (srcW * scale)) & ~1);
+            final int capH = Math.max(320, ((int) (srcH * scale)) & ~1);
+            int density = dm.densityDpi > 0 ? dm.densityDpi : 320;
+
+            imageReader = ImageReader.newInstance(capW, capH, PixelFormat.RGBA_8888, 2);
+            imageReader.setOnImageAvailableListener(reader -> {
+                Image img = null;
+                try {
+                    img = reader.acquireLatestImage();
+                    if (img == null) return;
+                    long now = System.currentTimeMillis();
+                    if (now - lastFrameMs < 66L) return;
+                    lastFrameMs = now;
+
+                    Image.Plane[] planes = img.getPlanes();
+                    if (planes == null || planes.length == 0) return;
+                    ByteBuffer buf = planes[0].getBuffer();
+                    int pixelStride = planes[0].getPixelStride();
+                    int rowStride = planes[0].getRowStride();
+                    int rowPadding = rowStride - pixelStride * capW;
+
+                    Bitmap fullBmp = Bitmap.createBitmap(capW + rowPadding / pixelStride, capH, Bitmap.Config.ARGB_8888);
+                    fullBmp.copyPixelsFromBuffer(buf);
+                    Bitmap cropped = Bitmap.createBitmap(fullBmp, 0, 0, capW, capH);
+                    fullBmp.recycle();
+
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    cropped.compress(Bitmap.CompressFormat.JPEG, 72, baos);
+                    cropped.recycle();
+                    String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                    MainActivity.dispatchNativeScreenFrame("data:image/jpeg;base64," + b64);
+                } catch (Exception ignored) {
+                } finally {
+                    if (img != null) {
+                        try { img.close(); } catch (Exception ignored) {}
+                    }
+                }
+            }, workerHandler);
+
+            virtualDisplay = projection.createVirtualDisplay(
+                    "TivoScreenLive",
+                    capW,
+                    capH,
+                    density,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                    imageReader.getSurface(),
+                    null,
+                    workerHandler
+            );
+            MainActivity.isScreenCapturing = true;
+            MainActivity.notifyScreenStatus("started", "OK");
+        } catch (Exception e) {
+            MainActivity.notifyScreenStatus("error", e.getMessage() != null ? e.getMessage() : "Capture failed");
+            stopCapture();
+            stopSelf();
+        }
+    }
+
+    private void stopCapture() {
+        MainActivity.isScreenCapturing = false;
+        try { if (virtualDisplay != null) virtualDisplay.release(); } catch (Exception ignored) {}
+        virtualDisplay = null;
+        try { if (imageReader != null) imageReader.close(); } catch (Exception ignored) {}
+        imageReader = null;
+        try { if (projection != null) projection.stop(); } catch (Exception ignored) {}
+        projection = null;
+        try { if (workerThread != null) workerThread.quitSafely(); } catch (Exception ignored) {}
+        workerThread = null;
+        workerHandler = null;
+    }
+
+    @Override
+    public void onDestroy() {
+        stopCapture();
+        MainActivity.notifyScreenStatus("stopped", "Screen capture stopped");
+        super.onDestroy();
+    }
+}
+`;
+  fs.writeFileSync(path.join(javaDir, 'TivoScreenCaptureService.java'), svcCode, 'utf8');
+
+  // 5. MainActivity.java with Native Screen Capture Bridge + WebView Background Keep-Alive!
+  const mainActCode = `package com.tivogamingshop.app;
 
 import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.webkit.JavascriptInterface;
@@ -120,12 +344,37 @@ import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
     private static final String BASE_URL = "https://tcg-game-shop.onrender.com";
+    private static final int REQ_SCREEN_CAPTURE = 4421;
+    public static volatile boolean isScreenCapturing = false;
+    private static volatile MainActivity activeInstance = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activeInstance = this;
         attachNativeBridge();
         handleAuthDeepLink(getIntent());
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        // Keep WebView & WebRTC live canvas running when user minimizes APK to play MLBB/PUBG!
+        if (isScreenCapturing) {
+            try {
+                WebView wv = getBridge() != null ? getBridge().getWebView() : null;
+                if (wv != null) {
+                    wv.onResume();
+                    wv.resumeTimers();
+                }
+            } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (activeInstance == this) activeInstance = null;
+        super.onDestroy();
     }
 
     @Override
@@ -135,12 +384,42 @@ public class MainActivity extends BridgeActivity {
         handleAuthDeepLink(intent);
     }
 
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_SCREEN_CAPTURE) {
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                Intent svc = new Intent(this, TivoScreenCaptureService.class);
+                svc.setAction(TivoScreenCaptureService.ACTION_START);
+                svc.putExtra(TivoScreenCaptureService.EXTRA_CODE, resultCode);
+                svc.putExtra(TivoScreenCaptureService.EXTRA_DATA, data);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(svc);
+                } else {
+                    startService(svc);
+                }
+            } else {
+                notifyScreenStatus("error", "စခရင်ဖမ်းယူခွင့် ပယ်ဖျက်လိုက်ပါသည်");
+            }
+        }
+    }
+
+    public static void dispatchNativeScreenFrame(final String dataUrl) {
+        final MainActivity act = activeInstance;
+        if (act == null || dataUrl == null) return;
+        act.evalJs("window.__onNativeScreenFrame && window.__onNativeScreenFrame(" + JSONObject.quote(dataUrl) + ");");
+    }
+
+    public static void notifyScreenStatus(final String status, final String msg) {
+        final MainActivity act = activeInstance;
+        if (act == null) return;
+        act.evalJs("window.__onNativeScreenStatus && window.__onNativeScreenStatus(" + JSONObject.quote(status) + "," + JSONObject.quote(msg != null ? msg : "") + ");");
+    }
+
     private void attachNativeBridge() {
         WebView wv = getBridge() != null ? getBridge().getWebView() : null;
         if (wv != null) {
             wv.addJavascriptInterface(new TivoAuthBridge(), "TivoAndroid");
-            // CRITICAL: Subclass Capacitor's BridgeWebChromeClient (NOT bare WebChromeClient!)
-            // so onShowFileChooser (Image & Video Uploads!) works 100% natively inside the APK!
             wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
                 @Override
                 public void onPermissionRequest(final PermissionRequest request) {
@@ -179,9 +458,7 @@ public class MainActivity extends BridgeActivity {
                 final String target = BASE_URL + "/?apk_token=" + Uri.encode(token.trim());
                 runOnUiThread(() -> {
                     WebView wv = getBridge() != null ? getBridge().getWebView() : null;
-                    if (wv != null) {
-                        wv.loadUrl(target);
-                    }
+                    if (wv != null) wv.loadUrl(target);
                 });
             }
         }
@@ -261,6 +538,33 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
+        public void startPhoneScreenCapture() {
+            runOnUiThread(() -> {
+                try {
+                    MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+                    if (mpm == null) {
+                        notifyScreenStatus("error", "MediaProjection unavailable");
+                        return;
+                    }
+                    startActivityForResult(mpm.createScreenCaptureIntent(), REQ_SCREEN_CAPTURE);
+                } catch (Exception e) {
+                    notifyScreenStatus("error", e.getMessage() != null ? e.getMessage() : "Screen capture error");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopPhoneScreenCapture() {
+            runOnUiThread(() -> {
+                try {
+                    Intent svc = new Intent(MainActivity.this, TivoScreenCaptureService.class);
+                    svc.setAction(TivoScreenCaptureService.ACTION_STOP);
+                    startService(svc);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
         public void openExternalUrl(final String url) {
             runOnUiThread(() -> openExternalSmart(url));
         }
@@ -336,7 +640,7 @@ public class MainActivity extends BridgeActivity {
     }
 }
 `;
-  fs.writeFileSync(mainActPath, javaCode, 'utf8');
+  fs.writeFileSync(path.join(javaDir, 'MainActivity.java'), mainActCode, 'utf8');
 }
 
-console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with BridgeWebChromeClient (100% Native APK File/Image/Video Uploads!), Media Permissions, Custom Tabs & Telegram Deep Links!`);
+console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with Native Android Outer-Screen Capture (MediaProjection API 34) + Interactive Studio!`);
