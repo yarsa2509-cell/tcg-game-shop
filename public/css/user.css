@@ -2843,3 +2843,44 @@ main, section, article, aside, form,
   height: 1px;
   background: var(--border);
 }
+
+/* =========================================================================
+   v24.0 NATIVE ZERO-FAILURE FILE/IMAGE/VIDEO OVERLAY & SNAPPY TOUCH BUTTONS
+========================================================================= */
+.tivo-upload-drop, .avatar-camera-wrap, .sup-attach-btn, .mr-attach-btn, label[for] {
+  position: relative !important;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tivo-native-file-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+}
+.tivo-up-vid-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: rgba(37, 99, 235, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38BDF8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.btn, .mode-chip, .lh-tab-btn, .bank-pick-btn, .auth-pill-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, opacity 0.12s ease, border-color 0.14s ease, background 0.14s ease !important;
+}
+.btn:active, .auth-pill-btn:active, .bank-pick-btn:active {
+  transform: scale(0.98);
+}

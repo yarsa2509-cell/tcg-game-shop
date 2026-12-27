@@ -134,7 +134,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=230')}" onerror="this.src='/assets/images/tivo-logo.png?v=230'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=240')}" onerror="this.src='/assets/images/tivo-logo.png?v=240'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -659,8 +659,7 @@
     prev.innerHTML = pwImagesB64.map((src, i) => `<div class="tivo-mini-thumb"><img src="${src}" /><button type="button" data-rm-i="${i}">✕</button></div>`).join('');
     prev.querySelectorAll('[data-rm-i]').forEach((b) => { b.onclick = () => { pwImagesB64.splice(Number(b.dataset.rmI), 1); renderPwImgPreviews(); }; });
   }
-  document.getElementById('pwPickImgsBtn').onclick = () => document.getElementById('pwPosterFile').click();
-  document.getElementById('pwPosterFile').onchange = async (e) => {
+    document.getElementById('pwPosterFile').onchange = async (e) => {
     const files = [...(e.target.files || [])].slice(0, Math.max(0, 15 - pwImagesB64.length));
     for (const f of files) {
       const b64 = await window.TCG.compressImageFile(f, 1080);
@@ -672,9 +671,16 @@
   document.getElementById('pwVideoFile').onchange = async (e) => {
     pwVideosB64 = [];
     const files = [...(e.target.files || [])].slice(0, 5);
+    let skipped = 0;
     for (const f of files) {
-      if (f.size <= 14 * 1024 * 1024) pwVideosB64.push(await window.TCG.fileToBase64(f));
+      if (f.size <= 35 * 1024 * 1024) {
+        pwVideosB64.push(await window.TCG.fileToBase64(f));
+      } else {
+        skipped++;
+      }
     }
+    if (skipped > 0) window.TCG.showToast('35 MB ထက်ကြီးသော ဗီဒီယိုဖိုင်ကို ကျော်သွားပါသည်');
+    else if (pwVideosB64.length) window.TCG.showToast(`ဗီဒီယို ${pwVideosB64.length} ဖိုင် ရွေးချယ်ပြီးပါပြီ ✓`);
   };
   document.getElementById('pwAddLinkBtn').onclick = () => window.TCG.openLinkBuilder(document.getElementById('pwRules'));
 
@@ -744,7 +750,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=230')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=240')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

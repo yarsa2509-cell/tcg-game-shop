@@ -1,15 +1,45 @@
 {
   "hosting": {
     "public": "public",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "downloads/**"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|json|js)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      },
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store, max-age=0"
+          }
+        ]
+      }
+    ],
     "rewrites": [
-      { "source": "/live", "destination": "/live.html" },
-      { "source": "/tournaments", "destination": "/tournaments.html" },
-      { "source": "/highlights", "destination": "/highlights.html" },
-      { "source": "/profile", "destination": "/profile.html" },
-      { "source": "/support", "destination": "/support.html" },
-      { "source": "/auth", "destination": "/auth.html" },
-      { "source": "/admin", "destination": "/admin.html" }
+      {
+        "source": "/admin",
+        "destination": "/admin.html"
+      },
+      {
+        "source": "/tournaments",
+        "destination": "/arena.html"
+      },
+      {
+        "source": "/wagers",
+        "destination": "/arena.html"
+      }
     ]
   }
 }

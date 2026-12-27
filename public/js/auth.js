@@ -12,7 +12,6 @@
   const signupForm = document.getElementById('signupForm');
   const emailSection = document.getElementById('emailAuthSection');
   const googleSelectBtn = document.getElementById('googleSelectAccountBtn');
-  const googleOneTapWrap = document.getElementById('googleOneTapBtnWrap');
   const primaryZone = document.getElementById('googlePrimaryZone');
   const apkReturnBox = document.getElementById('apkReturnBox');
   const apkReturnLink = document.getElementById('apkReturnLink');
@@ -23,8 +22,6 @@
   const showInfo = (m) => (alertEl.innerHTML = `<div class="alert alert-warning">${window.TCG.escapeHtml(m)}</div>`);
 
   function completeSignIn(token, user) {
-    // STRICT APK vs WEBSITE ISOLATION:
-    // In APK Custom-Tab Bridge mode, do NOT write token into Chrome's localStorage — send ONLY to TIVO SHOP APK!
     if (isApkBridge) {
       const intentUri = `intent://auth?token=${encodeURIComponent(token)}#Intent;scheme=tivoshop;package=com.tivogamingshop.app;end`;
       const customUri = `tivoshop://auth?token=${encodeURIComponent(token)}`;
@@ -44,7 +41,6 @@
     const existing = await window.TCG.syncAuthSession();
     if (existing) { location.replace('/'); return; }
   } else {
-    // In APK Custom-Tab Bridge mode: focus cleanly on Google Account Chooser!
     if (emailSection) emailSection.style.display = 'none';
     if (authSubText) authSubText.textContent = 'TIVO SHOP App သို့ ဝင်ရောက်ရန် Google အကောင့်တစ်ခုကို ရွေးပါ';
   }
@@ -60,32 +56,49 @@
 
   loginForm.onsubmit = async (e) => {
     e.preventDefault(); alertEl.innerHTML = '';
-    const d = await (await fetch(window.TCG.api('/api/auth/login'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: document.getElementById('liEmail').value, password: document.getElementById('liPass').value }),
-    })).json();
-    if (!d.ok) return showErr(d.error || 'အီးမေးလ်နှင့် စကားဝှက် ပြန်စစ်ပါ');
-    completeSignIn(d.token, d.user);
+    const btn = document.getElementById('liSubmitBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'ဝင်ရောက်နေသည်...'; }
+    try {
+      const d = await (await fetch(window.TCG.api('/api/auth/login'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: document.getElementById('liEmail').value, password: document.getElementById('liPass').value }),
+      })).json();
+      if (!d.ok) return showErr(d.error || 'အီးမေးလ်နှင့် စကားဝှက် ပြန်စစ်ပါ');
+      completeSignIn(d.token, d.user);
+    } catch (_) {
+      showErr('ချိတ်ဆက်မှု အမှားဖြစ်နေသည် — ထပ်မံကြိုးစားပါ');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'အကောင့်ဝင်မည်'; }
+    }
   };
 
   signupForm.onsubmit = async (e) => {
     e.preventDefault(); alertEl.innerHTML = '';
-    const d = await (await fetch(window.TCG.api('/api/auth/register'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: document.getElementById('suName').value,
-        email: document.getElementById('suEmail').value,
-        phone: document.getElementById('suPhone').value,
-        password: document.getElementById('suPass').value,
-        lang: window.TCG_I18N.detectLang(),
-      }),
-    })).json();
-    if (!d.ok) return showErr(d.error || 'အကောင့်အသစ်ဖွင့်မရပါ');
-    completeSignIn(d.token, d.user);
+    const btn = document.getElementById('suSubmitBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'ဖွင့်နေသည်...'; }
+    try {
+      const d = await (await fetch(window.TCG.api('/api/auth/register'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('suName').value,
+          email: document.getElementById('suEmail').value,
+          phone: document.getElementById('suPhone').value,
+          password: document.getElementById('suPass').value,
+          lang: window.TCG_I18N.detectLang(),
+        }),
+      })).json();
+      if (!d.ok) return showErr(d.error || 'အကောင့်အသစ်ဖွင့်မရပါ');
+      completeSignIn(d.token, d.user);
+    } catch (_) {
+      showErr('ချိတ်ဆက်မှု အမှားဖြစ်နေသည် — ထပ်မံကြိုးစားပါ');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'အကောင့်အသစ်ဖွင့်မည်'; }
+    }
   };
 
   async function finishGoogleLogin(payload) {
     alertEl.innerHTML = '';
+    googleSelectBtn.disabled = true;
     try {
       const d = await (await fetch(window.TCG.api('/api/auth/google'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -95,19 +108,19 @@
       completeSignIn(d.token, d.user);
     } catch (_) {
       showErr('Google ချိတ်ဆက်မှု မအောင်မြင်ပါ — ထပ်မံကြိုးစားပါ');
+    } finally {
+      googleSelectBtn.disabled = false;
     }
   }
 
   let googleClientId = '';
   let oauthTokenClient = null;
-
   try {
     const boot = await (await fetch(window.TCG.api('/api/bootstrap'), { cache: 'no-store' })).json();
     googleClientId = String(boot.googleClientId || '').trim();
   } catch (_) {}
 
   if (googleClientId) {
-    // INSIDE ANDROID APK: NEVER auto-launch on load! Stay inside APK and trigger Native Credential Picker / In-App Custom Tab ONLY when user taps Google button!
     if (isNativeApk && window.TivoAndroid) {
       window.__onNativeGoogleIdToken = (idToken) => {
         if (idToken) finishGoogleLogin({ credential: idToken });
@@ -123,15 +136,12 @@
       return;
     }
 
-    // ON WEBSITE (OR INSIDE IN-APP AUTH CUSTOM TAB):
     const mountGoogle = () => {
       if (!window.google?.accounts?.id) return setTimeout(mountGoogle, 250);
-
-      // 1. Official Google One Tap / Account Chooser Dialog (Picture 3 style: "အကောင့် တစ်ခုကို ရွေးပါ")
       window.google.accounts.id.initialize({
         client_id: googleClientId,
         auto_select: false,
-        cancel_on_tap_outside: false,
+        cancel_on_tap_outside: true,
         use_fedcm_for_prompt: true,
         context: 'signin',
         itp_support: true,
@@ -139,39 +149,17 @@
           if (resp?.credential) finishGoogleLogin({ credential: resp.credential });
         },
       });
-
-      // Render Google Personalized Continue button ("ဤအကောင့်ဖြင့် ဆက်လုပ်ပါ") cleanly when available
-      if (googleOneTapWrap) {
-        const w = Math.min(350, Math.max(240, (googleOneTapWrap.parentElement?.clientWidth || 320) - 4));
-        googleOneTapWrap.style.display = 'flex';
-        window.google.accounts.id.renderButton(googleOneTapWrap, {
-          theme: 'outline',
-          size: 'large',
-          width: w,
-          shape: 'pill',
-          text: 'continue_with',
-          logo_alignment: 'left',
-        });
-      }
-
-      // 2. Real Google OAuth Account Chooser ("Google ဖြင့် ဆက်လုပ်ရန်" -> shows ALL saved phone Gmail accounts!)
       if (window.google?.accounts?.oauth2) {
         oauthTokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: googleClientId,
           scope: 'openid email profile',
           prompt: 'select_account',
           callback: (tokResp) => {
-            if (tokResp?.access_token) {
-              finishGoogleLogin({ accessToken: tokResp.access_token });
-            }
+            if (tokResp?.access_token) finishGoogleLogin({ accessToken: tokResp.access_token });
           },
         });
       }
-
-      // Inside APK Custom-Tab Bridge: auto-open the Google Account Chooser sheet immediately after user tapped Google in APK!
-      if (isApkBridge) {
-        try { window.google.accounts.id.prompt(); } catch (_) {}
-      }
+      try { window.google.accounts.id.prompt(); } catch (_) {}
     };
     mountGoogle();
 

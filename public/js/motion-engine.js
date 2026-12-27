@@ -3,8 +3,8 @@
 
   function initRipples() {
     document.addEventListener('pointerdown', (e) => {
-      const target = e.target.closest('.btn, .adm-btn, .game-card, .pkg-card, .wager-card, .hero-pick-card, .mode-chip, .lh-tab-btn, .mbn-item, .prof-menu-row, .prof-action-btn');
-      if (!target || target.disabled) return;
+      const target = e.target.closest('.btn, .adm-btn, .game-card, .pkg-card, .mode-chip, .lh-tab-btn, .mbn-item, .prof-menu-row');
+      if (!target || target.disabled || target.tagName === 'LABEL' || target.querySelector('input[type="file"]')) return;
       const rect = target.getBoundingClientRect();
       const size = Math.max(rect.width, rect.height) * 1.45;
       const ripple = document.createElement('span');

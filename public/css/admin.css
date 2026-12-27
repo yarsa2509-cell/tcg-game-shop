@@ -264,3 +264,49 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-a
   border: 1.5px solid rgba(56, 189, 248, 0.38);
   margin-bottom: 12px;
 }
+
+/* =========================================================================
+   v24.0 ADMIN NATIVE ZERO-FAILURE IMAGE/VIDEO OVERLAY & SNAPPY TOUCH BUTTONS
+========================================================================= */
+.adm-upload-wrap {
+  width: 100%;
+}
+.adm-upload-drop {
+  position: relative !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(56, 189, 248, 0.48);
+  background: rgba(30, 41, 59, 0.55);
+  color: var(--a-text);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.adm-upload-drop:hover {
+  border-color: #38BDF8;
+  background: rgba(37, 99, 235, 0.16);
+}
+.adm-native-file-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  z-index: 3 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.adm-btn, .adm-nav-btn, .adm-game-pick-btn, .slip-filter-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease, opacity 0.12s ease, background 0.14s ease !important;
+}

@@ -2,11 +2,11 @@ const fs = require('fs');
 const path = require('path');
 
 const rootPkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'package.json'), 'utf8'));
-const ver = String(rootPkg.version || '23.0.0').trim();
+const ver = String(rootPkg.version || '24.0.0').trim();
 const parts = ver.split('.').map((n) => parseInt(n, 10) || 0);
 const vCode = (parts[0] || 1) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
 
-// 1. Configure Release Signing, Version, Android Credential Manager & Chrome Custom Tabs in build.gradle
+// 1. Configure Release Signing, Version, Chrome Custom Tabs & Credential Manager in build.gradle
 const gradlePath = path.join(__dirname, '..', 'android', 'app', 'build.gradle');
 let g = fs.readFileSync(gradlePath, 'utf8');
 g = g.replace(/versionCode\s+\d+/, `versionCode ${vCode}`);
@@ -41,7 +41,7 @@ if (!g.includes('androidx.browser:browser:')) {
 }
 fs.writeFileSync(gradlePath, g, 'utf8');
 
-// 2. AndroidManifest.xml: Deep Link `tivoshop://auth` + Camera/Mic permissions for Admin Live Broadcast
+// 2. AndroidManifest.xml: Deep Link + Camera/Mic + Media Read Permissions (Android 13+ & Legacy)
 const manifestPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let mf = fs.readFileSync(manifestPath, 'utf8');
@@ -50,6 +50,9 @@ if (fs.existsSync(manifestPath)) {
       '    <uses-permission android:name="android.permission.CAMERA" />',
       '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
       '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+      '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
+      '    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />',
+      '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />',
       '    <uses-feature android:name="android.hardware.camera" android:required="false" />',
       '<application',
     ].join('\n');
@@ -79,9 +82,9 @@ if (fs.existsSync(stringsPath)) {
 }
 
 // 4. MainActivity.java:
-//    - Credential Manager Native Google Account Picker + In-App Chrome Custom Tabs fallback (NEVER leaves app!)
-//    - Direct Telegram Deep-Link Router (tg://join?invite=HASH & tg://resolve?domain=USER) -> opens exact Group/Admin!
-//    - Camera & Mic runtime permission bridge for Admin Live Broadcast
+//    - Extends Capacitor's BridgeWebChromeClient so onShowFileChooser (Image + Video Picker!) works 100%!
+//    - Also grants Camera/Mic permissions for Live Broadcast!
+//    - Native Google Credential Picker + In-App Custom Tab fallback + Direct Telegram Deep-Link Router (zero regex escapes!)
 const mainActPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'tivogamingshop', 'app', 'MainActivity.java');
 if (fs.existsSync(mainActPath)) {
   const javaCode = `package com.tivogamingshop.app;
@@ -95,7 +98,6 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
-import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import androidx.annotation.NonNull;
 import androidx.browser.customtabs.CustomTabColorSchemeParams;
@@ -110,6 +112,7 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebChromeClient;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import java.util.List;
@@ -136,7 +139,9 @@ public class MainActivity extends BridgeActivity {
         WebView wv = getBridge() != null ? getBridge().getWebView() : null;
         if (wv != null) {
             wv.addJavascriptInterface(new TivoAuthBridge(), "TivoAndroid");
-            wv.setWebChromeClient(new WebChromeClient() {
+            // CRITICAL: Subclass Capacitor's BridgeWebChromeClient (NOT bare WebChromeClient!)
+            // so onShowFileChooser (Image & Video Uploads!) works 100% natively inside the APK!
+            wv.setWebChromeClient(new BridgeWebChromeClient(getBridge()) {
                 @Override
                 public void onPermissionRequest(final PermissionRequest request) {
                     runOnUiThread(() -> {
@@ -146,7 +151,9 @@ public class MainActivity extends BridgeActivity {
                                 ActivityCompat.requestPermissions(MainActivity.this, new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO}, 1001);
                             }
                             request.grant(request.getResources());
-                        } catch (Exception ignored) {}
+                        } catch (Exception ignored) {
+                            super.onPermissionRequest(request);
+                        }
                     });
                 }
             });
@@ -180,13 +187,12 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    // Opens In-App Chrome Custom Tab overlay (stays visually inside TIVO SHOP, shares phone Gmail accounts!)
     private void launchInAppAuthTab(String url) {
         String safeUrl = (url != null && url.startsWith("https://")) ? url : (BASE_URL + "/auth.html?apk_login=1");
         try {
             CustomTabColorSchemeParams darkParams = new CustomTabColorSchemeParams.Builder()
-                    .setToolbarColor(Color.parseColor("#0A0E16"))
-                    .setNavigationBarColor(Color.parseColor("#0A0E16"))
+                    .setToolbarColor(Color.parseColor("#0A131C"))
+                    .setNavigationBarColor(Color.parseColor("#0A131C"))
                     .build();
             CustomTabsIntent customTabs = new CustomTabsIntent.Builder()
                     .setDefaultColorSchemeParams(darkParams)
@@ -204,7 +210,6 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    // Smart Direct External & Telegram Group/Admin Deep-Link Launcher (NEVER lands on Telegram home screen!)
     private void openExternalSmart(String rawUrl) {
         if (rawUrl == null || rawUrl.trim().isEmpty()) return;
         String url = rawUrl.trim();
@@ -334,4 +339,4 @@ public class MainActivity extends BridgeActivity {
   fs.writeFileSync(mainActPath, javaCode, 'utf8');
 }
 
-console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with In-App Custom Tabs, Native Google Picker, Direct Telegram Deep-Link Router & Camera/Mic Live permissions!`);
+console.log(`Configured TIVO SHOP v${ver} (code ${vCode}) with BridgeWebChromeClient (100% Native APK File/Image/Video Uploads!), Media Permissions, Custom Tabs & Telegram Deep Links!`);

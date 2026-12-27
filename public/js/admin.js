@@ -1,4 +1,15 @@
 (function () {
+  const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
+  if (API_BASE) {
+    const _origFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (typeof input === 'string' && input.startsWith('/api/')) return _origFetch(API_BASE + input, init);
+      return _origFetch(input, init);
+    };
+    window.TCG_API_BASE = API_BASE;
+  }
+})();
+(function () {
   let adminPin = sessionStorage.getItem('tivo_admin_pin') || '';
   let dash = null;
   let activeSlipColor = 'all';
@@ -61,7 +72,7 @@
     const sb = document.getElementById('admLangSideBtn'); if (sb) sb.textContent = at('lang_side');
     if (dash) renderTournaments();
   }
-  const socket = io();
+  const socket = io(window.TCG_API_BASE || undefined);
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const hdr = () => ({ 'Content-Type': 'application/json', 'x-admin-pin': adminPin });
   const fileToB64 = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
@@ -124,38 +135,59 @@
 
   function enhanceAdminImagePreviews() {
     document.querySelectorAll('input[type="file"]').forEach((inp) => {
-      if (inp.dataset.admPrevBound || inp.style.display === 'none') return;
+      if (inp.dataset.admPrevBound || inp.dataset.noAdmPrev === '1' || inp.style.display === 'none' || inp.closest('label')) return;
       const acc = String(inp.getAttribute('accept') || '').toLowerCase();
       if (!acc.includes('image') && !acc.includes('video')) return;
       inp.dataset.admPrevBound = '1';
       const isVid = acc.includes('video');
       const isMulti = inp.hasAttribute('multiple');
-      inp.style.display = 'none';
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'adm-upload-drop';
-      btn.textContent = isVid ? (isMulti ? 'ဗီဒီယိုရွေးမည် (0/5)' : 'ဗီဒီယိုရွေးမည်') : 'ပုံရွေးချယ်ရန် နှိပ်ပါ';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'adm-upload-wrap';
+      const lbl = document.createElement('label');
+      lbl.className = 'adm-upload-drop';
+      const txtSpan = document.createElement('span');
+      txtSpan.textContent = isVid ? (isMulti ? 'ဗီဒီယိုများ ရွေးမည် (0/5)' : 'ဗီဒီယို ရွေးချယ်ရန် နှိပ်ပါ') : 'ပုံရွေးချယ်ရန် နှိပ်ပါ';
       const prev = document.createElement('div');
       prev.style.cssText = 'display:none;margin-top:6px;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);flex-wrap:wrap;';
-      inp.insertAdjacentElement('afterend', btn);
-      btn.insertAdjacentElement('afterend', prev);
-      btn.onclick = () => inp.click();
+
+      inp.parentNode.insertBefore(wrap, inp);
+      inp.classList.add('adm-native-file-overlay');
+      lbl.appendChild(inp);
+      lbl.appendChild(txtSpan);
+      wrap.appendChild(lbl);
+      wrap.appendChild(prev);
+
       inp.addEventListener('change', () => {
         const files = [...(inp.files || [])];
-        if (!files.length) { prev.style.display = 'none'; btn.style.display = 'flex'; return; }
+        if (!files.length) {
+          prev.style.display = 'none';
+          txtSpan.textContent = isVid ? (isMulti ? 'ဗီဒီယိုများ ရွေးမည် (0/5)' : 'ဗီဒီယို ရွေးချယ်ရန် နှိပ်ပါ') : 'ပုံရွေးချယ်ရန် နှိပ်ပါ';
+          return;
+        }
         if (isVid) {
           const maxV = isMulti ? files.slice(0, 5) : [files[0]];
-          btn.textContent = isMulti ? `ဗီဒီယိုရွေးပြီး (${maxV.length}/5)` : `ဗီဒီယို: ${maxV[0].name.slice(0, 18)}`;
-          prev.innerHTML = maxV.map((f, i) => `<span class="slip-pill green">Video ${i + 1}: ${esc(f.name.slice(0, 16))}</span>`).join('') + `<button type="button" class="adm-btn adm-btn-red" style="padding:3px 7px;font-size:11px;">✕</button>`;
-          prev.querySelector('button').onclick = () => { inp.value = ''; prev.style.display = 'none'; btn.textContent = isMulti ? 'ဗီဒီယိုရွေးမည် (0/5)' : 'ဗီဒီယိုရွေးမည်'; inp.dispatchEvent(new Event('change')); };
+          txtSpan.textContent = isMulti ? `ဗီဒီယိုရွေးပြီး (${maxV.length}/5)` : `ဗီဒီယို: ${maxV[0].name.slice(0, 22)}`;
+          prev.innerHTML = maxV.map((f, i) => `<span class="slip-pill green">Video ${i + 1}: ${esc(f.name.slice(0, 18))} (${(f.size / (1024 * 1024)).toFixed(1)} MB)</span>`).join('')
+            + `<button type="button" class="adm-btn adm-btn-red" style="padding:3px 8px;font-size:11px;">✕</button>`;
+          prev.querySelector('button').onclick = () => {
+            inp.value = '';
+            prev.style.display = 'none';
+            txtSpan.textContent = isMulti ? 'ဗီဒီယိုများ ရွေးမည် (0/5)' : 'ဗီဒီယို ရွေးချယ်ရန် နှိပ်ပါ';
+            inp.dispatchEvent(new Event('change'));
+          };
           prev.style.display = 'flex';
         } else {
           const r = new FileReader();
           r.onload = () => {
-            prev.innerHTML = `<img src="${r.result}" style="width:52px;height:52px;border-radius:7px;object-fit:cover;cursor:zoom-in;" alt="Preview" /><span style="font-size:11px;color:var(--a-sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(files[0].name)}</span><button type="button" class="adm-btn adm-btn-red" style="padding:3px 7px;font-size:11px;">✕</button>`;
-            prev.querySelector('img').onclick = () => window.open(r.result, '_blank');
-            prev.querySelector('button').onclick = () => { inp.value = ''; prev.style.display = 'none'; btn.style.display = 'flex'; };
-            btn.style.display = 'none';
+            txtSpan.textContent = 'ပုံပြောင်းရန် ထပ်နှိပ်ပါ';
+            prev.innerHTML = `<img src="${r.result}" style="width:52px;height:52px;border-radius:7px;object-fit:cover;cursor:zoom-in;" onclick="window.open(this.src,'_blank')" /><span style="font-size:11.5px;color:var(--a-sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(files[0].name)}</span><button type="button" class="adm-btn adm-btn-red" style="padding:4px 8px;font-size:11px;">✕</button>`;
+            prev.querySelector('button').onclick = () => {
+              inp.value = '';
+              prev.style.display = 'none';
+              txtSpan.textContent = 'ပုံရွေးချယ်ရန် နှိပ်ပါ';
+              inp.dispatchEvent(new Event('change'));
+            };
             prev.style.display = 'flex';
           };
           r.readAsDataURL(files[0]);
@@ -439,7 +471,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=230')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=240')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -496,7 +528,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=230')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=240')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -528,7 +560,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=230';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=240';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -942,7 +974,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=230')}" onerror="this.src='/assets/images/tivo-logo.png?v=230'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=240')}" onerror="this.src='/assets/images/tivo-logo.png?v=240'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1059,6 +1091,155 @@
     if (regSearchInp) regSearchInp.oninput = drawRegistrationsList;
     const regSearchClr = document.getElementById('regCodeSearchClearBtn');
     if (regSearchClr) regSearchClr.onclick = () => { if (regSearchInp) regSearchInp.value = ''; drawRegistrationsList(); };
+  }
+
+  function hydrateAdminGamePickerLogos() {
+    if (!window.TIVO_CATALOG) return;
+    window.TIVO_CATALOG.hydrateOfficialAssets().then((m) => {
+      document.querySelectorAll('.adm-game-pick-btn img[data-gkey]').forEach((img) => {
+        if (m && m[img.dataset.gkey]) img.src = m[img.dataset.gkey];
+      });
+    });
+  }
+  hydrateAdminGamePickerLogos();
+
+  function applyTournamentOfficialRulesTemplate(gk) {
+    const tpl = window.TIVO_CATALOG?.officialTournamentTemplates?.[gk] || window.TIVO_CATALOG?.officialTournamentTemplates?.mlbb;
+    if (!tpl) return;
+    if (document.getElementById('tServerInfo')) document.getElementById('tServerInfo').value = tpl.server;
+    if (document.getElementById('tRulesText')) document.getElementById('tRulesText').value = tpl.rules;
+  }
+  applyTournamentOfficialRulesTemplate('mlbb');
+
+  document.querySelectorAll('#tGamePickerCards [data-tgame]').forEach((btn) => {
+    btn.onclick = () => {
+      const gk = btn.dataset.tgame;
+      if (document.getElementById('tGameKey')) document.getElementById('tGameKey').value = gk;
+      document.querySelectorAll('#tGamePickerCards [data-tgame]').forEach((b) => b.classList.toggle('active', b === btn));
+      if (document.getElementById('tFormat')) document.getElementById('tFormat').value = gk === 'pubg' ? '4vs4 Squad' : '5vs5';
+      applyTournamentOfficialRulesTemplate(gk);
+    };
+  });
+
+  document.querySelectorAll('#awGamePickerCards [data-awgame]').forEach((btn) => {
+    btn.onclick = () => {
+      const gk = btn.dataset.awgame;
+      if (document.getElementById('awGame')) { document.getElementById('awGame').value = gk; populateAdminHeroDropdowns(); }
+      document.querySelectorAll('#awGamePickerCards [data-awgame]').forEach((b) => b.classList.toggle('active', b === btn));
+    };
+  });
+
+  function renderAdmImgPrevs(arr, lblId, prevId) {
+    const lbl = document.getElementById(lblId);
+    const prev = document.getElementById(prevId);
+    if (lbl) lbl.textContent = `ပုံရွေးမည် (${arr.length}/15)`;
+    if (!prev) return;
+    if (!arr.length) { prev.style.display = 'none'; prev.innerHTML = ''; return; }
+    prev.style.display = 'flex';
+    prev.innerHTML = arr.map((s, i) => `<div class="adm-mini-thumb"><img src="${s}" /><button type="button" data-rm="${i}">✕</button></div>`).join('');
+    prev.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => { arr.splice(Number(b.dataset.rm), 1); renderAdmImgPrevs(arr, lblId, prevId); }; });
+  }
+
+  document.getElementById('tPosterFile')?.addEventListener('change', async (e) => {
+    const files = [...(e.target.files || [])].slice(0, Math.max(0, 15 - tImagesB64.length));
+    for (const f of files) { const b = await compressPosterB64(f, 1180); if (b) tImagesB64.push(b); }
+    e.target.value = '';
+    renderAdmImgPrevs(tImagesB64, 'tImgsLbl', 'tImgsPrev');
+  });
+  document.getElementById('tVideoFiles')?.addEventListener('change', async (e) => {
+    tVideosB64 = [];
+    for (const f of [...(e.target.files || [])].slice(0, 5)) {
+      if (f.size <= 35 * 1024 * 1024) tVideosB64.push(await fileToB64(f));
+      else notifyBanner(`${f.name} သည် 35MB ထက်ကြီး၍ ကျော်သွားပါသည်`, false);
+    }
+    if (tVideosB64.length) notifyBanner(`ပြိုင်ပွဲဗီဒီယို ${tVideosB64.length} ဖိုင် ရွေးပြီးပါပြီ ✓`);
+  });
+
+  document.getElementById('awPosterFile')?.addEventListener('change', async (e) => {
+    const files = [...(e.target.files || [])].slice(0, Math.max(0, 15 - awImagesB64.length));
+    for (const f of files) { const b = await compressPosterB64(f, 1180); if (b) awImagesB64.push(b); }
+    e.target.value = '';
+    renderAdmImgPrevs(awImagesB64, 'awImgsLbl', 'awImgsPrev');
+  });
+  document.getElementById('awVideoFiles')?.addEventListener('change', async (e) => {
+    awVideosB64 = [];
+    for (const f of [...(e.target.files || [])].slice(0, 5)) {
+      if (f.size <= 35 * 1024 * 1024) awVideosB64.push(await fileToB64(f));
+      else notifyBanner(`${f.name} သည် 35MB ထက်ကြီး၍ ကျော်သွားပါသည်`, false);
+    }
+    if (awVideosB64.length) notifyBanner(`ကြေးပွဲဗီဒီယို ${awVideosB64.length} ဖိုင် ရွေးပြီးပါပြီ ✓`);
+  });
+
+  function resetTournamentForm() {
+    if (document.getElementById('tEditId')) document.getElementById('tEditId').value = '';
+    tTitle.value = '';
+    tImagesB64 = []; tVideosB64 = [];
+    renderAdmImgPrevs(tImagesB64, 'tImgsLbl', 'tImgsPrev');
+    if (document.getElementById('tVideoFiles')) { document.getElementById('tVideoFiles').value = ''; document.getElementById('tVideoFiles').dispatchEvent(new Event('change')); }
+    document.getElementById('tCreateBtn').textContent = '+ ပြိုင်ပွဲတင်မည်';
+    if (document.getElementById('tCancelEditBtn')) document.getElementById('tCancelEditBtn').style.display = 'none';
+  }
+  document.getElementById('tCancelEditBtn')?.addEventListener('click', resetTournamentForm);
+
+  document.getElementById('tAiRulesBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('tAiRulesBtn');
+    btn.disabled = true; btn.textContent = 'AI ရေးနေသည်...';
+    try {
+      const d = await (await fetch('/api/admin/ai/generate', {
+        method: 'POST', headers: hdr(),
+        body: JSON.stringify({ task: 'tournament_rules', gameKey: tGameKey.value, context: `${tTitle.value} ${tFormat.value} ${tPrize.value}` }),
+      })).json();
+      if (d.ok && d.text && document.getElementById('tRulesText')) {
+        document.getElementById('tRulesText').value = d.text;
+        notifyBanner('AI ပြိုင်ပွဲစည်းကမ်း ရေးပေးပြီးပါပြီ ✓');
+      } else {
+        notifyBanner(d.error || 'AI စည်းကမ်းရေးမရပါ', false);
+      }
+    } finally { btn.disabled = false; btn.textContent = 'AI စည်းကမ်းရေးပေးမည်'; }
+  });
+
+  document.getElementById('tCreateBtn').onclick = async () => {
+    const btn = document.getElementById('tCreateBtn');
+    const editId = document.getElementById('tEditId')?.value.trim() || '';
+    if (!tTitle.value.trim()) return notifyBanner('ပြိုင်ပွဲခေါင်းစဉ် ထည့်ပါ။', false);
+    btn.disabled = true; btn.textContent = editId ? 'သိမ်းနေသည်...' : 'တင်နေသည်...';
+    try {
+      const posterBase64 = tImagesB64[0] || '';
+      const payload = {
+        title: tTitle.value.trim(), gameKey: tGameKey.value, format: tFormat.value, prizePool: tPrize.value,
+        entryFeeMmk: Number(tFee.value) || 0, scheduleText: tSchedule.value,
+        eventDate: document.getElementById('tEventDate')?.value || '',
+        regDeadline: document.getElementById('tRegDeadline')?.value || '',
+        serverInfo: document.getElementById('tServerInfo')?.value || '',
+        rulesText: document.getElementById('tRulesText')?.value || '',
+        publicLink: document.getElementById('tPublicLink')?.value || '', officialGroupUrl: tOfficialUrl.value, adminTelegramUrl: document.getElementById('tAdminTgUrl')?.value || '', description: tDesc.value, posterBase64, imagesBase64: tImagesB64, videosBase64: tVideosB64,
+      };
+      const ep = editId ? `/api/admin/tournaments/${editId}` : '/api/admin/tournaments';
+      const d = await (await fetch(ep, { method: editId ? 'PUT' : 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
+      notifyBanner(d.ok ? (editId ? 'ပြိုင်ပွဲ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ ✓' : 'တရားဝင် ပြိုင်ပွဲ တင်ပြီးပါပြီ ✓') : (d.error || 'Error'), d.ok);
+      if (d.ok) { resetTournamentForm(); loadDashboard(); }
+    } catch (e) {
+      notifyBanner(`ပြိုင်ပွဲတင်ရာတွင် အမှားဖြစ်သည်: ${e.message}`, false);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = document.getElementById('tEditId')?.value ? 'ပြိုင်ပွဲ ပြင်ဆင်သိမ်းမည်' : '+ ပြိုင်ပွဲတင်မည်';
+    }
+  };
+
+  function populateAdminHeroDropdowns() {
+    const g = document.getElementById('awGame')?.value || 'mlbb';
+    const list = window.TIVO_CATALOG ? window.TIVO_CATALOG.getRoster(g) : [];
+    const opts = `<option value="">-- Hero / Loadout (Optional) --</option>` + list.map((h) => `<option value="${esc(h.key)}">${esc(h.name)} (${esc(h.role)})</option>`).join('');
+    if (document.getElementById('awHeroA')) document.getElementById('awHeroA').innerHTML = opts;
+    if (document.getElementById('awHeroB')) document.getElementById('awHeroB').innerHTML = opts;
+  }
+  if (document.getElementById('awGame')) {
+    document.getElementById('awGame').onchange = () => {
+      populateAdminHeroDropdowns();
+      const g = document.getElementById('awGame').value;
+      document.querySelectorAll('#awGamePickerCards [data-awgame]').forEach((b) => b.classList.toggle('active', b.dataset.awgame === g));
+    };
+    populateAdminHeroDropdowns();
   }
 
   function renderWagers() {
@@ -1224,7 +1405,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=230')}" onerror="this.src='/assets/images/tivo-logo.png?v=230'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=240')}" onerror="this.src='/assets/images/tivo-logo.png?v=240'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -1291,10 +1472,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '23.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '23.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '24.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '24.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '23.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '24.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -1321,7 +1502,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '23.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '24.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1368,14 +1549,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '23.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '24.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '23.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '24.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -1589,7 +1770,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=230')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=240')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -1652,7 +1833,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v23.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v24.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {
