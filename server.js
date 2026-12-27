@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '28.0.0';
+const APP_VERSION = '29.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -449,9 +449,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2800',
-    latestVersion: '28.0.0',
-    title: 'TIVO SHOP v28.0.0',
+    releaseId: 'REL-2900',
+    latestVersion: '29.0.0',
+    title: 'TIVO SHOP v29.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -1680,6 +1680,7 @@ app.get('/api/tournaments', (req, res) => {
     ok: true,
     tournaments: list,
     totalActiveCount: activeAll.length,
+    liveTournamentRooms: (db.liveRooms || []).filter((r) => isRoomTrulyLive(r) && r.kind === 'tournament').map(sanitizeLiveRoom),
     games: (db.games || []).filter((g) => activeGameKeys.has(g.key)).map((g) => ({ key: g.key, name: g.name, shortName: g.shortName, logo: withAssetVersion(g.logo, v) })),
     banks: (db.banks || []).map((b) => ({ ...b, logo: withAssetVersion(b.logo, v) })),
     liveMatch: db.liveMatch?.isLive ? { game: db.liveMatch.game, matchTitle: db.liveMatch.matchTitle, teamA: db.liveMatch.teamA, teamB: db.liveMatch.teamB } : null,
@@ -2407,6 +2408,9 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       title: String(b.title || `${req.streamerLabel || 'TIVO'} Live`).trim(),
       description: String(b.description || '').trim(),
       game: String(b.game || 'Mobile Legends: Bang Bang').trim(),
+      category: String(b.category || b.game || 'Gaming').trim(),
+      aspectMode: b.aspectMode === 'portrait' ? 'portrait' : 'landscape',
+      pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
       channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=280',
@@ -2437,6 +2441,8 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
     if (b.title !== undefined) rm.title = String(b.title).trim();
     if (b.description !== undefined) rm.description = String(b.description).trim();
     if (b.game !== undefined) rm.game = String(b.game).trim();
+    if (b.category !== undefined) rm.category = String(b.category).trim();
+    if (b.aspectMode === 'portrait' || b.aspectMode === 'landscape') rm.aspectMode = b.aspectMode;
     if (b.channelName !== undefined) rm.channelName = String(b.channelName).trim();
     if (b.streamUrl !== undefined) rm.streamUrl = String(b.streamUrl).trim();
     if (b.seriesLabel !== undefined) rm.seriesLabel = String(b.seriesLabel).trim();
@@ -3833,18 +3839,22 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('live:room-comment', ({ roomId, token, text } = {}, ack) => {
-    const u = token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null;
+  socket.on('live:room-comment', ({ roomId, token, pin, streamerKey, text } = {}, ack) => {
     const rm = (db.liveRooms || []).find((r) => r.id === roomId);
     const clean = String(text || '').trim().slice(0, 300);
     if (!rm || !clean) return ack && ack({ ok: false });
+    const isAdmin = Boolean(pin && String(pin) === String(ADMIN_PIN));
+    const u = token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null;
+    const sk = streamerKey ? (db.streamerKeys || []).find((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()) : null;
+    const isHost = isAdmin || (u && rm.ownerUserId === u.userId) || (sk && rm.ownerUserId === `KEY:${sk.id}`);
     const c = {
       id: `rc-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       roomId,
-      userId: u?.userId || 'guest',
-      name: u?.name || 'Viewer',
-      avatar: u?.avatar || '/assets/images/tivo-logo.png?v=260',
-      isOfficial: false,
+      userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
+      name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=290' : (u?.avatar || '/assets/images/tivo-logo.png?v=290'),
+      isOfficial: isAdmin,
+      isHost: Boolean(isHost),
       text: clean,
       createdAt: new Date().toISOString(),
     };
@@ -3854,6 +3864,35 @@ io.on('connection', (socket) => {
     saveDB();
     io.to(`room:${roomId}`).emit('live:room-new-comment', c);
     ack && ack({ ok: true, comment: c });
+  });
+
+  socket.on('live:room-pin-comment', ({ roomId, commentId, pin, token, streamerKey } = {}, ack) => {
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (!rm) return ack && ack({ ok: false });
+    const isAdmin = Boolean(pin && String(pin) === String(ADMIN_PIN));
+    const u = token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null;
+    const sk = streamerKey ? (db.streamerKeys || []).find((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()) : null;
+    const allowed = isAdmin || (u && rm.ownerUserId === u.userId) || (sk && rm.ownerUserId === `KEY:${sk.id}`);
+    if (!allowed) return ack && ack({ ok: false, error: 'Unauthorized' });
+    rm.pinnedComment = commentId ? ((rm.comments || []).find((x) => x.id === commentId) || null) : null;
+    saveDB();
+    io.to(`room:${roomId}`).emit('live:room-pinned', { roomId, pinnedComment: rm.pinnedComment });
+    ack && ack({ ok: true, pinnedComment: rm.pinnedComment });
+  });
+
+  socket.on('live:room-delete-comment', ({ roomId, commentId, pin, token, streamerKey } = {}, ack) => {
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (!rm || !commentId) return ack && ack({ ok: false });
+    const isAdmin = Boolean(pin && String(pin) === String(ADMIN_PIN));
+    const u = token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null;
+    const sk = streamerKey ? (db.streamerKeys || []).find((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()) : null;
+    const allowed = isAdmin || (u && rm.ownerUserId === u.userId) || (sk && rm.ownerUserId === `KEY:${sk.id}`);
+    if (!allowed) return ack && ack({ ok: false, error: 'Unauthorized' });
+    rm.comments = (rm.comments || []).filter((x) => x.id !== commentId);
+    if (rm.pinnedComment && rm.pinnedComment.id === commentId) rm.pinnedComment = null;
+    saveDB();
+    io.to(`room:${roomId}`).emit('live:room-comment-deleted', { roomId, commentId, pinnedComment: rm.pinnedComment });
+    ack && ack({ ok: true });
   });
 
   socket.on('live:room-react', ({ roomId, token, type = 'like' } = {}) => {

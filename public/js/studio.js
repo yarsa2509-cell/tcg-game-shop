@@ -251,7 +251,7 @@
   // =========================================================================
   // MODE B: MAIN INTERACTIVE PRO BROADCAST STUDIO (ADMIN OR GUEST HOST)
   // =========================================================================
-  let currentRoomId = '', pairCode = '', camFacing = 'user';
+  let currentRoomId = '', pairCode = '', camFacing = 'user', aspectMode = 'landscape', stCmUnread = 0, stRoomComments = [];
   let camRot = 0, camMirrorH = true, camFlipV = false;
   let mainRot = 0, mainMirrorH = false;
   let teamALogoB64 = '', teamBLogoB64 = '';
@@ -276,6 +276,11 @@
     btn.onclick = () => {
       document.querySelectorAll('.st-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.st-panel').forEach((p) => p.classList.toggle('active', p.id === `stPane-${btn.dataset.sttab}`));
+      if (btn.dataset.sttab === 'chat') {
+        stCmUnread = 0;
+        const ub = document.getElementById('stCmUnreadBadge');
+        if (ub) ub.style.display = 'none';
+      }
     };
   });
 
@@ -706,6 +711,7 @@
     const payload = {
       id: currentRoomId || undefined,
       kind: document.getElementById('stRoomKindSel')?.value === 'regular' ? 'regular' : 'tournament',
+      aspectMode,
       isLive: true,
       title: document.getElementById('stTitleInp').value.trim() || 'TIVO Official Live',
       game: document.getElementById('stGameInp').value.trim() || 'Mobile Legends: Bang Bang',
@@ -814,6 +820,7 @@
         mediaRec.start(1000);
       } catch (_) { mediaRec = null; }
 
+      socket.emit('live:room-join', { roomId: rm.id });
       socket.emit('studio:broadcast-start', { roomId: rm.id, pin: authPin, streamerKey, userToken }, (ack) => {
         if (!ack?.ok) return showBanner(ack?.error || 'Live စတင်မရပါ', false);
         const b = document.getElementById('stLiveBadge');
@@ -930,6 +937,100 @@
     if (currentRoomId) {
       try { navigator.sendBeacon(api(`/api/studio/rooms/${encodeURIComponent(currentRoomId)}/stop-beacon`)); } catch (_) {}
     }
+  });
+
+
+  document.getElementById('stAspectToggleBtn')?.addEventListener('click', () => {
+    aspectMode = aspectMode === 'landscape' ? 'portrait' : 'landscape';
+    const wrap = document.getElementById('stCanvasWrap');
+    const btn = document.getElementById('stAspectToggleBtn');
+    if (wrap) {
+      wrap.style.aspectRatio = aspectMode === 'portrait' ? '9 / 16' : '16 / 9';
+      wrap.style.maxWidth = aspectMode === 'portrait' ? '360px' : '100%';
+      wrap.style.margin = aspectMode === 'portrait' ? '0 auto' : '0';
+    }
+    if (btn) btn.textContent = aspectMode === 'portrait' ? '📱 9:16 (TikTok)' : '🖥 16:9 (YouTube)';
+    if (currentRoomId) syncRoomMetadata(false);
+    showBanner(aspectMode === 'portrait' ? 'TikTok Vertical (9:16) ပုံစံ ပြောင်းလိုက်ပါပြီ ✓' : 'YouTube / Esports (16:9) ပုံစံ ပြောင်းလိုက်ပါပြီ ✓');
+  });
+
+  function renderStudioCmFeed() {
+    const box = document.getElementById('stLiveCmFeed');
+    if (!box) return;
+    box.innerHTML = stRoomComments.slice(-100).map((c) => `
+      <div style="display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.88);border:1px solid ${c.isHost ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.16)'};">
+        <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=290')}" onerror="this.src='/assets/images/tivo-logo.png?v=290'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="" />
+        <div style="flex:1;min-width:0;font-size:12px;line-height:1.4;">
+          <strong style="color:${c.isOfficial ? '#38BDF8' : c.isHost ? '#FACC15' : '#E2E8F0'};">${esc(c.name)}</strong>
+          ${c.isOfficial ? '<span style="font-size:9.5px;background:#2563EB;color:#FFF;padding:1px 5px;border-radius:999px;margin-left:4px;">Official</span>' : (c.isHost ? '<span style="font-size:9.5px;background:#D97706;color:#FFF;padding:1px 5px;border-radius:999px;margin-left:4px;">Host</span>' : '')}
+          <span style="color:#CBD5E1;margin-left:4px;word-break:break-word;">${esc(c.text)}</span>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="st-cm-pin" data-cid="${esc(c.id)}" title="Pin on Stream" style="border:none;background:rgba(56,189,248,0.16);color:#38BDF8;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;">📌</button>
+          <button type="button" class="st-cm-del" data-cid="${esc(c.id)}" title="Delete" style="border:none;background:rgba(239,68,68,0.18);color:#FCA5A5;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;">✕</button>
+        </div>
+      </div>`).join('') || '<div style="text-align:center;color:#64748B;font-size:12px;padding:20px;">Live မှတ်ချက် မရှိသေးပါ...</div>';
+    box.scrollTop = box.scrollHeight;
+    box.querySelectorAll('.st-cm-pin').forEach((b) => {
+      b.onclick = () => {
+        if (!currentRoomId) return;
+        socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, pin: authPin, token: userToken, streamerKey });
+      };
+    });
+    box.querySelectorAll('.st-cm-del').forEach((b) => {
+      b.onclick = () => {
+        if (!currentRoomId) return;
+        socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, pin: authPin, token: userToken, streamerKey });
+      };
+    });
+  }
+
+  document.getElementById('stHostCmForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('stHostCmInp');
+    const text = inp.value.trim();
+    if (!text) return;
+    if (!currentRoomId) return showBanner('အရင်ဆုံး Live စတင်ပြီးမှ မှတ်ချက်ပြန်ရေးနိုင်ပါသည်', false);
+    inp.value = '';
+    socket.emit('live:room-comment', { roomId: currentRoomId, token: userToken, pin: authPin, streamerKey, text });
+  });
+  document.getElementById('stUnpinCmBtn')?.addEventListener('click', () => {
+    if (!currentRoomId) return;
+    socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: '', pin: authPin, token: userToken, streamerKey });
+  });
+
+  socket.on('live:room-new-comment', (c) => {
+    if (!c || (currentRoomId && c.roomId !== currentRoomId)) return;
+    stRoomComments.push(c);
+    if (stRoomComments.length > 120) stRoomComments = stRoomComments.slice(-120);
+    renderStudioCmFeed();
+    const chatPane = document.getElementById('stPane-chat');
+    if (chatPane && !chatPane.classList.contains('active')) {
+      stCmUnread++;
+      const ub = document.getElementById('stCmUnreadBadge');
+      if (ub) { ub.textContent = stCmUnread > 99 ? '99+' : String(stCmUnread); ub.style.display = 'inline-block'; }
+    }
+    if (document.getElementById('stTtsReadCmChk')?.checked && !c.isHost && 'speechSynthesis' in window) {
+      try {
+        const u = new SpeechSynthesisUtterance(`${c.name} says ${c.text}`);
+        u.lang = /[\u1000-\u109F]/.test(c.text) ? 'my-MM' : 'en-US';
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  });
+  socket.on('live:room-pinned', ({ roomId, pinnedComment }) => {
+    if (roomId !== currentRoomId) return;
+    const pv = document.getElementById('stPinnedCmView');
+    const pt = document.getElementById('stPinnedCmTxt');
+    if (pv && pt) {
+      if (pinnedComment && pinnedComment.text) { pv.style.display = 'flex'; pt.textContent = `📌 ${pinnedComment.name}: ${pinnedComment.text}`; }
+      else pv.style.display = 'none';
+    }
+  });
+  socket.on('live:room-comment-deleted', ({ roomId, commentId }) => {
+    if (roomId !== currentRoomId) return;
+    stRoomComments = stRoomComments.filter((x) => x.id !== commentId);
+    renderStudioCmFeed();
   });
 
 })();

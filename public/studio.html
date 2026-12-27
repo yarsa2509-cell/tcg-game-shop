@@ -4,8 +4,8 @@
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0A131C" />
-<link rel="icon" href="/favicon.ico?v=280" sizes="any" />
-<link rel="stylesheet" href="/css/admin.css?v=280" />
+<link rel="icon" href="/favicon.ico?v=290" sizes="any" />
+<link rel="stylesheet" href="/css/admin.css?v=290" />
 <title>TIVO SHOP — Pro Broadcast Studio</title>
 <style>
   * { box-sizing: border-box; }
@@ -19,7 +19,7 @@
   .st-stage-hint { position: absolute; left: 10px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); color: #CBD5E1; font-size: 10.5px; font-weight: 700; pointer-events: none; }
   .st-quick-bar { display: flex; align-items: center; gap: 6px; padding: 9px 10px; background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(148, 163, 184, 0.16); overflow-x: auto; scrollbar-width: none; }
   .st-quick-bar > button { flex-shrink: 0; white-space: nowrap; }
-  .st-tab-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 5px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.18); margin-bottom: 12px; }
+  .st-tab-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 5px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.18); margin-bottom: 12px; }
   .st-tab-btn { border: none; border-radius: 9px; padding: 9px 6px; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.15s ease; }
   .st-tab-btn.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
   .st-panel { display: none; }
@@ -49,7 +49,7 @@
   <div class="st-shell">
     <div class="st-top">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/images/tivo-logo.png?v=280" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
+        <img src="/assets/images/tivo-logo.png?v=290" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
         <div>
           <strong style="font-size:15.5px;display:block;">TIVO SHOP Studio</strong>
           <span id="stRoleLabel" style="font-size:11.5px;color:#94A3B8;">Pro Esports Live • Dual-Phone / PC</span>
@@ -156,6 +156,7 @@
           <button type="button" id="stCamRotBtn" class="adm-btn adm-btn-ghost">↻ 0°</button>
           <button type="button" id="stCamMirBtn" class="adm-btn adm-btn-ghost">↔ Mirror</button>
           <button type="button" id="stCamFlipVBtn" class="adm-btn adm-btn-ghost">↕ အပေါ်အောက်</button>
+          <button type="button" id="stAspectToggleBtn" class="adm-btn adm-btn-ghost">🖥 16:9 (YouTube)</button>
         </div>
       </div>
 
@@ -164,6 +165,7 @@
         <button type="button" class="st-tab-btn active" data-sttab="sources">📷 ကင်မရာ &amp; စခရင်</button>
         <button type="button" class="st-tab-btn" data-sttab="audio">🎙 အသံ Mixer</button>
         <button type="button" class="st-tab-btn" data-sttab="gfx">🏆 Score &amp; ပုံ</button>
+        <button type="button" class="st-tab-btn" data-sttab="chat">💬 Live CM <span id="stCmUnreadBadge" style="display:none;background:#EF4444;color:#FFF;padding:0 5px;border-radius:999px;font-size:10px;margin-left:3px;">0</span></button>
         <button type="button" class="st-tab-btn" data-sttab="rooms">🔴 Live များ</button>
       </div>
 
@@ -349,7 +351,31 @@
         </div>
       </section>
 
-      <!-- TAB 4: ACTIVE LIVE ROOMS -->
+            <!-- TAB 4: IN-STUDIO REAL-TIME LIVE COMMENT READER -->
+      <section class="st-panel" id="stPane-chat">
+        <div class="st-box">
+          <div class="st-box-title">
+            <span>💬 တိုက်ရိုက် ဝင်လာသော မှတ်ချက်များ (Live CM Reader)</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;cursor:pointer;color:#38BDF8;">
+              <input type="checkbox" id="stTtsReadCmChk" />
+              <span>🔊 CM အသံဖတ်ပြ</span>
+            </label>
+          </div>
+          <div id="stPinnedCmView" style="display:none;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);font-size:12px;margin-bottom:8px;justify-content:space-between;align-items:center;gap:8px;">
+            <span id="stPinnedCmTxt"></span>
+            <button type="button" id="stUnpinCmBtn" class="adm-btn adm-btn-ghost" style="padding:3px 7px;font-size:10.5px;">Unpin</button>
+          </div>
+          <div id="stLiveCmFeed" style="display:flex;flex-direction:column;gap:6px;height:260px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid rgba(148,163,184,0.18);margin-bottom:8px;">
+            <div style="text-align:center;color:#64748B;font-size:12px;padding:24px;">Live စတင်လိုက်သည်နှင့် ကြည့်ရှုသူများ၏ မှတ်ချက်များ ဤနေရာတွင် တိုက်ရိုက်ပေါ်လာပါမည်...</div>
+          </div>
+          <form id="stHostCmForm" style="display:flex;gap:7px;">
+            <input id="stHostCmInp" class="adm-input" style="flex:1;" placeholder="Host / Official အဖြစ် မှတ်ချက်ပြန်ရေးရန်..." />
+            <button type="submit" id="stHostCmSendBtn" class="adm-btn adm-btn-primary">ပို့မည်</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: ACTIVE LIVE ROOMS -->
       <section class="st-panel" id="stPane-rooms">
         <div class="st-box">
           <div class="st-box-title"><span>လက်ရှိ လွှင့်နေသော Live များ</span></div>
@@ -359,5 +385,5 @@
     </div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=280"></script>
+  <script src="/js/studio.js?v=290"></script>
 </body></html>

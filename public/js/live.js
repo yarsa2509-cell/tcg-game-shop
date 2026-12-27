@@ -20,7 +20,7 @@
   let legacyReg = null, legacyMatch = null;
   let allRooms = [];
   let officialFollowers = 0, isFollowingOfficial = false;
-  let selRegId = '', selTrnId = new URLSearchParams(location.search).get('room') || '';
+  let selRegId = '', selTrnId = new URLSearchParams(location.search).get('room') || '', liveCatFilter = 'all', ttActiveKind = '';
   let regMountedKey = '', trnMountedKey = '';
   let regComments = [], trnComments = [];
   let hls = null;
@@ -105,10 +105,10 @@
     if (btn) btn.classList.toggle('is-muted', muted);
   }
 
-  function startWebRtcWatch(roomId) {
+  function startWebRtcWatch(roomId, targetContainerId = 'playerContainer') {
     closeViewerWebRtc();
     viewerRoomId = roomId;
-    const container = document.getElementById('playerContainer');
+    const container = document.getElementById(targetContainerId);
     const connOv = document.getElementById('trnConnectingOverlay');
     const connTxt = document.getElementById('trnConnectingTxt');
     const cornerCtrl = document.getElementById('trnCornerControls');
@@ -187,16 +187,21 @@
   // =========================================================================
   function getRegularChannels() {
     const list = [];
-    (allRooms || []).filter((r) => r.isLive && r.kind === 'regular').forEach((r) => {
+    (allRooms || []).filter((r) => {
+      if (!r.isLive || r.kind !== 'regular') return false;
+      if (liveCatFilter === 'all') return true;
+      const hay = `${r.category || ''} ${r.game || ''} ${r.title || ''}`.toLowerCase();
+      return hay.includes(liveCatFilter);
+    }).forEach((r) => {
       list.push({
         id: r.id, isRoom: true, title: r.title, description: r.description || r.game,
         platform: (r.activePlatform || 'youtube').toUpperCase(),
         url: r.streamUrl || r.youtubeUrl || r.facebookUrl || r.tiktokUrl || '',
         sources: { youtube: r.youtubeUrl, facebook: r.facebookUrl, tiktok: r.tiktokUrl },
         channelKey: r.channelKey || 'tivo-official', channelName: r.channelName || 'TIVO SHOP Official',
-        channelAvatar: r.channelAvatar || '/assets/images/tivo-logo.png?v=280',
+        channelAvatar: r.channelAvatar || '/assets/images/tivo-logo.png?v=290',
         followersCount: r.followersCount ?? officialFollowers, isFollowing: Boolean(r.isFollowing),
-        viewers: r.viewers || 1, likes: r.likes || 0, comments: r.comments || [],
+        viewers: r.viewers || 1, likes: r.likes || 0, comments: r.comments || [], pinnedComment: r.pinnedComment || null, aspectMode: r.aspectMode || 'landscape', webrtcActive: Boolean(r.webrtcActive),
       });
     });
     if (legacyReg && legacyReg.isLive) {
@@ -206,7 +211,7 @@
           id: 'legacy-regular', isRoom: false, title: legacyReg.title || 'TIVO Live', description: legacyReg.description || 'Official Live Stream',
           platform: (legacyReg.activePlatform || 'youtube').toUpperCase(), url,
           sources: { youtube: legacyReg.youtubeUrl, facebook: legacyReg.facebookUrl, tiktok: legacyReg.tiktokUrl },
-          channelKey: 'tivo-official', channelName: 'TIVO SHOP Official', channelAvatar: '/assets/images/tivo-logo.png?v=280',
+          channelKey: 'tivo-official', channelName: 'TIVO SHOP Official', channelAvatar: '/assets/images/tivo-logo.png?v=290',
           followersCount: officialFollowers, isFollowing: isFollowingOfficial,
           viewers: legacyReg.viewers || 1, likes: legacyReg.likes || 0, comments: regComments,
         });
@@ -227,9 +232,9 @@
         teamB: r.teamB || { name: 'TEAM B', logo: '/assets/images/team-omega.svg', score: 0 },
         onScreenTexts: r.onScreenTexts || [],
         channelKey: r.channelKey || 'tivo-official', channelName: r.channelName || 'TIVO SHOP Official',
-        channelAvatar: r.channelAvatar || '/assets/images/tivo-logo.png?v=280', isOfficial: r.isOfficial !== false,
+        channelAvatar: r.channelAvatar || '/assets/images/tivo-logo.png?v=290', isOfficial: r.isOfficial !== false,
         followersCount: r.followersCount ?? officialFollowers, isFollowing: Boolean(r.isFollowing),
-        viewers: r.viewers || 1, likes: r.likes || 0, comments: r.comments || [],
+        viewers: r.viewers || 1, likes: r.likes || 0, comments: r.comments || [], pinnedComment: r.pinnedComment || null, aspectMode: r.aspectMode || 'landscape', webrtcActive: Boolean(r.webrtcActive),
       });
     });
     if (legacyMatch && legacyMatch.isLive) {
@@ -243,7 +248,7 @@
           teamB: legacyMatch.teamB || { name: 'TEAM B', logo: '/assets/images/team-omega.svg', score: 0 },
           onScreenTexts: legacyMatch.onScreenTexts || [],
           channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
-          channelAvatar: '/assets/images/tivo-logo.png?v=280', isOfficial: true,
+          channelAvatar: '/assets/images/tivo-logo.png?v=290', isOfficial: true,
           followersCount: officialFollowers, isFollowing: isFollowingOfficial,
           viewers: legacyMatch.viewers || 1, likes: legacyMatch.likes || 0, comments: trnComments,
         });
@@ -255,15 +260,42 @@
   function renderChatList(boxId, list) {
     const box = document.getElementById(boxId);
     if (!box) return;
-    box.innerHTML = (list || []).slice(-80).map((c) => `
-      <div class="chat-item">
-        <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=280')}" class="chat-av" alt="" />
-        <div class="chat-body">
-          <div class="chat-meta"><strong>${esc(c.name)}</strong>${c.isOfficial ? '<span class="chat-official-badge">Official</span>' : ''}</div>
-          <div class="chat-txt">${esc(c.text)}</div>
-        </div>
-      </div>`).join('') || '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:18px;">ပထမဆုံး Live မှတ်ချက် ရေးလိုက်ပါ...</div>';
+    const rows = (list || []).slice(-100);
+    box.innerHTML = rows.map((c) => {
+      const badge = c.isOfficial
+        ? '<span class="yt-cm-badge official">Official</span>'
+        : (c.isHost ? '<span class="yt-cm-badge host">Host</span>' : '');
+      return `<div class="yt-cm-row ${c.isOfficial ? 'is-official' : c.isHost ? 'is-host' : ''}">
+        <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=290')}" class="yt-cm-av" onerror="this.src='/assets/images/tivo-logo.png?v=290'" alt="" />
+        <div class="yt-cm-content"><span class="yt-cm-name">${esc(c.name)}</span>${badge}<span class="yt-cm-text">${esc(c.text)}</span></div>
+      </div>`;
+    }).join('') || '<div class="yt-cm-empty">Live Chat တွင် ပထမဆုံး မှတ်ချက် ရေးလိုက်ပါ...</div>';
     box.scrollTop = box.scrollHeight;
+
+    if (ttActiveKind && ((ttActiveKind === 'regular' && boxId === 'regChatMessages') || (ttActiveKind === 'tournament' && boxId === 'chatMessages'))) {
+      const ttBox = document.getElementById('ttChatStream');
+      if (ttBox) {
+        ttBox.innerHTML = rows.slice(-14).map((c) => `
+          <div class="tt-cm-bubble">
+            <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=290')}" onerror="this.src='/assets/images/tivo-logo.png?v=290'" alt="" />
+            <span><strong>${esc(c.name)}</strong>${c.isOfficial ? ' ✓' : c.isHost ? ' ★' : ''}: ${esc(c.text)}</span>
+          </div>`).join('');
+        ttBox.scrollTop = ttBox.scrollHeight;
+      }
+    }
+  }
+
+  function renderPinnedComment(barId, pinned) {
+    const el = document.getElementById(barId);
+    if (!el) return;
+    if (!pinned || !pinned.text) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'flex';
+    el.innerHTML = `<span class="yt-pin-ico">📌</span><div style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(pinned.name)}:</strong> ${esc(pinned.text)}</div>`;
+    const ttPin = document.getElementById('ttPinnedBanner');
+    if (ttPin && ttActiveKind) {
+      ttPin.style.display = 'block';
+      ttPin.textContent = `📌 ${pinned.name}: ${pinned.text}`;
+    }
   }
 
   function bindFollowButton(btnEl, cntEl, ch) {
@@ -330,9 +362,12 @@
     document.getElementById('regLikeCount').textContent = String(ch.likes);
     bindFollowButton(document.getElementById('regFollowBtn'), document.getElementById('regFollowersCount'), ch);
 
-    if (regMountedKey !== ch.url) {
-      regMountedKey = ch.url;
-      mountEmbedPlayer(document.getElementById('regPlayerContainer'), ch.url);
+    renderPinnedComment('regPinnedCmBar', ch.pinnedComment);
+    const regKey = ch.webrtcActive ? `webrtc:${ch.id}` : `ext:${ch.url}`;
+    if (regMountedKey !== regKey) {
+      regMountedKey = regKey;
+      if (ch.webrtcActive) startWebRtcWatch(ch.id, 'regPlayerContainer');
+      else mountEmbedPlayer(document.getElementById('regPlayerContainer'), ch.url);
     }
 
     const dock = document.getElementById('regReactDock');
@@ -480,6 +515,7 @@
       await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: window.TCG.authHeaders(), body: JSON.stringify({ channel: ch.id, reason }) });
       window.TCG.showToast('တိုင်ကြားချက် ပေးပို့ပြီးပါပြီ');
     };
+    renderPinnedComment('trnPinnedCmBar', ch.pinnedComment);
     renderChatList('chatMessages', ch.comments);
   }
 
@@ -521,7 +557,7 @@
     fetch(window.TCG.api(`/api/highlights/${hl.id}/view`), { method: 'POST' }).catch(() => {});
     document.getElementById('hlUpNextList').innerHTML = allHighlights.filter((x) => x.id !== hl.id).slice(0, 8).map((x) => `
       <button type="button" class="yt-upnext-card" data-hlid="${esc(x.id)}" style="display:flex;gap:8px;align-items:center;text-align:left;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:7px;cursor:pointer;color:var(--text-primary);">
-        <img src="${esc(x.thumbnail || '/assets/images/tivo-logo.png?v=280')}" style="width:92px;height:54px;border-radius:7px;object-fit:cover;flex-shrink:0;" alt="" />
+        <img src="${esc(x.thumbnail || '/assets/images/tivo-logo.png?v=290')}" style="width:92px;height:54px;border-radius:7px;object-fit:cover;flex-shrink:0;" alt="" />
         <div style="min-width:0;"><strong style="font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(x.title)}</strong><span style="font-size:11px;color:var(--text-secondary);">${esc(x.game || '')}</span></div>
       </button>`).join('');
     document.querySelectorAll('#hlUpNextList [data-hlid]').forEach((b) => { b.onclick = () => openHighlight(allHighlights.find((x) => x.id === b.dataset.hlid)); });
@@ -547,7 +583,7 @@
     });
     document.getElementById('liveHighlightsGrid').innerHTML = list.map((h) => `
       <article class="yt-card" data-hlid="${esc(h.id)}" style="cursor:pointer;">
-        <div class="yt-thumb-wrap"><img src="${esc(h.thumbnail || '/assets/images/tivo-logo.png?v=280')}" alt="" />${h.duration ? `<span class="yt-dur-badge">${esc(h.duration)}</span>` : ''}</div>
+        <div class="yt-thumb-wrap"><img src="${esc(h.thumbnail || '/assets/images/tivo-logo.png?v=290')}" alt="" />${h.duration ? `<span class="yt-dur-badge">${esc(h.duration)}</span>` : ''}</div>
         <div class="yt-meta"><strong>${esc(h.title)}</strong><span>${esc(h.game || 'Esports')} • ${Number(h.views || 0).toLocaleString()} views</span></div>
       </article>`).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--text-secondary);padding:24px;font-size:13px;">Highlight ဗီဒီယို မရှိသေးပါ။</div>';
     document.querySelectorAll('#liveHighlightsGrid [data-hlid]').forEach((el) => {
@@ -674,4 +710,97 @@
   socket.on('highlights:updated', (item) => {
     if (item) { allHighlights.unshift(item); renderHighlights(); }
   });
+
+  document.querySelectorAll('#globalLiveCatChips [data-lcat]').forEach((btn) => {
+    btn.onclick = () => {
+      liveCatFilter = btn.dataset.lcat;
+      document.querySelectorAll('#globalLiveCatChips [data-lcat]').forEach((b) => b.classList.toggle('active', b === btn));
+      regMountedKey = '';
+      renderRegularTab();
+    };
+  });
+
+  let ttMovedChild = null, ttOrigParent = null;
+  function openTikTokView(kind) {
+    const ch = kind === 'regular'
+      ? getRegularChannels().find((x) => x.id === selRegId)
+      : getTournamentChannels().find((x) => x.id === selTrnId);
+    if (!ch) return window.TCG.showToast('လက်ရှိ Live မရှိသေးပါ');
+    ttActiveKind = kind;
+    const ov = document.getElementById('tiktokLiveOverlay');
+    const host = document.getElementById('ttVideoHost');
+    const srcWrap = document.getElementById(kind === 'regular' ? 'regPlayerContainer' : 'playerContainer');
+    if (srcWrap && srcWrap.firstElementChild) {
+      ttOrigParent = srcWrap;
+      ttMovedChild = srcWrap.firstElementChild;
+      host.innerHTML = '';
+      host.appendChild(ttMovedChild);
+    }
+    document.getElementById('ttHostAvatar').src = ch.channelAvatar || '/assets/images/tivo-logo.png?v=290';
+    document.getElementById('ttHostName').textContent = ch.channelName || 'TIVO Official';
+    document.getElementById('ttHostSub').textContent = ch.title || ch.game || 'LIVE';
+    document.getElementById('ttViewersCnt').textContent = String(ch.viewers || 1);
+    document.getElementById('ttLikeCnt').textContent = String(ch.likes || 0);
+    bindFollowButton(document.getElementById('ttFollowBtn'), null, ch);
+    renderPinnedComment(kind === 'regular' ? 'regPinnedCmBar' : 'trnPinnedCmBar', ch.pinnedComment);
+    renderChatList(kind === 'regular' ? 'regChatMessages' : 'chatMessages', ch.comments);
+    ov.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeTikTokView() {
+    if (ttMovedChild && ttOrigParent) {
+      ttOrigParent.innerHTML = '';
+      ttOrigParent.appendChild(ttMovedChild);
+    }
+    ttMovedChild = null; ttOrigParent = null; ttActiveKind = '';
+    document.getElementById('tiktokLiveOverlay').style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('regTikTokViewBtn')?.addEventListener('click', () => openTikTokView('regular'));
+  document.getElementById('trnTikTokViewBtn')?.addEventListener('click', () => openTikTokView('tournament'));
+  document.getElementById('ttCloseBtn')?.addEventListener('click', closeTikTokView);
+  document.getElementById('ttLikeBtn')?.addEventListener('click', () => {
+    const rid = ttActiveKind === 'regular' ? selRegId : selTrnId;
+    if (rid && !rid.startsWith('legacy-')) socket.emit('live:room-react', { roomId: rid, token: window.TCG.getToken(), type: 'love' });
+    else socket.emit('live:react', { channel: ttActiveKind || 'regular', token: window.TCG.getToken(), type: 'love' });
+  });
+  document.getElementById('ttGiftReactBtn')?.addEventListener('click', () => {
+    const rid = ttActiveKind === 'regular' ? selRegId : selTrnId;
+    if (rid && !rid.startsWith('legacy-')) socket.emit('live:room-react', { roomId: rid, token: window.TCG.getToken(), type: 'wow' });
+    if (window.TIVO_MOTION?.clashBurst) window.TIVO_MOTION.clashBurst(window.innerWidth * 0.78, window.innerHeight * 0.6);
+  });
+  document.getElementById('ttMuteBtn')?.addEventListener('click', () => {
+    const vid = document.querySelector('#ttVideoHost video');
+    if (vid) { vid.muted = !vid.muted; vid.play().catch(() => {}); document.querySelector('#ttMuteBtn span').textContent = vid.muted ? '🔇' : '🔊'; }
+  });
+  document.getElementById('ttShareBtn')?.addEventListener('click', () => window.TCG.openShareSheet({ title: document.getElementById('ttHostSub').textContent, url: location.href }));
+  document.getElementById('ttChatForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('ttChatInput');
+    const text = inp.value.trim(); if (!text) return;
+    inp.value = '';
+    const ch = ttActiveKind === 'regular'
+      ? getRegularChannels().find((x) => x.id === selRegId)
+      : getTournamentChannels().find((x) => x.id === selTrnId);
+    if (!ch) return;
+    if (ch.isRoom) socket.emit('live:room-comment', { roomId: ch.id, token: window.TCG.getToken(), text });
+    else socket.emit('live:comment', { channel: ttActiveKind || 'regular', token: window.TCG.getToken(), text });
+  });
+
+  socket.on('live:room-pinned', ({ roomId, pinnedComment }) => {
+    const rm = allRooms.find((r) => r.id === roomId);
+    if (rm) rm.pinnedComment = pinnedComment || null;
+    if (selRegId === roomId) renderPinnedComment('regPinnedCmBar', pinnedComment);
+    if (selTrnId === roomId) renderPinnedComment('trnPinnedCmBar', pinnedComment);
+  });
+  socket.on('live:room-comment-deleted', ({ roomId, commentId, pinnedComment }) => {
+    const rm = allRooms.find((r) => r.id === roomId);
+    if (rm) {
+      rm.comments = (rm.comments || []).filter((c) => c.id !== commentId);
+      rm.pinnedComment = pinnedComment || null;
+      if (selRegId === roomId) { renderChatList('regChatMessages', rm.comments); renderPinnedComment('regPinnedCmBar', pinnedComment); }
+      if (selTrnId === roomId) { renderChatList('chatMessages', rm.comments); renderPinnedComment('trnPinnedCmBar', pinnedComment); }
+    }
+  });
+
 })();

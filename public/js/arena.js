@@ -2,6 +2,7 @@
   const user = await window.TCG.initShell({ requireAuth: true });
   if (!user) return;
   const socket = io(window.TCG_API_BASE || undefined);
+  socket.on('live:rooms-updated', (p) => { if (window._tivoRenderArenaTrnLives) window._tivoRenderArenaTrnLives(p?.rooms || [], null); });
   const CAT = window.TIVO_CATALOG;
   const t = (k, fb = '') => (window.TCG_I18N ? window.TCG_I18N.t(k, fb) : fb);
   const esc = (s) => window.TCG.escapeHtml(s);
@@ -45,11 +46,54 @@
     banks = d.banks || [];
     if (d.paymentConfig) paymentConfig = d.paymentConfig;
 
-    const lb = document.getElementById('trnLiveBannerWrap');
-    if (d.liveMatch) {
-      lb.style.display = 'block';
-      lb.innerHTML = `<div class="official-pass-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0;"><div><span class="status-pill pill-red"><span class="live-pulse-dot" style="background:#EF4444;"></span>LIVE NOW</span><strong style="margin-left:8px;">${esc(d.liveMatch.teamA?.name || 'Team A')} vs ${esc(d.liveMatch.teamB?.name || 'Team B')}</strong><div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${esc(d.liveMatch.game)} • ${esc(d.liveMatch.matchTitle || '')}</div></div><a href="/live.html#tournament" class="btn btn-primary btn-sm">ပြိုင်ပွဲ Live ကြည့်မည် →</a></div>`;
-    } else lb.style.display = 'none';
+    const renderArenaTournamentLives = (rooms = [], legacyLm = null) => {
+      const lb = document.getElementById('trnLiveBannerWrap');
+      if (!lb) return;
+      const cards = [];
+      (rooms || []).filter((r) => r && r.isLive && r.kind === 'tournament').forEach((r) => {
+        cards.push(`
+          <div class="arena-live-card">
+            <div class="alc-left">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="live-pill-red" style="padding:2px 7px;font-size:10px;"><span class="live-pulse-dot" style="background:#FFF;"></span>TOURNAMENT LIVE</span>
+                <span style="font-size:11px;font-weight:800;color:var(--accent-light);">${esc(r.game || 'Esports')}</span>
+                <span style="font-size:11px;color:var(--text-secondary);">• ${Number(r.viewers || 1)} ကြည့်ရှုနေ</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px;font-weight:900;">
+                <img src="${esc(r.teamA?.logo || '/assets/images/team-alpha.svg')}" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" alt="" />
+                <span>${esc(r.teamA?.name || 'Team A')}</span>
+                <span style="padding:1px 7px;border-radius:6px;background:rgba(56,189,248,0.18);color:#38BDF8;">${Number(r.teamA?.score || 0)} : ${Number(r.teamB?.score || 0)}</span>
+                <span>${esc(r.teamB?.name || 'Team B')}</span>
+                <img src="${esc(r.teamB?.logo || '/assets/images/team-omega.svg')}" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" alt="" />
+              </div>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${esc(r.title || '')} • ${esc(r.channelName || 'TIVO SHOP Official')}</div>
+            </div>
+            <a href="/live.html?room=${esc(r.id)}#tournament" class="btn btn-primary btn-sm" style="white-space:nowrap;text-decoration:none;border-radius:999px;">▶ ကြည့်ရှုမည်</a>
+          </div>`);
+      });
+      if (!cards.length && legacyLm && legacyLm.isLive) {
+        cards.push(`
+          <div class="arena-live-card">
+            <div class="alc-left">
+              <span class="live-pill-red" style="padding:2px 7px;font-size:10px;">TOURNAMENT LIVE</span>
+              <strong style="margin-left:8px;">${esc(legacyLm.teamA?.name || 'Team A')} vs ${esc(legacyLm.teamB?.name || 'Team B')}</strong>
+              <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${esc(legacyLm.game)} • ${esc(legacyLm.matchTitle || '')}</div>
+            </div>
+            <a href="/live.html#tournament" class="btn btn-primary btn-sm" style="white-space:nowrap;text-decoration:none;border-radius:999px;">▶ ကြည့်ရှုမည်</a>
+          </div>`);
+      }
+      if (cards.length) {
+        lb.style.display = 'flex';
+        lb.style.flexDirection = 'column';
+        lb.style.gap = '8px';
+        lb.innerHTML = cards.join('');
+      } else {
+        lb.style.display = 'none';
+        lb.innerHTML = '';
+      }
+    };
+    window._tivoRenderArenaTrnLives = renderArenaTournamentLives;
+    renderArenaTournamentLives(d.liveTournamentRooms || [], d.liveMatch || null);
 
     const tabsEl = document.getElementById('trnGameTabs');
     const activeGames = d.games || [];
@@ -134,7 +178,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=280')}" onerror="this.src='/assets/images/tivo-logo.png?v=280'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=290')}" onerror="this.src='/assets/images/tivo-logo.png?v=290'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -760,7 +804,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=280')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=290')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

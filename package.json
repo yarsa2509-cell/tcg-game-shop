@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "28.0.0",
-  "description": "TIVO SHOP v28.0 — 3-Pillar Architecture (Admin / User / Open Official Live Studio), Full Admin Studio Governance (Open/Approval/Key-Only/Closed, Force-Kill, Streamer Ban), Zero Ghost/Stopped Lives Auto-Purge & YouTube/FB/TikTok Regular+Tournament Live",
+  "version": "29.0.0",
+  "description": "TIVO SHOP v29.0 — Global Live System: YouTube-Style Compact Live Chat & TikTok Full-Screen Live View, In-Studio Live CM Reader (Pin/Delete/Reply/TTS), 16:9 & 9:16 Studio Modes, Tournament Live Auto-Shown in Tournament Screen & Full Admin Governance",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
