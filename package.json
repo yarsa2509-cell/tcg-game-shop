@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "35.0.0",
-  "description": "TIVO SHOP & TIVO STUDIO v35.0 — Ultra-Clean Zero-Truncation Multi-Device UI (Phone/Tablet/Laptop/PC), 2-Tier Live-Switchable Studio Monitor + Camera Frames + Smooth Chroma Key, Exact 16:9 Adaptive Web/App Studio Ad with (X) Close, Polished Device-Connected Notification Center, Dynamic 12-Month Festival Engine & Star-Free Human-Voice TIVO AI",
+  "version": "36.0.0",
+  "description": "TIVO SHOP & TIVO STUDIO v36.0 — Instant Phone Cache-Busting SW, Store-Only Video/Banner Ads (Zero Ads in Live), Global 195+ Country Access & Country Ban Control, 12-Language Worldwide Auto-Detect i18n, Web-Reading Multilingual TIVO AI & Official OBS/TikTok-Style Live Studio (Zero Auto-Update Clutter)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

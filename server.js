@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '35.0.0';
+const APP_VERSION = '36.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -88,11 +88,100 @@ app.get('/.well-known/assetlinks.json', (req, res) => {
   res.json(list);
 });
 
+
+// =========================================================================
+// v36.0 GLOBAL WORLDWIDE COUNTRY ACCESS (195+ COUNTRIES) & ADMIN COUNTRY BAN
+// =========================================================================
+const _ipCountryCache = new Map();
+
+function getCountryPolicy() {
+  db.countryPolicy = {
+    mode: 'allow_all_except_banned',
+    scope: 'both', // 'both' | 'user' | 'studio'
+    bannedCountries: [],
+    blockMessage: 'TIVO Service is currently unavailable in your country/region.',
+    ...(db.countryPolicy || {}),
+  };
+  if (!Array.isArray(db.countryPolicy.bannedCountries)) db.countryPolicy.bannedCountries = [];
+  db.countryPolicy.bannedCountries = [...new Set(db.countryPolicy.bannedCountries.map((c) => String(c || '').trim().toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c)))];
+  return db.countryPolicy;
+}
+
+function getClientIp(req) {
+  const fwd = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || String(req.socket?.remoteAddress || '').replace(/^::ffff:/, '').trim();
+}
+
+async function detectVisitorCountry(req) {
+  const hdrCode = String(
+    req.headers['cf-ipcountry'] ||
+    req.headers['x-vercel-ip-country'] ||
+    req.headers['x-country-code'] ||
+    req.headers['fly-client-country'] ||
+    req.headers['x-tivo-test-country'] || ''
+  ).trim().toUpperCase();
+  if (/^[A-Z]{2}$/.test(hdrCode) && hdrCode !== 'XX' && hdrCode !== 'T1') return hdrCode;
+
+  const ip = getClientIp(req);
+  if (!ip || ip === '127.0.0.1' || ip === '::1' || ip.startsWith('10.') || ip.startsWith('192.168.')) return '';
+  const cached = _ipCountryCache.get(ip);
+  if (cached && Date.now() - cached.ts < 6 * 60 * 60 * 1000) return cached.cc;
+  try {
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 1600);
+    const r = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=country_code`, { signal: ctrl.signal });
+    clearTimeout(tmr);
+    const d = await r.json().catch(() => ({}));
+    const cc = String(d.country_code || '').trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(cc)) {
+      _ipCountryCache.set(ip, { cc, ts: Date.now() });
+      if (_ipCountryCache.size > 1500) _ipCountryCache.delete(_ipCountryCache.keys().next().value);
+      return cc;
+    }
+  } catch (_) {}
+  return '';
+}
+
+app.use(async (req, res, next) => {
+  const p = String(req.path || '');
+  // Admin Portal, Static Assets, Health & SEO are ALWAYS exempt so Admin can never lock themselves out!
+  if (
+    p.startsWith('/admin') ||
+    p.startsWith('/api/admin') ||
+    p.startsWith('/assets/') ||
+    p.startsWith('/css/') ||
+    p.startsWith('/js/') ||
+    p.startsWith('/uploads/') ||
+    p === '/sw.js' ||
+    p === '/robots.txt' ||
+    p === '/sitemap.xml' ||
+    p === '/favicon.ico'
+  ) {
+    return next();
+  }
+  const pol = getCountryPolicy();
+  if (!pol.bannedCountries.length) return next();
+
+  const isStudioReq = p === '/studio' || p === '/studio.html' || p.startsWith('/api/studio');
+  if (pol.scope === 'user' && isStudioReq) return next();
+  if (pol.scope === 'studio' && !isStudioReq) return next();
+
+  const cc = await detectVisitorCountry(req);
+  if (cc && pol.bannedCountries.includes(cc)) {
+    const msg = pol.blockMessage || 'TIVO Service is currently unavailable in your country/region.';
+    if (p.startsWith('/api/')) {
+      return res.status(451).json({ ok: false, error: msg, countryBlocked: true, countryCode: cc });
+    }
+    return res.status(451).send(`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Region Restricted — TIVO</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070B14;color:#F8FAFC;font-family:system-ui,sans-serif;padding:20px;text-align:center;}.box{max-width:420px;background:#0F172A;border:1px solid rgba(239,68,68,0.45);border-radius:18px;padding:28px 22px;}h1{font-size:19px;margin:0 0 8px;color:#FCA5A5;}p{font-size:13.5px;color:#CBD5E1;line-height:1.6;margin:0;}</style></head><body><div class="box"><h1>Region Unavailable (${cc})</h1><p>${msg.replace(/</g, '&lt;')}</p></div></body></html>`);
+  }
+  next();
+});
+
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '7d',
   setHeaders(res, filePath) {
-    if (filePath.endsWith('.html') || filePath.endsWith('sw.js') || filePath.endsWith('manifest.json')) {
-      res.setHeader('Cache-Control', 'no-cache');
+    if (filePath.endsWith('.html') || filePath.endsWith('sw.js') || filePath.endsWith('manifest.json') || filePath.endsWith('manifest-studio.json')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
   },
 }));
@@ -555,9 +644,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-3500',
-    latestVersion: '35.0.0',
-    title: 'TIVO SHOP v35.0.0',
+    releaseId: 'REL-3600',
+    latestVersion: '36.0.0',
+    title: 'TIVO SHOP v36.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -567,9 +656,9 @@ const DEFAULT_DB = {
   },
   studioUpdate: {
     enabled: false,
-    releaseId: 'SREL-3500',
-    latestVersion: '35.0.0',
-    title: 'TIVO STUDIO v35.0.0',
+    releaseId: 'SREL-3600',
+    latestVersion: '36.0.0',
+    title: 'TIVO STUDIO v36.0.0',
     changelog: '• Live Studio အဆင့်မြှင့်တင်မှုများ\n• HD WebRTC နှင့် Floating CM စွမ်းဆောင်ရည် မြှင့်တင်ခြင်း',
     forceUpdate: false,
     targetMode: 'all',
@@ -581,18 +670,19 @@ const DEFAULT_DB = {
       id: 'ad-official-tivo-v33',
       mediaType: 'video',
       mediaUrl: '/assets/videos/tivo-official-ad.mp4',
-      posterUrl: '/assets/images/og-banner.png?v=350',
+      posterUrl: '/assets/images/og-banner.png?v=360',
       badge: 'OFFICIAL SPOT',
       title: 'TIVO SHOP & TIVO STUDIO — Official Live & Gaming Platform',
       subtitle: 'ဂိမ်းပြိုင်ပွဲများ၊ ဒိုင်းမွန်း/UC ငွေဖြည့်မှု၊ AI ဝန်ဆောင်မှုနှင့် တိုက်ရိုက် Live ကြည့်ရှုမှု',
       ctaLabel: 'Live Studio ကြည့်မည်',
       ctaUrl: '/live.html',
-      placement: 'all',
+      placement: 'store',
       active: true,
       createdAt: new Date().toISOString(),
     },
   ],
-  adConfig: { enabled: true, showInStore: true, showInLive: true, showInArena: false, autoPlayMuted: true },
+  adConfig: { enabled: true, showInStore: true, showInLive: false, showInArena: false, autoPlayMuted: true },
+  countryPolicy: { mode: 'allow_all_except_banned', scope: 'both', bannedCountries: [], blockMessage: 'TIVO Service is currently unavailable in your country/region.' },
   highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
 
@@ -1125,9 +1215,18 @@ app.post('/api/ai/tts', requireAuth, async (req, res) => {
     if (!chunks.length) return res.status(400).json({ ok: false, error: 'စာသားမရှိပါ' });
 
     const reqLang = String(req.body?.lang || '').toLowerCase();
-    const hasMy = /[\u1000-\u109F]/.test(rawText);
-    const hasTh = /[\u0E00-\u0E7F]/.test(rawText);
-    const tl = hasMy ? 'my' : hasTh ? 'th' : (['my', 'th', 'en'].includes(reqLang) ? reqLang : 'en');
+    const detectTtsLang = (txt, fb) => {
+      if (/[\u1000-\u109F]/.test(txt)) return 'my';
+      if (/[\u0E00-\u0E7F]/.test(txt)) return 'th';
+      if (/[\u3040-\u30FF]/.test(txt)) return 'ja';
+      if (/[\uAC00-\uD7AF]/.test(txt)) return 'ko';
+      if (/[\u4E00-\u9FFF]/.test(txt)) return 'zh-CN';
+      if (/[\u0900-\u097F]/.test(txt)) return 'hi';
+      if (/[ăâđêôơưĂÂĐÊÔƠƯ]/.test(txt)) return 'vi';
+      const map = { my: 'my', en: 'en', th: 'th', zh: 'zh-CN', ja: 'ja', ko: 'ko', vi: 'vi', id: 'id', ms: 'ms', hi: 'hi', es: 'es', fr: 'fr' };
+      return map[fb] || 'en';
+    };
+    const tl = detectTtsLang(rawText, reqLang);
 
     const buffers = [];
     for (const chunk of chunks) {
@@ -1708,7 +1807,7 @@ app.post('/api/profile', requireAuth, (req, res) => {
   if (mlbbServer !== undefined) u.mlbbServer = String(mlbbServer).trim();
   if (pubgId !== undefined) u.pubgId = String(pubgId).trim();
   if (ffId !== undefined) u.ffId = String(ffId).trim();
-  if (lang && ['my', 'en', 'th'].includes(lang)) {
+  if (lang && ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'].includes(lang)) {
     u.lang = lang;
     (db.pushSubscriptions || []).forEach((s) => { if (s.userId === u.userId) s.lang = lang; });
   }
@@ -2567,7 +2666,7 @@ function requireStudioActor(req, res, next) {
       req.streamerKeyObj = sk;
       req.streamerUserId = `KEY:${sk.id}`;
       req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
-      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=350';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=360';
       return next();
     }
   }
@@ -2588,7 +2687,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = authU;
     req.streamerUserId = authU.userId;
     req.streamerLabel = authU.name || 'TIVO Member';
-    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=350';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=360';
     return next();
   }
   return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
@@ -2703,7 +2802,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=350',
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=360',
       isOfficial: req.streamRole === 'admin',
       isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified || req.streamerUser?.userVerified || req.streamerUser?.studioVerified),
       isStudioVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.studioVerified),
@@ -2799,7 +2898,7 @@ app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=350') : '/assets/images/tivo-logo.png?v=350';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=360') : '/assets/images/tivo-logo.png?v=360';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -2867,7 +2966,7 @@ app.post('/api/admin/live/rooms', requireAdmin, (req, res) => {
     category: String(b.category || b.game || 'Gaming').trim(),
     aspectMode: 'landscape', pinnedComment: null,
     channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
-    channelAvatar: '/assets/images/tivo-logo.png?v=350',
+    channelAvatar: '/assets/images/tivo-logo.png?v=360',
     isOfficial: true, isVerified: true, activePlatform: detPlat,
     streamUrl: rawUrl,
     youtubeUrl: detPlat === 'youtube' ? rawUrl : '',
@@ -3024,7 +3123,7 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     verified: Boolean(req.streamerUser?.studioVerified),
     studioVerified: Boolean(req.streamerUser?.studioVerified),
     userVerified: Boolean(req.streamerUser?.userVerified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=350',
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=360',
     profile: req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' },
     followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
     studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
@@ -3150,7 +3249,7 @@ app.post('/api/verification/apply', requireAuth, (req, res) => {
     userId: u.userId,
     userName: u.name,
     userEmail: u.email,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=350',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=360',
     fullName,
     dob,
     age,
@@ -3274,17 +3373,43 @@ function getPromoAdsList() {
 app.get('/api/ads', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const cfg = getAdConfig();
-  const placement = String(req.query?.placement || 'all').toLowerCase();
-  const allowed = cfg.enabled && (
-    placement === 'all' ||
-    (placement === 'store' && cfg.showInStore !== false) ||
-    (placement === 'live' && cfg.showInLive !== false) ||
-    (placement === 'arena' && cfg.showInArena === true)
-  );
+  const placement = String(req.query?.placement || 'store').toLowerCase();
+  // STRICT: NEVER show advertisements on Live or Arena screens! Store-only.
+  if (placement === 'live' || placement === 'arena') {
+    return res.json({ ok: true, adConfig: { ...cfg, showInLive: false, showInArena: false }, ads: [] });
+  }
+  const allowed = cfg.enabled !== false && cfg.showInStore !== false;
   const ads = allowed
-    ? getPromoAdsList().filter((a) => a && a.active !== false && (a.placement === 'all' || a.placement === placement || placement === 'all'))
+    ? getPromoAdsList().filter((a) => a && a.active !== false && (a.placement === 'store' || a.placement === 'all'))
     : [];
-  res.json({ ok: true, adConfig: cfg, ads });
+  res.json({ ok: true, adConfig: { ...cfg, showInLive: false, showInArena: false }, ads });
+});
+
+
+app.get('/api/admin/country-policy', requireAdmin, (req, res) => {
+  res.json({ ok: true, countryPolicy: getCountryPolicy() });
+});
+
+app.post('/api/admin/country-policy', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  const pol = getCountryPolicy();
+  if (['both', 'user', 'studio'].includes(b.scope)) pol.scope = b.scope;
+  if (b.blockMessage !== undefined) pol.blockMessage = String(b.blockMessage).trim().slice(0, 260) || 'TIVO Service is currently unavailable in your country/region.';
+  if (Array.isArray(b.bannedCountries)) {
+    pol.bannedCountries = [...new Set(b.bannedCountries.map((c) => String(c || '').trim().toUpperCase()).filter((c) => /^[A-Z]{2}$/.test(c)))];
+  }
+  if (b.addCountry) {
+    const cc = String(b.addCountry).trim().toUpperCase();
+    if (/^[A-Z]{2}$/.test(cc) && !pol.bannedCountries.includes(cc)) pol.bannedCountries.push(cc);
+  }
+  if (b.removeCountry) {
+    const cc = String(b.removeCountry).trim().toUpperCase();
+    pol.bannedCountries = pol.bannedCountries.filter((x) => x !== cc);
+  }
+  db.countryPolicy = pol;
+  saveDB();
+  addLog('INFO', `Admin updated Country Access Policy: banned=[${pol.bannedCountries.join(',')}] scope=${pol.scope}`);
+  res.json({ ok: true, countryPolicy: pol });
 });
 
 app.post('/api/admin/ads/config', requireAdmin, (req, res) => {
@@ -3315,8 +3440,8 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     const si = saveBase64Image(b.imageBase64, 'ad-img');
     if (si) mediaUrl = si;
   }
-  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=350';
-  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=350') : (String(b.posterUrl || '/assets/images/og-banner.png?v=350').trim());
+  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=360';
+  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=360') : (String(b.posterUrl || '/assets/images/og-banner.png?v=360').trim());
 
   const item = {
     id: `ad-${Date.now().toString().slice(-6)}`,
@@ -4561,7 +4686,7 @@ io.on('connection', (socket) => {
       roomId,
       userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
       name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
-      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=350' : (u?.avatar || '/assets/images/tivo-logo.png?v=350'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=360' : (u?.avatar || '/assets/images/tivo-logo.png?v=360'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
       isVerified: isAdmin || Boolean(u?.verified || u?.userVerified || u?.studioVerified),

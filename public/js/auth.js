@@ -10,7 +10,7 @@
     window.TCG_I18N.applyDOM();
     const ll = document.getElementById('authLangLbl');
     const curL = window.TCG_I18N.detectLang();
-    if (ll) ll.textContent = curL === 'en' ? 'EN' : (curL === 'th' ? 'ไทย' : 'မြန်မာ');
+    if (ll) ll.textContent = window.TCG_I18N?.meta?.[curL]?.short || curL.toUpperCase();
   }
 
   document.getElementById('authThemeBtn')?.addEventListener('click', () => {
@@ -21,13 +21,13 @@
   });
   document.getElementById('authLangBtn')?.addEventListener('click', () => {
     if (!window.TCG_I18N) return;
-    const order = ['my', 'en', 'th'];
+    const order = window.TCG_I18N ? Object.keys(window.TCG_I18N.meta) : ['my', 'en', 'th'];
     const cur = window.TCG_I18N.detectLang();
     const next = order[(order.indexOf(cur) + 1) % order.length];
     window.TCG_I18N.setLang(next);
     window.TCG_I18N.applyDOM();
     const ll = document.getElementById('authLangLbl');
-    if (ll) ll.textContent = next === 'en' ? 'EN' : (next === 'th' ? 'ไทย' : 'မြန်မာ');
+    if (ll) ll.textContent = window.TCG_I18N?.meta?.[next]?.short || next.toUpperCase();
   });
 
   document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {

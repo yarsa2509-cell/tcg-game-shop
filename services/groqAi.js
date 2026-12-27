@@ -11,6 +11,61 @@ function cleanAiOutputText(raw) {
   return s.trim();
 }
 
+
+const _webPageCache = new Map();
+
+function isSafeExternalUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (!['http:', 'https:'].includes(u.protocol)) return false;
+    const h = u.hostname.toLowerCase();
+    if (!h || h === 'localhost' || h.endsWith('.local') || h.endsWith('.internal')) return false;
+    if (/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|169\.254\.|::1|fc|fd)/.test(h)) return false;
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function fetchExternalWebContext(userText) {
+  const m = String(userText || '').match(/https?:\/\/[^\s"'<>()]+/i);
+  if (!m) return '';
+  const url = m[0].replace(/[.,;:!?]+$/, '');
+  if (!isSafeExternalUrl(url)) return '';
+  const cached = _webPageCache.get(url);
+  if (cached && Date.now() - cached.ts < 5 * 60 * 1000) return cached.text;
+  try {
+    const ctrl = new AbortController();
+    const tmr = setTimeout(() => ctrl.abort(), 5500);
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      redirect: 'follow',
+      headers: { 'User-Agent': 'TIVO-AI-WebReader/36.0 (+https://tcg-game-shop.onrender.com)', Accept: 'text/html,text/plain;q=0.9' },
+    });
+    clearTimeout(tmr);
+    if (!res.ok) return '';
+    const html = (await res.text()).slice(0, 60000);
+    const titleM = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    const descM = html.match(/<meta[^>]+name=["']description["'][^>]+content=["']([^"']+)["']/i);
+    const plain = html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 2400);
+    const summary = `[EXTERNAL WEBPAGE READ BY TIVO AI]\nURL: ${url}\nTitle: ${(titleM?.[1] || '').replace(/\s+/g, ' ').trim()}\nDescription: ${(descM?.[1] || '').trim()}\nContent Excerpt: ${plain}`;
+    _webPageCache.set(url, { ts: Date.now(), text: summary });
+    if (_webPageCache.size > 40) _webPageCache.delete(_webPageCache.keys().next().value);
+    return summary;
+  } catch (_) {
+    return '';
+  }
+}
+
 let _cachedWorkingModel = '';
 let _cachedVisionModel = '';
 

@@ -3,8 +3,31 @@ window.TCG_I18N = {
     my: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="6.67" fill="#FECB00"/><rect y="6.67" width="28" height="6.67" fill="#34B233"/><rect y="13.33" width="28" height="6.67" fill="#EA2839"/><polygon points="14,3.8 15.5,8.3 20.2,8.3 16.4,11.1 17.8,15.6 14,12.8 10.2,15.6 11.6,11.1 7.8,8.3 12.5,8.3" fill="#FFF"/></svg>`,
     en: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#012169"/><path d="M0 0L28 20M28 0L0 20" stroke="#FFF" stroke-width="3.4"/><path d="M0 0L28 20M28 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M14 0V20M0 10H28" stroke="#FFF" stroke-width="5.6"/><path d="M14 0V20M0 10H28" stroke="#C8102E" stroke-width="3.2"/></svg>`,
     th: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#A51931"/><rect y="3.33" width="28" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="28" height="6.66" fill="#2D2A4A"/></svg>`,
+
+    zh: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#DE2910"/><polygon points="5.5,3.2 6.2,5.4 8.5,5.4 6.6,6.8 7.3,9 5.5,7.6 3.7,9 4.4,6.8 2.5,5.4 4.8,5.4" fill="#FFDE00"/></svg>`,
+    ja: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#FFFFFF"/><circle cx="14" cy="10" r="5.5" fill="#BC002D"/></svg>`,
+    ko: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#FFFFFF"/><circle cx="14" cy="10" r="5" fill="#CD2E3A"/><path d="M9 10a5 5 0 0 0 10 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 0-5 0z" fill="#0047A0"/></svg>`,
+    vi: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#DA251D"/><polygon points="14,4.2 15.4,8.6 20,8.6 16.3,11.3 17.7,15.7 14,13 10.3,15.7 11.7,11.3 8,8.6 12.6,8.6" fill="#FFFF00"/></svg>`,
+    id: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="10" fill="#CE1126"/><rect y="10" width="28" height="10" fill="#FFFFFF"/></svg>`,
+    ms: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#CC0001"/><rect y="3" width="28" height="3" fill="#FFF"/><rect y="9" width="28" height="3" fill="#FFF"/><rect y="15" width="28" height="3" fill="#FFF"/><rect width="13" height="11" fill="#010066"/><circle cx="6.5" cy="5.5" r="3" fill="#FFCC00"/></svg>`,
+    hi: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="6.67" fill="#FF9933"/><rect y="6.67" width="28" height="6.67" fill="#FFFFFF"/><rect y="13.33" width="28" height="6.67" fill="#138808"/><circle cx="14" cy="10" r="2.2" fill="none" stroke="#000080" stroke-width="1"/></svg>`,
+    es: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="28" height="5" fill="#AA151B"/><rect y="5" width="28" height="10" fill="#F1BF00"/><rect y="15" width="28" height="5" fill="#AA151B"/></svg>`,
+    fr: `<svg class="lang-flag-svg" viewBox="0 0 28 20"><rect width="9.33" height="20" fill="#002395"/><rect x="9.33" width="9.34" height="20" fill="#FFFFFF"/><rect x="18.67" width="9.33" height="20" fill="#ED2939"/></svg>`,
   },
-  meta: { my: { code: 'my', short: 'MM', name: 'မြန်မာ' }, en: { code: 'en', short: 'EN', name: 'English' }, th: { code: 'th', short: 'TH', name: 'ไทย' } },
+  meta: {
+    my: { code: 'my', short: 'MM', name: 'မြန်မာ' },
+    en: { code: 'en', short: 'EN', name: 'English' },
+    th: { code: 'th', short: 'TH', name: 'ไทย' },
+    zh: { code: 'zh', short: 'ZH', name: '中文' },
+    ja: { code: 'ja', short: 'JA', name: '日本語' },
+    ko: { code: 'ko', short: 'KO', name: '한국어' },
+    vi: { code: 'vi', short: 'VI', name: 'Tiếng Việt' },
+    id: { code: 'id', short: 'ID', name: 'Indonesia' },
+    ms: { code: 'ms', short: 'MS', name: 'Melayu' },
+    hi: { code: 'hi', short: 'HI', name: 'हिन्दी' },
+    es: { code: 'es', short: 'ES', name: 'Español' },
+    fr: { code: 'fr', short: 'FR', name: 'Français' },
+  },
   dict: {
     my: {
       brand_sub_shop: 'GAMING SHOP', brand_sub_live: 'LIVE ARENA', brand_sub_trn: 'ESPORTS & WAGERS', brand_sub_prof: 'PROFILE & SETTINGS', brand_sub_sup: 'SUPPORT CENTER',
@@ -123,10 +146,87 @@ window.TCG_I18N = {
       lang_label: 'ภาษา (แปลครบ 100%)', pass_title: 'เปลี่ยนรหัสผ่าน', pass_btn: 'อัปเดตรหัสผ่าน', social_contact: 'ช่องทางทางการ',
       inbox_title: 'การแจ้งเตือน', inbox_empty: 'ยังไม่มีการแจ้งเตือน', sup_title: 'TIVO AI & ทีมงานช่วยเหลือ', sup_ph: 'พิมพ์ข้อความสอบถาม...',
     },
+
+    zh: {
+      nav_store: '商店', nav_wallet: '钱包', nav_live: '直播', nav_arena: '赛事与竞技', nav_arena_short: '赛事', nav_profile: '个人中心',
+      auth_tab_login: '登录', auth_tab_signup: '注册账号', auth_btn_login: '立即登录', auth_btn_signup: '创建账号',
+      step_1: '游戏与数字充值', search_ph: '搜索游戏或套餐...', wallet_deposit_btn: '+ 充值', wallet_history_btn: '账单记录',
+      live_tab_regular: '正在直播', live_tab_tournament: '赛事直播', live_tab_highlights: '精彩集锦', chat_ph: '发送直播弹幕...', btn_send: '发送',
+      arena_tab_trn: '官方赛事', arena_tab_wager: '竞技对决', help_btn: '客服支持', logout_btn: '退出登录', save_btn: '保存',
+      notif_title: '通知与语言', lang_label: '选择语言', lang_auto_btn: '跟随系统语言 (Auto)', inbox_title: '通知中心', sup_title: 'TIVO AI 助手',
+    },
+    ja: {
+      nav_store: 'ストア', nav_wallet: 'ウォレット', nav_live: 'ライブ', nav_arena: '大会・対戦', nav_arena_short: '大会', nav_profile: 'プロフィール',
+      auth_tab_login: 'ログイン', auth_tab_signup: '新規登録', auth_btn_login: 'ログイン', auth_btn_signup: 'アカウント作成',
+      step_1: 'ゲーム＆デジタルストア', search_ph: 'ゲームやパックを検索...', wallet_deposit_btn: '+ チャージ', wallet_history_btn: '履歴',
+      live_tab_regular: 'ライブ配信', live_tab_tournament: '大会ライブ', live_tab_highlights: 'ハイライト', chat_ph: 'コメントを入力...', btn_send: '送信',
+      arena_tab_trn: '公式トーナメント', arena_tab_wager: '対戦アリーナ', help_btn: 'サポート', logout_btn: 'ログアウト', save_btn: '保存',
+      notif_title: '通知と言語', lang_label: '言語を選択', lang_auto_btn: '端末の言語に合わせる (Auto)', inbox_title: 'お知らせ', sup_title: 'TIVO AI サポート',
+    },
+    ko: {
+      nav_store: '스토어', nav_wallet: '지갑', nav_live: '라이브', nav_arena: '대회 & 대전', nav_arena_short: '대회', nav_profile: '프로필',
+      auth_tab_login: '로그인', auth_tab_signup: '회원가입', auth_btn_login: '로그인', auth_btn_signup: '계정 만들기',
+      step_1: '게임 및 디지털 스토어', search_ph: '게임 또는 패키지 검색...', wallet_deposit_btn: '+ 충전', wallet_history_btn: '내역',
+      live_tab_regular: '라이브 방송', live_tab_tournament: '대회 라이브', live_tab_highlights: '하이라이트', chat_ph: '채팅 입력...', btn_send: '전송',
+      arena_tab_trn: '공식 토너먼트', arena_tab_wager: '대전 아레나', help_btn: '고객지원', logout_btn: '로그아웃', save_btn: '저장',
+      notif_title: '알림 및 언어', lang_label: '언어 선택', lang_auto_btn: '기기 시스템 언어 (Auto)', inbox_title: '알림함', sup_title: 'TIVO AI 지원',
+    },
+    vi: {
+      nav_store: 'Cửa hàng', nav_wallet: 'Ví tiền', nav_live: 'Trực tiếp', nav_arena: 'Giải đấu', nav_arena_short: 'Giải đấu', nav_profile: 'Hồ sơ',
+      auth_tab_login: 'Đăng nhập', auth_tab_signup: 'Đăng ký', auth_btn_login: 'Đăng nhập', auth_btn_signup: 'Tạo tài khoản',
+      step_1: 'Nạp Game & Ứng dụng', search_ph: 'Tìm game hoặc gói...', wallet_deposit_btn: '+ Nạp tiền', wallet_history_btn: 'Lịch sử',
+      live_tab_regular: 'Đang phát trực tiếp', live_tab_tournament: 'Giải đấu Live', live_tab_highlights: 'Highlight', chat_ph: 'Nhập bình luận...', btn_send: 'Gửi',
+      arena_tab_trn: 'Giải đấu chính thức', arena_tab_wager: 'Đấu kèo Arena', help_btn: 'Hỗ trợ', logout_btn: 'Đăng xuất', save_btn: 'Lưu',
+      notif_title: 'Thông báo & Ngôn ngữ', lang_label: 'Chọn ngôn ngữ', lang_auto_btn: 'Ngôn ngữ hệ thống (Auto)', inbox_title: 'Thông báo', sup_title: 'Trợ lý TIVO AI',
+    },
+    id: {
+      nav_store: 'Toko', nav_wallet: 'Dompet', nav_live: 'Live', nav_arena: 'Turnamen', nav_arena_short: 'Arena', nav_profile: 'Profil',
+      auth_tab_login: 'Masuk', auth_tab_signup: 'Daftar', auth_btn_login: 'Masuk', auth_btn_signup: 'Buat Akun',
+      step_1: 'Top-Up Game & Digital', search_ph: 'Cari game atau paket...', wallet_deposit_btn: '+ Isi Saldo', wallet_history_btn: 'Riwayat',
+      live_tab_regular: 'Siaran Langsung', live_tab_tournament: 'Live Turnamen', live_tab_highlights: 'Sorotan', chat_ph: 'Tulis komentar...', btn_send: 'Kirim',
+      arena_tab_trn: 'Turnamen Resmi', arena_tab_wager: 'Arena Duel', help_btn: 'Bantuan', logout_btn: 'Keluar', save_btn: 'Simpan',
+      notif_title: 'Notifikasi & Bahasa', lang_label: 'Pilih Bahasa', lang_auto_btn: 'Bahasa Perangkat (Auto)', inbox_title: 'Notifikasi', sup_title: 'Asisten TIVO AI',
+    },
+    ms: {
+      nav_store: 'Kedai', nav_wallet: 'Dompet', nav_live: 'Langsung', nav_arena: 'Kejohanan', nav_arena_short: 'Arena', nav_profile: 'Profil',
+      auth_tab_login: 'Log Masuk', auth_tab_signup: 'Daftar', auth_btn_login: 'Log Masuk', auth_btn_signup: 'Cipta Akaun',
+      step_1: 'Tambah Nilai Permainan', search_ph: 'Cari permainan...', wallet_deposit_btn: '+ Tambah Nilai', wallet_history_btn: 'Sejarah',
+      live_tab_regular: 'Siaran Langsung', live_tab_tournament: 'Live Kejohanan', live_tab_highlights: 'Sorotan', chat_ph: 'Tulis komen...', btn_send: 'Hantar',
+      arena_tab_trn: 'Kejohanan Rasmi', arena_tab_wager: 'Arena Cabaran', help_btn: 'Bantuan', logout_btn: 'Log Keluar', save_btn: 'Simpan',
+      notif_title: 'Notifikasi & Bahasa', lang_label: 'Pilih Bahasa', lang_auto_btn: 'Bahasa Peranti (Auto)', inbox_title: 'Notifikasi', sup_title: 'Bantuan TIVO AI',
+    },
+    hi: {
+      nav_store: 'स्टोर', nav_wallet: 'वॉलेट', nav_live: 'लाइव', nav_arena: 'टूर्नामेंट', nav_arena_short: 'एरीना', nav_profile: 'प्रोफ़ाइल',
+      auth_tab_login: 'लॉगिन', auth_tab_signup: 'साइन अप', auth_btn_login: 'लॉगिन करें', auth_btn_signup: 'खाता बनाएं',
+      step_1: 'गेम और डिजिटल स्टोर', search_ph: 'गेम या पैक खोजें...', wallet_deposit_btn: '+ रिचार्ज', wallet_history_btn: 'इतिहास',
+      live_tab_regular: 'लाइव स्ट्रीम', live_tab_tournament: 'टूर्नामेंट लाइव', live_tab_highlights: 'हाइलाइट्स', chat_ph: 'कमेंट लिखें...', btn_send: 'भेजें',
+      arena_tab_trn: 'आधिकारिक टूर्नामेंट', arena_tab_wager: 'वेजर एरीना', help_btn: 'सहायता', logout_btn: 'लॉगआउट', save_btn: 'सेव करें',
+      notif_title: 'नोटिफिकेशन और भाषा', lang_label: 'भाषा चुनें', lang_auto_btn: 'फ़ोन भाषा (Auto)', inbox_title: 'सूचनाएं', sup_title: 'TIVO AI सहायता',
+    },
+    es: {
+      nav_store: 'Tienda', nav_wallet: 'Cartera', nav_live: 'En Vivo', nav_arena: 'Torneos', nav_arena_short: 'Arena', nav_profile: 'Perfil',
+      auth_tab_login: 'Iniciar sesión', auth_tab_signup: 'Registrarse', auth_btn_login: 'Entrar', auth_btn_signup: 'Crear cuenta',
+      step_1: 'Recargas y Tienda Digital', search_ph: 'Buscar juego o paquete...', wallet_deposit_btn: '+ Recargar', wallet_history_btn: 'Historial',
+      live_tab_regular: 'En Vivo', live_tab_tournament: 'Torneo En Vivo', live_tab_highlights: 'Destacados', chat_ph: 'Escribe un mensaje...', btn_send: 'Enviar',
+      arena_tab_trn: 'Torneos Oficiales', arena_tab_wager: 'Duelos Arena', help_btn: 'Soporte', logout_btn: 'Cerrar sesión', save_btn: 'Guardar',
+      notif_title: 'Notificaciones e Idioma', lang_label: 'Idioma', lang_auto_btn: 'Idioma del sistema (Auto)', inbox_title: 'Notificaciones', sup_title: 'Asistente TIVO AI',
+    },
+    fr: {
+      nav_store: 'Boutique', nav_wallet: 'Portefeuille', nav_live: 'En Direct', nav_arena: 'Tournois', nav_arena_short: 'Arène', nav_profile: 'Profil',
+      auth_tab_login: 'Connexion', auth_tab_signup: 'Inscription', auth_btn_login: 'Se connecter', auth_btn_signup: 'Créer un compte',
+      step_1: 'Boutique Jeux & Digital', search_ph: 'Rechercher un jeu...', wallet_deposit_btn: '+ Recharger', wallet_history_btn: 'Historique',
+      live_tab_regular: 'Diffusions Live', live_tab_tournament: 'Tournoi Live', live_tab_highlights: 'Moments forts', chat_ph: 'Écrire un message...', btn_send: 'Envoyer',
+      arena_tab_trn: 'Tournois Officiels', arena_tab_wager: 'Arène Duel', help_btn: 'Assistance', logout_btn: 'Déconnexion', save_btn: 'Enregistrer',
+      notif_title: 'Notifications et Langue', lang_label: 'Langue', lang_auto_btn: 'Langue du téléphone (Auto)', inbox_title: 'Notifications', sup_title: 'Assistant TIVO AI',
+    },
   },
   detectSystemLang() {
+    const supported = ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'];
     const langs = (Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).map((x) => String(x || '').toLowerCase());
-    for (const l of langs) { if (l.startsWith('my')) return 'my'; if (l.startsWith('th')) return 'th'; if (l.startsWith('en')) return 'en'; }
+    for (const l of langs) {
+      const code = l.split('-')[0];
+      if (supported.includes(code)) return code;
+    }
     return 'en';
   },
   isAutoMode() { return !localStorage.getItem('tcg_lang_manual'); },

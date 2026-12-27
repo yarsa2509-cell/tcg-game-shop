@@ -475,3 +475,35 @@ button, input, select, textarea { font-family: inherit; }
 .st-tool-pill.is-on { border-color: var(--st-border-strong); color: var(--st-accent-light); background: rgba(56,189,248,0.16); }
 
 .st-monitor-shell.is-fullscreen .st-deck-wrap { display: none !important; }
+
+/* v36.0 Official Broadcast Scene Switcher Strip */
+.st-scene-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.st-scene-btn {
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--st-border);
+  background: var(--st-surface);
+  color: var(--st-sub);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: all 0.14s ease;
+}
+.st-scene-btn:hover { color: var(--st-text); border-color: var(--st-border-strong); }
+.st-scene-btn.active {
+  background: var(--st-accent-grad);
+  color: var(--st-btn-text);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+}
+@media (max-width: 480px) {
+  .st-scene-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
