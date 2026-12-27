@@ -1060,7 +1060,7 @@ window.TCG = {
         if ('serviceWorker' in navigator) {
           const reg = this._waitingSwReg || await navigator.serviceWorker.getRegistration('/sw.js');
           if (reg) {
-            reg.active?.postMessage({ type: 'CLEAR_CACHES' });
+            reg.active?.postMessage({ type: 'APPLY_ADMIN_UPDATE' });
             await reg.update().catch(() => {});
             reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
           }
@@ -1086,7 +1086,7 @@ window.TCG = {
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           this.showToast(`TIVO v${info.latestVersion} အပ်ဒိတ်ပြီးပါပြီ`);
-          setTimeout(() => { location.replace(`${location.pathname}?v=${Date.now()}${location.hash}`); }, 300);
+          setTimeout(() => { location.replace(`${location.pathname}?_upd=${encodeURIComponent(info.releaseId || Date.now())}${location.hash}`); }, 300);
         },
         ov.querySelector('#tivoUpdRing')
       );

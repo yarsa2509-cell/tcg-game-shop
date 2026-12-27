@@ -3454,3 +3454,64 @@ html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
   border-color: var(--border-strong) !important;
   box-shadow: var(--accent-glow) !important;
 }
+
+/* v25.2 SEASONAL VECTOR SYMBOLS */
+.fest-svg-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--fest-c1, #38BDF8), var(--fest-c2, #FACC15));
+  color: #0B0D12;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 0 12px var(--fest-c1, rgba(56,189,248,0.5));
+}
+.fest-svg-badge svg { width: 16px; height: 16px; display: block; }
+.fest-svg-trail {
+  margin-left: auto;
+  width: 18px;
+  height: 18px;
+  color: var(--fest-c1, #38BDF8);
+  opacity: 0.72;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fest-svg-trail svg { width: 16px; height: 16px; display: block; }
+.topbar-fest-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  border-radius: 6px;
+  vertical-align: -3px;
+  color: var(--accent-light);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+}
+.topbar-fest-symbol svg { width: 13px; height: 13px; display: block; }
+.hero-fest-crest {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  color: var(--accent-light);
+  opacity: 0.28;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-fest-crest svg { width: 32px; height: 32px; display: block; }
+html[data-festival] .sec-title-ico svg,
+html[data-festival] .mbn-item.active svg {
+  color: var(--accent-light) !important;
+  filter: drop-shadow(0 0 6px var(--accent));
+}

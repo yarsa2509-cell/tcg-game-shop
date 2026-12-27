@@ -1,8 +1,8 @@
-const SW_VERSION = 'tivo-sw-v25.1';
-const STATIC_CACHE = 'tivo-static-v25.1';
+const SW_VERSION = 'tivo-sw-admin-gated-v1';
+const FROZEN_CACHE = 'tivo-app-frozen-v1';
 const PRECACHE_URLS = [
   '/',
-  '/manifest.json',
+  '/manifest.json?v=251',
   '/assets/images/tivo-logo.png?v=251',
   '/assets/images/icon-192.png?v=251',
   '/assets/images/icon-512.png?v=251',
@@ -13,19 +13,18 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
-  // Only activate immediately on very first install; on subsequent updates WAIT for user's Update button!
   if (!self.registration.active) {
     self.skipWaiting();
   }
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((c) => c.addAll(PRECACHE_URLS).catch(() => {})).catch(() => {})
+    caches.open(FROZEN_CACHE).then((c) => c.addAll(PRECACHE_URLS).catch(() => {})).catch(() => {})
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => Promise.all(
-      keys.filter((k) => k !== STATIC_CACHE).map((k) => caches.delete(k))
+      keys.filter((k) => k !== FROZEN_CACHE).map((k) => caches.delete(k))
     )).then(() => self.clients.claim())
   );
 });
@@ -35,8 +34,12 @@ self.addEventListener('message', (event) => {
   if (msg.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
-  if (msg.type === 'CLEAR_CACHES') {
-    event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
+  if (msg.type === 'CLEAR_CACHES' || msg.type === 'APPLY_ADMIN_UPDATE') {
+    event.waitUntil(
+      caches.keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then(() => self.skipWaiting())
+    );
   }
 });
 
@@ -45,32 +48,58 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/socket.io/') || url.pathname.startsWith('/downloads/')) return;
 
-  const isStaticAsset = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
-  if (isStaticAsset) {
+  // Always live Network-Only for API, Socket.IO, APK downloads & Admin Panel
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/socket.io/') ||
+    url.pathname.startsWith('/downloads/') ||
+    url.pathname.startsWith('/uploads/') ||
+    url.pathname === '/admin' ||
+    url.pathname === '/admin.html' ||
+    url.pathname.includes('/admin.')
+  ) {
+    return;
+  }
+
+  // Only bypass frozen snapshot when user explicitly clicks Admin Update (?_upd=...)
+  const forceFresh = url.searchParams.has('_upd');
+  const cleanKey = new Request(url.origin + url.pathname, { method: 'GET' });
+
+  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
     event.respondWith(
-      caches.open(STATIC_CACHE).then((cache) =>
-        cache.match(req).then((cached) => {
-          const netFetch = fetch(req).then((res) => {
-            if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+      caches.open(FROZEN_CACHE).then((cache) => {
+        if (forceFresh) {
+          return fetch(req, { cache: 'no-store' }).then((res) => {
+            if (res && res.ok) cache.put(cleanKey, res.clone()).catch(() => {});
             return res;
-          }).catch(() => cached);
-          return cached || netFetch;
-        })
-      )
+          }).catch(() => cache.match(cleanKey).then((c) => c || cache.match('/')));
+        }
+        return cache.match(cleanKey).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(cleanKey, res.clone()).catch(() => {});
+            return res;
+          }).catch(() => cache.match('/'));
+        });
+      })
     );
     return;
   }
 
-  if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+  // Strict Cache-First for CSS/JS/Images (no silent background auto-update)
+  const isStaticAsset = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname);
+  if (isStaticAsset) {
     event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok) {
-          caches.open(STATIC_CACHE).then((c) => c.put(req, res.clone())).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match(req).then((c) => c || caches.match('/')))
+      caches.open(FROZEN_CACHE).then((cache) =>
+        cache.match(req).then((cached) => {
+          if (cached) return cached;
+          return fetch(req).then((res) => {
+            if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+            return res;
+          });
+        })
+      )
     );
   }
 });
