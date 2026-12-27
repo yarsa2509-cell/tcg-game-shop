@@ -1,15 +1,15 @@
-const SW_VERSION = 'tivo-sw-admin-gated-v26';
-const FROZEN_CACHE = 'tivo-app-frozen-v26';
+const SW_VERSION = 'tivo-sw-admin-gated-v27';
+const FROZEN_CACHE = 'tivo-app-frozen-v27';
 const PRECACHE_URLS = [
   '/',
-  '/manifest.json?v=260',
-  '/assets/images/tivo-logo.png?v=260',
-  '/assets/images/icon-192.png?v=260',
-  '/assets/images/icon-512.png?v=260',
-  '/css/user.css?v=260',
-  '/js/i18n.js?v=260',
-  '/js/config.js?v=260',
-  '/js/motion-engine.js?v=260',
+  '/manifest.json?v=270',
+  '/assets/images/tivo-logo.png?v=270',
+  '/assets/images/icon-192.png?v=270',
+  '/assets/images/icon-512.png?v=270',
+  '/css/user.css?v=270',
+  '/js/i18n.js?v=270',
+  '/js/config.js?v=270',
+  '/js/motion-engine.js?v=270',
 ];
 
 self.addEventListener('install', (event) => {
@@ -104,8 +104,8 @@ self.addEventListener('push', (event) => {
     body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=260',
-    badge: '/assets/images/icon-192.png?v=260',
+    icon: '/assets/images/icon-192.png?v=270',
+    badge: '/assets/images/icon-192.png?v=270',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -117,8 +117,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=260',
-      badge: data.badge || '/assets/images/icon-192.png?v=260',
+      icon: data.icon || '/assets/images/icon-192.png?v=270',
+      badge: data.badge || '/assets/images/icon-192.png?v=270',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

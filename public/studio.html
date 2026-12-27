@@ -4,72 +4,78 @@
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0A131C" />
-<link rel="icon" href="/favicon.ico?v=260" sizes="any" />
-<link rel="stylesheet" href="/css/admin.css?v=260" />
-<title>TIVO SHOP — Pro Esports Broadcast Studio</title>
+<link rel="icon" href="/favicon.ico?v=270" sizes="any" />
+<link rel="stylesheet" href="/css/admin.css?v=270" />
+<title>TIVO SHOP — Pro Broadcast Studio</title>
 <style>
   body { background: #070B14; color: #F8FAFC; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
-  .st-shell { max-width: 1280px; margin: 0 auto; padding: 14px 14px 48px; }
-  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.28); margin-bottom: 14px; }
+  .st-shell { max-width: 1260px; margin: 0 auto; padding: 14px 14px 48px; }
+  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.30); margin-bottom: 14px; }
   .st-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   @media (max-width: 960px) { .st-grid { grid-template-columns: 1fr; } }
-  .st-canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #02050B; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(56, 189, 248, 0.42); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6); }
+  .st-canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #02050B; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(56, 189, 248, 0.45); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.6); }
   #studioCanvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+  .st-mixer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 560px) { .st-mixer-grid { grid-template-columns: 1fr; } }
+  .st-mix-box { padding: 9px 11px; border-radius: 10px; background: rgba(2, 6, 23, 0.58); border: 1px solid rgba(148, 163, 184, 0.18); display: flex; flex-direction: column; gap: 6px; }
+  .st-mix-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+  .st-mix-box input[type="range"] { width: 100%; accent-color: #38BDF8; }
   .st-score-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.18); }
   @media (max-width: 560px) { .st-score-row { grid-template-columns: 1fr; } }
   .st-team-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 10px; background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.16); }
   .st-score-ctrl { display: flex; align-items: center; gap: 6px; }
   .st-score-num { width: 58px; text-align: center; font-size: 18px; font-weight: 900; padding: 6px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.45); background: #0B1220; color: #FACC15; }
-  .st-txt-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 120px 44px auto; gap: 6px; align-items: center; padding: 6px; border-radius: 8px; background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); }
+  .st-txt-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 120px 42px auto; gap: 6px; align-items: center; padding: 6px; border-radius: 8px; background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); }
   @media (max-width: 560px) { .st-txt-row { grid-template-columns: 1fr 1fr; } }
-  .st-badge-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 900; background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
+  .st-badge-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 900; background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
   .st-badge-live.on { background: rgba(239, 68, 68, 0.25); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.55); }
   .st-pair-box { padding: 12px; border-radius: 12px; background: rgba(37, 99, 235, 0.14); border: 1.5px solid rgba(56, 189, 248, 0.45); }
+  .st-rec-card { padding: 14px; border-radius: 14px; background: rgba(16, 185, 129, 0.12); border: 1.5px solid rgba(16, 185, 129, 0.55); }
 </style>
 </head>
 <body>
   <div class="st-shell">
     <div class="st-top">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/images/tivo-logo.png?v=260" style="width:40px;height:40px;border-radius:10px;" alt="TIVO SHOP" />
+        <img src="/assets/images/tivo-logo.png?v=270" style="width:40px;height:40px;border-radius:10px;" alt="TIVO SHOP" />
         <div>
-          <strong style="font-size:16px;display:block;">TIVO SHOP — Pro Esports Broadcast Studio</strong>
-          <span id="stRoleLabel" style="font-size:12px;color:#94A3B8;">PC-OBS Style • Dual-Phone WebRTC • Internal Audio</span>
+          <strong style="font-size:16px;display:block;">TIVO SHOP — Broadcast Studio</strong>
+          <span id="stRoleLabel" style="font-size:12px;color:#94A3B8;">WebRTC HD Live • Dual-Phone / PC • Record-to-Highlight</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span id="stLiveBadge" class="st-badge-live">OFFLINE</span>
-        <a href="/live.html" target="_blank" class="adm-btn adm-btn-ghost" style="text-decoration:none;">User Live ကြည့်မည် ↗</a>
+        <span id="stViewerBadge" class="st-badge-live">0 ကြည့်ရှုနေ</span>
+        <a href="/live.html#tournament" target="_blank" class="adm-btn adm-btn-ghost" style="text-decoration:none;">User Live ကြည့်မည် ↗</a>
         <a href="/admin.html" class="adm-btn adm-btn-ghost" style="text-decoration:none;">Admin Panel</a>
       </div>
     </div>
 
     <div id="stBanner" style="display:none;margin-bottom:12px;"></div>
 
-    <!-- MODE 1: AUTH GATE (Admin PIN OR Guest Streamer Key) -->
-    <div id="stAuthGate" class="adm-card" style="max-width:460px;margin:28px auto;">
+    <!-- GUEST STREAMER KEY GATE (ONLY SHOWN IF NEITHER ADMIN SESSION NOR ?key= NOR ?pair= EXISTS) -->
+    <div id="stAuthGate" class="adm-card" style="max-width:440px;margin:28px auto;">
       <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">Broadcast Studio ဝင်ရောက်ရန်</h2>
-      <p style="font-size:12.5px;color:var(--a-sub);margin-bottom:12px;">Admin PIN သို့မဟုတ် Admin ပေးထားသော Guest Streamer Key ဖြင့် ဝင်ရောက်လွှင့်နိုင်ပါသည်။</p>
+      <p style="font-size:12.5px;color:var(--a-sub);margin-bottom:12px;">Admin ပေးထားသော Streamer Key (ဥပမာ LIVE-A1B2C3) ထည့်ပြီး ဝင်ရောက်လွှင့်နိုင်ပါသည်။ Admin ဖြစ်ပါက Admin Panel ထဲမှ တိုက်ရိုက်နှိပ်ဝင်နိုင်ပါသည်။</p>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <input id="stAuthCodeInp" class="adm-input" placeholder="Admin PIN သို့မဟုတ် Streamer Key (ဥပမာ LIVE-A1B2C3)" />
+        <input id="stAuthCodeInp" class="adm-input" placeholder="Streamer Key (ဥပမာ LIVE-A1B2C3)" />
         <button type="button" id="stAuthSubmitBtn" class="adm-btn adm-btn-primary">Studio ဝင်မည်</button>
       </div>
     </div>
 
-    <!-- MODE 2: PHONE 2 WIRELESS CAMERA / SCREEN SENDER (?pair=XXXXXX) -->
+    <!-- PHONE 2 WIRELESS CAMERA / GAME SCREEN SENDER (?pair=XXXXXX) -->
     <div id="stPhone2Pane" class="adm-card" style="display:none;max-width:520px;margin:16px auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-        <h2 style="font-size:16px;font-weight:900;">Phone 2 Wireless Camera / Game Screen Link</h2>
+        <h2 style="font-size:16px;font-weight:900;">Phone 2 Wireless Camera / Game Screen</h2>
         <span id="p2StatusPill" class="slip-pill yellow">ချိတ်ဆက်ရန် အသင့်</span>
       </div>
-      <p style="font-size:12.5px;color:var(--a-sub);margin-bottom:12px;">ဤဖုန်း၏ ရှေ့/နောက် ကင်မရာ (သို့မဟုတ် ဂိမ်းစခရင်) ကို Phone 1 / PC Broadcast Studio ဆီ HD တိုက်ရိုက်ပို့ပေးပါမည်။</p>
       <div class="adm-form-grid" style="margin-bottom:10px;">
-        <div><label class="adm-field-lbl">Studio Pair Code (၆ လုံး)</label><input id="p2CodeInp" class="adm-input" placeholder="123456" /></div>
+        <div><label class="adm-field-lbl">Pair Code (၆ လုံး)</label><input id="p2CodeInp" class="adm-input" placeholder="123456" /></div>
         <div><label class="adm-field-lbl">ပို့မည့် Source</label>
           <select id="p2SourceSel" class="adm-select">
-            <option value="front_cam">ရှေ့ကင်မရာ (Caster Front Cam HD)</option>
-            <option value="rear_cam">နောက်ကင်မရာ (Rear Cam HD)</option>
-            <option value="screen_internal">ဖုန်းစခရင် + ဖုန်းအတွင်းအသံ သီးသန့်</option>
+            <option value="front_cam">ရှေ့ကင်မရာ (Front HD)</option>
+            <option value="rear_cam">နောက်ကင်မရာ (Rear HD)</option>
+            <option value="screen_internal">စခရင် + အတွင်းအသံ သီးသန့်</option>
           </select>
         </div>
         <div><label class="adm-field-lbl">အသံစနစ်</label>
@@ -79,26 +85,44 @@
             <option value="mute">အသံမပို့ပါ (Video Only)</option>
           </select>
         </div>
-        <div><label class="adm-field-lbl">ကင်မရာ ကြည်လင်မှု (Clarity)</label>
+        <div><label class="adm-field-lbl">ကင်မရာ ကြည်လင်မှု</label>
           <select id="p2ClaritySel" class="adm-select">
-            <option value="hd_crisp">HD ကြည်လင်ပြတ်သား (Crisp Face)</option>
+            <option value="hd_crisp">HD ကြည်လင်ပြတ်သား</option>
             <option value="studio_bright">Studio Bright Light</option>
-            <option value="natural">ပုံမှန် (Natural)</option>
+            <option value="natural">ပုံမှန်</option>
           </select>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
         <button type="button" id="p2ConnectBtn" class="adm-btn adm-btn-green" style="flex:1;">▶ Studio နှင့် ချိတ်ဆက်ပို့မည်</button>
-        <button type="button" id="p2FlipBtn" class="adm-btn adm-btn-ghost">ရှေ့/နောက် ပြောင်း</button>
+        <button type="button" id="p2FlipBtn" class="adm-btn adm-btn-ghost">ရှေ့/နောက်</button>
         <button type="button" id="p2StopBtn" class="adm-btn adm-btn-red" disabled>⏹ ရပ်မည်</button>
       </div>
       <video id="p2PreviewVid" autoplay muted playsinline style="width:100%;max-height:320px;border-radius:12px;background:#000;"></video>
     </div>
 
-    <!-- MODE 3: MAIN PRO BROADCAST STUDIO (ADMIN OR GUEST HOST) -->
+    <!-- MAIN PRO BROADCAST STUDIO -->
     <div id="stMainPane" style="display:none;">
+      <!-- POST-LIVE RECORDING -> DOWNLOAD OR UPLOAD TO HIGHLIGHTS -->
+      <div id="stPostLiveCard" class="st-rec-card" style="display:none;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <strong style="color:#34D399;font-size:15px;">✓ Live ပြီးဆုံးပြီး ဗီဒီယို Record ဖမ်းသိမ်းထားပြီးပါပြီ</strong>
+          <span id="stRecDurBadge" class="slip-pill green">00:00</span>
+        </div>
+        <video id="stRecPreviewVid" controls playsinline style="width:100%;max-height:260px;border-radius:10px;background:#000;margin-bottom:10px;"></video>
+        <div class="adm-form-grid" style="margin-bottom:10px;">
+          <input id="stHlTitleInp" class="adm-input" placeholder="Highlight ခေါင်းစဉ် *" />
+          <input id="stHlGameInp" class="adm-input" placeholder="Game (MLBB / PUBG)" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="stDownloadRecBtn" class="adm-btn adm-btn-primary">💾 ဖုန်းထဲ Video သိမ်းမည်</button>
+          <button type="button" id="stUploadHlBtn" class="adm-btn adm-btn-green">▶ TIVO Highlights ထဲ တန်းတင်မည်</button>
+          <button type="button" id="stDismissRecBtn" class="adm-btn adm-btn-ghost">ပိတ်မည်</button>
+        </div>
+      </div>
+
       <div class="st-grid">
-        <!-- LEFT: LIVE 1280x720 HD PROGRAM MONITOR + SOURCES + AUDIO + GO LIVE -->
+        <!-- LEFT: 1280x720 HD PROGRAM MONITOR + CAMERA/SCREEN + AUDIO MIXER + GO LIVE -->
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="st-canvas-wrap">
             <canvas id="studioCanvas" width="1280" height="720"></canvas>
@@ -106,7 +130,7 @@
 
           <div class="adm-card" style="margin:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <strong style="font-size:14.5px;">၁။ Video, Camera &amp; Audio Sources (PC OBS Style)</strong>
+              <strong style="font-size:14.5px;">၁။ Camera, Screen &amp; Audio Mixer (HD WebRTC)</strong>
               <span id="stRemoteCamBadge" class="slip-pill yellow">Phone 2: မချိတ်ရသေး</span>
             </div>
 
@@ -114,93 +138,89 @@
               <div>
                 <label class="adm-field-lbl">Broadcast Layout ပုံစံ</label>
                 <select id="stLayoutSel" class="adm-select">
-                  <option value="esports_top_cam">Esports Top-Center Caster + Match (ပုံစံ ၃)</option>
-                  <option value="split_side">ဘေးချင်းကပ် Split (ပြိုင်ပွဲ ဘယ် + Caster ညာ)</option>
-                  <option value="pip_bottom">အောက်ညာထောင့် Caster PiP + Match</option>
-                  <option value="full_match">ပြိုင်ပွဲစခရင် အပြည့် (Scoreboard + Ticker)</option>
-                  <option value="full_cam">Caster ကင်မရာ အပြည့် (HD Face)</option>
+                  <option value="esports_top_cam">Esports Top-Center Caster + Match</option>
+                  <option value="split_side">ဘေးချင်းကပ် Split (Match + Caster)</option>
+                  <option value="pip_bottom">အောက်ညာထောင့် Caster PiP</option>
+                  <option value="full_match">Match စခရင် အပြည့်</option>
+                  <option value="full_cam">Caster ကင်မရာ အပြည့်</option>
                 </select>
               </div>
               <div>
-                <label class="adm-field-lbl">အသံဖမ်းယူမှုစနစ် (Audio Capture Mode)</label>
-                <select id="stAudioModeSel" class="adm-select">
-                  <option value="internal_only">ဖုန်း/စက်အတွင်းအသံ သီးသန့် (ပြင်ပအသံမပါ)</option>
-                  <option value="internal_and_mic">အတွင်းအသံ + Caster Mic (Noise Cancellation)</option>
-                  <option value="mic_only">Caster Mic သီးသန့် (ကြည်လင်စွာ)</option>
-                </select>
-              </div>
-              <div>
-                <label class="adm-field-lbl">Caster ကင်မရာ ကြည်လင်မှု Filter</label>
+                <label class="adm-field-lbl">ကင်မရာ ကြည်လင်မှု Filter</label>
                 <select id="stFaceFilterSel" class="adm-select">
-                  <option value="crisp">HD ကြည်လင်ပြတ်သား (Crisp Studio)</option>
-                  <option value="bright">အလင်းတင် (Bright Face)</option>
+                  <option value="crisp">HD ကြည်လင်ပြတ်သား (Crisp)</option>
+                  <option value="bright">အလင်းတင် (Bright Studio)</option>
                   <option value="natural">ပုံမှန် (Original)</option>
                 </select>
               </div>
-              <div>
-                <label class="adm-field-lbl">ကင်မရာ ရှေ့/နောက်</label>
-                <select id="stCamFacingSel" class="adm-select">
-                  <option value="user">ရှေ့ကင်မရာ (Front HD)</option>
-                  <option value="environment">နောက်ကင်မရာ (Rear HD)</option>
-                </select>
+            </div>
+
+            <!-- INDEPENDENT AUDIO MIXER: INTERNAL GAME AUDIO vs EXTERNAL MIC -->
+            <div class="st-mixer-grid">
+              <div class="st-mix-box">
+                <div class="st-mix-head">
+                  <span>🎮 စက်/ဂိမ်း အတွင်းအသံ</span>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="stIntAudToggle" checked /><span>ဖွင့်</span></label>
+                </div>
+                <input type="range" id="stIntAudVol" min="0" max="1" step="0.05" value="1" />
+              </div>
+              <div class="st-mix-box">
+                <div class="st-mix-head">
+                  <span>🎙 ကိုယ့်အသံ (Mic)</span>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="stMicAudToggle" /><span>ဖွင့်</span></label>
+                </div>
+                <input type="range" id="stMicAudVol" min="0" max="1" step="0.05" value="0.9" />
               </div>
             </div>
 
             <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;">
-              <button type="button" id="stPickScreenBtn" class="adm-btn adm-btn-primary">🖥 Match စခရင် ဖမ်းမည် (Game)</button>
-              <button type="button" id="stPickCamBtn" class="adm-btn adm-btn-amber">📷 Caster ကင်မရာ ဖွင့်မည်</button>
-              <button type="button" id="stFlipCamBtn" class="adm-btn adm-btn-ghost">🔄 ရှေ့/နောက် ပြောင်း</button>
-              <button type="button" id="stMuteMicBtn" class="adm-btn adm-btn-ghost">🎙 Mic: ဖွင့်</button>
+              <button type="button" id="stPickScreenBtn" class="adm-btn adm-btn-primary">🖥 Match စခရင် ဖမ်းမည်</button>
+              <button type="button" id="stPickCamBtn" class="adm-btn adm-btn-amber">📷 ကင်မရာ ဖွင့်မည်</button>
+              <button type="button" id="stFlipCamBtn" class="adm-btn adm-btn-ghost">🔄 ရှေ့/နောက်</button>
             </div>
 
             <div style="margin-bottom:10px;">
-              <div style="font-size:11px;color:var(--a-sub);margin-bottom:3px;">Live Audio Level Meter</div>
+              <div style="font-size:11px;color:var(--a-sub);margin-bottom:3px;">Live Audio Signal</div>
               <div class="audio-meter-track"><div id="stAudioMeter" class="audio-meter-fill"></div></div>
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="stGoLiveBtn" class="adm-btn adm-btn-red" style="flex:1;min-width:180px;">🔴 TIVO SHOP Live စတင်လွှင့်မည်</button>
-              <button type="button" id="stStopLiveBtn" class="adm-btn adm-btn-ghost" disabled>⏹ Live ရပ်ပြီး ဖျက်ချမည်</button>
+              <button type="button" id="stGoLiveBtn" class="adm-btn adm-btn-red" style="flex:1;min-width:190px;">🔴 HD Live စတင်လွှင့်မည် (+ Auto Record)</button>
+              <button type="button" id="stStopLiveBtn" class="adm-btn adm-btn-ghost" disabled>⏹ Live ရပ်မည်</button>
             </div>
           </div>
 
-          <!-- DUAL-PHONE WIRELESS PAIRING BOX -->
           <div class="st-pair-box">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-              <strong style="font-size:14px;">📱 ဖုန်း ၂ လုံး ချိတ်လွှင့်မည် (Dual-Phone Wireless Link)</strong>
+              <strong style="font-size:14px;">📱 ဖုန်း ၂ လုံး / PC ချိတ်လွှင့်မည်</strong>
               <span id="stPairCodePill" class="adm-reg-code-pill">Pair Code: ------</span>
             </div>
-            <p style="font-size:12px;color:#CBD5E1;margin-bottom:8px;line-height:1.5;">
-              Phone 1 တွင် ဂိမ်းစခရင်ဖမ်းပြီး Phone 2 (သို့ Co-Host ဖုန်း) တွင် အောက်ပါလင့်ခ်ကို ဖွင့်ချိတ်လိုက်သည်နှင့် Caster လူပုံ/ကင်မရာ တိုက်ရိုက်ဝင်လာမည်။
-            </p>
+            <p style="font-size:12px;color:#CBD5E1;margin-bottom:8px;line-height:1.5;">Phone 2 တွင် အောက်ပါလင့်ခ်ဖွင့်ချိတ်လိုက်သည်နှင့် ရှေ့/နောက် ကင်မရာ (သို့) ဂိမ်းစခရင်ကို ဤ Studio ထဲ တိုက်ရိုက်ပေါင်းစပ်ပေးမည်။</p>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button type="button" id="stGenPairBtn" class="adm-btn adm-btn-primary">Pair Code အသစ်ထုတ်မည်</button>
-              <button type="button" id="stCopyPairLinkBtn" class="adm-btn adm-btn-green">Phone 2 လင့်ခ် Copy ကူးမည်</button>
+              <button type="button" id="stGenPairBtn" class="adm-btn adm-btn-primary">Pair Code အသစ်</button>
+              <button type="button" id="stCopyPairLinkBtn" class="adm-btn adm-btn-green">Phone 2 လင့်ခ် Copy</button>
             </div>
           </div>
         </div>
 
-        <!-- RIGHT: MATCH INFO, TEAM LOGOS & SCORES + UNLIMITED ON-SCREEN TEXTS + EXTERNAL LIVE -->
+        <!-- RIGHT: TEAM LOGOS + SCOREBOARD + UNLIMITED ON-SCREEN TEXTS -->
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="adm-card" style="margin:0;">
-            <strong style="font-size:14.5px;display:block;margin-bottom:10px;">၂။ ပြိုင်ပွဲ Live — Team Name, Logo &amp; Scoreboard</strong>
+            <strong style="font-size:14.5px;display:block;margin-bottom:10px;">၂။ ပြိုင်ပွဲ Team Name, Logo &amp; Score</strong>
             <div class="adm-form-grid" style="margin-bottom:10px;">
-              <div><label class="adm-field-lbl">Live ခေါင်းစဉ် *</label><input id="stTitleInp" class="adm-input" placeholder="[Official Live] MLBB EPL Day 7" value="TIVO Official Esports Live" /></div>
-              <div><label class="adm-field-lbl">Game အမည်</label><input id="stGameInp" class="adm-input" value="Mobile Legends: Bang Bang" /></div>
-              <div><label class="adm-field-lbl">အဆင့် / Series Label</label><input id="stSeriesInp" class="adm-input" placeholder="GROUP STAGE • GAME 02 • BO3" value="GROUP STAGE • GAME 01 • BO3" /></div>
-              <div><label class="adm-field-lbl">Caster / Channel Name</label><input id="stCasterInp" class="adm-input" placeholder="TIVO Caster" value="TIVO Official" /></div>
+              <div><label class="adm-field-lbl">Live ခေါင်းစဉ် *</label><input id="stTitleInp" class="adm-input" value="TIVO Official Esports Live" /></div>
+              <div><label class="adm-field-lbl">Game</label><input id="stGameInp" class="adm-input" value="Mobile Legends: Bang Bang" /></div>
+              <div><label class="adm-field-lbl">Series / Round</label><input id="stSeriesInp" class="adm-input" value="GROUP STAGE • BO3" /></div>
+              <div><label class="adm-field-lbl">Caster / Channel</label><input id="stCasterInp" class="adm-input" value="TIVO SHOP Official" /></div>
             </div>
 
             <div class="st-score-row" style="margin-bottom:10px;">
               <div class="st-team-card">
-                <span style="font-size:11px;font-weight:900;color:#38BDF8;">TEAM A (BLUE SIDE)</span>
-                <input id="stTeamAName" class="adm-input" value="TEAM ALPHA" placeholder="Team A Name" />
+                <span style="font-size:11px;font-weight:900;color:#38BDF8;">TEAM A (BLUE)</span>
+                <input id="stTeamAName" class="adm-input" value="TEAM ALPHA" />
                 <div style="display:flex;align-items:center;gap:6px;">
                   <img id="stTeamALogoPrev" src="/assets/images/team-alpha.svg" style="width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid var(--a-border);" alt="" />
-                  <label class="adm-upload-drop" style="min-height:34px;padding:4px 8px;font-size:11px;">
-                    <input id="stTeamALogoFile" type="file" accept="image/*" class="adm-native-file-overlay" />
-                    <span>Team A Logo</span>
-                  </label>
+                  <label class="adm-upload-drop" style="min-height:34px;padding:4px 8px;font-size:11px;"><input id="stTeamALogoFile" type="file" accept="image/*" class="adm-native-file-overlay" /><span>Logo တင်မည်</span></label>
                 </div>
                 <div class="st-score-ctrl">
                   <button type="button" id="stScoreAMinus" class="adm-btn adm-btn-ghost" style="padding:6px 11px;">-</button>
@@ -212,14 +232,11 @@
               <div style="text-align:center;font-weight:900;color:#FACC15;font-size:15px;">VS</div>
 
               <div class="st-team-card">
-                <span style="font-size:11px;font-weight:900;color:#F87171;">TEAM B (RED SIDE)</span>
-                <input id="stTeamBName" class="adm-input" value="TEAM OMEGA" placeholder="Team B Name" />
+                <span style="font-size:11px;font-weight:900;color:#F87171;">TEAM B (RED)</span>
+                <input id="stTeamBName" class="adm-input" value="TEAM OMEGA" />
                 <div style="display:flex;align-items:center;gap:6px;">
                   <img id="stTeamBLogoPrev" src="/assets/images/team-omega.svg" style="width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid var(--a-border);" alt="" />
-                  <label class="adm-upload-drop" style="min-height:34px;padding:4px 8px;font-size:11px;">
-                    <input id="stTeamBLogoFile" type="file" accept="image/*" class="adm-native-file-overlay" />
-                    <span>Team B Logo</span>
-                  </label>
+                  <label class="adm-upload-drop" style="min-height:34px;padding:4px 8px;font-size:11px;"><input id="stTeamBLogoFile" type="file" accept="image/*" class="adm-native-file-overlay" /><span>Logo တင်မည်</span></label>
                 </div>
                 <div class="st-score-ctrl">
                   <button type="button" id="stScoreBMinus" class="adm-btn adm-btn-ghost" style="padding:6px 11px;">-</button>
@@ -229,40 +246,25 @@
               </div>
             </div>
 
-            <button type="button" id="stSyncOverlayBtn" class="adm-btn adm-btn-primary" style="width:100%;">⚡ Score, Logo နှင့် စာသားများ User ဘက်သို့ ချက်ချင်းပြောင်းမည်</button>
+            <button type="button" id="stSyncOverlayBtn" class="adm-btn adm-btn-primary" style="width:100%;">⚡ Score, Logo နှင့် စာသားများ User ဘက် ချက်ချင်းပြောင်းမည်</button>
           </div>
 
-          <!-- UNLIMITED ON-SCREEN TEXTS / TICKERS -->
           <div class="adm-card" style="margin:0;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
               <strong style="font-size:14px;">၃။ စခရင်ပေါ်ပြမည့် စာသားများ (ကြိုက်သလောက်ထည့်နိုင်)</strong>
               <button type="button" id="stAddTextBtn" class="adm-btn adm-btn-primary" style="padding:5px 10px;font-size:11.5px;">+ စာသားထပ်ထည့်</button>
             </div>
-            <div id="stTextsList" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
+            <div id="stTextsList" style="display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto;"></div>
           </div>
 
-          <!-- QUICK DIRECT LINK LIVE (YOUTUBE / FACEBOOK / TIKTOK) -->
           <div class="adm-card" style="margin:0;">
-            <strong style="font-size:14px;display:block;margin-bottom:8px;">၄။ YouTube / Facebook / TikTok Link Live (တန်းပြသ + ပြီးရင်အော်တိုဖျက်)</strong>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <input id="stExtUrlInp" class="adm-input" placeholder="YouTube / Facebook / TikTok Live URL ထည့်ပါ..." />
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <select id="stExtKindSel" class="adm-select" style="flex:1;"><option value="regular">Regular Live (YouTube/FB/TikTok)</option><option value="tournament">Tournament Live (Scoreboard ပါ)</option></select>
-                <button type="button" id="stLaunchExtBtn" class="adm-btn adm-btn-green">▶ Link ဖြင့် Live တန်းဖွင့်မည်</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- ACTIVE MULTI-ROOMS LIST -->
-          <div class="adm-card" style="margin:0;">
-            <strong style="font-size:14px;display:block;margin-bottom:8px;">လက်ရှိ လွှင့်နေသော Live အားလုံး</strong>
+            <strong style="font-size:14px;display:block;margin-bottom:8px;">လက်ရှိ လွှင့်နေသော Live များ</strong>
             <div id="stActiveRoomsList" style="display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
       </div>
     </div>
   </div>
-
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=260"></script>
+  <script src="/js/studio.js?v=270"></script>
 </body></html>

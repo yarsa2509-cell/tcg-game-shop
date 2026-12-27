@@ -134,7 +134,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=260')}" onerror="this.src='/assets/images/tivo-logo.png?v=260'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=270')}" onerror="this.src='/assets/images/tivo-logo.png?v=270'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -760,7 +760,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=260')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=270')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=260" />
+  <link rel="stylesheet" href="/css/admin.css?v=270" />
   <title>TIVO Admin Command Center v20.1</title>
-<link rel="icon" href="/favicon.ico?v=260" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=260" /></head>
+<link rel="icon" href="/favicon.ico?v=270" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=270" /></head>
 <body>
   <!-- PIN Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
-      <img src="/assets/images/tivo-logo.png?v=260" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v26.0</h1>
+      <img src="/assets/images/tivo-logo.png?v=270" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
+      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v27.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
@@ -23,7 +23,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v26.0</strong>
+      <strong style="font-size:14px;">TIVO SHOP Admin v27.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
     </div>
 
@@ -31,7 +31,7 @@
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
-          <img src="/assets/images/tivo-logo.png?v=260" style="width:34px;height:34px;" />
+          <img src="/assets/images/tivo-logo.png?v=270" style="width:34px;height:34px;" />
           <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
@@ -139,116 +139,59 @@
 
         <!-- PANEL: LIVE (REGULAR YT/FB/TT AUTO-END + ADMIN AUDIO+VIDEO RECORD-TO-LIVE -> HIGHLIGHT) -->
         <section class="adm-panel" id="panel-live" style="display:none;">
-          <!-- v26.0 PRO ESPORTS + DUAL-PHONE STUDIO & GUEST STREAMER MANAGER -->
-          <div class="adm-card" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,58,138,0.28));">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-              <div>
-                <strong style="font-size:15.5px;display:block;color:#38BDF8;">🎬 Pro Esports Studio (PC-OBS Style + ဖုန်း ၂ လုံး ချိတ်လွှင့်စနစ်)</strong>
-                <div style="font-size:12px;color:var(--a-sub);margin-top:3px;">Team A/B Logo + Score၊ စခရင်ပေါ် စာသားအကန့်အသတ်မရှိ၊ ဖုန်းအတွင်းအသံသီးသန့် (ပြင်ပအသံမပါ)၊ ရှေ့/နောက် ကင်မရာ HD နှင့် Phone 2 Wireless Link အားလုံးပါဝင်သည်။</div>
-              </div>
-              <a href="/studio.html" target="_blank" class="adm-btn adm-btn-green" style="text-decoration:none;white-space:nowrap;">▶ Pro Live Studio ဖွင့်မည် ↗</a>
-            </div>
-          </div>
-
+          <!-- SECTION 1: YOUTUBE / FACEBOOK / TIKTOK LINK LIVE (DEDICATED + AUTO-END) -->
           <div class="adm-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <h2 style="font-size:15px;font-weight:900;">Multi-Room Live ချန်နယ်များ (ဘယ်နှခုမဆို တစ်ပြိုင်နက် လွှင့်နိုင်)</h2>
-              <span id="admMultiLiveCnt" class="slip-pill green">0 Live</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <h2 style="font-size:15.5px;font-weight:900;">၁။ YouTube / Facebook / TikTok Link Live (သီးသန့်)</h2>
+                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">လင့်ခ်ထည့်ဖွင့်လိုက်သည်နှင့် User Tab 1 တွင် တိုက်ရိုက်ပေါ်ပြီး Live ပြီးဆုံးပါက အလိုအလျောက် ဖျက်ချပေးမည်</div>
+              </div>
+              <button type="button" id="checkExtLiveBtn" class="adm-btn adm-btn-ghost" style="padding:5px 10px;font-size:11.5px;">↻ Status စစ်မည်</button>
             </div>
             <div class="adm-form-grid" style="margin-bottom:8px;">
               <input id="mrNewTitle" class="adm-input" placeholder="Live ခေါင်းစဉ် *" />
-              <select id="mrNewKind" class="adm-select"><option value="regular">Regular Live (YouTube / FB / TikTok)</option><option value="tournament">Tournament Live (Scoreboard ပါ)</option></select>
-              <input id="mrNewGame" class="adm-input" placeholder="Game (MLBB / PUBG)" value="Mobile Legends: Bang Bang" />
               <input id="mrNewUrl" class="adm-input" placeholder="YouTube / Facebook / TikTok Live URL *" />
+              <input id="mrNewGame" class="adm-input" placeholder="Game / အကြောင်းအရာ" value="Mobile Legends: Bang Bang" />
+              <select id="mrNewKind" class="adm-select">
+                <option value="regular">Tab 1 — YouTube / FB / TikTok Live</option>
+                <option value="tournament">Tab 2 — ပြိုင်ပွဲ Live (Scoreboard ပါ)</option>
+              </select>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <button type="button" id="mrAddRoomBtn" class="adm-btn adm-btn-green">+ Live အသစ် တန်းဖွင့်မည် (Auto-End ပါ)</button>
-            </div>
-            <div id="admMultiRoomsWrap" style="display:flex;flex-direction:column;gap:7px;"></div>
+            <button type="button" id="mrAddRoomBtn" class="adm-btn adm-btn-green">+ Link ဖြင့် Live တန်းဖွင့်မည်</button>
           </div>
 
-          <div class="adm-card">
-            <h2 style="font-size:15px;font-weight:900;margin-bottom:6px;">တခြားသူများ (Co-Host / Guest Streamer) ချိတ်ဆက်လွှင့်ခွင့် ပေးရန်</h2>
-            <p style="font-size:12px;color:var(--a-sub);margin-bottom:10px;">Admin သာမက တခြား Caster / Streamer များကိုပါ Invite Link ထုတ်ပေး၍ TIVO SHOP တွင် တိုက်ရိုက် Live လွှင့်ခွင့်ပေးနိုင်သည်။</p>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <input id="skNewName" class="adm-input" style="flex:1;min-width:160px;" placeholder="Caster / Streamer အမည် *" />
-              <input id="skNewChannel" class="adm-input" style="flex:1;min-width:160px;" placeholder="Channel အမည် (ဥပမာ BZTV Caster)" />
-              <button type="button" id="skCreateBtn" class="adm-btn adm-btn-primary">+ Invite Link ထုတ်မည်</button>
-            </div>
-            <div id="admStreamerKeysWrap" style="display:flex;flex-direction:column;gap:7px;"></div>
-          </div>
-          <div class="adm-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-              <h2 style="font-size:15.5px;font-weight:900;">Admin ဗီဒီယို + အသံ တိုက်ရိုက် Live (Record-to-Live → Highlight)</h2>
-              <span id="recLiveStatusBadge" style="font-size:12px;font-weight:900;color:var(--a-sub);">OFFLINE</span>
-            </div>
-            <p style="font-size:12.5px;color:var(--a-sub);margin-bottom:12px;">စခရင်/ကင်မရာ ဖမ်းထားချိန် System Audio + Mic အသံနှင့်တကွ User App/Website ဆီ တိုက်ရိုက် Live လွှင့်ပေးပြီး ရပ်လိုက်သည်နှင့် Highlights ထဲ တန်းတင်နိုင်ပါသည်။</p>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
-              <input id="lmGame" class="adm-input" placeholder="Game (MLBB / PUBG)" value="Mobile Legends: Bang Bang" />
-              <input id="lmTitle" class="adm-input" placeholder="Match Title" />
-              <input id="lmTeamA" class="adm-input" placeholder="Team A Name" />
-              <input id="lmTeamB" class="adm-input" placeholder="Team B Name" />
-              <input id="lmScoreA" type="number" class="adm-input" value="0" placeholder="Score A" />
-              <input id="lmScoreB" type="number" class="adm-input" value="0" placeholder="Score B" />
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;width:100%;">
-              <input id="lmStreamUrl" class="adm-input" style="flex:1;min-width:220px;" placeholder="သို့မဟုတ် ပြိုင်ပွဲ Live Link ထည့်ရန် (YouTube / TikTok / Facebook Live URL)" />
-              <button type="button" id="lmGoUrlLiveBtn" class="adm-btn adm-btn-green">▶ Link ဖြင့် ပြိုင်ပွဲ Live ဖွင့်မည်</button>
-              <button type="button" id="lmEndUrlLiveBtn" class="adm-btn adm-btn-red">⏹ ပြိုင်ပွဲ Live ပိတ်မည်</button>
-            </div>
-            <button type="button" id="lmSaveScoreBtn" class="adm-btn adm-btn-primary">Scoreboard သိမ်းမည်</button>
-              <button type="button" id="recStartScreenBtn" class="adm-btn adm-btn-red">စခရင် + အသံ Live</button>
-              <button type="button" id="recStartCamBtn" class="adm-btn adm-btn-amber">ကင်မရာ + Mic Live</button>
-              <button type="button" id="recStartPipBtn" class="adm-btn adm-btn-primary">စခရင် + ကင်မရာ (PiP)</button>
-              <button type="button" id="recFlipCamBtn" class="adm-btn adm-btn-ghost">ကင်မရာ ရှေ့/နောက်</button>
-              <button type="button" id="recMuteMicBtn" class="adm-btn adm-btn-ghost" disabled>Mic ဖွင့်ထား</button>
-              <button type="button" id="recStopAndPublishBtn" class="adm-btn adm-btn-green" disabled>⏹ ရပ်ပြီး Highlight တင်မည်</button>
-              <button type="button" id="recStopOnlyBtn" class="adm-btn adm-btn-ghost" disabled>⏹ Live ရပ်မည်</button>
-            </div>
-            <div style="margin-bottom:10px;">
-              <div style="font-size:11.5px;color:var(--a-sub);margin-bottom:4px;">Live Audio Signal Level (Mic + System Audio)</div>
-              <div class="audio-meter-track"><div id="recAudioMeter" class="audio-meter-fill"></div></div>
-            </div>
-            <video id="recPreviewVid" autoplay muted playsinline style="width:100%;max-height:280px;background:#000;border-radius:12px;display:none;"></video>
-            <div id="postLiveAdminCard" style="display:none;margin-top:12px;padding:14px;border-radius:12px;background:rgba(16,185,129,0.10);border:1.5px solid rgba(16,185,129,0.5);">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-                <strong style="color:#10B981;font-size:14px;">Live ပြီးဆုံးပါပြီ — YouTube-Style Highlight Video တင်မည်</strong>
-                <span id="postLiveDurBadge" class="slip-pill green">0:00</span>
+          <!-- SECTION 2: PRO WEBRTC BROADCAST STUDIO + GUEST STREAMERS + ACTIVE LIVE MANAGER -->
+          <div class="adm-card" style="border-color:rgba(56,189,248,0.5);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <div>
+                <h2 style="font-size:15.5px;font-weight:900;color:#38BDF8;">၂။ ပြိုင်ပွဲ Live Studio နှင့် ဧည့်သည်လွှင့်ခွင့်</h2>
+                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">WebRTC HD Live • ဖုန်း ၂ လုံး / PC ချိတ်လွှင့် • အတွင်းအသံ/Mic ခွဲ • Record-to-Highlight (PIN ထပ်ထည့်စရာမလို)</div>
               </div>
-              <video id="postLiveRecordedVid" controls playsinline style="width:100%;max-height:220px;border-radius:10px;background:#000;margin-bottom:10px;"></video>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px;">
-                <input id="plHlTitle" class="adm-input" placeholder="Highlight ခေါင်းစဉ် *" />
-                <input id="plHlGame" class="adm-input" placeholder="Game (MLBB / PUBG)" />
-                <input id="plHlSummary" class="adm-input" placeholder="အကြောင်းအရာအကျဉ်း" />
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="plPublishNowBtn" class="adm-btn adm-btn-green">YouTube Highlight အဖြစ် တင်မည်</button>
-                <button type="button" id="plDismissBtn" class="adm-btn adm-btn-ghost">ပိတ်မည်</button>
-              </div>
+              <a href="/studio.html" target="_blank" class="adm-btn adm-btn-green" style="text-decoration:none;white-space:nowrap;">▶ Broadcast Studio ဖွင့်မည် ↗</a>
             </div>
-          </div>
 
-          <div class="adm-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-              <h2 style="font-size:15.5px;font-weight:900;">YouTube / Facebook / TikTok Live (Auto-End Monitor)</h2>
-              <button type="button" id="checkExtLiveBtn" class="adm-btn adm-btn-ghost">↻ Stream Status စစ်မည်</button>
+            <!-- Guest / Co-Host Streamer Invite Link Generator -->
+            <div style="padding:11px;border-radius:11px;background:var(--a-input);border:1px solid var(--a-border);margin-bottom:12px;">
+              <strong style="font-size:13px;display:block;margin-bottom:6px;">တခြားသူများ (Co-Host / Guest Streamer) လွှင့်ခွင့် Link ထုတ်မည်</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <input id="skNewName" class="adm-input" style="flex:1;min-width:150px;" placeholder="Caster / Streamer အမည် *" />
+                <input id="skNewChannel" class="adm-input" style="flex:1;min-width:150px;" placeholder="Channel အမည်" />
+                <button type="button" id="skCreateBtn" class="adm-btn adm-btn-primary">+ Invite Link ထုတ်မည်</button>
+              </div>
+              <div id="admStreamerKeysWrap" style="display:flex;flex-direction:column;gap:6px;"></div>
             </div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px;">
-              <input id="rlTitle" class="adm-input" placeholder="Live ခေါင်းစဉ်" />
-              <select id="rlPlatform" class="adm-select"><option value="youtube">YouTube Live</option><option value="facebook">Facebook Live</option><option value="tiktok">TikTok LIVE</option></select>
-              <input id="rlYtUrl" class="adm-input" placeholder="YouTube Live URL" />
-              <input id="rlFbUrl" class="adm-input" placeholder="Facebook Live URL" />
-              <input id="rlTtUrl" class="adm-input" placeholder="TikTok LIVE URL" />
-              <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;"><input type="checkbox" id="rlAutoEnd" checked /> Live ပြီးဆုံးတာနဲ့ အလိုအလျောက် ဖျက်ချမည်</label>
+
+            <!-- Active Live Channels (Admin + Guest Streamers) with Quick Score +1/-1 & Delete -->
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <strong style="font-size:13.5px;">လက်ရှိ လွှင့်နေသော Live အားလုံး (Admin + ဧည့်သည်)</strong>
+              <span id="admMultiLiveCnt" class="slip-pill green">0 Live</span>
             </div>
+            <div id="admMultiRoomsWrap" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+
+            <!-- Official Live Chat Sender -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" id="rlGoLiveBtn" class="adm-btn adm-btn-green">▶ Regular Live ဖွင့်မည်</button>
-              <button type="button" id="rlEndLiveBtn" class="adm-btn adm-btn-red">⏹ Regular Live ပိတ်မည်</button>
-            </div>
-            <div style="margin-top:12px;display:flex;gap:8px;">
-              <input id="admLiveChatInp" class="adm-input" placeholder="TIVO Official အဖြစ် Live Chat တွင် စာပို့ရန်..." />
-              <select id="admLiveChatChan" class="adm-select" style="max-width:140px;"><option value="regular">Regular Live</option><option value="tournament">Tournament Live</option></select>
+              <input id="admLiveChatInp" class="adm-input" style="flex:1;min-width:180px;" placeholder="TIVO Official အဖြစ် Live Chat တွင် စာပို့ရန်..." />
+              <select id="admLiveChatChan" class="adm-select" style="max-width:140px;"><option value="regular">Tab 1 Live</option><option value="tournament">Tab 2 Live</option></select>
               <button type="button" id="admLiveChatSend" class="adm-btn adm-btn-primary">ပို့မည်</button>
             </div>
           </div>
@@ -590,8 +533,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="26.0.0" placeholder="26.0.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v26.0.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="27.0.0" placeholder="27.0.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v27.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -716,7 +659,7 @@
     <div class="adm-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--a-border);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=260" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
+          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=270" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="uiName" style="font-size:16px;">User</strong>
@@ -821,6 +764,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=260"></script><script src="/js/admin.js?v=260"></script>
+  <script src="/js/gameCatalog.js?v=270"></script><script src="/js/admin.js?v=270"></script>
 </body>
 </html>

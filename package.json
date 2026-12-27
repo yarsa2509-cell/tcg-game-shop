@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "26.0.0",
-  "description": "TIVO SHOP v26.0 — CapCut-Style Seasonal Logo & Nav Badges, Pro Esports PC-OBS Live Studio, Dual-Phone WebRTC Camera+Screen Link, Unlimited Multi-Room & Guest Streamers, YouTube/Facebook/TikTok Auto-End Live & Admin-Gated Updates",
+  "version": "27.0.0",
+  "description": "TIVO SHOP v27.0 — Real-Time WebRTC HD Broadcast Live, Clean 3-Tab User Live Arena, Compact Mute/Fullscreen Icons, One-Time Admin PIN, Dedicated Studio Website + Guest Streamers, Dual-Phone/PC Link, Internal+Mic Audio Mixer & Record-to-Highlight",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

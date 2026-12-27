@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '26.0.0';
+const APP_VERSION = '27.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -449,9 +449,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2600',
-    latestVersion: '26.0.0',
-    title: 'TIVO SHOP v26.0.0',
+    releaseId: 'REL-2700',
+    latestVersion: '27.0.0',
+    title: 'TIVO SHOP v27.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -2179,6 +2179,7 @@ app.get('/api/live/state', (req, res) => {
 // =========================================================================
 const activeRoomStreams = new Map(); // roomId -> { socketId, mimeType, hasAudio, initChunk, fileUrl, fileStream, startedMs }
 const studioPairRooms = new Map();   // pairCode -> { hostSocketId, camSocketIds: Set, createdAt }
+const activeBroadcastHosts = new Map(); // roomId -> { hostSocketId, viewers: Set }
 
 function requireAdminOrStreamerKey(req, res, next) {
   const pin = String(req.headers['x-admin-pin'] || req.body?.pin || '').trim();
@@ -2335,6 +2336,51 @@ app.post('/api/studio/rooms', requireAdminOrStreamerKey, (req, res) => {
   res.json({ ok: true, room: sanitizeLiveRoom(rm) });
 });
 
+app.post('/api/studio/rooms/:id/score', requireAdminOrStreamerKey, (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  const rm = (db.liveRooms || []).find((r) => r.id === rid);
+  if (!rm) return res.status(404).json({ ok: false, error: 'Live Room မတွေ့ပါ' });
+  if (req.body?.teamAScore !== undefined) rm.teamA.score = Math.max(0, Number(req.body.teamAScore) || 0);
+  if (req.body?.teamBScore !== undefined) rm.teamB.score = Math.max(0, Number(req.body.teamBScore) || 0);
+  rm.updatedAt = new Date().toISOString();
+  saveDB();
+  broadcastLiveRooms();
+  res.json({ ok: true, room: sanitizeLiveRoom(rm) });
+});
+
+app.post('/api/studio/highlights', requireAdminOrStreamerKey, (req, res) => {
+  const { title, game = 'MLBB', summary = '', duration = '', videoBase64 = '', uploadedVideoUrl = '', videoUrl = '', thumbnailBase64 = '' } = req.body || {};
+  if (!String(title || '').trim()) return res.status(400).json({ ok: false, error: 'Highlight ခေါင်းစဉ် ထည့်ပါ' });
+  let finalVideo = String(uploadedVideoUrl || videoUrl || '').trim();
+  if (!finalVideo && videoBase64) {
+    const saved = saveBase64Media(videoBase64, 'studio-hl');
+    if (saved?.url) finalVideo = saved.url;
+  }
+  if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=270') : '/assets/images/tivo-logo.png?v=270';
+  const item = {
+    id: `hl-${Date.now()}`,
+    type: 'highlight',
+    game: String(game || 'MLBB').trim(),
+    title: String(title).trim(),
+    summary: String(summary || `${req.streamerLabel || 'TIVO SHOP'} Live Recording`).trim(),
+    videoUrl: finalVideo,
+    duration: String(duration || '').trim(),
+    isUploadedFile: finalVideo.startsWith('/uploads/'),
+    thumbnail: thumb,
+    views: 0,
+    likes: 0,
+    likedBy: [],
+    createdAt: new Date().toISOString(),
+  };
+  db.highlights = Array.isArray(db.highlights) ? db.highlights : [];
+  db.highlights.unshift(item);
+  saveDB();
+  io.emit('highlights:updated', item);
+  notifyUsersPush({ eventType: 'highlight_published', prefKey: 'live', ctx: { title: item.title, game: item.game }, url: '/live.html#highlights' }).catch(() => {});
+  res.json({ ok: true, highlight: item });
+});
+
 app.delete('/api/studio/rooms/:id', requireAdminOrStreamerKey, (req, res) => {
   const rid = String(req.params.id || '').trim();
   const st = activeRoomStreams.get(rid);
@@ -2342,6 +2388,7 @@ app.delete('/api/studio/rooms/:id', requireAdminOrStreamerKey, (req, res) => {
     try { st.fileStream?.end(); } catch (_) {}
     activeRoomStreams.delete(rid);
   }
+  activeBroadcastHosts.delete(rid);
   db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== rid);
   saveDB();
   broadcastLiveRooms();
@@ -3423,16 +3470,116 @@ io.on('connection', (socket) => {
   socket.on('live:room-join', ({ roomId } = {}) => {
     if (!roomId) return;
     socket.join(`room:${roomId}`);
+    socket.data = socket.data || {};
+    socket.data.watchedRoomId = roomId;
+
+    // 1. Real-Time WebRTC HD Broadcast Handshake (Host creates instant peer connection for this viewer!)
+    const hostInfo = activeBroadcastHosts.get(roomId);
+    if (hostInfo && hostInfo.hostSocketId && hostInfo.hostSocketId !== socket.id) {
+      hostInfo.viewers.add(socket.id);
+      io.to(hostInfo.hostSocketId).emit('studio:viewer-joined', { roomId, viewerSocketId: socket.id });
+    }
+
+    // 2. Fallback MSE stream if active
     const st = activeRoomStreams.get(roomId);
-    if (st && st.initChunk) {
+    if (!hostInfo && st && st.initChunk) {
       socket.emit('live:room-started', { roomId, mimeType: st.mimeType, hasAudio: st.hasAudio });
       socket.emit('live:room-chunk', { roomId, chunk: st.initChunk, mimeType: st.mimeType });
     }
+
     const rm = (db.liveRooms || []).find((r) => r.id === roomId);
     if (rm) {
       const cnt = io.sockets.adapter.rooms.get(`room:${roomId}`)?.size || 1;
       rm.viewers = cnt;
       io.to(`room:${roomId}`).emit('live:room-viewers', { roomId, viewers: cnt });
+    }
+  });
+
+  socket.on('live:room-leave', ({ roomId } = {}) => {
+    const rid = roomId || socket.data?.watchedRoomId;
+    if (!rid) return;
+    socket.leave(`room:${rid}`);
+    const hostInfo = activeBroadcastHosts.get(rid);
+    if (hostInfo && hostInfo.viewers.has(socket.id)) {
+      hostInfo.viewers.delete(socket.id);
+      io.to(hostInfo.hostSocketId).emit('studio:viewer-left', { roomId: rid, viewerSocketId: socket.id });
+    }
+  });
+
+  // Real-Time WebRTC HD Broadcast Host Registration
+  socket.on('studio:broadcast-start', ({ roomId, pin, streamerKey } = {}, ack) => {
+    const okAdmin = String(pin || '') === String(ADMIN_PIN);
+    const okGuest = Boolean(streamerKey && (db.streamerKeys || []).some((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()));
+    if (!okAdmin && !okGuest) return ack && ack({ ok: false, error: 'Unauthorized' });
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    if (!rm) return ack && ack({ ok: false, error: 'Room not found' });
+
+    const existingViewers = new Set();
+    const roomSockets = io.sockets.adapter.rooms.get(`room:${roomId}`);
+    if (roomSockets) {
+      roomSockets.forEach((sid) => { if (sid !== socket.id) existingViewers.add(sid); });
+    }
+    activeBroadcastHosts.set(roomId, { hostSocketId: socket.id, viewers: existingViewers });
+    socket.data = socket.data || {};
+    socket.data.hostedRoomId = roomId;
+
+    rm.isLive = true;
+    rm.webrtcActive = true;
+    rm.recordLiveActive = false;
+    rm.activePlatform = 'webrtc';
+    rm.updatedAt = new Date().toISOString();
+    saveDB();
+    broadcastLiveRooms();
+    io.to(`room:${roomId}`).emit('live:webrtc-host-ready', { roomId });
+    // Notify host about any viewers already waiting in the room!
+    existingViewers.forEach((viewerSocketId) => {
+      socket.emit('studio:viewer-joined', { roomId, viewerSocketId });
+    });
+    ack && ack({ ok: true, roomId });
+  });
+
+  socket.on('studio:broadcast-stop', ({ roomId, removeRoom = true } = {}, ack) => {
+    const rid = roomId || socket.data?.hostedRoomId;
+    if (rid) {
+      activeBroadcastHosts.delete(rid);
+      if (removeRoom) {
+        db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== rid);
+      } else {
+        const rm = (db.liveRooms || []).find((r) => r.id === rid);
+        if (rm) { rm.isLive = false; rm.webrtcActive = false; }
+      }
+      saveDB();
+      broadcastLiveRooms();
+      io.to(`room:${rid}`).emit('live:room-ended', { roomId: rid });
+    }
+    ack && ack({ ok: true });
+  });
+
+  // Bidirectional WebRTC SDP/ICE Relay between Broadcast Host and Viewers
+  socket.on('live:webrtc-signal', ({ targetSocketId, roomId, signal } = {}) => {
+    if (!targetSocketId || !signal) return;
+    io.to(targetSocketId).emit('live:webrtc-signal', { fromSocketId: socket.id, roomId, signal });
+  });
+
+  socket.on('disconnect', () => {
+    const wRoom = socket.data?.watchedRoomId;
+    if (wRoom) {
+      const hInfo = activeBroadcastHosts.get(wRoom);
+      if (hInfo && hInfo.viewers.has(socket.id)) {
+        hInfo.viewers.delete(socket.id);
+        io.to(hInfo.hostSocketId).emit('studio:viewer-left', { roomId: wRoom, viewerSocketId: socket.id });
+      }
+    }
+    const hRoom = socket.data?.hostedRoomId;
+    if (hRoom) {
+      const hInfo = activeBroadcastHosts.get(hRoom);
+      if (hInfo && hInfo.hostSocketId === socket.id) {
+        activeBroadcastHosts.delete(hRoom);
+        db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== hRoom);
+        saveDB();
+        broadcastLiveRooms();
+        io.to(`room:${hRoom}`).emit('live:room-ended', { roomId: hRoom });
+      }
     }
   });
 
