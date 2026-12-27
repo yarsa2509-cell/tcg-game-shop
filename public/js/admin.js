@@ -33,7 +33,7 @@
       no_trn: 'ဖွင့်ထားသော ပြိုင်ပွဲ မရှိသေးပါ။', no_reg: 'ပြိုင်ပွဲဖောင်တင်ထားသော အသင်း မရှိသေးပါ။',
       edit: 'ပြင်ဆင်မည်', active: 'ဖွင့်ထားသည်', paused: 'ခဏပိတ်ထား', del: 'ဖျက်မည်',
       approve_send: 'လက်ခံပြီး တရားဝင်လင့်ခ်ပို့မည်', reject: 'လက်မခံပါ',
-      st_approved: 'လက်ခံပြီး ✓', st_rejected: 'လက်မခံပါ', st_pending: 'စစ်ဆေးနေသည်',
+      st_approved: 'လက်ခံပြီး', st_rejected: 'လက်မခံပါ', st_pending: 'စစ်ဆေးနေသည်',
       ph_opp: 'ပြိုင်ဘက်အသင်း', ph_time: 'ကစားမည့်အချိန်', ph_rid: 'အခန်းနံပါတ် (Room ID)', ph_rpass: 'လျှို့ဝှက်နံပါတ်',
       ph_tggp: 'Telegram Group / Channel လင့်ခ် (https://t.me/...)', ph_tgadm: 'Telegram စီစဉ်သူလင့်ခ် (@username သို့ https://t.me/...)',
       leader: 'ခေါင်းဆောင်', phone: 'ဖုန်း', pay: 'ငွေပေးချေမှု', players: 'ကစားသမားစာရင်း', slip_lbl: 'ငွေလွှဲပြေစာ (နှိပ်ပြီး ချဲ့ကြည့်နိုင်)',
@@ -51,7 +51,7 @@
       no_trn: 'No open tournaments yet.', no_reg: 'No squad registrations yet.',
       edit: 'Edit', active: 'Active', paused: 'Paused', del: 'Delete',
       approve_send: 'Approve & Send Official Links', reject: 'Reject',
-      st_approved: 'Approved ✓', st_rejected: 'Rejected', st_pending: 'Pending Review',
+      st_approved: 'Approved', st_rejected: 'Rejected', st_pending: 'Pending Review',
       ph_opp: 'Opponent Team', ph_time: 'Match Schedule', ph_rid: 'Room ID', ph_rpass: 'Room Password',
       ph_tggp: 'Telegram Group / Channel Link (https://t.me/...)', ph_tgadm: 'Telegram Admin Contact Link (@username or https://t.me/...)',
       leader: 'Leader', phone: 'Phone', pay: 'Payment', players: 'Squad Roster', slip_lbl: 'Payment Slip (Tap to zoom)',
@@ -207,6 +207,24 @@
     loadDashboard();
     return true;
   }
+
+
+  document.getElementById('admPinEyeBtn')?.addEventListener('click', () => {
+    const inp = document.getElementById('adminPinInput');
+    if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+  });
+  document.querySelectorAll('[data-lsub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-lsub]').forEach((x) => x.classList.toggle('active', x === b));
+      document.querySelectorAll('#panel-live .adm-subpane').forEach((p) => p.classList.toggle('active', p.id === `lsub-${b.dataset.lsub}`));
+    });
+  });
+  document.querySelectorAll('[data-bsub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-bsub]').forEach((x) => x.classList.toggle('active', x === b));
+      document.querySelectorAll('#panel-backup .adm-subpane').forEach((p) => p.classList.toggle('active', p.id === `bsub-${b.dataset.bsub}`));
+    });
+  });
 
   document.getElementById('adminLoginBtn').onclick = () => tryLogin(document.getElementById('adminPinInput').value.trim());
   document.getElementById('adminPinInput').onkeydown = (e) => { if (e.key === 'Enter') tryLogin(e.target.value.trim()); };
@@ -403,7 +421,7 @@
     const cntBadge = document.getElementById('allSlipsCountBadge');
     if (cntBadge) cntBadge.textContent = `${all.length} Slips`;
     const list = all.filter((s) => (activeSlipColor === 'all' || s.colorCode === activeSlipColor) && (activeSlipKind === 'all' || s.kind === activeSlipKind));
-    const lblMap = { green: 'အောင်မြင်ပြီး ✓', yellow: 'စစ်ဆေးနေ/စောင့်ကြည့်', red: 'မသင်္ကာ/ပယ်ချ' };
+    const lblMap = { green: 'အောင်မြင်ပြီး', yellow: 'စစ်ဆေးနေ/စောင့်ကြည့်', red: 'မသင်္ကာ/ပယ်ချ' };
     wrap.innerHTML = list.length ? list.map((s) => `
       <div class="slip-card slip-${s.colorCode}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
@@ -471,7 +489,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=310')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=320')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -528,7 +546,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=310')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -560,7 +578,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=310';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=320';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -673,14 +691,14 @@
             <div style="font-size:11.5px;color:var(--a-sub);">Streamer: ${esc(r.channelName)} (${esc(r.ownerUserId || '')}) • ${esc(r.game)}</div>
           </div>
           <div style="display:flex;gap:6px;">
-            <button type="button" class="adm-btn adm-btn-green adm-live-approve" data-id="${esc(r.id)}" style="padding:5px 10px;font-size:11.5px;">✓ ခွင့်ပြုမည်</button>
-            <button type="button" class="adm-btn adm-btn-red adm-live-reject" data-id="${esc(r.id)}" style="padding:5px 10px;font-size:11.5px;">✕ ပယ်ချ</button>
+            <button type="button" class="adm-btn adm-btn-green adm-live-approve" data-id="${esc(r.id)}" style="padding:5px 10px;font-size:11.5px;">ခွင့်ပြုမည်</button>
+            <button type="button" class="adm-btn adm-btn-red adm-live-reject" data-id="${esc(r.id)}" style="padding:5px 10px;font-size:11.5px;">ပယ်ချ</button>
           </div>
         </div>`).join('');
       pendWrap.querySelectorAll('.adm-live-approve').forEach((b) => {
         b.onclick = async () => {
           await fetch(`/api/admin/live/approve/${b.dataset.id}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: 'approve' }) });
-          notifyBanner('Live လွှင့်ခွင့် အတည်ပြုပြီးပါပြီ ✓');
+          notifyBanner('Live လွှင့်ခွင့် အတည်ပြုပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -704,16 +722,16 @@
         return `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);flex-wrap:wrap;">
           <div style="min-width:0;flex:1;">
-            <strong style="font-size:13px;display:block;">🔴 ${esc(r.title)}</strong>
+            <strong style="font-size:13px;display:block;">${esc(r.title)}</strong>
             <div style="font-size:11.5px;color:var(--a-sub);">${esc(r.channelName)} ${isUserOwn ? `(${esc(r.ownerUserId)})` : ''} • ${r.kind === 'regular' ? 'လိုက်ရိုးရိုး' : `ပြိုင်ပွဲ Live (${esc(r.teamA?.name || 'A')} ${r.teamA?.score ?? 0}:${r.teamB?.score ?? 0} ${esc(r.teamB?.name || 'B')})`}</div>
           </div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
             ${r.kind !== 'regular' ? `
               <button type="button" class="adm-btn adm-btn-primary adm-sc-bump" data-id="${esc(r.id)}" data-ta="${(r.teamA?.score || 0) + 1}" data-tb="${r.teamB?.score || 0}" style="padding:4px 8px;font-size:11px;">A +1</button>
               <button type="button" class="adm-btn adm-btn-amber adm-sc-bump" data-id="${esc(r.id)}" data-ta="${r.teamA?.score || 0}" data-tb="${(r.teamB?.score || 0) + 1}" style="padding:4px 8px;font-size:11px;">B +1</button>` : ''}
-            ${isUserOwn ? `<button type="button" class="adm-btn adm-btn-ghost adm-ban-streamer" data-uid="${esc(r.ownerUserId)}" style="padding:4px 8px;font-size:11px;color:#FCA5A5;">🚫 Live ပိတ်</button>` : ''}
-            <button type="button" class="adm-btn adm-btn-primary adm-mon-live" data-id="${esc(r.id)}" data-kind="${esc(r.kind)}" data-title="${esc(r.title)}" style="padding:4px 8px;font-size:11px;">👁 စောင့်ကြည့်</button>
-            <button type="button" class="adm-btn adm-btn-amber adm-warn-live" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:11px;">⚠ သတိပေး</button>
+            ${isUserOwn ? `<button type="button" class="adm-btn adm-btn-ghost adm-ban-streamer" data-uid="${esc(r.ownerUserId)}" style="padding:4px 8px;font-size:11px;color:#FCA5A5;">Live ပိတ်</button>` : ''}
+            <button type="button" class="adm-btn adm-btn-primary adm-mon-live" data-id="${esc(r.id)}" data-kind="${esc(r.kind)}" data-title="${esc(r.title)}" style="padding:4px 8px;font-size:11px;">စောင့်ကြည့်</button>
+            <button type="button" class="adm-btn adm-btn-amber adm-warn-live" data-id="${esc(r.id)}" style="padding:4px 8px;font-size:11px;">သတိပေး</button>
             <button type="button" class="adm-btn adm-btn-red adm-rm-live-room" data-id="${esc(r.id)}" style="padding:5px 10px;font-size:11.5px;">ဖြုတ်ချဖျက်မည်</button>
           </div>
         </div>`;
@@ -721,8 +739,8 @@
 
       rWrap.querySelectorAll('.adm-sc-bump').forEach((b) => {
         b.onclick = async () => {
-          await fetch(`/api/studio/rooms/${b.dataset.id}/score`, { method: 'POST', headers: hdr(), body: JSON.stringify({ teamAScore: Number(b.dataset.ta), teamBScore: Number(b.dataset.tb) }) });
-          notifyBanner('Scoreboard ပြောင်းလဲပြီးပါပြီ ✓');
+          await fetch(`/api/admin/live/rooms/${b.dataset.id}/score`, { method: 'POST', headers: hdr(), body: JSON.stringify({ teamAScore: Number(b.dataset.ta), teamBScore: Number(b.dataset.tb) }) });
+          notifyBanner('Scoreboard ပြောင်းလဲပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -730,7 +748,7 @@
         b.onclick = async () => {
           if (!(await admConfirm(`${b.dataset.uid} ၏ Live လွှင့်ခွင့်ကို ပိတ်ပင်ပြီး လက်ရှိ Live ကို ဖြုတ်ချမည်လား?`, 'Live ပိတ်ပင်မည်', true))) return;
           await fetch('/api/admin/live/ban-streamer', { method: 'POST', headers: hdr(), body: JSON.stringify({ userId: b.dataset.uid, ban: true }) });
-          notifyBanner(`${b.dataset.uid} ၏ Live လွှင့်ခွင့် ပိတ်ပြီးပါပြီ ✓`);
+          notifyBanner(`${b.dataset.uid} ၏ Live လွှင့်ခွင့် ပိတ်ပြီးပါပြီ`);
           loadDashboard();
         };
       });
@@ -739,7 +757,7 @@
         b.onclick = () => {
           const m = document.getElementById('admLiveMonModal');
           const f = document.getElementById('admMonFrame');
-          document.getElementById('admMonTitle').textContent = `👁 Live Monitor — ${b.dataset.title || ''}`;
+          document.getElementById('admMonTitle').textContent = `Live Monitor — ${b.dataset.title || ''}`;
           f.src = b.dataset.kind === 'tournament' ? `/arena.html?room=${encodeURIComponent(b.dataset.id)}` : `/live.html?room=${encodeURIComponent(b.dataset.id)}`;
           m.style.display = 'flex';
         };
@@ -749,15 +767,15 @@
           const msg = await admPrompt('Live သတိပေးချက် ပို့မည်', 'လွှင့်နေသူ စခရင်ပေါ် တန်းပေါ်မည့် သတိပေးစာ ရေးပါ:', 'စည်းကမ်းလိုက်နာပါ...');
           if (!msg) return;
           await fetch(`/api/admin/live/warn/${b.dataset.id}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ message: msg }) });
-          notifyBanner('Streamer စခရင်သို့ သတိပေးစာ ပို့ပြီးပါပြီ ✓');
+          notifyBanner('Streamer စခရင်သို့ သတိပေးစာ ပို့ပြီးပါပြီ');
         };
       });
 
       rWrap.querySelectorAll('.adm-rm-live-room').forEach((b) => {
         b.onclick = async () => {
           if (!(await admConfirm('ဤ Live ကို ချက်ချင်းဖြုတ်ချပြီး ဖျက်မည်လား?', 'Live ဖြုတ်ချမည်', true))) return;
-          await fetch(`/api/studio/rooms/${b.dataset.id}`, { method: 'DELETE', headers: hdr() });
-          notifyBanner('Live ဖြုတ်ချပြီး ဖျက်ပြီးပါပြီ ✓');
+          await fetch(`/api/admin/live/rooms/${b.dataset.id}`, { method: 'DELETE', headers: hdr() });
+          notifyBanner('Live ဖြုတ်ချပြီး ဖျက်ပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -777,7 +795,7 @@
       banWrap.querySelectorAll('.adm-unban-streamer').forEach((b) => {
         b.onclick = async () => {
           await fetch('/api/admin/live/ban-streamer', { method: 'POST', headers: hdr(), body: JSON.stringify({ userId: b.dataset.uid, ban: false }) });
-          notifyBanner(`${b.dataset.uid} ကို Live ပြန်လွှင့်ခွင့်ပေးပြီးပါပြီ ✓`);
+          notifyBanner(`${b.dataset.uid} ကို Live ပြန်လွှင့်ခွင့်ပေးပြီးပါပြီ`);
           loadDashboard();
         };
       });
@@ -804,15 +822,15 @@
             <div style="font-size:11.5px;margin-top:3px;"><a href="${esc(vr.socialUrl)}" target="_blank" style="color:#38BDF8;">${esc(vr.socialUrl)} ↗</a></div>
             <div style="font-size:12px;margin-top:4px;color:var(--a-text);">${esc(vr.reason)}</div>
             ${vr.status === 'pending' ? `<div style="display:flex;gap:6px;margin-top:8px;">
-              <button type="button" class="adm-btn adm-btn-green adm-vr-approve" data-id="${esc(vr.id)}" style="padding:5px 11px;font-size:11.5px;">✓ Blue Mark အတည်ပြုမည်</button>
-              <button type="button" class="adm-btn adm-btn-red adm-vr-reject" data-id="${esc(vr.id)}" style="padding:5px 11px;font-size:11.5px;">✕ ပယ်ချမည်</button>
+              <button type="button" class="adm-btn adm-btn-green adm-vr-approve" data-id="${esc(vr.id)}" style="padding:5px 11px;font-size:11.5px;">Blue Mark အတည်ပြုမည်</button>
+              <button type="button" class="adm-btn adm-btn-red adm-vr-reject" data-id="${esc(vr.id)}" style="padding:5px 11px;font-size:11.5px;">ပယ်ချမည်</button>
             </div>` : ''}
           </div>
         </div>`).join('') || '<div style="font-size:12px;color:var(--a-sub);">Blue Mark လျှောက်လွှာ မရှိသေးပါ</div>';
       vWrap.querySelectorAll('.adm-vr-approve').forEach((b) => {
         b.onclick = async () => {
           await fetch(`/api/admin/verifications/${b.dataset.id}/review`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: 'approve' }) });
-          notifyBanner('Official Blue Mark ✓ အတည်ပြုပေးပြီးပါပြီ ✓');
+          notifyBanner('Official Blue Mark အတည်ပြုပေးပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -845,13 +863,13 @@
         </div>`;
       }).join('') || '<div style="font-size:12px;color:var(--a-sub);">Streamer Key မထုတ်ရသေးပါ</div>';
       skWrap.querySelectorAll('.sk-copy-link').forEach((b) => {
-        b.onclick = () => { navigator.clipboard?.writeText(b.dataset.link); notifyBanner('Guest Streamer Link Copy ကူးပြီးပါပြီ ✓'); };
+        b.onclick = () => { navigator.clipboard?.writeText(b.dataset.link); notifyBanner('Guest Streamer Link Copy ကူးပြီးပါပြီ'); };
       });
       skWrap.querySelectorAll('.sk-del').forEach((b) => {
         b.onclick = async () => {
           if (!(await admConfirm('ဤ Streamer Key ကို ဖျက်မည်လား?', 'ဖျက်မည်', true))) return;
           await fetch(`/api/admin/streamer-keys/${b.dataset.id}`, { method: 'DELETE', headers: hdr() });
-          notifyBanner('Streamer Key ဖျက်ပြီးပါပြီ ✓');
+          notifyBanner('Streamer Key ဖျက်ပြီးပါပြီ');
           loadDashboard();
         };
       });
@@ -867,7 +885,7 @@
     const uid = document.getElementById('admDirectBlueUid')?.value.trim();
     if (!uid) return notifyBanner('User ID ထည့်ပါ (ဥပမာ TV-938274)', false);
     const d = await (await fetch(`/api/admin/users/${encodeURIComponent(uid)}/blue-mark`, { method: 'POST', headers: hdr(), body: JSON.stringify({ verified: true, category: 'Official Verified' }) })).json();
-    notifyBanner(d.ok ? `${uid} ကို Official Blue Mark ✓ ပေးအပ်ပြီးပါပြီ` : (d.error || 'Error'), d.ok);
+    notifyBanner(d.ok ? `${uid} ကို Official Blue Mark ပေးအပ်ပြီးပါပြီ` : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('admRevokeBlueBtn')?.addEventListener('click', async () => {
@@ -887,20 +905,20 @@
         allowUserHighlights: document.getElementById('stPolAllowHl').checked,
       }),
     })).json();
-    notifyBanner(d.ok ? 'Official Live Studio မူဝါဒ သိမ်းဆည်းပြီးပါပြီ ✓' : (d.error || 'Error'), d.ok);
+    notifyBanner(d.ok ? 'Official Live Studio မူဝါဒ သိမ်းဆည်းပြီးပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
 
   document.getElementById('admPurgeStaleLivesBtn')?.addEventListener('click', async () => {
     const d = await (await fetch('/api/admin/live/purge-stale', { method: 'POST', headers: hdr(), body: JSON.stringify({ killAll: false }) })).json();
-    notifyBanner(d.ok ? 'ရပ်ထား/ဟောင်းနေသော Live အားလုံး User ဘက်မှ ရှင်းလင်းပြီးပါပြီ ✓' : 'Error', d.ok);
+    notifyBanner(d.ok ? 'ရပ်ထား/ဟောင်းနေသော Live အားလုံး User ဘက်မှ ရှင်းလင်းပြီးပါပြီ' : 'Error', d.ok);
     loadDashboard();
   });
 
   document.getElementById('admKillAllLivesBtn')?.addEventListener('click', async () => {
     if (!(await admConfirm('လက်ရှိလွှင့်နေသော Live အားလုံးကို ချက်ချင်းပိတ်သိမ်းမည်လား?', 'Live အားလုံးပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/live/purge-stale', { method: 'POST', headers: hdr(), body: JSON.stringify({ killAll: true }) })).json();
-    notifyBanner(d.ok ? 'Live အားလုံး ပိတ်သိမ်းရှင်းလင်းပြီးပါပြီ ✓' : 'Error', d.ok);
+    notifyBanner(d.ok ? 'Live အားလုံး ပိတ်သိမ်းရှင်းလင်းပြီးပါပြီ' : 'Error', d.ok);
     loadDashboard();
   });
 
@@ -918,11 +936,11 @@
         teamBScore: Number(document.getElementById('mrNewScoreB')?.value || 0),
       } : {}),
     };
-    const d = await (await fetch('/api/studio/rooms', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
+    const d = await (await fetch('/api/admin/live/rooms', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
     if (d.ok) {
       document.getElementById('mrNewTitle').value = '';
       document.getElementById('mrNewUrl').value = '';
-      notifyBanner(`${kind === 'tournament' ? 'ပြိုင်ပွဲ' : 'လိုက်ရိုးရိုး'} Link Live ဖွင့်ပြီးပါပြီ ✓`);
+      notifyBanner(`${kind === 'tournament' ? 'ပြိုင်ပွဲ' : 'လိုက်ရိုးရိုး'} Link Live ဖွင့်ပြီးပါပြီ`);
       loadDashboard();
     } else notifyBanner(d.error || 'Error', false);
   });
@@ -935,7 +953,7 @@
     if (d.ok) {
       document.getElementById('skNewName').value = '';
       document.getElementById('skNewChannel').value = '';
-      notifyBanner(`Caster Key (${d.streamerKey?.key}) ထုတ်ပြီးပါပြီ ✓`);
+      notifyBanner(`Caster Key (${d.streamerKey?.key}) ထုတ်ပြီးပါပြီ`);
       loadDashboard();
     }
   });
@@ -951,7 +969,7 @@
     if (!text) return;
     await fetch('/api/admin/live/comment', { method: 'POST', headers: hdr(), body: JSON.stringify({ channel: document.getElementById('admLiveChatChan').value, text }) });
     document.getElementById('admLiveChatInp').value = '';
-    notifyBanner('Official Comment ပို့ပြီးပါပြီ ✓');
+    notifyBanner('Official Comment ပို့ပြီးပါပြီ');
   });
 
   // 5. TOURNAMENTS & APPROVED OFFICIAL LINKS (PURE MM/EN + TG GROUP & ADMIN LINKS + DELETE)
@@ -1021,7 +1039,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=310')}" onerror="this.src='/assets/images/tivo-logo.png?v=310'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1262,7 +1280,7 @@
       if (f.size <= 35 * 1024 * 1024) tVideosB64.push(await fileToB64(f));
       else notifyBanner(`${f.name} သည် 35MB ထက်ကြီး၍ ကျော်သွားပါသည်`, false);
     }
-    if (tVideosB64.length) notifyBanner(`ပြိုင်ပွဲဗီဒီယို ${tVideosB64.length} ဖိုင် ရွေးပြီးပါပြီ ✓`);
+    if (tVideosB64.length) notifyBanner(`ပြိုင်ပွဲဗီဒီယို ${tVideosB64.length} ဖိုင် ရွေးပြီးပါပြီ`);
   });
 
   document.getElementById('awPosterFile')?.addEventListener('change', async (e) => {
@@ -1277,7 +1295,7 @@
       if (f.size <= 35 * 1024 * 1024) awVideosB64.push(await fileToB64(f));
       else notifyBanner(`${f.name} သည် 35MB ထက်ကြီး၍ ကျော်သွားပါသည်`, false);
     }
-    if (awVideosB64.length) notifyBanner(`ကြေးပွဲဗီဒီယို ${awVideosB64.length} ဖိုင် ရွေးပြီးပါပြီ ✓`);
+    if (awVideosB64.length) notifyBanner(`ကြေးပွဲဗီဒီယို ${awVideosB64.length} ဖိုင် ရွေးပြီးပါပြီ`);
   });
 
   function resetTournamentForm() {
@@ -1301,7 +1319,7 @@
       })).json();
       if (d.ok && d.text && document.getElementById('tRulesText')) {
         setRulesFromText(d.text);
-        notifyBanner('AI ပြိုင်ပွဲစည်းကမ်း ရေးပေးပြီးပါပြီ ✓');
+        notifyBanner('AI ပြိုင်ပွဲစည်းကမ်း ရေးပေးပြီးပါပြီ');
       } else {
         notifyBanner(d.error || 'AI စည်းကမ်းရေးမရပါ', false);
       }
@@ -1326,7 +1344,7 @@
       };
       const ep = editId ? `/api/admin/tournaments/${editId}` : '/api/admin/tournaments';
       const d = await (await fetch(ep, { method: editId ? 'PUT' : 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
-      notifyBanner(d.ok ? (editId ? 'ပြိုင်ပွဲ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ ✓' : 'တရားဝင် ပြိုင်ပွဲ တင်ပြီးပါပြီ ✓') : (d.error || 'Error'), d.ok);
+      notifyBanner(d.ok ? (editId ? 'ပြိုင်ပွဲ ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ' : 'တရားဝင် ပြိုင်ပွဲ တင်ပြီးပါပြီ') : (d.error || 'Error'), d.ok);
       if (d.ok) { resetTournamentForm(); loadDashboard(); }
     } catch (e) {
       notifyBanner(`ပြိုင်ပွဲတင်ရာတွင် အမှားဖြစ်သည်: ${e.message}`, false);
@@ -1413,7 +1431,7 @@
         loadDashboard();
       };
     });
-    document.querySelectorAll('.aw-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤကြေးပွဲကို အပြီးဖျက်မည်လား?', 'ကြေးပွဲဖျက်မည်', true))) return; await fetch(`/api/admin/wagers/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('ကြေးပွဲ ဖျက်ပြီးပါပြီ ✓'); loadDashboard(); }; });
+    document.querySelectorAll('.aw-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤကြေးပွဲကို အပြီးဖျက်မည်လား?', 'ကြေးပွဲဖျက်မည်', true))) return; await fetch(`/api/admin/wagers/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('ကြေးပွဲ ဖျက်ပြီးပါပြီ'); loadDashboard(); }; });
   }
 
   document.getElementById('awCreateBtn').onclick = async () => {
@@ -1438,7 +1456,7 @@
   if (document.getElementById('syncOfficialAssetsBtn')) {
     document.getElementById('syncOfficialAssetsBtn').onclick = async () => {
       const btn = document.getElementById('syncOfficialAssetsBtn');
-      btn.disabled = true; btn.textContent = '⏳ Syncing Official Assets...';
+      btn.disabled = true; btn.textContent = 'Syncing Official Assets...';
       try {
         const d = await (await fetch('/api/admin/sync-official-assets', { method: 'POST', headers: hdr() })).json();
         notifyBanner(d.ok ? `Official ပုံအစစ် ${d.syncedCount}/${d.totalCount} ခု အောင်မြင်စွာ Sync ပြီးပါပြီ!` : (d.error || 'Sync failed'), d.ok);
@@ -1461,7 +1479,7 @@
       const ov = overrides[u.userId] ? ` • ${esc(overrides[u.userId])}` : '';
       return `<label class="user-pick-item">
         <input type="checkbox" class="fest-u-chk" value="${esc(u.userId)}" ${festSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=310')}" onerror="this.src='/assets/images/tivo-logo.png?v=310'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)}${ov})</small></span>
       </label>`;
     }).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
@@ -1510,17 +1528,17 @@
   }
 
   document.getElementById('seasonAutoBtn')?.addEventListener('click', () => {
-    applyAdminFestival({ autoMode: true }, festTargetMode === 'selected' ? 'ရွေးထားသူများကို Auto ၁၂ လ Theme သို့ ပြန်ပြောင်းပြီးပါပြီ ✓' : 'အလိုအလျောက် ၁၂ လပွဲတော် Theme စနစ် ဖွင့်ပြီးပါပြီ ✓');
+    applyAdminFestival({ autoMode: true }, festTargetMode === 'selected' ? 'ရွေးထားသူများကို Auto ၁၂ လ Theme သို့ ပြန်ပြောင်းပြီးပါပြီ' : 'အလိုအလျောက် ၁၂ လပွဲတော် Theme စနစ် ဖွင့်ပြီးပါပြီ');
   });
   document.getElementById('seasonResetOverridesBtn')?.addEventListener('click', async () => {
     const d = await (await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify({ autoMode: dash?.seasonConfig?.autoMode !== false, id: dash?.seasonConfig?.id || 'dec_christmas', targetMode: 'all', clearOverrides: true }) })).json();
-    notifyBanner(d.ok ? 'တစ်ဦးချင်း သီးသန့်ရွေးထားသော Theme များ အားလုံးရှင်းပြီးပါပြီ ✓' : 'Error', d.ok);
+    notifyBanner(d.ok ? 'တစ်ဦးချင်း သီးသန့်ရွေးထားသော Theme များ အားလုံးရှင်းပြီးပါပြီ' : 'Error', d.ok);
     if (d.ok) loadDashboard();
   });
   document.querySelectorAll('.season-pick-btn').forEach((btn) => {
     btn.onclick = () => {
       const label = btn.querySelector('strong')?.textContent || btn.dataset.sid;
-      applyAdminFestival({ autoMode: false, id: btn.dataset.sid }, `${label} UI Theme ကို ${festTargetMode === 'selected' ? 'ရွေးထားသူများထံ' : 'အသုံးပြုသူအားလုံးထံ'} ချက်ချင်းပြောင်းပေးပြီးပါပြီ ✓`);
+      applyAdminFestival({ autoMode: false, id: btn.dataset.sid }, `${label} UI Theme ကို ${festTargetMode === 'selected' ? 'ရွေးထားသူများထံ' : 'အသုံးပြုသူအားလုံးထံ'} ချက်ချင်းပြောင်းပေးပြီးပါပြီ`);
     };
   });
 
@@ -1539,7 +1557,7 @@
     document.getElementById('evGameKey').innerHTML = opts;
     document.getElementById('pkGameKey').innerHTML = opts;
     document.getElementById('evListWrap').innerHTML = (dash.gameEvents || []).map((e) => `<div style="padding:8px 10px;border-radius:8px;background:var(--a-card);display:flex;justify-content:space-between;align-items:center;"><span><strong>[${esc(e.tag)}]</strong> ${esc(e.title)}</span><button class="adm-btn adm-btn-red ev-del" data-id="${e.id}" style="padding:4px 9px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('');
-    document.querySelectorAll('.ev-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Event Banner ကို ဖျက်မည်လား?', 'Event ဖျက်မည်', true))) return; await fetch(`/api/admin/events/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Event Banner ဖျက်ပြီးပါပြီ ✓'); loadDashboard(); }; });
+    document.querySelectorAll('.ev-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Event Banner ကို ဖျက်မည်လား?', 'Event ဖျက်မည်', true))) return; await fetch(`/api/admin/events/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Event Banner ဖျက်ပြီးပါပြီ'); loadDashboard(); }; });
   }
   document.getElementById('ngCreateBtn').onclick = async () => {
     const f = document.getElementById('ngLogoFile').files?.[0];
@@ -1571,7 +1589,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="supd-u-chk" value="${esc(u.userId)}" ${sUpdSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=310')}" onerror="this.src='/assets/images/tivo-logo.png?v=310'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.supd-u-chk').forEach((chk) => {
@@ -1594,7 +1612,7 @@
   document.getElementById('sUpdBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('sUpdVersion');
     const tEl = document.getElementById('sUpdTitle');
-    const parts = String(vEl?.value || '31.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '32.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1626,7 +1644,7 @@
           notifyAll: Boolean(document.getElementById('sUpdNotifyAllChk')?.checked),
         }),
       })).json();
-      notifyBanner(d.ok ? `TIVO STUDIO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးပြီးပါပြီ ✓` : (d.error || 'Error'), d.ok);
+      notifyBanner(d.ok ? `TIVO STUDIO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
       if (d.ok) loadDashboard();
     } finally {
       btn.disabled = false; btn.textContent = 'Studio အပ်ဒိတ် ဖွင့်ပေးမည်';
@@ -1637,15 +1655,15 @@
     if (!(await admConfirm('Live Studio အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'Studio အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/studio-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '31.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '32.0.0', notifyAll: false }),
     })).json();
-    notifyBanner(d.ok ? 'Live Studio အပ်ဒိတ် ပိတ်လိုက်ပါပြီ ✓' : (d.error || 'Error'), d.ok);
+    notifyBanner(d.ok ? 'Live Studio အပ်ဒိတ် ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
 
   document.getElementById('uiSendStudioUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('sUpdVersion')?.value.trim() || dash?.studioUpdate?.latestVersion || '31.0.0';
+    const ver = document.getElementById('sUpdVersion')?.value.trim() || dash?.studioUpdate?.latestVersion || '32.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ TIVO STUDIO v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း Studio အပ်ဒိတ်', false))) return;
     const d = await (await fetch('/api/admin/studio-update', {
       method: 'POST', headers: hdr(),
@@ -1655,7 +1673,7 @@
         forceUpdate: false, targetMode: 'selected', targetUserIds: [inspectedUser.userId], notifyAll: true,
       }),
     })).json();
-    notifyBanner(d.ok ? `${inspectedUser.name} ထံ Live Studio v${ver} အပ်ဒိတ် ဖွင့်ပေးပြီးပါပြီ ✓` : (d.error || 'Error'), d.ok);
+    notifyBanner(d.ok ? `${inspectedUser.name} ထံ Live Studio v${ver} အပ်ဒိတ် ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
 
@@ -1670,7 +1688,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=310')}" onerror="this.src='/assets/images/tivo-logo.png?v=310'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" onerror="this.src='/assets/images/tivo-logo.png?v=320'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -1734,7 +1752,7 @@
     btn.disabled = true; btn.textContent = 'စစ်ဆေးနေသည်...';
     try {
       const d = await (await fetch('/api/admin/test-groq', { headers: hdr() })).json();
-      notifyBanner(d.ok ? 'TIVO AI Engine ချိတ်ဆက်မှု ကောင်းမွန်ပါသည် ✓' : `AI ချိတ်ဆက်မှု စစ်ဆေးရန်: ${d.error || 'Key missing'}`, d.ok);
+      notifyBanner(d.ok ? 'TIVO AI Engine ချိတ်ဆက်မှု ကောင်းမွန်ပါသည်' : `AI ချိတ်ဆက်မှု စစ်ဆေးရန်: ${d.error || 'Key missing'}`, d.ok);
     } finally {
       btn.disabled = false; btn.textContent = 'AI ချိတ်ဆက်မှု စစ်မည်';
     }
@@ -1747,10 +1765,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '31.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '31.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '32.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '32.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '31.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '32.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -1760,7 +1778,7 @@
     const su = dash.studioUpdate || {};
     const sBadge = document.getElementById('admCurrentStudioUpdBadge');
     if (sBadge) {
-      sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '31.0.0'} • ${su.targetMode === 'selected' ? `${(su.targetUserIds || []).length} ဦး` : 'အားလုံး'})` : 'ပိတ်ထားသည်';
+      sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '32.0.0'} • ${su.targetMode === 'selected' ? `${(su.targetUserIds || []).length} ဦး` : 'အားလုံး'})` : 'ပိတ်ထားသည်';
       sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`;
     }
     if (document.getElementById('sUpdVersion') && su.latestVersion) document.getElementById('sUpdVersion').value = su.latestVersion;
@@ -1771,13 +1789,13 @@
     setStudioUpdTargetMode(su.targetMode === 'selected' ? 'selected' : 'all');
     fetch('/api/studio-apk/status', { cache: 'no-store' }).then((r) => r.json()).then((sd) => {
       const sLine = document.getElementById('admStudioApkStatusLine');
-      if (sLine) sLine.textContent = sd?.available ? `✓ TIVO-STUDIO.apk အဆင်သင့် (${sd.sizeMb || ''} MB • /api/studio-apk)` : 'TIVO-STUDIO.apk Build တည်ဆောက်နေဆဲ...';
+      if (sLine) sLine.textContent = sd?.available ? `TIVO-STUDIO.apk အဆင်သင့် (${sd.sizeMb || ''} MB • /api/studio-apk)` : 'TIVO-STUDIO.apk Build တည်ဆောက်နေဆဲ...';
     }).catch(() => {});
     const apkLine = document.getElementById('admApkStatusLine');
     if (apkLine) {
       const m = dash?.apkMeta;
       apkLine.innerHTML = m?.exists
-        ? `<span style="color:var(--a-green);font-weight:800;">✓ Android APK ဖိုင် အဆင်သင့်ရှိနေပါသည် (${esc(m.sizeMb)} MB)</span>`
+        ? `<span style="color:var(--a-green);font-weight:800;">Android APK ဖိုင် အဆင်သင့်ရှိနေပါသည် (${esc(m.sizeMb)} MB)</span>`
         : `<span style="color:var(--a-sub);">Android APK ဖိုင်ကို GitHub Actions မှ Build ပြီးသည်နှင့် အလိုအလျောက် ချိတ်ဆက်ပေးပါမည်</span>`;
     }
     const cid = dash?.appConfig?.googleClientId || '';
@@ -1786,14 +1804,14 @@
     const gBdg = document.getElementById('admGoogleStatusBadge');
     if (gInp && !gInp.value) gInp.value = cid;
     if (gBdg) {
-      gBdg.textContent = fromEnv ? 'Render Connected ✓' : (cid ? 'Connected ✓' : 'Not Set');
+      gBdg.textContent = fromEnv ? 'Render Connected' : (cid ? 'Connected' : 'Not Set');
       gBdg.className = `slip-pill ${cid ? 'green' : 'yellow'}`;
     }
   }
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '31.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '32.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -1840,14 +1858,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '31.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '32.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '31.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '32.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -2021,7 +2039,7 @@
   // 9. HIGHLIGHTS
   function renderHighlights() {
     document.getElementById('hlAdminList').innerHTML = (dash.highlights || []).map((h) => `<div class="adm-card" style="margin:0;"><strong>${esc(h.title)}</strong><div style="font-size:12px;color:var(--a-sub);margin:4px 0;">${esc(h.game)} • ${Number(h.views || 0)} views • ${Number(h.likes || 0)}</div><button class="adm-btn adm-btn-red hl-del" data-id="${h.id}" style="margin-top:6px;">Delete</button></div>`).join('') || '<div style="color:var(--a-sub);">No highlights yet.</div>';
-    document.querySelectorAll('.hl-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Highlight ဗီဒီယိုကို ဖျက်မည်လား?', 'Highlight ဖျက်မည်', true))) return; await fetch(`/api/admin/highlights/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Highlight ဖျက်ပြီးပါပြီ ✓'); loadDashboard(); }; });
+    document.querySelectorAll('.hl-del').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Highlight ဗီဒီယိုကို ဖျက်မည်လား?', 'Highlight ဖျက်မည်', true))) return; await fetch(`/api/admin/highlights/${b.dataset.id}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Highlight ဖျက်ပြီးပါပြီ'); loadDashboard(); }; });
   }
   document.getElementById('hlPublishBtn').onclick = async () => {
     let uploadedVideoUrl = '';
@@ -2032,7 +2050,7 @@
       if (up.ok) uploadedVideoUrl = up.url;
     }
     const d = await (await fetch('/api/admin/highlights', { method: 'POST', headers: hdr(), body: JSON.stringify({ title: hlTitle.value, game: hlGame.value, videoUrl: hlUrl.value, uploadedVideoUrl, duration: hlDuration.value, summary: hlSummary.value }) })).json();
-    notifyBanner(d.ok ? '▶ Highlight Published!' : d.error, d.ok);
+    notifyBanner(d.ok ? 'Highlight Published!' : d.error, d.ok);
     if (d.ok) { hlTitle.value = ''; loadDashboard(); }
   };
 
@@ -2061,7 +2079,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=310')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=320')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -2124,7 +2142,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v31.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v32.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

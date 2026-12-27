@@ -4,13 +4,31 @@
   const socket = io(API_BASE || undefined);
   const qs = new URLSearchParams(location.search);
 
-
-  const BLUE_TICK_ST = `<span class="tivo-blue-tick" title="Official Verified"><svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;color:#38BDF8;vertical-align:-2px;"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>`;
+  let userToken = localStorage.getItem('tcg_auth_token') || '';
+  let streamerKey = qs.get('key') || sessionStorage.getItem('tivo_streamer_key') || '';
+  if (qs.get('key')) { streamerKey = qs.get('key').trim().toUpperCase(); sessionStorage.setItem('tivo_streamer_key', streamerKey); }
   const apkTokParam = qs.get('apk_token');
-  if (apkTokParam && apkTokParam.length >= 16) {
-    localStorage.setItem('tcg_auth_token', apkTokParam);
-    history.replaceState({}, '', location.pathname);
+  if (apkTokParam && apkTokParam.length >= 16) { userToken = apkTokParam; localStorage.setItem('tcg_auth_token', userToken); history.replaceState({}, '', location.pathname); }
+  const pairParam = qs.get('pair') || '';
+
+  const BLUE_TICK_SVG = '<span class="st-blue-tick" title="Official Verified"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>';
+  const ICO_PIN = '<svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>';
+  const ICO_DEL = '<svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const ICO_OK = '<svg class="st-ico-sm" style="color:#10B981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>';
+  const ICO_NO = '<svg class="st-ico-sm" style="color:#EF4444;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const hdr = () => ({ 'Content-Type': 'application/json', ...(streamerKey ? { 'x-streamer-key': streamerKey } : {}), ...(userToken ? { Authorization: `Bearer ${userToken}` } : {}) });
+
+  function showBanner(msg, ok = true, targetId = 'stBanner') {
+    const el = document.getElementById(targetId) || document.getElementById('stBanner');
+    if (!el) return;
+    el.textContent = String(msg || '');
+    el.className = `st-toast-bar show ${ok ? '' : 'err'}`.trim();
+    clearTimeout(el._tmr);
+    el._tmr = setTimeout(() => { el.classList.remove('show'); }, 4500);
   }
+  function fileToB64(blob) { return new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(blob); }); }
   function compressLogoToDataUrl(file, maxDim = 256) {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -21,10 +39,8 @@
           const sc = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
           c.width = Math.max(64, Math.round((img.width || maxDim) * sc));
           c.height = Math.max(64, Math.round((img.height || maxDim) * sc));
-          const ctx = c.getContext('2d');
-          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/png'));
+          const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, c.width, c.height); resolve(c.toDataURL('image/png'));
         };
         img.onerror = () => resolve(String(reader.result || ''));
         img.src = reader.result;
@@ -33,521 +49,371 @@
       reader.readAsDataURL(file);
     });
   }
-  const isStudioApk = Boolean(window.TivoAndroid && typeof window.TivoAndroid.isStudioApk === 'function');
-  if (!isStudioApk) {
-    fetch(api('/api/studio-apk/status'), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
-      const btn = document.getElementById('stDlStudioApkBtn');
-      if (btn && d?.available) { btn.style.display = 'inline-flex'; btn.textContent = `📲 Studio APK${d.sizeMb ? ` (${d.sizeMb}MB)` : ''}`; }
-    }).catch(() => {});
+
+  const THEMES = ['blue', 'gold', 'light'];
+  const THEME_LABELS = { blue: 'Blue Dark', gold: 'Gold', light: 'Light' };
+  let studioTheme = localStorage.getItem('tivo_studio_theme') || localStorage.getItem('tivo_theme') || 'blue';
+  function applyStudioTheme(t) {
+    studioTheme = THEMES.includes(t) ? t : 'blue';
+    localStorage.setItem('tivo_studio_theme', studioTheme);
+    document.documentElement.setAttribute('data-theme', studioTheme);
+    const gl = document.getElementById('stGateThemeLbl'); if (gl) gl.textContent = studioTheme === 'gold' ? 'Gold' : (studioTheme === 'light' ? 'Light' : 'Blue');
+    const ps = document.getElementById('stThemeSubLbl'); if (ps) ps.textContent = THEME_LABELS[studioTheme];
   }
+  applyStudioTheme(studioTheme);
+  const cycleTheme = () => applyStudioTheme(THEMES[(THEMES.indexOf(studioTheme) + 1) % THEMES.length]);
+  document.getElementById('stGateThemeBtn')?.addEventListener('click', cycleTheme);
+  document.getElementById('stThemeCycleBtn')?.addEventListener('click', cycleTheme);
+  document.getElementById('stOpenThemeBtn')?.addEventListener('click', cycleTheme);
+
+  const ST_DICT = {
+    my: { lang_lbl: 'မြန်မာ (Myanmar)', lang_short: 'မြန်မာ', back_live: 'Live', gate_sub: 'TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် Creator Live Studio သို့ ဝင်ရောက်ပါ', btn_tivo_login: 'TIVO SHOP အကောင့်ဖြင့် ဝင်မည်', btn_google_login: 'Google (Gmail) ဖြင့် ဆက်လုပ်ရန်', or_email: 'သို့မဟုတ် Email နှင့် Password', auth_tab_in: 'အကောင့်ဝင်မည်', auth_tab_up: 'အကောင့်သစ်ဖွင့်မည်', lbl_ch_name: 'Channel / Creator အမည် *', lbl_phone: 'ဖုန်းနံပါတ်', lbl_email: 'Gmail / Email လိပ်စာ *', lbl_pass: 'Password *', lbl_pass2: 'Password အတည်ပြုပါ *', btn_email_in: 'Email ဖြင့် Studio ဝင်မည်', btn_email_up: 'အကောင့်သစ်ဖွင့်ပြီး Studio ဝင်မည်', caster_opt_lbl: 'Caster Key သို့မဟုတ် Phone 2 ချိတ်ဆက်ရန်', btn_key_go: 'ဝင်မည်', btn_p2_go: 'ချိတ်မည်', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'အကူအညီ', nav_profile: 'ပရိုဖိုင်', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'အကူအညီနှင့် Support စင်တာ', stage_hint: 'ကင်မရာအကွက် / ပုံကို လက်ဖြင့်ဆွဲရွှေ့ပြီး ညာအောက်ထောင့်မှ ချဲ့/ကျုံ့နိုင်သည်', btn_go_live: 'HD Live စမည်', btn_stop_live: 'ရပ်မည်', btn_swap: 'ဖုန်း ၁ နှင့် ၂ လဲမည်', btn_flip_cam: 'ရှေ့/နောက်', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Mixer ညှိမည်', quick_links_lbl: 'အမြန်ဖွင့်ရန်', stat_lives: 'ပြီးစီးသော Live', stat_followers: 'Followers', stat_status: 'အဆင့်', stat_ver: 'Studio Version', m_edit_prof: 'ပရိုဖိုင်နှင့် Bio ပြင်ဆင်ရန်', m_theme: 'မျက်နှာပြင် အလင်း/အမှောင် (Theme)', m_lang: 'ဘာသာစကား (Language)', m_bluemark: 'Official Blue Mark လျှောက်ထားရန်', m_update: 'Studio အပ်ဒိတ် စစ်ဆေးရန်', m_pw: 'Password ပြောင်းရန် / သတ်မှတ်ရန်', m_help: 'အကူအညီနှင့် Support', m_logout: 'အကောင့်မှ ထွက်မည်' },
+    en: { lang_lbl: 'English', lang_short: 'EN', back_live: 'Live', gate_sub: 'Sign in with your TIVO SHOP account, Google (Gmail), or Email & Password to open Creator Live Studio', btn_tivo_login: 'Continue with TIVO SHOP Account', btn_google_login: 'Continue with Google (Gmail)', or_email: 'or Email & Password', auth_tab_in: 'Sign In', auth_tab_up: 'Create Account', lbl_ch_name: 'Channel / Creator Name *', lbl_phone: 'Phone Number', lbl_email: 'Gmail / Email *', lbl_pass: 'Password *', lbl_pass2: 'Confirm Password *', btn_email_in: 'Sign In to Studio', btn_email_up: 'Create Account & Enter', caster_opt_lbl: 'Caster Invite Key or Phone 2 Pair Code', btn_key_go: 'Enter', btn_p2_go: 'Link', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'Help', nav_profile: 'Profile', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'Help & Support Center', stage_hint: 'Drag camera box or banner to move; drag bottom-right corner to resize', btn_go_live: 'Go Live HD', btn_stop_live: 'Stop', btn_swap: 'Swap Phone 1 & 2', btn_flip_cam: 'Flip Cam', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Open Mixer', quick_links_lbl: 'Quick Links', stat_lives: 'Lives Done', stat_followers: 'Followers', stat_status: 'Badge Tier', stat_ver: 'Studio Version', m_edit_prof: 'Edit Profile & Bio', m_theme: 'Appearance Theme', m_lang: 'Language', m_bluemark: 'Apply for Official Blue Mark', m_update: 'Check Studio Update', m_pw: 'Change / Set Password', m_help: 'Help & Support', m_logout: 'Sign Out' },
+    th: { lang_lbl: 'ไทย (Thai)', lang_short: 'ไทย', back_live: 'ไลฟ์', gate_sub: 'เข้าสู่ระบบด้วยบัญชี TIVO SHOP, Google (Gmail) หรืออีเมลและรหัสผ่านเพื่อใช้งาน Creator Live Studio', btn_tivo_login: 'เข้าสู่ระบบด้วยบัญชี TIVO SHOP', btn_google_login: 'ดำเนินการต่อด้วย Google (Gmail)', or_email: 'หรืออีเมลและรหัสผ่าน', auth_tab_in: 'เข้าสู่ระบบ', auth_tab_up: 'สร้างบัญชีใหม่', lbl_ch_name: 'ชื่อช่อง / ครีเอเตอร์ *', lbl_phone: 'เบอร์โทรศัพท์', lbl_email: 'Gmail / อีเมล *', lbl_pass: 'รหัสผ่าน *', lbl_pass2: 'ยืนยันรหัสผ่าน *', btn_email_in: 'เข้าสู่ Studio ด้วยอีเมล', btn_email_up: 'สร้างบัญชีและเข้าสู่ Studio', caster_opt_lbl: 'รหัส Caster Key หรือ Pair Code เครื่องที่ 2', btn_key_go: 'เข้า', btn_p2_go: 'เชื่อม', nav_broadcast: 'ไลฟ์', nav_sources: 'แหล่งภาพ', nav_match: 'สกอร์', nav_chat: 'แชทสด', nav_help: 'ช่วยเหลือ', nav_profile: 'โปรไฟล์', sc_bcast_title: 'จอควบคุมไลฟ์สด', sc_sources_title: 'กล้อง, หน้าจอ และมิกเซอร์เสียง', sc_match_title: 'สกอร์บอร์ดและโอเวอร์เลย์', sc_chat_title: 'คอมเมนต์สดและห้องที่กำลังไลฟ์', sc_help_title: 'ศูนย์ช่วยเหลือและติดต่อทีมงาน', stage_hint: 'ลากกล่องกล้องหรือแบนเนอร์เพื่อย้าย ลากมุมขวาล่างเพื่อย่อ/ขยาย', btn_go_live: 'เริ่มไลฟ์ HD', btn_stop_live: 'หยุด', btn_swap: 'สลับเครื่อง 1 และ 2', btn_flip_cam: 'สลับกล้อง', audio_live_lbl: 'สัญญาณเสียงสด', btn_open_mixer: 'ตั้งค่าเสียง', quick_links_lbl: 'ลิงก์ด่วน', stat_lives: 'ไลฟ์ที่เสร็จ', stat_followers: 'ผู้ติดตาม', stat_status: 'สถานะ', stat_ver: 'เวอร์ชัน', m_edit_prof: 'แก้ไขโปรไฟล์และคำอธิบาย', m_theme: 'ธีมการแสดงผล', m_lang: 'ภาษา (Language)', m_bluemark: 'ขอเครื่องหมาย Blue Mark', m_update: 'ตรวจสอบอัปเดต Studio', m_pw: 'เปลี่ยน / ตั้งรหัสผ่าน', m_help: 'ช่วยเหลือและติดต่อ', m_logout: 'ออกจากระบบ' },
+  };
+  let studioLang = localStorage.getItem('tivo_studio_lang') || 'my';
+  function applyStudioLang(lang) {
+    studioLang = ST_DICT[lang] ? lang : 'my';
+    localStorage.setItem('tivo_studio_lang', studioLang);
+    const d = ST_DICT[studioLang];
+    const gl = document.getElementById('stGateLangLbl'); if (gl) gl.textContent = d.lang_short;
+    const pl = document.getElementById('stLangSubLbl'); if (pl) pl.textContent = d.lang_lbl;
+    document.querySelectorAll('[data-st-i18n]').forEach((el) => { const k = el.getAttribute('data-st-i18n'); if (d[k]) el.textContent = d[k]; });
+  }
+  applyStudioLang(studioLang);
+  const cycleLang = () => {
+    const order = ['my', 'en', 'th'];
+    applyStudioLang(order[(order.indexOf(studioLang) + 1) % order.length]);
+    if (userToken) fetch(api('/api/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ lang: studioLang }) }).catch(() => {});
+  };
+  document.getElementById('stGateLangBtn')?.addEventListener('click', cycleLang);
+  document.getElementById('stOpenLangBtn')?.addEventListener('click', cycleLang);
+
+  document.querySelectorAll('[data-st-pw]').forEach((btn) => { btn.addEventListener('click', () => { const inp = document.getElementById(btn.dataset.stPw); if (inp) inp.type = inp.type === 'password' ? 'text' : 'password'; }); });
+  const openModal = (id) => document.getElementById(id)?.classList.add('open');
+  const closeModal = (id) => document.getElementById(id)?.classList.remove('open');
+  document.querySelectorAll('[data-st-close]').forEach((b) => { b.addEventListener('click', () => closeModal(b.dataset.stClose)); });
+  document.querySelectorAll('.st-modal-ov').forEach((ov) => { ov.addEventListener('click', (e) => { if (e.target === ov && ov.id !== 'stUpdateModal') ov.classList.remove('open'); }); });
+
+  let activeScreen = 'broadcast', stCmUnread = 0;
+  function goScreen(name) {
+    const valid = ['broadcast', 'sources', 'match', 'chat', 'help', 'profile'];
+    activeScreen = valid.includes(name) ? name : 'broadcast';
+    valid.forEach((s) => document.getElementById(`stScreen-${s}`)?.classList.toggle('active', s === activeScreen));
+    document.querySelectorAll('[data-st-nav]').forEach((b) => {
+      if (b.classList.contains('st-nav-btn') || b.classList.contains('st-mbn-btn') || b.classList.contains('st-icon-btn')) b.classList.toggle('active', b.dataset.stNav === activeScreen);
+    });
+    if (activeScreen === 'chat') { stCmUnread = 0; ['stDesktopCmBadge', 'stMobileCmBadge'].forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = 'none'; }); }
+    if (activeScreen === 'help') loadSupportThread();
+    if (activeScreen === 'profile') loadStudioBlueMark();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-st-nav]').forEach((btn) => { btn.addEventListener('click', (e) => { if (btn.tagName === 'A') e.preventDefault(); goScreen(btn.dataset.stNav); }); });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  let deferredStudioPwa = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredStudioPwa = e; const pb = document.getElementById('stInstallPwaBtn'); if (pb) pb.style.display = 'flex'; });
+  document.getElementById('stInstallPwaBtn')?.addEventListener('click', async () => {
+    if (!deferredStudioPwa) return showBanner('Browser Menu မှ "Add to Home Screen" ဖြင့် ထည့်သွင်းနိုင်ပါသည်');
+    deferredStudioPwa.prompt(); try { await deferredStudioPwa.userChoice; } catch (_) {}
+    deferredStudioPwa = null; document.getElementById('stInstallPwaBtn').style.display = 'none';
+  });
+
+  const isStudioApk = Boolean(window.TivoAndroid && typeof window.TivoAndroid.isStudioApk === 'function');
+  const apkBadge = document.getElementById('stApkCapBadge');
+  if (apkBadge) { const hasNative = Boolean(window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function'); apkBadge.textContent = hasNative ? 'APK Screen Ready' : 'Web Studio'; apkBadge.className = `st-pill ${hasNative ? 'ok' : 'blue'}`; }
+  if (!isStudioApk) {
+    fetch(api('/api/studio-apk/status'), { cache: 'no-store' }).then((r) => r.json()).then((d) => { const sub = document.getElementById('stApkSubLbl'); if (sub && d?.available && d.sizeMb) sub.textContent = `Signed Android APK (${d.sizeMb} MB) • ဂိမ်းစခရင်ဖမ်း & Floating CM`; }).catch(() => {});
+  } else { const b = document.getElementById('stProfApkBtn'); if (b) b.style.display = 'none'; }
   const floatBtn = document.getElementById('stFloatCmBtn');
   if (floatBtn && window.TivoAndroid && typeof window.TivoAndroid.showFloatingCmBubble === 'function') {
     floatBtn.style.display = 'inline-flex';
-    floatBtn.onclick = () => {
-      window.TivoAndroid.showFloatingCmBubble();
-      showBanner('ဂိမ်းပေါ်တွင် ပေါ်မည့် Floating Live CM Bubble ဖွင့်လိုက်ပါပြီ ✓');
-    };
+    floatBtn.onclick = () => { window.TivoAndroid.showFloatingCmBubble(); showBanner('ဂိမ်းပေါ်တွင် ပေါ်မည့် Floating Live CM Bubble ဖွင့်လိုက်ပါပြီ'); };
   }
 
-  let authPin = localStorage.getItem('tivo_admin_pin') || sessionStorage.getItem('tivo_admin_pin') || '';
-  let userToken = localStorage.getItem('tcg_auth_token') || '';
-  let streamerKey = qs.get('key') || sessionStorage.getItem('tivo_streamer_key') || '';
-  if (qs.get('key')) {
-    streamerKey = qs.get('key').trim().toUpperCase();
-    sessionStorage.setItem('tivo_streamer_key', streamerKey);
-  }
-  const pairParam = qs.get('pair') || '';
-
-  const apkBadge = document.getElementById('stApkCapBadge');
-  if (apkBadge) {
-    const hasNative = Boolean(window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function');
-    apkBadge.textContent = hasNative ? 'APK Screen Ready ✓' : 'Web Studio';
-    apkBadge.style.color = hasNative ? '#34D399' : '#38BDF8';
-  }
-  document.getElementById('stPhone2QuickGoBtn')?.addEventListener('click', () => {
-    const code = document.getElementById('stPhone2QuickCode')?.value.trim();
-    if (!code) return showBanner('Phone 1 မှ Pair Code ၆ လုံး ထည့်ပါ', false);
-    location.href = '/studio.html?pair=' + encodeURIComponent(code);
-  });
-
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const hdr = () => ({
-    'Content-Type': 'application/json',
-    ...(streamerKey ? { 'x-streamer-key': streamerKey } : authPin ? { 'x-admin-pin': authPin } : {}),
-    ...(userToken ? { Authorization: `Bearer ${userToken}` } : {}),
-  });
-
-  function showBanner(msg, ok = true) {
-    const b = document.getElementById('stBanner');
-    if (!b) return;
-    b.style.display = 'block';
-    b.className = 'adm-card';
-    b.style.borderColor = ok ? 'rgba(16,185,129,0.65)' : 'rgba(239,68,68,0.68)';
-    b.style.background = ok ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.16)';
-    b.style.padding = '9px 13px';
-    b.style.fontWeight = '800';
-    b.style.fontSize = '12.5px';
-    b.textContent = msg;
-    clearTimeout(window._stBanT);
-    window._stBanT = setTimeout(() => { b.style.display = 'none'; }, 4200);
-  }
-
-  function fileToB64(fileOrBlob) {
-    return new Promise((res) => {
-      const r = new FileReader();
-      r.onload = () => res(r.result);
-      r.onerror = () => res('');
-      r.readAsDataURL(fileOrBlob);
-    });
-  }
-
-  // Draw Video or Image into rect (x,y,w,h) with proper aspect ratio, crisp HD quality, Rotate (0/90/180/270), Mirror H & Flip V!
   function drawSourceTransformed(ctx, src, x, y, w, h, opts = {}) {
     const isVid = src && src.tagName === 'VIDEO';
     const sw = isVid ? src.videoWidth : (src && src.naturalWidth ? src.naturalWidth : 0);
     const sh = isVid ? src.videoHeight : (src && src.naturalHeight ? src.naturalHeight : 0);
     if (!sw || !sh) return false;
     const rotDeg = ((Number(opts.rot) || 0) % 360 + 360) % 360;
-    const mirrorH = Boolean(opts.mirrorH);
-    const flipV = Boolean(opts.flipV);
-    const shape = opts.shape || 'sharp';
-    const fit = opts.fit || 'cover';
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
+    ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     if (opts.filter && opts.filter !== 'none') ctx.filter = opts.filter;
-
     ctx.beginPath();
-    if (shape === 'circle') {
-      const rad = Math.min(w, h) / 2;
-      ctx.arc(x + w / 2, y + h / 2, rad, 0, Math.PI * 2);
-    } else if (shape === 'rounded' && ctx.roundRect) {
-      ctx.roundRect(x, y, w, h, 18);
-    } else {
-      ctx.rect(x, y, w, h);
-    }
+    if (opts.shape === 'circle') ctx.arc(x + w / 2, y + h / 2, Math.min(w, h) / 2, 0, Math.PI * 2);
+    else if (opts.shape === 'rounded' && ctx.roundRect) ctx.roundRect(x, y, w, h, 18);
+    else ctx.rect(x, y, w, h);
     ctx.clip();
-
     ctx.translate(x + w / 2, y + h / 2);
     if (rotDeg) ctx.rotate((rotDeg * Math.PI) / 180);
-    ctx.scale(mirrorH ? -1 : 1, flipV ? -1 : 1);
-
+    ctx.scale(opts.mirrorH ? -1 : 1, opts.flipV ? -1 : 1);
     const effW = (rotDeg === 90 || rotDeg === 270) ? h : w;
     const effH = (rotDeg === 90 || rotDeg === 270) ? w : h;
-    const sc = fit === 'contain' ? Math.min(effW / sw, effH / sh) : Math.max(effW / sw, effH / sh);
-    const dw = sw * sc;
-    const dh = sh * sc;
-    ctx.drawImage(src, -dw / 2, -dh / 2, dw, dh);
+    const sc = opts.fit === 'contain' ? Math.min(effW / sw, effH / sh) : Math.max(effW / sw, effH / sh);
+    ctx.drawImage(src, -(sw * sc) / 2, -(sh * sc) / 2, sw * sc, sh * sc);
     ctx.restore();
     return true;
   }
 
-  // Native Android Outer-Screen Capture Helper (works inside TIVO SHOP APK while playing MLBB/PUBG!)
-  let nativeScreenImg = new Image();
-  let nativeScreenActive = false;
-  let nativeScreenLastTs = 0;
-  window.__onNativeScreenFrame = (dataUrl) => {
-    if (!dataUrl) return;
-    const img = new Image();
-    img.onload = () => {
-      nativeScreenImg = img;
-      nativeScreenActive = true;
-      nativeScreenLastTs = Date.now();
-    };
-    img.src = dataUrl;
-  };
+  let nativeScreenImg = new Image(), nativeScreenActive = false, nativeScreenLastTs = 0;
+  window.__onNativeScreenFrame = (dataUrl) => { if (!dataUrl) return; const img = new Image(); img.onload = () => { nativeScreenImg = img; nativeScreenActive = true; nativeScreenLastTs = Date.now(); }; img.src = dataUrl; };
   window.__onNativeScreenStatus = (status, msg) => {
-    if (status === 'started') {
-      nativeScreenActive = true;
-      showBanner('ဖုန်းအပြင်စခရင် ဖမ်းယူမှု စတင်ပြီးပါပြီ — ဂိမ်းထဲထွက်ပြီး ဆော့လွှင့်နိုင်ပါပြီ ✓');
-    } else if (status === 'stopped') {
-      nativeScreenActive = false;
-      showBanner(msg || 'ဖုန်းစခရင် ဖမ်းယူမှု ရပ်လိုက်ပါပြီ');
-    } else if (status === 'error') {
-      nativeScreenActive = false;
-      showBanner(msg || 'ဖုန်းစခရင် ခွင့်ပြုချက် မရရှိပါ', false);
-    }
+    if (status === 'started') { nativeScreenActive = true; showBanner('ဖုန်းအပြင်စခရင် ဖမ်းယူမှု စတင်ပြီးပါပြီ'); }
+    else if (status === 'stopped') { nativeScreenActive = false; showBanner(msg || 'ဖုန်းစခရင် ဖမ်းယူမှု ရပ်လိုက်ပါပြီ'); }
+    else if (status === 'error') { nativeScreenActive = false; showBanner(msg || 'ဖုန်းစခရင် ခွင့်ပြုချက် မရရှိပါ', false); }
   };
 
-  // =========================================================================
-  // MODE A: PHONE 2 SENDER (?pair=XXXXXX) — SENDS GAME SCREEN OR HD CAMERA
-  // =========================================================================
+  document.getElementById('stPhone2QuickGoBtn')?.addEventListener('click', () => {
+    const code = document.getElementById('stPhone2QuickCode')?.value.trim();
+    if (!code) return showBanner('Phone 1 မှ Pair Code ၆ လုံး ထည့်ပါ', false, 'stGateAlert');
+    location.href = '/studio.html?pair=' + encodeURIComponent(code);
+  });
+
   if (pairParam) {
     document.getElementById('stAuthGate').style.display = 'none';
     document.getElementById('stPhone2Pane').style.display = 'block';
     document.getElementById('p2CodeInp').value = pairParam;
-    document.getElementById('stRoleLabel').textContent = 'Phone 2 Wireless Game Screen / HD Camera';
-
     let p2RawStream = null, p2Pc = null, p2HostId = '', p2Rot = 0, p2Mirror = false;
     const p2Vid = document.createElement('video'); p2Vid.muted = true; p2Vid.playsInline = true;
-    const p2Canvas = document.getElementById('p2OutCanvas');
-    const p2Ctx = p2Canvas.getContext('2d');
-
-    function p2DrawLoop() {
-      p2Ctx.fillStyle = '#060A14';
-      p2Ctx.fillRect(0, 0, 1280, 720);
+    const p2Ctx = document.getElementById('p2OutCanvas').getContext('2d');
+    const p2Draw = () => {
+      p2Ctx.fillStyle = '#060A14'; p2Ctx.fillRect(0, 0, 1280, 720);
       const src = (nativeScreenActive && Date.now() - nativeScreenLastTs < 4000) ? nativeScreenImg : (p2Vid.readyState >= 2 ? p2Vid : null);
-      if (src) {
-        const isScreen = document.getElementById('p2SourceSel').value === 'screen_internal';
-        drawSourceTransformed(p2Ctx, src, 0, 0, 1280, 720, { rot: p2Rot, mirrorH: p2Mirror, fit: isScreen ? 'contain' : 'cover', filter: isScreen ? 'none' : 'brightness(1.05) contrast(1.08) saturate(1.06)' });
-      } else {
-        p2Ctx.fillStyle = '#94A3B8'; p2Ctx.font = 'bold 22px system-ui'; p2Ctx.textAlign = 'center';
-        p2Ctx.fillText('Phone 2 Source စောင့်ဆိုင်းနေသည်...', 640, 360);
-      }
-      requestAnimationFrame(p2DrawLoop);
-    }
-    requestAnimationFrame(p2DrawLoop);
-
-    document.getElementById('p2RotBtn').onclick = () => {
-      p2Rot = (p2Rot + 90) % 360;
-      document.getElementById('p2RotBtn').textContent = `↻ ${p2Rot}°`;
+      if (src) { const isScr = document.getElementById('p2SourceSel').value === 'screen_internal'; drawSourceTransformed(p2Ctx, src, 0, 0, 1280, 720, { rot: p2Rot, mirrorH: p2Mirror, fit: isScr ? 'contain' : 'cover', filter: isScr ? 'none' : 'brightness(1.05) contrast(1.08)' }); }
+      else { p2Ctx.fillStyle = '#94A3B8'; p2Ctx.font = 'bold 22px system-ui'; p2Ctx.textAlign = 'center'; p2Ctx.fillText('Phone 2 Source စောင့်ဆိုင်းနေသည်...', 640, 360); }
+      requestAnimationFrame(p2Draw);
     };
-    document.getElementById('p2MirBtn').onclick = () => {
-      p2Mirror = !p2Mirror;
-      document.getElementById('p2MirBtn').classList.toggle('adm-btn-primary', p2Mirror);
-    };
-
+    requestAnimationFrame(p2Draw);
+    document.getElementById('p2RotBtn').onclick = () => { p2Rot = (p2Rot + 90) % 360; document.getElementById('p2RotBtn').textContent = `${p2Rot}°`; };
+    document.getElementById('p2MirBtn').onclick = () => { p2Mirror = !p2Mirror; document.getElementById('p2MirBtn').classList.toggle('is-on', p2Mirror); };
     const stopP2 = () => {
       if (p2Pc) { try { p2Pc.close(); } catch (_) {} p2Pc = null; }
       if (p2RawStream) { p2RawStream.getTracks().forEach((t) => t.stop()); p2RawStream = null; }
-      if (nativeScreenActive && window.TivoAndroid?.stopPhoneScreenCapture) {
-        try { window.TivoAndroid.stopPhoneScreenCapture(); } catch (_) {}
-      }
+      if (nativeScreenActive && window.TivoAndroid?.stopPhoneScreenCapture) { try { window.TivoAndroid.stopPhoneScreenCapture(); } catch (_) {} }
       nativeScreenActive = false;
-      document.getElementById('p2StatusPill').textContent = 'ရပ်ထားသည်';
-      document.getElementById('p2StatusPill').className = 'slip-pill yellow';
-      document.getElementById('p2StopBtn').disabled = true;
-      document.getElementById('p2ConnectBtn').disabled = false;
+      document.getElementById('p2StatusPill').textContent = 'ရပ်ထားသည်'; document.getElementById('p2StatusPill').className = 'st-pill warn';
+      document.getElementById('p2StopBtn').disabled = true; document.getElementById('p2ConnectBtn').disabled = false;
     };
-
     document.getElementById('p2ConnectBtn').onclick = async () => {
-      const code = document.getElementById('p2CodeInp').value.trim();
-      if (!code) return showBanner('Pair Code ထည့်ပါ', false);
-      const srcMode = document.getElementById('p2SourceSel').value;
-      const audMode = document.getElementById('p2AudioSel').value;
+      const code = document.getElementById('p2CodeInp').value.trim(); if (!code) return showBanner('Pair Code ထည့်ပါ', false, 'p2Toast');
+      const srcMode = document.getElementById('p2SourceSel').value, audMode = document.getElementById('p2AudioSel').value;
       try {
-        stopP2();
-        let audioTracks = [];
+        stopP2(); let audioTracks = [];
         if (srcMode === 'screen_internal') {
           if (window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function') {
             window.TivoAndroid.startPhoneScreenCapture();
-            if (audMode === 'mic_clear') {
-              try {
-                const ms = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
-                audioTracks = ms.getAudioTracks();
-              } catch (_) {}
-            }
+            if (audMode === 'mic_clear') { try { audioTracks = (await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false })).getAudioTracks(); } catch (_) {} }
           } else if (navigator.mediaDevices?.getDisplayMedia) {
             p2RawStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 30 }, audio: audMode !== 'mute' });
-            p2Vid.srcObject = p2RawStream; await p2Vid.play().catch(() => {});
-            if (audMode !== 'mute') audioTracks = p2RawStream.getAudioTracks();
-          } else {
-            return showBanner('ဖုန်းစခရင်ဖမ်းရန် TIVO SHOP Android APK ထဲမှ ဖွင့်ပါ (သို့) ကင်မရာကို ရွေးပါ', false);
-          }
+            p2Vid.srcObject = p2RawStream; await p2Vid.play().catch(() => {}); if (audMode !== 'mute') audioTracks = p2RawStream.getAudioTracks();
+          } else return showBanner('ဖုန်းစခရင်ဖမ်းရန် TIVO-STUDIO.apk ထဲမှ ဖွင့်ပါ (သို့) ကင်မရာကို ရွေးပါ', false, 'p2Toast');
         } else {
-          const facing = srcMode === 'rear_cam' ? 'environment' : 'user';
-          p2Mirror = facing === 'user';
-          document.getElementById('p2MirBtn').classList.toggle('adm-btn-primary', p2Mirror);
-          p2RawStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-            audio: audMode === 'mic_clear' ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false,
-          });
-          p2Vid.srcObject = p2RawStream; await p2Vid.play().catch(() => {});
-          if (audMode === 'mic_clear') audioTracks = p2RawStream.getAudioTracks();
+          const facing = srcMode === 'rear_cam' ? 'environment' : 'user'; p2Mirror = facing === 'user'; document.getElementById('p2MirBtn').classList.toggle('is-on', p2Mirror);
+          p2RawStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: audMode === 'mic_clear' ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false });
+          p2Vid.srcObject = p2RawStream; await p2Vid.play().catch(() => {}); if (audMode === 'mic_clear') audioTracks = p2RawStream.getAudioTracks();
         }
-
-        const outStream = new MediaStream([...p2Canvas.captureStream(30).getVideoTracks(), ...audioTracks]);
-        socket.emit('studio:pair-join', { pairCode: code, label: srcMode === 'screen_internal' ? 'Phone 2 Game Screen' : 'Phone 2 HD Cam' }, async (ack) => {
-          if (!ack?.ok) { stopP2(); return showBanner(ack?.error || 'ချိတ်ဆက်မရပါ', false); }
-          p2HostId = ack.hostSocketId;
-          p2Pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+        const outStream = new MediaStream([...document.getElementById('p2OutCanvas').captureStream(30).getVideoTracks(), ...audioTracks]);
+        socket.emit('studio:pair-join', { pairCode: code, label: srcMode === 'screen_internal' ? 'Phone 2 Screen' : 'Phone 2 Cam' }, async (ack) => {
+          if (!ack?.ok) { stopP2(); return showBanner(ack?.error || 'ချိတ်ဆက်မရပါ', false, 'p2Toast'); }
+          p2HostId = ack.hostSocketId; p2Pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
           outStream.getTracks().forEach((tr) => p2Pc.addTrack(tr, outStream));
-          p2Pc.onicecandidate = (ev) => {
-            if (ev.candidate) socket.emit('studio:webrtc-signal', { targetSocketId: p2HostId, pairCode: code, signal: { candidate: ev.candidate } });
-          };
-          const offer = await p2Pc.createOffer();
-          await p2Pc.setLocalDescription(offer);
+          p2Pc.onicecandidate = (ev) => { if (ev.candidate) socket.emit('studio:webrtc-signal', { targetSocketId: p2HostId, pairCode: code, signal: { candidate: ev.candidate } }); };
+          const offer = await p2Pc.createOffer(); await p2Pc.setLocalDescription(offer);
           socket.emit('studio:webrtc-signal', { targetSocketId: p2HostId, pairCode: code, signal: { sdp: p2Pc.localDescription } });
-          document.getElementById('p2StatusPill').textContent = 'LIVE LINKED ✓';
-          document.getElementById('p2StatusPill').className = 'slip-pill green';
-          document.getElementById('p2StopBtn').disabled = false;
-          document.getElementById('p2ConnectBtn').disabled = true;
-          showBanner('Phone 1 Studio နှင့် ချိတ်ဆက်ပို့နေပါပြီ ✓');
+          document.getElementById('p2StatusPill').textContent = 'LIVE LINKED'; document.getElementById('p2StatusPill').className = 'st-pill ok';
+          document.getElementById('p2StopBtn').disabled = false; document.getElementById('p2ConnectBtn').disabled = true;
+          showBanner('Phone 1 Studio နှင့် ချိတ်ဆက်ပို့နေပါပြီ', true, 'p2Toast');
         });
-      } catch (e) { showBanner(`Error: ${e.message}`, false); }
+      } catch (e) { showBanner(`Error: ${e.message}`, false, 'p2Toast'); }
     };
-    document.getElementById('p2FlipBtn').onclick = () => {
-      const sel = document.getElementById('p2SourceSel');
-      sel.value = sel.value === 'front_cam' ? 'rear_cam' : 'front_cam';
-      if (p2RawStream) document.getElementById('p2ConnectBtn').click();
-    };
+    document.getElementById('p2FlipBtn').onclick = () => { const s = document.getElementById('p2SourceSel'); s.value = s.value === 'front_cam' ? 'rear_cam' : 'front_cam'; if (p2RawStream) document.getElementById('p2ConnectBtn').click(); };
     document.getElementById('p2StopBtn').onclick = stopP2;
-    socket.on('studio:webrtc-signal', async ({ fromSocketId, signal }) => {
-      if (!p2Pc || fromSocketId !== p2HostId) return;
-      try {
-        if (signal.sdp) await p2Pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-        if (signal.candidate) await p2Pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-      } catch (_) {}
-    });
+    socket.on('studio:webrtc-signal', async ({ fromSocketId, signal }) => { if (!p2Pc || fromSocketId !== p2HostId) return; try { if (signal.sdp) await p2Pc.setRemoteDescription(new RTCSessionDescription(signal.sdp)); if (signal.candidate) await p2Pc.addIceCandidate(new RTCIceCandidate(signal.candidate)); } catch (_) {} });
     return;
   }
 
-  // =========================================================================
-  // MODE B: MAIN INTERACTIVE PRO BROADCAST STUDIO (ADMIN OR GUEST HOST)
-  // =========================================================================
-  let currentRoomId = '', pairCode = '', camFacing = 'user', aspectMode = 'landscape', stCmUnread = 0, stRoomComments = [];
-  let camRot = 0, camMirrorH = true, camFlipV = false;
-  let mainRot = 0, mainMirrorH = false;
+  let currentRoomId = '', pairCode = '', camFacing = 'user', aspectMode = 'landscape';
+  let camRot = 0, camMirrorH = true, camFlipV = false, mainRot = 0, mainMirrorH = false;
   let teamALogoB64 = '', teamBLogoB64 = '';
-  let onScreenTexts = [{ id: 'ot-1', text: 'TIVO SHOP Official Live • ၂၄ နာရီ စိန်/UC စတိုး', position: 'bottom_ticker', color: '#38BDF8', active: true }];
-
-  // Interactive Draggable & Resizable Boxes on 1280x720 Canvas!
+  let onScreenTexts = [{ id: 'ot-1', text: 'TIVO STUDIO Official Live', position: 'bottom_ticker', color: '#38BDF8', active: true }];
+  let stRoomComments = [], canvasLoopStarted = false;
   const pipBox = { x: 460, y: 24, w: 360, h: 210 };
   const gfxBox = { x: 24, y: 540, w: 280, h: 140, img: null, active: false };
-  let activeDrag = null; // { target: 'pip'|'gfx', mode: 'move'|'resize', ox, oy, startX, startY, startW, startH }
-
-  let matchStream = null, camStream = null, remoteStream = null, micStream = null, broadcastStream = null;
+  let activeDrag = null, matchStream = null, camStream = null, remoteStream = null, micStream = null, broadcastStream = null;
   const matchVid = document.createElement('video'); matchVid.muted = true; matchVid.playsInline = true;
   const camVid = document.createElement('video'); camVid.muted = true; camVid.playsInline = true;
   const remoteVid = document.createElement('video'); remoteVid.muted = true; remoteVid.playsInline = true;
-
-  let pairPcs = new Map(), viewerPcs = new Map();
+  const pairPcs = new Map(), viewerPcs = new Map();
   let audioCtx = null, intGain = null, micGain = null, meterTimer = null;
   let mediaRec = null, recChunks = [], lastRecBlob = null, lastRecUrl = '', liveStartedAt = 0;
 
-  // Clean 4-Tab Switcher
-  document.querySelectorAll('.st-tab-btn').forEach((btn) => {
-    btn.onclick = () => {
-      document.querySelectorAll('.st-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.st-panel').forEach((p) => p.classList.toggle('active', p.id === `stPane-${btn.dataset.sttab}`));
-      if (btn.dataset.sttab === 'chat') {
-        stCmUnread = 0;
-        const ub = document.getElementById('stCmUnreadBadge');
-        if (ub) ub.style.display = 'none';
-      }
-    };
-  });
-
   async function tryEnterStudio() {
-    if (!authPin && !streamerKey && !userToken) return false;
-    const res = await (await fetch(api('/api/studio/auth-check'), { headers: hdr() })).json();
-    if (!res.ok) {
-      if (res.error && (userToken || streamerKey)) showBanner(res.error, false);
-      return false;
-    }
-    document.getElementById('stAuthGate').style.display = 'none';
-    document.getElementById('stMainPane').style.display = 'block';
-    const admLink = document.getElementById('stAdminLinkBtn');
-    if (admLink) admLink.style.display = res.role === 'admin' ? 'inline-flex' : 'none';
-    const roleTag = res.role === 'admin' ? 'Admin Official Studio' : (res.role === 'guest' ? 'Official Caster' : 'Member Studio');
-    document.getElementById('stRoleLabel').textContent = `${roleTag}: ${res.channelName}`;
-    const bt = document.getElementById('stHeaderBlueTick'); if (bt) bt.innerHTML = res.verified ? BLUE_TICK_ST : '';
-    const so = document.getElementById('stSignOutBtn'); if (so) so.style.display = 'inline-flex';
-    document.getElementById('stCasterInp').value = res.channelName || 'TIVO SHOP Official';
-    renderTextsEditor();
-    renderRoomsList(res.rooms || []);
-    if (typeof hydrateStudioProfile === 'function') hydrateStudioProfile(res);
-    if (typeof checkStudioUpdate === 'function') checkStudioUpdate(false);
-    startCanvasLoop();
-    createPairCode();
-    return true;
+    if (!userToken && !streamerKey) return false;
+    try {
+      const res = await (await fetch(api('/api/studio/auth-check'), { headers: hdr(), cache: 'no-store' })).json();
+      if (!res.ok) { if (res.error) showBanner(res.error, false, 'stGateAlert'); return false; }
+      document.getElementById('stAuthGate').style.display = 'none';
+      document.getElementById('stAppShell').style.display = 'block';
+      document.getElementById('stRoleLabel').textContent = res.role === 'guest' ? 'OFFICIAL CASTER' : 'CREATOR STUDIO';
+      document.getElementById('stHeaderBlueTick').innerHTML = res.verified ? BLUE_TICK_SVG : '';
+      document.getElementById('stTopUserName').textContent = res.channelName || 'Creator';
+      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=320';
+      document.getElementById('stCasterInp').value = res.channelName || 'Creator Channel';
+      hydrateStudioProfile(res); renderTextsEditor(); renderRoomsList(res.rooms || []);
+      if (!canvasLoopStarted) { canvasLoopStarted = true; startCanvasLoop(); createPairCode(); }
+      checkStudioUpdate(false);
+      return true;
+    } catch (_) { return false; }
   }
-
-  document.getElementById('stAuthSubmitBtn').onclick = async () => {
-    const v = document.getElementById('stAuthCodeInp').value.trim();
-    if (!v) return showBanner('Streamer Key ထည့်ပါ', false);
-    if (v.toUpperCase().startsWith('LIVE-')) {
-      streamerKey = v.toUpperCase(); sessionStorage.setItem('tivo_streamer_key', streamerKey);
-    } else {
-      authPin = v; localStorage.setItem('tivo_admin_pin', authPin); sessionStorage.setItem('tivo_admin_pin', authPin);
-    }
-    if (!(await tryEnterStudio())) showBanner('Key မမှန်ကန်ပါ', false);
-  };
   tryEnterStudio();
 
-  // Camera Orientation 1-Tap Fixes (0°/90°/180°/270°, Mirror H, Flip V)
-  const syncCamBtns = () => {
-    document.getElementById('stCamRotBtn').textContent = `↻ ${camRot}°`;
-    document.getElementById('stCamMirBtn').classList.toggle('adm-btn-primary', camMirrorH);
-    document.getElementById('stCamFlipVBtn').classList.toggle('adm-btn-primary', camFlipV);
-    document.getElementById('stMainRotBtn').textContent = `Main စခရင်လှည့်: ${mainRot}°`;
-    document.getElementById('stMainMirBtn').classList.toggle('adm-btn-primary', mainMirrorH);
-  };
-  syncCamBtns();
-  document.getElementById('stCamRotBtn').onclick = () => { camRot = (camRot + 90) % 360; syncCamBtns(); };
-  document.getElementById('stCamMirBtn').onclick = () => { camMirrorH = !camMirrorH; syncCamBtns(); };
-  document.getElementById('stCamFlipVBtn').onclick = () => { camFlipV = !camFlipV; syncCamBtns(); };
-  document.getElementById('stMainRotBtn').onclick = () => { mainRot = (mainRot + 90) % 360; syncCamBtns(); };
-  document.getElementById('stMainMirBtn').onclick = () => { mainMirrorH = !mainMirrorH; syncCamBtns(); };
-
-  // Role Swap (Phone 1 = Camera & Phone 2 = Game Screen <-> Phone 1 = Game Screen & Phone 2 = Camera!)
-  const updateRoleTag = () => {
-    const m = document.getElementById('stMainSrcSel').value;
-    const p = document.getElementById('stPipSrcSel').value;
-    const lblM = m === 'remote' ? 'Phone 2' : m === 'local_cam' ? 'ဖုန်း ၁ ကင်မရာ' : m === 'local_screen' ? 'ဖုန်း ၁ စခရင်' : 'Auto စခရင်';
-    const lblP = p === 'off' ? 'ပိတ်' : p === 'remote' ? 'Phone 2' : p === 'local_cam' ? 'ဖုန်း ၁ ကင်မရာ' : 'Auto ကင်မရာ';
-    document.getElementById('stRoleModeTag').textContent = `နောက်ခံ: ${lblM} | အကွက်: ${lblP}`;
-  };
-  document.getElementById('stMainSrcSel').onchange = updateRoleTag;
-  document.getElementById('stPipSrcSel').onchange = updateRoleTag;
-  document.getElementById('stSwapRolesBtn').onclick = () => {
-    const mEl = document.getElementById('stMainSrcSel');
-    const pEl = document.getElementById('stPipSrcSel');
-    if (mEl.value === 'remote' && pEl.value === 'local_cam') {
-      mEl.value = 'local_screen'; pEl.value = 'remote';
-    } else {
-      mEl.value = 'remote'; pEl.value = 'local_cam';
+  let stAuthMode = 'login';
+  document.getElementById('stTabEmailLogin')?.addEventListener('click', () => {
+    stAuthMode = 'login'; document.getElementById('stTabEmailLogin').classList.add('active'); document.getElementById('stTabEmailReg').classList.remove('active');
+    ['stRegNameWrap', 'stRegPhoneWrap', 'stRegPw2Wrap'].forEach((id) => { document.getElementById(id).style.display = 'none'; });
+    document.getElementById('stEmailSubmitBtn').textContent = ST_DICT[studioLang].btn_email_in;
+  });
+  document.getElementById('stTabEmailReg')?.addEventListener('click', () => {
+    stAuthMode = 'register'; document.getElementById('stTabEmailReg').classList.add('active'); document.getElementById('stTabEmailLogin').classList.remove('active');
+    ['stRegNameWrap', 'stRegPhoneWrap', 'stRegPw2Wrap'].forEach((id) => { document.getElementById(id).style.display = 'block'; });
+    document.getElementById('stEmailSubmitBtn').textContent = ST_DICT[studioLang].btn_email_up;
+  });
+  document.getElementById('stEmailAuthForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('stEmailInp').value.trim(), password = document.getElementById('stPassInp').value;
+    if (stAuthMode === 'register') {
+      if (password.length < 6) return showBanner('Password အနည်းဆုံး ၆ လုံး ထည့်ပါ', false, 'stGateAlert');
+      if (password !== document.getElementById('stPass2Inp').value) return showBanner('Password နှစ်ကြောင်း တူညီမှုမရှိပါ', false, 'stGateAlert');
     }
-    updateRoleTag();
-    showBanner('ဖုန်း ၁ နှင့် ဖုန်း ၂ နေရာ လဲလှယ်ပြီးပါပြီ ✓');
+    const ep = stAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+    const body = stAuthMode === 'register' ? { name: document.getElementById('stRegNameInp').value.trim() || email.split('@')[0], phone: document.getElementById('stRegPhoneInp').value.trim(), email, password, lang: studioLang } : { email, password };
+    const btn = document.getElementById('stEmailSubmitBtn'); btn.disabled = true;
+    try {
+      const d = await (await fetch(api(ep), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+      if (d.ok && d.token) { userToken = d.token; localStorage.setItem('tcg_auth_token', userToken); await tryEnterStudio(); }
+      else showBanner(d.error || 'Email သို့မဟုတ် Password မမှန်ကန်ပါ', false, 'stGateAlert');
+    } finally { btn.disabled = false; }
+  });
+  document.getElementById('stLoginTivoBtn')?.addEventListener('click', async () => {
+    userToken = localStorage.getItem('tcg_auth_token') || '';
+    if (userToken && (await tryEnterStudio())) return;
+    location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
+  });
+  async function exchangeGoogleToken(payload) {
+    const d = await (await fetch(api('/api/auth/google'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, lang: studioLang }) })).json();
+    if (d.ok && d.token) { userToken = d.token; localStorage.setItem('tcg_auth_token', userToken); await tryEnterStudio(); }
+    else showBanner(d.error || 'Google ဝင်ရောက်မှု မအောင်မြင်ပါ', false, 'stGateAlert');
+  }
+  window.__onNativeGoogleIdToken = (tok) => { if (tok) exchangeGoogleToken({ credential: tok }); };
+  document.getElementById('stLoginGoogleBtn')?.addEventListener('click', async () => {
+    try {
+      const boot = await (await fetch(api('/api/bootstrap'), { cache: 'no-store' })).json();
+      const cid = String(boot.googleClientId || '').trim();
+      if (window.TivoAndroid && typeof window.TivoAndroid.nativeGoogleSignIn === 'function' && cid) { window.TivoAndroid.nativeGoogleSignIn(cid); return; }
+      if (cid && window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({ client_id: cid, callback: (resp) => resp?.credential && exchangeGoogleToken({ credential: resp.credential }) });
+        const w = document.getElementById('stGoogleGsiBtnWrap'); w.style.display = 'flex'; w.innerHTML = '';
+        window.google.accounts.id.renderButton(w, { theme: 'outline', size: 'large', width: 280 }); window.google.accounts.id.prompt();
+      } else location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
+    } catch (_) { location.href = '/auth.html?next=' + encodeURIComponent('/studio.html'); }
+  });
+  document.getElementById('stAuthSubmitBtn')?.addEventListener('click', async () => {
+    const k = document.getElementById('stAuthCodeInp').value.trim().toUpperCase();
+    if (!k) return showBanner('Caster Invite Key ထည့်ပါ', false, 'stGateAlert');
+    streamerKey = k; sessionStorage.setItem('tivo_streamer_key', streamerKey);
+    if (!(await tryEnterStudio())) { streamerKey = ''; sessionStorage.removeItem('tivo_streamer_key'); showBanner('Caster Key မမှန်ကန်ပါ', false, 'stGateAlert'); }
+  });
+  document.getElementById('stSignOutBtn')?.addEventListener('click', () => { localStorage.removeItem('tcg_auth_token'); sessionStorage.removeItem('tivo_streamer_key'); location.reload(); });
+
+  const syncOrientBtns = () => {
+    document.getElementById('stCamRotLbl').textContent = `${camRot}°`;
+    document.getElementById('stCamMirBtn').classList.toggle('is-on', camMirrorH);
+    document.getElementById('stCamFlipVBtn').classList.toggle('is-on', camFlipV);
+    document.getElementById('stMainRotBtn').textContent = `Main လှည့်: ${mainRot}°`;
+    document.getElementById('stMainMirBtn').classList.toggle('is-on', mainMirrorH);
+  };
+  syncOrientBtns();
+  document.getElementById('stCamRotBtn').onclick = () => { camRot = (camRot + 90) % 360; syncOrientBtns(); };
+  document.getElementById('stCamMirBtn').onclick = () => { camMirrorH = !camMirrorH; syncOrientBtns(); };
+  document.getElementById('stCamFlipVBtn').onclick = () => { camFlipV = !camFlipV; syncOrientBtns(); };
+  document.getElementById('stMainRotBtn').onclick = () => { mainRot = (mainRot + 90) % 360; syncOrientBtns(); };
+  document.getElementById('stMainMirBtn').onclick = () => { mainMirrorH = !mainMirrorH; syncOrientBtns(); };
+  document.getElementById('stAspectToggleBtn').onclick = () => {
+    aspectMode = aspectMode === 'landscape' ? 'portrait' : 'landscape';
+    const w = document.getElementById('stCanvasWrap');
+    w.style.aspectRatio = aspectMode === 'portrait' ? '9 / 16' : '16 / 9';
+    w.style.maxWidth = aspectMode === 'portrait' ? '360px' : '100%';
+    w.style.margin = aspectMode === 'portrait' ? '0 auto' : '0';
+    document.getElementById('stAspectToggleBtn').textContent = aspectMode === 'portrait' ? '9:16 TikTok' : '16:9 YouTube';
+    if (currentRoomId) syncRoomMetadata(false);
   };
 
-  // Layout Presets & Box Resize Slider
+  const updateRoleTag = () => {
+    const m = document.getElementById('stMainSrcSel').value, p = document.getElementById('stPipSrcSel').value;
+    const lm = m === 'remote' ? 'Phone 2' : (m === 'local_cam' ? 'ဖုန်း ၁ ကင်မရာ' : (m === 'local_screen' ? 'ဖုန်း ၁ စခရင်' : 'Auto စခရင်'));
+    const lp = p === 'off' ? 'ပိတ်' : (p === 'remote' ? 'Phone 2' : (p === 'local_cam' ? 'ဖုန်း ၁ ကင်မရာ' : 'Auto ကင်မရာ'));
+    document.getElementById('stRoleModeTag').textContent = `နောက်ခံ: ${lm} | အကွက်: ${lp}`;
+  };
+  document.getElementById('stMainSrcSel').onchange = updateRoleTag; document.getElementById('stPipSrcSel').onchange = updateRoleTag;
+  document.getElementById('stSwapRolesBtn').onclick = () => {
+    const mEl = document.getElementById('stMainSrcSel'), pEl = document.getElementById('stPipSrcSel');
+    if (mEl.value === 'remote' && pEl.value === 'local_cam') { mEl.value = 'local_screen'; pEl.value = 'remote'; } else { mEl.value = 'remote'; pEl.value = 'local_cam'; }
+    updateRoleTag(); showBanner('ဖုန်း ၁ နှင့် ဖုန်း ၂ နေရာ လဲလှယ်ပြီးပါပြီ');
+  };
+
   function applyPreset(name) {
     if (name === 'top_center') { pipBox.w = 360; pipBox.h = 210; pipBox.x = 460; pipBox.y = 22; }
-    else if (name === 'bottom_right') { pipBox.w = 340; pipBox.h = 200; pipBox.x = 1280 - 340 - 24; pipBox.y = 720 - 200 - 24; }
-    else if (name === 'bottom_left') { pipBox.w = 340; pipBox.h = 200; pipBox.x = 24; pipBox.y = 720 - 200 - 24; }
+    else if (name === 'bottom_right') { pipBox.w = 340; pipBox.h = 200; pipBox.x = 916; pipBox.y = 496; }
+    else if (name === 'bottom_left') { pipBox.w = 340; pipBox.h = 200; pipBox.x = 24; pipBox.y = 496; }
     else if (name === 'split_right') { pipBox.w = 430; pipBox.h = 720; pipBox.x = 850; pipBox.y = 0; }
     else if (name === 'full_pip') { pipBox.w = 580; pipBox.h = 340; pipBox.x = 350; pipBox.y = 190; }
     const pct = Math.round((pipBox.w / 1280) * 100);
     document.getElementById('stPipScaleSlider').value = Math.min(75, Math.max(15, pct));
     document.getElementById('stPipScaleLbl').textContent = `${pct}%`;
   }
-  document.querySelectorAll('[data-preset]').forEach((b) => {
-    b.onclick = () => {
-      document.querySelectorAll('[data-preset]').forEach((x) => x.classList.toggle('active', x === b));
-      applyPreset(b.dataset.preset);
-    };
-  });
+  document.querySelectorAll('[data-preset]').forEach((b) => { b.onclick = () => { document.querySelectorAll('[data-preset]').forEach((x) => x.classList.toggle('is-on', x === b)); applyPreset(b.dataset.preset); }; });
   document.getElementById('stPipScaleSlider').oninput = (e) => {
-    const pct = Number(e.target.value);
-    document.getElementById('stPipScaleLbl').textContent = `${pct}%`;
-    const newW = Math.round((1280 * pct) / 100);
-    const ratio = pipBox.h / Math.max(1, pipBox.w);
-    pipBox.w = newW;
-    pipBox.h = Math.min(700, Math.round(newW * (ratio > 1.2 ? 0.58 : ratio)));
-    pipBox.x = Math.max(0, Math.min(1280 - pipBox.w, pipBox.x));
-    pipBox.y = Math.max(0, Math.min(720 - pipBox.h, pipBox.y));
+    const pct = Number(e.target.value); document.getElementById('stPipScaleLbl').textContent = `${pct}%`;
+    const newW = Math.round((1280 * pct) / 100), ratio = pipBox.h / Math.max(1, pipBox.w);
+    pipBox.w = newW; pipBox.h = Math.min(700, Math.round(newW * (ratio > 1.2 ? 0.58 : ratio)));
+    pipBox.x = Math.max(0, Math.min(1280 - pipBox.w, pipBox.x)); pipBox.y = Math.max(0, Math.min(720 - pipBox.h, pipBox.y));
   };
-  document.getElementById('stResetLayoutBtn').onclick = () => {
-    camRot = 0; camFlipV = false; mainRot = 0; mainMirrorH = false;
-    syncCamBtns(); applyPreset('top_center');
-    showBanner('ကင်မရာနှင့် အကွက်နေရာ မူလအတိုင်း ပြန်ညှိပြီးပါပြီ ✓');
-  };
+  document.getElementById('stResetLayoutBtn').onclick = () => { camRot = 0; camFlipV = false; mainRot = 0; mainMirrorH = false; syncOrientBtns(); applyPreset('top_center'); showBanner('မူလအတိုင်း ပြန်ညှိပြီးပါပြီ'); };
 
-  // Custom Draggable Overlay Image / Sponsor Banner
-  document.getElementById('stGfxImgFile').onchange = async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
-    const b64 = await fileToB64(f);
-    const im = new Image();
-    im.onload = () => {
-      gfxBox.img = im; gfxBox.active = true;
-      const pct = Number(document.getElementById('stGfxScaleSlider').value || 24);
-      gfxBox.w = Math.round((1280 * pct) / 100);
-      gfxBox.h = Math.round(gfxBox.w * (im.naturalHeight / Math.max(1, im.naturalWidth)));
-      document.getElementById('stClearGfxImgBtn').style.display = 'inline-flex';
-      showBanner('Overlay ပုံတင်ပြီးပါပြီ — Monitor ပေါ်တွင် လက်ဖြင့်ဆွဲရွှေ့နိုင်သည် ✓');
-    };
-    im.src = b64;
-  };
-  document.getElementById('stGfxScaleSlider').oninput = (e) => {
-    const pct = Number(e.target.value);
-    document.getElementById('stGfxScaleLbl').textContent = `${pct}%`;
-    if (gfxBox.img) {
-      gfxBox.w = Math.round((1280 * pct) / 100);
-      gfxBox.h = Math.round(gfxBox.w * (gfxBox.img.naturalHeight / Math.max(1, gfxBox.img.naturalWidth)));
-    }
-  };
-  document.getElementById('stClearGfxImgBtn').onclick = () => {
-    gfxBox.img = null; gfxBox.active = false;
-    document.getElementById('stGfxImgFile').value = '';
-    document.getElementById('stClearGfxImgBtn').style.display = 'none';
-  };
-
-  // INTERACTIVE TOUCH & MOUSE DRAG + CORNER RESIZE DIRECTLY ON #studioCanvas!
   const canvasWrap = document.getElementById('stCanvasWrap');
-  const getCanvasPoint = (ev) => {
-    const rect = canvasWrap.getBoundingClientRect();
-    const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
-    const cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - rect.top;
-    return { x: (cx / rect.width) * 1280, y: (cy / rect.height) * 720 };
+  const getPt = (ev) => { const r = canvasWrap.getBoundingClientRect(); const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left, cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - r.top; return { x: (cx / r.width) * 1280, y: (cy / r.height) * 720 }; };
+  const hit = (pt, box) => { if (pt.x >= box.x + box.w - 44 && pt.x <= box.x + box.w + 18 && pt.y >= box.y + box.h - 44 && pt.y <= box.y + box.h + 18) return 'resize'; if (pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h) return 'move'; return null; };
+  const dragStart = (ev) => {
+    const pt = getPt(ev);
+    if (gfxBox.active) { const m = hit(pt, gfxBox); if (m) { activeDrag = { target: gfxBox, mode: m, ox: pt.x, oy: pt.y, sx: gfxBox.x, sy: gfxBox.y, sw: gfxBox.w, sh: gfxBox.h, kind: 'gfx' }; canvasWrap.classList.add('dragging'); ev.preventDefault(); return; } }
+    if (document.getElementById('stPipSrcSel').value !== 'off') { const m = hit(pt, pipBox); if (m) { activeDrag = { target: pipBox, mode: m, ox: pt.x, oy: pt.y, sx: pipBox.x, sy: pipBox.y, sw: pipBox.w, sh: pipBox.h, kind: 'pip' }; canvasWrap.classList.add('dragging'); ev.preventDefault(); } }
   };
-  const hitTestBox = (pt, box) => {
-    const handleSize = 44;
-    if (pt.x >= box.x + box.w - handleSize && pt.x <= box.x + box.w + 18 && pt.y >= box.y + box.h - handleSize && pt.y <= box.y + box.h + 18) return 'resize';
-    if (pt.x >= box.x && pt.x <= box.x + box.w && pt.y >= box.y && pt.y <= box.y + box.h) return 'move';
-    return null;
+  const dragMove = (ev) => {
+    if (!activeDrag) return; ev.preventDefault();
+    const pt = getPt(ev), b = activeDrag.target;
+    if (activeDrag.mode === 'move') { b.x = Math.max(0, Math.min(1280 - b.w, Math.round(activeDrag.sx + pt.x - activeDrag.ox))); b.y = Math.max(0, Math.min(720 - b.h, Math.round(activeDrag.sy + pt.y - activeDrag.oy))); }
+    else { b.w = Math.max(120, Math.min(1280 - b.x, Math.round(activeDrag.sw + pt.x - activeDrag.ox))); b.h = activeDrag.kind === 'gfx' && gfxBox.img ? Math.round(b.w * (gfxBox.img.naturalHeight / Math.max(1, gfxBox.img.naturalWidth))) : Math.max(90, Math.min(720 - b.y, Math.round(activeDrag.sh + pt.y - activeDrag.oy))); }
   };
-  const onPointerStart = (ev) => {
-    const pt = getCanvasPoint(ev);
-    if (gfxBox.active) {
-      const m = hitTestBox(pt, gfxBox);
-      if (m) {
-        activeDrag = { target: gfxBox, mode: m, ox: pt.x, oy: pt.y, sx: gfxBox.x, sy: gfxBox.y, sw: gfxBox.w, sh: gfxBox.h, kind: 'gfx' };
-        canvasWrap.classList.add('dragging');
-        ev.preventDefault();
-        return;
-      }
-    }
-    if (document.getElementById('stPipSrcSel').value !== 'off') {
-      const m = hitTestBox(pt, pipBox);
-      if (m) {
-        activeDrag = { target: pipBox, mode: m, ox: pt.x, oy: pt.y, sx: pipBox.x, sy: pipBox.y, sw: pipBox.w, sh: pipBox.h, kind: 'pip' };
-        canvasWrap.classList.add('dragging');
-        ev.preventDefault();
-      }
-    }
-  };
-  const onPointerMove = (ev) => {
-    if (!activeDrag) return;
-    ev.preventDefault();
-    const pt = getCanvasPoint(ev);
-    const dx = pt.x - activeDrag.ox;
-    const dy = pt.y - activeDrag.oy;
-    const b = activeDrag.target;
-    if (activeDrag.mode === 'move') {
-      b.x = Math.max(0, Math.min(1280 - b.w, Math.round(activeDrag.sx + dx)));
-      b.y = Math.max(0, Math.min(720 - b.h, Math.round(activeDrag.sy + dy)));
-    } else {
-      b.w = Math.max(120, Math.min(1280 - b.x, Math.round(activeDrag.sw + dx)));
-      if (activeDrag.kind === 'gfx' && gfxBox.img) {
-        b.h = Math.round(b.w * (gfxBox.img.naturalHeight / Math.max(1, gfxBox.img.naturalWidth)));
-      } else {
-        b.h = Math.max(90, Math.min(720 - b.y, Math.round(activeDrag.sh + dy)));
-      }
-    }
-  };
-  const onPointerEnd = () => { activeDrag = null; canvasWrap.classList.remove('dragging'); };
-  canvasWrap.addEventListener('mousedown', onPointerStart);
-  window.addEventListener('mousemove', onPointerMove);
-  window.addEventListener('mouseup', onPointerEnd);
-  canvasWrap.addEventListener('touchstart', onPointerStart, { passive: false });
-  window.addEventListener('touchmove', onPointerMove, { passive: false });
-  window.addEventListener('touchend', onPointerEnd);
+  const dragEnd = () => { activeDrag = null; canvasWrap.classList.remove('dragging'); };
+  canvasWrap.addEventListener('mousedown', dragStart); window.addEventListener('mousemove', dragMove); window.addEventListener('mouseup', dragEnd);
+  canvasWrap.addEventListener('touchstart', dragStart, { passive: false }); window.addEventListener('touchmove', dragMove, { passive: false }); window.addEventListener('touchend', dragEnd);
 
-  // Team Logos & Scores + Unlimited On-Screen Texts
-  document.getElementById('stTeamALogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamALogoB64 = await compressLogoToDataUrl(f, 256); document.getElementById('stTeamALogoPrev').src = teamALogoB64; if (currentRoomId) syncRoomMetadata(true); else showBanner('Team A Logo ရွေးပြီးပါပြီ ✓'); };
-  document.getElementById('stTeamBLogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamBLogoB64 = await compressLogoToDataUrl(f, 256); document.getElementById('stTeamBLogoPrev').src = teamBLogoB64; if (currentRoomId) syncRoomMetadata(true); else showBanner('Team B Logo ရွေးပြီးပါပြီ ✓'); };
-  const bumpScore = (id, d) => { const el = document.getElementById(id); el.value = Math.max(0, (Number(el.value) || 0) + d); if (currentRoomId) syncRoomMetadata(false); };
-  document.getElementById('stScoreAMinus').onclick = () => bumpScore('stScoreAVal', -1);
-  document.getElementById('stScoreAPlus').onclick = () => bumpScore('stScoreAVal', 1);
-  document.getElementById('stScoreBMinus').onclick = () => bumpScore('stScoreBVal', -1);
-  document.getElementById('stScoreBPlus').onclick = () => bumpScore('stScoreBVal', 1);
+  document.getElementById('stGfxImgFile').onchange = async (e) => {
+    const f = e.target.files?.[0]; if (!f) return; const im = new Image();
+    im.onload = () => { gfxBox.img = im; gfxBox.active = true; const p = Number(document.getElementById('stGfxScaleSlider').value || 24); gfxBox.w = Math.round(1280 * p / 100); gfxBox.h = Math.round(gfxBox.w * (im.naturalHeight / Math.max(1, im.naturalWidth))); document.getElementById('stClearGfxImgBtn').style.display = 'inline-flex'; showBanner('Overlay ပုံတင်ပြီးပါပြီ'); };
+    im.src = await fileToB64(f);
+  };
+  document.getElementById('stGfxScaleSlider').oninput = (e) => { const p = Number(e.target.value); document.getElementById('stGfxScaleLbl').textContent = `${p}%`; if (gfxBox.img) { gfxBox.w = Math.round(1280 * p / 100); gfxBox.h = Math.round(gfxBox.w * (gfxBox.img.naturalHeight / Math.max(1, gfxBox.img.naturalWidth))); } };
+  document.getElementById('stClearGfxImgBtn').onclick = () => { gfxBox.img = null; gfxBox.active = false; document.getElementById('stGfxImgFile').value = ''; document.getElementById('stClearGfxImgBtn').style.display = 'none'; };
+  document.getElementById('stTeamALogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamALogoB64 = await compressLogoToDataUrl(f, 256); document.getElementById('stTeamALogoPrev').src = teamALogoB64; if (currentRoomId) syncRoomMetadata(true); };
+  document.getElementById('stTeamBLogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamBLogoB64 = await compressLogoToDataUrl(f, 256); document.getElementById('stTeamBLogoPrev').src = teamBLogoB64; if (currentRoomId) syncRoomMetadata(true); };
+  const bump = (id, d) => { const el = document.getElementById(id); el.value = Math.max(0, (Number(el.value) || 0) + d); if (currentRoomId) syncRoomMetadata(false); };
+  document.getElementById('stScoreAMinus').onclick = () => bump('stScoreAVal', -1); document.getElementById('stScoreAPlus').onclick = () => bump('stScoreAVal', 1);
+  document.getElementById('stScoreBMinus').onclick = () => bump('stScoreBVal', -1); document.getElementById('stScoreBPlus').onclick = () => bump('stScoreBVal', 1);
 
   function renderTextsEditor() {
     const box = document.getElementById('stTextsList');
-    box.innerHTML = onScreenTexts.map((item, idx) => `
-      <div class="st-txt-row">
-        <input class="adm-input st-t-val" data-i="${idx}" value="${esc(item.text)}" placeholder="စခရင်ပေါ်ပြမည့်စာ..." />
-        <select class="adm-select st-t-pos" data-i="${idx}" style="padding:6px;font-size:11.5px;">
-          <option value="bottom_ticker" ${item.position === 'bottom_ticker' ? 'selected' : ''}>အောက်ပြေးစာ</option>
-          <option value="promo_bar" ${item.position === 'promo_bar' ? 'selected' : ''}>Promo ဘား</option>
-          <option value="top_banner" ${item.position === 'top_banner' ? 'selected' : ''}>အပေါ်ဘား</option>
-        </select>
-        <input type="color" class="st-t-col" data-i="${idx}" value="${esc(item.color || '#38BDF8')}" style="width:36px;height:32px;border:none;background:none;cursor:pointer;" />
-        <button type="button" class="adm-btn adm-btn-red st-t-rm" data-i="${idx}" style="padding:6px 9px;">✕</button>
-      </div>`).join('');
+    box.innerHTML = onScreenTexts.map((it, idx) => `<div class="st-txt-row"><input class="st-input st-t-val" data-i="${idx}" value="${esc(it.text)}" placeholder="စာသား..." /><select class="st-select st-t-pos" data-i="${idx}" style="padding:6px;font-size:11.5px;"><option value="bottom_ticker" ${it.position === 'bottom_ticker' ? 'selected' : ''}>အောက်ပြေးစာ</option><option value="promo_bar" ${it.position === 'promo_bar' ? 'selected' : ''}>Promo ဘား</option><option value="top_banner" ${it.position === 'top_banner' ? 'selected' : ''}>အပေါ်ဘား</option></select><input type="color" class="st-t-col" data-i="${idx}" value="${esc(it.color || '#38BDF8')}" style="width:36px;height:32px;border:none;background:none;cursor:pointer;" /><button type="button" class="st-btn st-btn-sm st-btn-danger st-t-rm" data-i="${idx}" aria-label="Remove">${ICO_DEL}</button></div>`).join('');
     box.querySelectorAll('.st-t-val').forEach((el) => { el.oninput = () => { onScreenTexts[Number(el.dataset.i)].text = el.value; }; });
     box.querySelectorAll('.st-t-pos').forEach((el) => { el.onchange = () => { onScreenTexts[Number(el.dataset.i)].position = el.value; }; });
     box.querySelectorAll('.st-t-col').forEach((el) => { el.oninput = () => { onScreenTexts[Number(el.dataset.i)].color = el.value; }; });
@@ -555,329 +421,151 @@
   }
   document.getElementById('stAddTextBtn').onclick = () => { onScreenTexts.push({ id: `ot-${Date.now()}`, text: '', position: 'promo_bar', color: '#FACC15', active: true }); renderTextsEditor(); };
 
-  // Independent Audio Mixer Live Gains
-  const applyMixerGains = () => {
-    if (intGain) intGain.gain.value = document.getElementById('stIntAudToggle').checked ? Number(document.getElementById('stIntAudVol').value) : 0;
-    if (micGain) micGain.gain.value = document.getElementById('stMicAudToggle').checked ? Number(document.getElementById('stMicAudVol').value) : 0;
-  };
-  document.getElementById('stIntAudToggle').onchange = applyMixerGains;
-  document.getElementById('stIntAudVol').oninput = applyMixerGains;
-  document.getElementById('stMicAudToggle').onchange = applyMixerGains;
-  document.getElementById('stMicAudVol').oninput = applyMixerGains;
+  const applyMixer = () => { if (intGain) intGain.gain.value = document.getElementById('stIntAudToggle').checked ? Number(document.getElementById('stIntAudVol').value) : 0; if (micGain) micGain.gain.value = document.getElementById('stMicAudToggle').checked ? Number(document.getElementById('stMicAudVol').value) : 0; };
+  document.getElementById('stIntAudToggle').onchange = applyMixer; document.getElementById('stIntAudVol').oninput = applyMixer;
+  document.getElementById('stMicAudToggle').onchange = applyMixer; document.getElementById('stMicAudVol').oninput = applyMixer;
 
-  // Dual-Phone Pairing
-  function createPairCode() {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    socket.emit('studio:pair-host', { pairCode: code }, (ack) => {
-      if (ack?.ok) { pairCode = ack.pairCode; document.getElementById('stPairCodePill').textContent = `Code: ${pairCode}`; }
-    });
-  }
+  function createPairCode() { const code = String(Math.floor(100000 + Math.random() * 900000)); socket.emit('studio:pair-host', { pairCode: code }, (ack) => { if (ack?.ok) { pairCode = ack.pairCode; document.getElementById('stPairCodePill').textContent = `Code: ${pairCode}`; } }); }
   document.getElementById('stGenPairBtn').onclick = createPairCode;
-  document.getElementById('stCopyPairLinkBtn').onclick = () => {
-    const link = `${location.origin}/studio.html?pair=${encodeURIComponent(pairCode)}`;
-    navigator.clipboard?.writeText(link);
-    showBanner(`Phone 2 လင့်ခ် Copy ကူးပြီးပါပြီ (Code: ${pairCode})`);
-  };
+  document.getElementById('stCopyPairLinkBtn').onclick = () => { navigator.clipboard?.writeText(`${location.origin}/studio.html?pair=${encodeURIComponent(pairCode)}`); showBanner(`Phone 2 Link Copy ကူးပြီးပါပြီ (${pairCode})`); };
 
   socket.on('studio:pair-guest-joined', ({ guestSocketId, label }) => {
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-    pairPcs.set(guestSocketId, pc);
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); pairPcs.set(guestSocketId, pc);
     pc.onicecandidate = (ev) => { if (ev.candidate) socket.emit('studio:webrtc-signal', { targetSocketId: guestSocketId, pairCode, signal: { candidate: ev.candidate } }); };
     pc.ontrack = (ev) => {
-      if (ev.streams && ev.streams[0]) {
-        remoteStream = ev.streams[0];
-        remoteVid.srcObject = remoteStream; remoteVid.play().catch(() => {});
-        const b = document.getElementById('stRemoteCamBadge');
-        b.textContent = `Phone 2 ချိတ်ပြီး ✓ (${label || 'HD'})`;
-        b.className = 'slip-pill green';
-        // If Phone 2 is sending Game Screen, auto-assign Phone 2 as Main Background & Phone 1 as Caster Cam!
-        if (String(label || '').toLowerCase().includes('screen')) {
-          document.getElementById('stMainSrcSel').value = 'remote';
-          document.getElementById('stPipSrcSel').value = 'local_cam';
-          updateRoleTag();
-        }
-        showBanner('Phone 2 ချိတ်ဆက်ပြီး HD ဝင်လာပါပြီ ✓');
+      if (ev.streams?.[0]) {
+        remoteStream = ev.streams[0]; remoteVid.srcObject = remoteStream; remoteVid.play().catch(() => {});
+        const b = document.getElementById('stRemoteCamBadge'); b.textContent = `Phone 2 ချိတ်ပြီး (${label || 'HD'})`; b.className = 'st-pill ok';
+        if (String(label || '').toLowerCase().includes('screen')) { document.getElementById('stMainSrcSel').value = 'remote'; document.getElementById('stPipSrcSel').value = 'local_cam'; updateRoleTag(); }
+        showBanner('Phone 2 တိုက်ရိုက်ချိတ်ဆက်ပြီးပါပြီ');
       }
     };
   });
   socket.on('studio:webrtc-signal', async ({ fromSocketId, signal }) => {
-    const pc = pairPcs.get(fromSocketId);
-    if (!pc) return;
-    try {
-      if (signal.sdp) {
-        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-        if (signal.sdp.type === 'offer') {
-          const ans = await pc.createAnswer();
-          await pc.setLocalDescription(ans);
-          socket.emit('studio:webrtc-signal', { targetSocketId: fromSocketId, pairCode, signal: { sdp: pc.localDescription } });
-        }
-      }
-      if (signal.candidate) await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-    } catch (_) {}
+    const pc = pairPcs.get(fromSocketId); if (!pc) return;
+    try { if (signal.sdp) { await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp)); if (signal.sdp.type === 'offer') { const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); socket.emit('studio:webrtc-signal', { targetSocketId: fromSocketId, pairCode, signal: { sdp: pc.localDescription } }); } } if (signal.candidate) await pc.addIceCandidate(new RTCIceCandidate(signal.candidate)); } catch (_) {}
   });
 
-  // Local Outer Phone Screen (APK Native MediaProjection) OR PC getDisplayMedia!
   document.getElementById('stPickScreenBtn').onclick = async () => {
     try {
-      if (window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function') {
-        window.TivoAndroid.startPhoneScreenCapture();
-        return;
-      }
-      if (!navigator.mediaDevices?.getDisplayMedia) {
-        return showBanner('ဖုန်းအပြင်စခရင်ဖမ်းရန် TIVO SHOP APK မှဖွင့်ပါ (သို့) PC Chrome ဖြင့် ဖွင့်ပါ', false);
-      }
+      if (window.TivoAndroid && typeof window.TivoAndroid.startPhoneScreenCapture === 'function') { window.TivoAndroid.startPhoneScreenCapture(); return; }
+      if (!navigator.mediaDevices?.getDisplayMedia) return showBanner('ဖုန်းအပြင်စခရင်ဖမ်းရန် TIVO-STUDIO.apk သို့မဟုတ် PC Chrome ဖြင့် ဖွင့်ပါ', false);
       if (matchStream) matchStream.getTracks().forEach((t) => t.stop());
       matchStream = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: 30 }, audio: true });
-      matchVid.srcObject = matchStream; await matchVid.play().catch(() => {});
-      showBanner('စခရင် (+ အတွင်းအသံ) ချိတ်ဆက်ပြီးပါပြီ ✓');
+      matchVid.srcObject = matchStream; await matchVid.play().catch(() => {}); showBanner('စခရင် ချိတ်ဆက်ပြီးပါပြီ');
     } catch (e) { showBanner(`Screen Error: ${e.message}`, false); }
   };
-
   async function openLocalCam() {
     try {
       if (camStream) camStream.getTracks().forEach((t) => t.stop());
-      camMirrorH = camFacing === 'user';
-      syncCamBtns();
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-        audio: false,
-      });
-      camVid.srcObject = camStream; await camVid.play().catch(() => {});
-      showBanner(`${camFacing === 'user' ? 'ရှေ့ကင်မရာ' : 'နောက်ကင်မရာ'} HD ဖွင့်ပြီးပါပြီ ✓`);
+      camMirrorH = camFacing === 'user'; syncOrientBtns();
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camFacing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } }, audio: false });
+      camVid.srcObject = camStream; await camVid.play().catch(() => {}); showBanner(`${camFacing === 'user' ? 'ရှေ့ကင်မရာ' : 'နောက်ကင်မရာ'} HD ဖွင့်ပြီးပါပြီ`);
     } catch (e) { showBanner(`Camera Error: ${e.message}`, false); }
   }
   document.getElementById('stPickCamBtn').onclick = openLocalCam;
   document.getElementById('stFlipCamBtn').onclick = () => { camFacing = camFacing === 'user' ? 'environment' : 'user'; openLocalCam(); };
 
-  // =========================================================================
-  // 1280x720 HD INTERACTIVE CANVAS COMPOSITOR (30 FPS)
-  // =========================================================================
   function startCanvasLoop() {
-    const canvas = document.getElementById('studioCanvas');
-    const ctx = canvas.getContext('2d');
-    const W = 1280, H = 720;
-
-    function resolveMainSource() {
-      const mode = document.getElementById('stMainSrcSel').value;
-      const hasNativeScr = nativeScreenActive && Date.now() - nativeScreenLastTs < 4500;
-      const localScr = hasNativeScr ? nativeScreenImg : (matchVid.readyState >= 2 ? matchVid : null);
-      const rem = remoteVid.readyState >= 2 ? remoteVid : null;
-      const locCam = camVid.readyState >= 2 ? camVid : null;
-      if (mode === 'remote') return rem || localScr;
-      if (mode === 'local_screen') return localScr;
-      if (mode === 'local_cam') return locCam;
-      return localScr || rem || locCam;
-    }
-
-    function resolvePipSource(mainSrc) {
-      const mode = document.getElementById('stPipSrcSel').value;
-      if (mode === 'off') return null;
-      const rem = remoteVid.readyState >= 2 ? remoteVid : null;
-      const locCam = camVid.readyState >= 2 ? camVid : null;
-      if (mode === 'local_cam') return locCam;
-      if (mode === 'remote') return rem;
-      const picked = locCam || rem;
-      return picked && picked !== mainSrc ? picked : null;
-    }
-
-    function frame() {
-      ctx.fillStyle = '#050912';
-      ctx.fillRect(0, 0, W, H);
-
-      const faceMode = document.getElementById('stFaceFilterSel').value;
-      const faceFilter = faceMode === 'bright' ? 'brightness(1.13) contrast(1.08) saturate(1.08)' : faceMode === 'crisp' ? 'brightness(1.05) contrast(1.10) saturate(1.06)' : 'none';
-      const mainSrc = resolveMainSource();
-      const pipSrc = resolvePipSource(mainSrc);
-
-      // 1. Draw Main Background Source (Game Screen / Phone 2 Screen / Full Cam)
-      if (mainSrc) {
-        const isCamMain = mainSrc === camVid;
-        drawSourceTransformed(ctx, mainSrc, 0, 0, W, H, {
-          rot: isCamMain ? camRot : mainRot,
-          mirrorH: isCamMain ? camMirrorH : mainMirrorH,
-          flipV: isCamMain ? camFlipV : false,
-          fit: isCamMain ? 'cover' : 'contain',
-          filter: isCamMain ? faceFilter : 'none',
-        });
-      } else {
-        ctx.fillStyle = '#64748B'; ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center';
-        ctx.fillText('ကင်မရာ သို့မဟုတ် ဖုန်း/PC စခရင်ဖွင့်ပြီး HD Live စတင်နိုင်ပါသည်', W / 2, H / 2);
-      }
-
-      // 2. Draw Interactive Draggable & Resizable Caster Camera Box!
+    const ctx = document.getElementById('studioCanvas').getContext('2d'), W = 1280, H = 720;
+    const resolveMain = () => {
+      const m = document.getElementById('stMainSrcSel').value;
+      const localScr = (nativeScreenActive && Date.now() - nativeScreenLastTs < 4500) ? nativeScreenImg : (matchVid.readyState >= 2 ? matchVid : null);
+      const rem = remoteVid.readyState >= 2 ? remoteVid : null, locCam = camVid.readyState >= 2 ? camVid : null;
+      return m === 'remote' ? (rem || localScr) : (m === 'local_screen' ? localScr : (m === 'local_cam' ? locCam : (localScr || rem || locCam)));
+    };
+    const resolvePip = (mainSrc) => {
+      const p = document.getElementById('stPipSrcSel').value; if (p === 'off') return null;
+      const rem = remoteVid.readyState >= 2 ? remoteVid : null, locCam = camVid.readyState >= 2 ? camVid : null;
+      const pick = p === 'local_cam' ? locCam : (p === 'remote' ? rem : (locCam || rem));
+      return pick && pick !== mainSrc ? pick : null;
+    };
+    const frame = () => {
+      ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, W, H);
+      const fm = document.getElementById('stFaceFilterSel').value;
+      const ff = fm === 'bright' ? 'brightness(1.13) contrast(1.08)' : (fm === 'crisp' ? 'brightness(1.05) contrast(1.1)' : 'none');
+      const mainSrc = resolveMain(), pipSrc = resolvePip(mainSrc);
+      if (mainSrc) { const isCam = mainSrc === camVid; drawSourceTransformed(ctx, mainSrc, 0, 0, W, H, { rot: isCam ? camRot : mainRot, mirrorH: isCam ? camMirrorH : mainMirrorH, flipV: isCam ? camFlipV : false, fit: isCam ? 'cover' : 'contain', filter: isCam ? ff : 'none' }); }
+      else { ctx.fillStyle = '#64748B'; ctx.font = 'bold 22px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Sources စခရင်မှ ကင်မရာ သို့မဟုတ် စခရင်ဖွင့်ပြီး HD Live စတင်နိုင်သည်', W / 2, H / 2); }
       if (pipSrc) {
-        const shape = document.getElementById('stPipShapeSel').value;
-        const isLocal = pipSrc === camVid;
-        drawSourceTransformed(ctx, pipSrc, pipBox.x, pipBox.y, pipBox.w, pipBox.h, {
-          rot: isLocal ? camRot : 0,
-          mirrorH: isLocal ? camMirrorH : false,
-          flipV: isLocal ? camFlipV : false,
-          shape,
-          fit: 'cover',
-          filter: faceFilter,
-        });
-        // Crisp Esports Border + Bottom-Right Resize Handle
-        ctx.save();
-        ctx.strokeStyle = '#38BDF8';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
+        const shape = document.getElementById('stPipShapeSel').value, isLoc = pipSrc === camVid;
+        drawSourceTransformed(ctx, pipSrc, pipBox.x, pipBox.y, pipBox.w, pipBox.h, { rot: isLoc ? camRot : 0, mirrorH: isLoc ? camMirrorH : false, flipV: isLoc ? camFlipV : false, shape, fit: 'cover', filter: ff });
+        ctx.save(); ctx.strokeStyle = '#38BDF8'; ctx.lineWidth = 3.5; ctx.beginPath();
         if (shape === 'circle') ctx.arc(pipBox.x + pipBox.w / 2, pipBox.y + pipBox.h / 2, Math.min(pipBox.w, pipBox.h) / 2, 0, Math.PI * 2);
         else if (shape === 'rounded' && ctx.roundRect) ctx.roundRect(pipBox.x, pipBox.y, pipBox.w, pipBox.h, 18);
         else ctx.rect(pipBox.x, pipBox.y, pipBox.w, pipBox.h);
         ctx.stroke();
-        // Resize Handle Dot (bottom-right corner — subtle when live)
-        if (!currentRoomId || activeDrag) {
-          ctx.fillStyle = '#FACC15';
-          ctx.beginPath();
-          ctx.arc(pipBox.x + pipBox.w - 4, pipBox.y + pipBox.h - 4, 11, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        if (!currentRoomId || activeDrag) { ctx.fillStyle = '#FACC15'; ctx.beginPath(); ctx.arc(pipBox.x + pipBox.w - 4, pipBox.y + pipBox.h - 4, 11, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
       }
-
-      // 3. Draw Custom Draggable & Resizable Overlay Image / Sponsor Banner!
       if (gfxBox.active && gfxBox.img) {
         drawSourceTransformed(ctx, gfxBox.img, gfxBox.x, gfxBox.y, gfxBox.w, gfxBox.h, { fit: 'contain' });
-        if (!currentRoomId || activeDrag) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(gfxBox.x, gfxBox.y, gfxBox.w, gfxBox.h);
-          ctx.fillStyle = '#38BDF8';
-          ctx.beginPath();
-          ctx.arc(gfxBox.x + gfxBox.w, gfxBox.y + gfxBox.h, 10, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
+        if (!currentRoomId || activeDrag) { ctx.save(); ctx.strokeStyle = 'rgba(250,204,21,0.85)'; ctx.lineWidth = 2; ctx.strokeRect(gfxBox.x, gfxBox.y, gfxBox.w, gfxBox.h); ctx.fillStyle = '#38BDF8'; ctx.beginPath(); ctx.arc(gfxBox.x + gfxBox.w, gfxBox.y + gfxBox.h, 10, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
       }
-
       requestAnimationFrame(frame);
-    }
+    };
     requestAnimationFrame(frame);
   }
 
-  async function syncRoomMetadata(showToastMsg = true) {
+  async function syncRoomMetadata(toast = true) {
     const payload = {
-      id: currentRoomId || undefined,
-      kind: document.getElementById('stRoomKindSel')?.value === 'regular' ? 'regular' : 'tournament',
-      aspectMode,
-      isLive: true,
-      title: document.getElementById('stTitleInp').value.trim() || 'TIVO Official Live',
-      game: document.getElementById('stGameInp').value.trim() || 'Mobile Legends: Bang Bang',
-      seriesLabel: document.getElementById('stSeriesInp').value.trim(),
-      casterName: document.getElementById('stCasterInp').value.trim(),
-      channelName: document.getElementById('stCasterInp').value.trim() || 'TIVO SHOP Official',
-      teamAName: document.getElementById('stTeamAName').value.trim(),
-      teamBName: document.getElementById('stTeamBName').value.trim(),
-      teamAScore: Number(document.getElementById('stScoreAVal').value) || 0,
-      teamBScore: Number(document.getElementById('stScoreBVal').value) || 0,
-      ...(teamALogoB64 ? { teamALogoBase64: teamALogoB64 } : {}),
-      ...(teamBLogoB64 ? { teamBLogoBase64: teamBLogoB64 } : {}),
+      id: currentRoomId || undefined, kind: document.getElementById('stRoomKindSel').value === 'tournament' ? 'tournament' : 'regular', aspectMode, isLive: true,
+      title: document.getElementById('stTitleInp').value.trim() || 'TIVO Creator Live', game: document.getElementById('stGameInp').value.trim() || 'Mobile Legends: Bang Bang',
+      seriesLabel: document.getElementById('stSeriesInp').value.trim(), casterName: document.getElementById('stCasterInp').value.trim(), channelName: document.getElementById('stCasterInp').value.trim() || 'Creator Channel',
+      teamAName: document.getElementById('stTeamAName').value.trim(), teamBName: document.getElementById('stTeamBName').value.trim(),
+      teamAScore: Number(document.getElementById('stScoreAVal').value) || 0, teamBScore: Number(document.getElementById('stScoreBVal').value) || 0,
+      ...(teamALogoB64 ? { teamALogoBase64: teamALogoB64 } : {}), ...(teamBLogoB64 ? { teamBLogoBase64: teamBLogoB64 } : {}),
       onScreenTexts: onScreenTexts.filter((x) => x.text.trim()),
     };
     const d = await (await fetch(api('/api/studio/rooms'), { method: 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
-    if (d.ok && d.room) {
-      currentRoomId = d.room.id;
-      teamALogoB64 = ''; teamBLogoB64 = '';
-      if (showToastMsg) showBanner('Scoreboard, Team Logo & စာသားများ User ဘက် ချက်ချင်းပြောင်းပြီးပါပြီ ✓');
-      refreshRooms();
-      return d.room;
-    }
-    if (showToastMsg) showBanner(d.error || 'Sync မအောင်မြင်ပါ', false);
+    if (d.ok && d.room) { currentRoomId = d.room.id; teamALogoB64 = ''; teamBLogoB64 = ''; if (toast) showBanner('Scoreboard, Team Logo & စာသားများ ချက်ချင်း Sync လုပ်ပြီးပါပြီ'); refreshRooms(); return d.room; }
+    if (toast) showBanner(d.error || 'Sync မအောင်မြင်ပါ', false);
     return null;
   }
   document.getElementById('stSyncOverlayBtn').onclick = () => syncRoomMetadata(true);
 
-  // REAL-TIME WEBRTC HD BROADCAST + AUTO RECORD
   async function attachViewerPeer(viewerSocketId) {
     if (!broadcastStream || !currentRoomId) return;
     if (viewerPcs.has(viewerSocketId)) { try { viewerPcs.get(viewerSocketId).close(); } catch (_) {} viewerPcs.delete(viewerSocketId); }
-    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-    viewerPcs.set(viewerSocketId, pc);
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); viewerPcs.set(viewerSocketId, pc);
     broadcastStream.getTracks().forEach((tr) => pc.addTrack(tr, broadcastStream));
     pc.onicecandidate = (ev) => { if (ev.candidate) socket.emit('live:webrtc-signal', { targetSocketId: viewerSocketId, roomId: currentRoomId, signal: { candidate: ev.candidate } }); };
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-        viewerPcs.delete(viewerSocketId);
-        document.getElementById('stViewerBadge').textContent = `${viewerPcs.size} ကြည့်ရှုနေ`;
-      if (window.TivoAndroid && typeof window.TivoAndroid.updateFloatingStats === 'function') { try { window.TivoAndroid.updateFloatingStats(viewerPcs.size); } catch (_) {} }
-      }
-    };
+    pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') { viewerPcs.delete(viewerSocketId); document.getElementById('stViewerBadge').textContent = `${viewerPcs.size} ကြည့်ရှုနေ`; } };
     try {
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
+      const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
       socket.emit('live:webrtc-signal', { targetSocketId: viewerSocketId, roomId: currentRoomId, signal: { sdp: pc.localDescription } });
       document.getElementById('stViewerBadge').textContent = `${viewerPcs.size} ကြည့်ရှုနေ`;
+      if (window.TivoAndroid?.updateFloatingStats) { try { window.TivoAndroid.updateFloatingStats(viewerPcs.size); } catch (_) {} }
     } catch (_) {}
   }
-
-  socket.on('studio:viewer-joined', ({ roomId, viewerSocketId }) => { if (roomId && roomId === currentRoomId && viewerSocketId) attachViewerPeer(viewerSocketId); });
-  socket.on('studio:viewer-left', ({ viewerSocketId }) => {
-    const pc = viewerPcs.get(viewerSocketId);
-    if (pc) { try { pc.close(); } catch (_) {} viewerPcs.delete(viewerSocketId); }
-    document.getElementById('stViewerBadge').textContent = `${viewerPcs.size} ကြည့်ရှုနေ`;
-  });
-  socket.on('live:webrtc-signal', async ({ fromSocketId, roomId, signal }) => {
-    if (!roomId || roomId !== currentRoomId) return;
-    const pc = viewerPcs.get(fromSocketId);
-    if (!pc || !signal) return;
-    try {
-      if (signal.sdp) await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-      if (signal.candidate) await pc.addIceCandidate(new RTCIceCandidate(signal.candidate));
-    } catch (_) {}
-  });
+  socket.on('studio:viewer-joined', ({ roomId, viewerSocketId }) => { if (roomId === currentRoomId && viewerSocketId) attachViewerPeer(viewerSocketId); });
+  socket.on('studio:viewer-left', ({ viewerSocketId }) => { const pc = viewerPcs.get(viewerSocketId); if (pc) { try { pc.close(); } catch (_) {} viewerPcs.delete(viewerSocketId); } document.getElementById('stViewerBadge').textContent = `${viewerPcs.size} ကြည့်ရှုနေ`; });
+  socket.on('live:webrtc-signal', async ({ fromSocketId, roomId, signal }) => { if (roomId !== currentRoomId) return; const pc = viewerPcs.get(fromSocketId); if (!pc || !signal) return; try { if (signal.sdp) await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp)); if (signal.candidate) await pc.addIceCandidate(new RTCIceCandidate(signal.candidate)); } catch (_) {} });
 
   document.getElementById('stGoLiveBtn').onclick = async () => {
     try {
       if (!matchStream && !camStream && !remoteStream && !nativeScreenActive) await openLocalCam();
-      const rm = await syncRoomMetadata(false);
-      if (!rm) return showBanner('Live Room ဖန်တီးမရပါ', false);
-
+      const rm = await syncRoomMetadata(false); if (!rm) return showBanner('Live Room ဖန်တီးမရပါ', false);
       if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
-      if (document.getElementById('stMicAudToggle').checked) {
-        try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); } catch (_) {}
-      }
-
+      if (document.getElementById('stMicAudToggle').checked) { try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); } catch (_) {} }
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const dest = audioCtx.createMediaStreamDestination();
-      const analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
-      intGain = audioCtx.createGain(); micGain = audioCtx.createGain();
-      intGain.connect(dest); intGain.connect(analyser);
-      micGain.connect(dest); micGain.connect(analyser);
-      applyMixerGains();
-
-      if (matchStream && matchStream.getAudioTracks().length) audioCtx.createMediaStreamSource(matchStream).connect(intGain);
-      if (remoteStream && remoteStream.getAudioTracks().length) audioCtx.createMediaStreamSource(remoteStream).connect(intGain);
-      if (micStream && micStream.getAudioTracks().length) audioCtx.createMediaStreamSource(micStream).connect(micGain);
-
-      const canvas = document.getElementById('studioCanvas');
-      broadcastStream = new MediaStream([...canvas.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
-
+      const dest = audioCtx.createMediaStreamDestination(), analyser = audioCtx.createAnalyser(); analyser.fftSize = 256;
+      intGain = audioCtx.createGain(); micGain = audioCtx.createGain(); intGain.connect(dest); intGain.connect(analyser); micGain.connect(dest); micGain.connect(analyser); applyMixer();
+      if (matchStream?.getAudioTracks().length) audioCtx.createMediaStreamSource(matchStream).connect(intGain);
+      if (remoteStream?.getAudioTracks().length) audioCtx.createMediaStreamSource(remoteStream).connect(intGain);
+      if (micStream?.getAudioTracks().length) audioCtx.createMediaStreamSource(micStream).connect(micGain);
+      broadcastStream = new MediaStream([...document.getElementById('studioCanvas').captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
       const dataArr = new Uint8Array(analyser.frequencyBinCount);
-      meterTimer = setInterval(() => {
-        analyser.getByteFrequencyData(dataArr);
-        const avg = dataArr.reduce((a, b) => a + b, 0) / dataArr.length;
-        document.getElementById('stAudioMeter').style.width = `${Math.min(100, Math.round(avg * 1.8))}%`;
-      }, 90);
-
-      recChunks = []; lastRecBlob = null; liveStartedAt = Date.now();
-      document.getElementById('stPostLiveCard').style.display = 'none';
-      const mimes = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
-      const mimeType = mimes.find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || 'video/webm';
-      try {
-        mediaRec = new MediaRecorder(broadcastStream, { mimeType, videoBitsPerSecond: 2000000, audioBitsPerSecond: 128000 });
-        mediaRec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
-        mediaRec.start(1000);
-      } catch (_) { mediaRec = null; }
-
+      meterTimer = setInterval(() => { analyser.getByteFrequencyData(dataArr); document.getElementById('stAudioMeter').style.width = `${Math.min(100, Math.round((dataArr.reduce((a, b) => a + b, 0) / dataArr.length) * 1.8))}%`; }, 90);
+      recChunks = []; lastRecBlob = null; liveStartedAt = Date.now(); document.getElementById('stPostLiveCard').style.display = 'none';
+      const mimeType = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'].find((m) => typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      try { mediaRec = new MediaRecorder(broadcastStream, { mimeType, videoBitsPerSecond: 2000000, audioBitsPerSecond: 128000 }); mediaRec.ondataavailable = (ev) => { if (ev.data?.size) recChunks.push(ev.data); }; mediaRec.start(1000); } catch (_) { mediaRec = null; }
       socket.emit('live:room-join', { roomId: rm.id });
-      socket.emit('studio:broadcast-start', { roomId: rm.id, pin: authPin, streamerKey, userToken }, (ack) => {
+      socket.emit('studio:broadcast-start', { roomId: rm.id, streamerKey, userToken }, (ack) => {
         if (!ack?.ok) return showBanner(ack?.error || 'Live စတင်မရပါ', false);
-        const b = document.getElementById('stLiveBadge');
-        b.textContent = ack.pending ? '⏳ Admin ခွင့်ပြုချက်စောင့်နေ' : '● ON AIR HD'; b.classList.add('on');
-        document.getElementById('stGoLiveBtn').disabled = true;
-        document.getElementById('stStopLiveBtn').disabled = false;
-        showBanner(ack.pending ? 'Live တောင်းဆိုမှု ပို့ပြီးပါပြီ — Admin ခွင့်ပြုသည်နှင့် User ဘက်တန်းပေါ်ပါမည်' : 'WebRTC HD Live စတင်ထုတ်လွှင့်နေပါပြီ (+ Auto Record) ✓');
+        const b = document.getElementById('stLiveBadge'); b.innerHTML = `<span class="st-live-dot"></span><span>${ack.pending ? 'PENDING REVIEW' : 'ON AIR HD'}</span>`; b.className = `st-pill ${ack.pending ? 'warn' : 'live'}`;
+        document.getElementById('stGoLiveBtn').disabled = true; document.getElementById('stStopLiveBtn').disabled = false;
+        showBanner(ack.pending ? 'Live တောင်းဆိုမှု ပို့ပြီးပါပြီ — စိစစ်အတည်ပြုပြီးသည်နှင့် User ဘက်တန်းပေါ်ပါမည်' : 'WebRTC HD Live စတင်ထုတ်လွှင့်နေပါပြီ');
       });
     } catch (e) { showBanner(`Live Error: ${e.message}`, false); }
   };
@@ -885,523 +573,100 @@
   document.getElementById('stStopLiveBtn').onclick = () => {
     const durSec = Math.max(1, Math.round((Date.now() - liveStartedAt) / 1000));
     const durText = `${String(Math.floor(durSec / 60)).padStart(2, '0')}:${String(durSec % 60).padStart(2, '0')}`;
-    const finalizeRec = () => {
+    const finalize = () => {
       if (recChunks.length) {
-        lastRecBlob = new Blob(recChunks, { type: 'video/webm' });
-        if (lastRecUrl) { try { URL.revokeObjectURL(lastRecUrl); } catch (_) {} }
-        lastRecUrl = URL.createObjectURL(lastRecBlob);
-        document.getElementById('stRecPreviewVid').src = lastRecUrl;
-        document.getElementById('stRecDurBadge').textContent = durText;
-        document.getElementById('stHlTitleInp').value = document.getElementById('stTitleInp').value.trim() || 'TIVO Match Highlight';
+        lastRecBlob = new Blob(recChunks, { type: 'video/webm' }); if (lastRecUrl) { try { URL.revokeObjectURL(lastRecUrl); } catch (_) {} }
+        lastRecUrl = URL.createObjectURL(lastRecBlob); document.getElementById('stRecPreviewVid').src = lastRecUrl;
+        document.getElementById('stRecDurBadge').textContent = durText; document.getElementById('stHlTitleInp').value = document.getElementById('stTitleInp').value.trim() || 'TIVO Highlight';
         document.getElementById('stHlGameInp').value = document.getElementById('stGameInp').value.trim() || 'MLBB';
-        document.getElementById('stPostLiveCard').style.display = 'block';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('stPostLiveCard').style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
-    if (mediaRec && mediaRec.state !== 'inactive') { mediaRec.onstop = finalizeRec; try { mediaRec.stop(); } catch (_) { finalizeRec(); } }
-    else finalizeRec();
-
-    viewerPcs.forEach((pc) => { try { pc.close(); } catch (_) {} });
-    viewerPcs.clear();
-    broadcastStream = null;
+    if (mediaRec && mediaRec.state !== 'inactive') { mediaRec.onstop = finalize; try { mediaRec.stop(); } catch (_) { finalize(); } } else finalize();
+    viewerPcs.forEach((pc) => { try { pc.close(); } catch (_) {} }); viewerPcs.clear(); broadcastStream = null;
     if (nativeScreenActive && window.TivoAndroid?.stopPhoneScreenCapture) { try { window.TivoAndroid.stopPhoneScreenCapture(); } catch (_) {} }
-    nativeScreenActive = false;
-    clearInterval(meterTimer);
-    document.getElementById('stAudioMeter').style.width = '0%';
+    nativeScreenActive = false; clearInterval(meterTimer); document.getElementById('stAudioMeter').style.width = '0%';
     if (audioCtx) { try { audioCtx.close(); } catch (_) {} audioCtx = null; intGain = null; micGain = null; }
-
     socket.emit('studio:broadcast-stop', { roomId: currentRoomId, removeRoom: true }, () => {
-      currentRoomId = '';
-      const b = document.getElementById('stLiveBadge');
-      b.textContent = 'OFFLINE'; b.classList.remove('on');
-      document.getElementById('stViewerBadge').textContent = '0 ကြည့်ရှုနေ';
-      document.getElementById('stGoLiveBtn').disabled = false;
-      document.getElementById('stStopLiveBtn').disabled = true;
-      showBanner('Live ရပ်တန့်ပြီးပါပြီ ✓');
-      refreshRooms();
+      currentRoomId = ''; const b = document.getElementById('stLiveBadge'); b.innerHTML = '<span class="st-live-dot"></span><span>OFFLINE</span>'; b.className = 'st-pill';
+      document.getElementById('stViewerBadge').textContent = '0 ကြည့်ရှုနေ'; document.getElementById('stGoLiveBtn').disabled = false; document.getElementById('stStopLiveBtn').disabled = true;
+      showBanner('Live ရပ်တန့်ပြီးပါပြီ'); refreshRooms();
     });
   };
-
-  document.getElementById('stDownloadRecBtn').onclick = () => {
-    if (!lastRecUrl) return;
-    const a = document.createElement('a'); a.href = lastRecUrl; a.download = `TIVO-LIVE-${Date.now()}.webm`;
-    document.body.appendChild(a); a.click(); a.remove();
-    showBanner('ဗီဒီယိုဖိုင် ဖုန်းထဲ သိမ်းဆည်းနေပါပြီ ✓');
-  };
+  document.getElementById('stDownloadRecBtn').onclick = () => { if (!lastRecUrl) return; const a = document.createElement('a'); a.href = lastRecUrl; a.download = `TIVO-LIVE-${Date.now()}.webm`; document.body.appendChild(a); a.click(); a.remove(); };
   document.getElementById('stUploadHlBtn').onclick = async () => {
     if (!lastRecBlob) return showBanner('Record ဗီဒီယို မရှိပါ', false);
     if (lastRecBlob.size > 48 * 1024 * 1024) return showBanner('48MB ထက်ကြီးနေ၍ ဖုန်းထဲသိမ်းပြီး YouTube မှတင်ပေးပါ', false);
-    const btn = document.getElementById('stUploadHlBtn');
-    btn.disabled = true; btn.textContent = 'တင်နေသည်...';
+    const btn = document.getElementById('stUploadHlBtn'); btn.disabled = true;
     try {
-      const videoBase64 = await fileToB64(lastRecBlob);
-      const d = await (await fetch(api('/api/studio/highlights'), {
-        method: 'POST', headers: hdr(),
-        body: JSON.stringify({
-          title: document.getElementById('stHlTitleInp').value.trim() || 'TIVO Match Highlight',
-          game: document.getElementById('stHlGameInp').value.trim() || 'MLBB',
-          duration: document.getElementById('stRecDurBadge').textContent || '',
-          videoBase64,
-        }),
-      })).json();
-      if (d.ok) { document.getElementById('stPostLiveCard').style.display = 'none'; showBanner('Highlights ထဲ တင်ပြီးပါပြီ ✓'); }
-      else showBanner(d.error || 'တင်မရပါ', false);
-    } finally { btn.disabled = false; btn.textContent = '▶ TIVO Highlights ထဲ တန်းတင်မည်'; }
+      const d = await (await fetch(api('/api/studio/highlights'), { method: 'POST', headers: hdr(), body: JSON.stringify({ title: document.getElementById('stHlTitleInp').value.trim() || 'TIVO Highlight', game: document.getElementById('stHlGameInp').value.trim() || 'MLBB', duration: document.getElementById('stRecDurBadge').textContent || '', videoBase64: await fileToB64(lastRecBlob) }) })).json();
+      if (d.ok) { document.getElementById('stPostLiveCard').style.display = 'none'; showBanner('Highlights ထဲ တင်ပြီးပါပြီ'); } else showBanner(d.error || 'တင်မရပါ', false);
+    } finally { btn.disabled = false; }
   };
   document.getElementById('stDismissRecBtn').onclick = () => { document.getElementById('stPostLiveCard').style.display = 'none'; };
 
-  async function refreshRooms() {
-    const d = await (await fetch(api('/api/live/rooms'), { cache: 'no-store' })).json();
-    renderRoomsList(d.rooms || []);
+  function renderStudioCmFeed() {
+    const box = document.getElementById('stLiveCmFeed'); if (!box) return;
+    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=320')}" onerror="this.src='/assets/images/studio-logo.png?v=320'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${c.isOfficial || c.isVerified ? ' ' + BLUE_TICK_SVG : ''}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
+    box.scrollTop = box.scrollHeight;
+    box.querySelectorAll('.st-cm-pin').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
+    box.querySelectorAll('.st-cm-del').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
   }
+  document.getElementById('stHostCmForm').onsubmit = (e) => {
+    e.preventDefault(); const inp = document.getElementById('stHostCmInp'), text = inp.value.trim(); if (!text) return;
+    if (!currentRoomId) return showBanner('Live စတင်ပြီးမှ မှတ်ချက်ပြန်ရေးနိုင်ပါသည်', false);
+    inp.value = ''; socket.emit('live:room-comment', { roomId: currentRoomId, token: userToken, streamerKey, text });
+  };
+  document.getElementById('stUnpinCmBtn').onclick = () => { if (currentRoomId) socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: '', token: userToken, streamerKey }); };
+  socket.on('live:room-new-comment', (c) => {
+    if (!c || (currentRoomId && c.roomId !== currentRoomId)) return;
+    stRoomComments.push(c); if (stRoomComments.length > 120) stRoomComments = stRoomComments.slice(-120);
+    renderStudioCmFeed();
+    if (window.TivoAndroid?.pushFloatingCm) { try { window.TivoAndroid.pushFloatingCm(`${c.name}: ${c.text}`); } catch (_) {} }
+    if (activeScreen !== 'chat') { stCmUnread++; ['stDesktopCmBadge', 'stMobileCmBadge'].forEach((id) => { const el = document.getElementById(id); if (el) { el.textContent = stCmUnread > 99 ? '99+' : String(stCmUnread); el.style.display = 'inline-flex'; } }); }
+    if (document.getElementById('stTtsReadCmChk')?.checked && !c.isHost && 'speechSynthesis' in window) { try { const u = new SpeechSynthesisUtterance(`${c.name} says ${c.text}`); u.lang = /[\u1000-\u109F]/.test(c.text) ? 'my-MM' : 'en-US'; window.speechSynthesis.speak(u); } catch (_) {} }
+  });
+  socket.on('live:room-pinned', ({ roomId, pinnedComment }) => { if (roomId !== currentRoomId) return; const pv = document.getElementById('stPinnedCmView'), pt = document.getElementById('stPinnedCmTxt'); if (pinnedComment?.text) { pv.style.display = 'flex'; pt.textContent = `${pinnedComment.name}: ${pinnedComment.text}`; } else pv.style.display = 'none'; });
+  socket.on('live:room-comment-deleted', ({ roomId, commentId }) => { if (roomId === currentRoomId) { stRoomComments = stRoomComments.filter((x) => x.id !== commentId); renderStudioCmFeed(); } });
+  socket.on('studio:approved', ({ roomId }) => { if (roomId === currentRoomId) { const b = document.getElementById('stLiveBadge'); b.innerHTML = '<span class="st-live-dot"></span><span>ON AIR HD</span>'; b.className = 'st-pill live'; showBanner('Live လွှင့်ခွင့် အတည်ပြုပြီးပါပြီ — User ဘက်တွင် တိုက်ရိုက်ပေါ်နေပါပြီ'); } });
+  socket.on('studio:force-stop', ({ roomId, reason }) => { if (!roomId || roomId === currentRoomId) { document.getElementById('stStopLiveBtn')?.click(); showBanner(reason || 'ဤ Live ကို ပိတ်သိမ်းလိုက်ပါပြီ', false); } });
+  socket.on('studio:admin-warning', ({ message }) => { showBanner(`Official သတိပေးချက်: ${message || 'Live စည်းကမ်းချက်များကို လိုက်နာပါ'}`, false); });
+  window.addEventListener('pagehide', () => { if (currentRoomId) { try { navigator.sendBeacon(api(`/api/studio/rooms/${encodeURIComponent(currentRoomId)}/stop-beacon`)); } catch (_) {} } });
+
+  async function refreshRooms() { const d = await (await fetch(api('/api/live/rooms'), { cache: 'no-store' })).json(); renderRoomsList(d.rooms || []); }
   function renderRoomsList(rooms) {
     const box = document.getElementById('stActiveRoomsList');
-    box.innerHTML = rooms.map((r) => `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(2,6,23,0.55);border:1px solid rgba(148,163,184,0.18);flex-wrap:wrap;">
-        <div style="min-width:0;">
-          <strong style="font-size:12.5px;display:block;">🔴 ${esc(r.title)}</strong>
-          <span style="font-size:11px;color:#94A3B8;">${esc(r.channelName)} • ${esc((r.activePlatform || 'HD').toUpperCase())} • ${esc(r.teamA?.name || '')} ${r.teamA?.score ?? 0}:${r.teamB?.score ?? 0} ${esc(r.teamB?.name || '')}</span>
-        </div>
-        <button type="button" class="adm-btn adm-btn-red st-rm-room" data-id="${esc(r.id)}" style="padding:5px 9px;font-size:11px;">ဖျက်ချ</button>
-      </div>`).join('') || '<div style="font-size:12px;color:#64748B;">လက်ရှိ လွှင့်နေသော Live မရှိသေးပါ</div>';
-    box.querySelectorAll('.st-rm-room').forEach((b) => {
-      b.onclick = async () => { await fetch(api(`/api/studio/rooms/${b.dataset.id}`), { method: 'DELETE', headers: hdr() }); showBanner('Live ဖျက်ချပြီးပါပြီ ✓'); refreshRooms(); };
-    });
+    box.innerHTML = rooms.map((r) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:var(--st-card);border:1px solid var(--st-border);flex-wrap:wrap;"><div style="min-width:0;"><strong style="font-size:12.5px;display:block;">${esc(r.title)}</strong><span style="font-size:11px;color:var(--st-sub);">${esc(r.channelName)} • ${esc((r.activePlatform || 'HD').toUpperCase())} • ${esc(r.teamA?.name || '')} ${r.teamA?.score ?? 0}:${r.teamB?.score ?? 0} ${esc(r.teamB?.name || '')}</span></div><button type="button" class="st-btn st-btn-sm st-btn-danger st-rm-room" data-id="${esc(r.id)}">ရပ်မည်</button></div>`).join('') || '<div style="font-size:12px;color:var(--st-muted);">လက်ရှိ လွှင့်နေသော Live မရှိသေးပါ</div>';
+    box.querySelectorAll('.st-rm-room').forEach((b) => { b.onclick = async () => { await fetch(api(`/api/studio/rooms/${b.dataset.id}`), { method: 'DELETE', headers: hdr() }); showBanner('Live ဖျက်ချပြီးပါပြီ'); refreshRooms(); }; });
   }
   socket.on('live:rooms-updated', (p) => renderRoomsList(p?.rooms || []));
 
-  socket.on('studio:approved', ({ roomId }) => {
-    if (roomId && roomId === currentRoomId) {
-      const b = document.getElementById('stLiveBadge');
-      if (b) { b.textContent = '● ON AIR HD'; b.classList.add('on'); }
-      showBanner('Admin မှ ခွင့်ပြုလိုက်ပါပြီ — User ဘက်တွင် တိုက်ရိုက်ပေါ်နေပါပြီ ✓');
-    }
-  });
-  socket.on('studio:force-stop', ({ roomId, reason }) => {
-    if (!roomId || roomId === currentRoomId) {
-      document.getElementById('stStopLiveBtn')?.click();
-      showBanner(reason || 'Admin မှ Live ကို ပိတ်သိမ်းလိုက်ပါပြီ', false);
-    }
-  });
-  window.addEventListener('pagehide', () => {
-    if (currentRoomId) {
-      try { navigator.sendBeacon(api(`/api/studio/rooms/${encodeURIComponent(currentRoomId)}/stop-beacon`)); } catch (_) {}
-    }
-  });
-
-
-  document.getElementById('stAspectToggleBtn')?.addEventListener('click', () => {
-    aspectMode = aspectMode === 'landscape' ? 'portrait' : 'landscape';
-    const wrap = document.getElementById('stCanvasWrap');
-    const btn = document.getElementById('stAspectToggleBtn');
-    if (wrap) {
-      wrap.style.aspectRatio = aspectMode === 'portrait' ? '9 / 16' : '16 / 9';
-      wrap.style.maxWidth = aspectMode === 'portrait' ? '360px' : '100%';
-      wrap.style.margin = aspectMode === 'portrait' ? '0 auto' : '0';
-    }
-    if (btn) btn.textContent = aspectMode === 'portrait' ? '📱 9:16 (TikTok)' : '🖥 16:9 (YouTube)';
-    if (currentRoomId) syncRoomMetadata(false);
-    showBanner(aspectMode === 'portrait' ? 'TikTok Vertical (9:16) ပုံစံ ပြောင်းလိုက်ပါပြီ ✓' : 'YouTube / Esports (16:9) ပုံစံ ပြောင်းလိုက်ပါပြီ ✓');
-  });
-
-  function renderStudioCmFeed() {
-    const box = document.getElementById('stLiveCmFeed');
-    if (!box) return;
-    box.innerHTML = stRoomComments.slice(-100).map((c) => `
-      <div style="display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:8px;background:rgba(15,23,42,0.88);border:1px solid ${c.isHost ? 'rgba(56,189,248,0.45)' : 'rgba(148,163,184,0.16)'};">
-        <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=290')}" onerror="this.src='/assets/images/tivo-logo.png?v=290'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="" />
-        <div style="flex:1;min-width:0;font-size:12px;line-height:1.4;">
-          <strong style="color:${c.isOfficial ? '#38BDF8' : c.isHost ? '#FACC15' : '#E2E8F0'};">${esc(c.name)}</strong>
-          ${c.isOfficial ? '<span style="font-size:9.5px;background:#2563EB;color:#FFF;padding:1px 5px;border-radius:999px;margin-left:4px;">Official</span>' : (c.isHost ? '<span style="font-size:9.5px;background:#D97706;color:#FFF;padding:1px 5px;border-radius:999px;margin-left:4px;">Host</span>' : '')}
-          <span style="color:#CBD5E1;margin-left:4px;word-break:break-word;">${esc(c.text)}</span>
-        </div>
-        <div style="display:flex;gap:4px;flex-shrink:0;">
-          <button type="button" class="st-cm-pin" data-cid="${esc(c.id)}" title="Pin on Stream" style="border:none;background:rgba(56,189,248,0.16);color:#38BDF8;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;">📌</button>
-          <button type="button" class="st-cm-del" data-cid="${esc(c.id)}" title="Delete" style="border:none;background:rgba(239,68,68,0.18);color:#FCA5A5;border-radius:6px;padding:3px 6px;font-size:11px;cursor:pointer;">✕</button>
-        </div>
-      </div>`).join('') || '<div style="text-align:center;color:#64748B;font-size:12px;padding:20px;">Live မှတ်ချက် မရှိသေးပါ...</div>';
-    box.scrollTop = box.scrollHeight;
-    box.querySelectorAll('.st-cm-pin').forEach((b) => {
-      b.onclick = () => {
-        if (!currentRoomId) return;
-        socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, pin: authPin, token: userToken, streamerKey });
-      };
-    });
-    box.querySelectorAll('.st-cm-del').forEach((b) => {
-      b.onclick = () => {
-        if (!currentRoomId) return;
-        socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, pin: authPin, token: userToken, streamerKey });
-      };
-    });
-  }
-
-  document.getElementById('stHostCmForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const inp = document.getElementById('stHostCmInp');
-    const text = inp.value.trim();
-    if (!text) return;
-    if (!currentRoomId) return showBanner('အရင်ဆုံး Live စတင်ပြီးမှ မှတ်ချက်ပြန်ရေးနိုင်ပါသည်', false);
-    inp.value = '';
-    socket.emit('live:room-comment', { roomId: currentRoomId, token: userToken, pin: authPin, streamerKey, text });
-  });
-  document.getElementById('stUnpinCmBtn')?.addEventListener('click', () => {
-    if (!currentRoomId) return;
-    socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: '', pin: authPin, token: userToken, streamerKey });
-  });
-
-  socket.on('live:room-new-comment', (c) => {
-    if (!c || (currentRoomId && c.roomId !== currentRoomId)) return;
-    stRoomComments.push(c);
-    if (stRoomComments.length > 120) stRoomComments = stRoomComments.slice(-120);
-    renderStudioCmFeed();
-    if (window.TivoAndroid && typeof window.TivoAndroid.pushFloatingCm === 'function') { try { window.TivoAndroid.pushFloatingCm(`${c.name}: ${c.text}`); } catch (_) {} }
-    const chatPane = document.getElementById('stPane-chat');
-    if (chatPane && !chatPane.classList.contains('active')) {
-      stCmUnread++;
-      const ub = document.getElementById('stCmUnreadBadge');
-      if (ub) { ub.textContent = stCmUnread > 99 ? '99+' : String(stCmUnread); ub.style.display = 'inline-block'; }
-    }
-    if (document.getElementById('stTtsReadCmChk')?.checked && !c.isHost && 'speechSynthesis' in window) {
-      try {
-        const u = new SpeechSynthesisUtterance(`${c.name} says ${c.text}`);
-        u.lang = /[\u1000-\u109F]/.test(c.text) ? 'my-MM' : 'en-US';
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
-    }
-  });
-  socket.on('live:room-pinned', ({ roomId, pinnedComment }) => {
-    if (roomId !== currentRoomId) return;
-    const pv = document.getElementById('stPinnedCmView');
-    const pt = document.getElementById('stPinnedCmTxt');
-    if (pv && pt) {
-      if (pinnedComment && pinnedComment.text) { pv.style.display = 'flex'; pt.textContent = `📌 ${pinnedComment.name}: ${pinnedComment.text}`; }
-      else pv.style.display = 'none';
-    }
-  });
-  socket.on('live:room-comment-deleted', ({ roomId, commentId }) => {
-    if (roomId !== currentRoomId) return;
-    stRoomComments = stRoomComments.filter((x) => x.id !== commentId);
-    renderStudioCmFeed();
-  });
-
-
-  // =========================================================================
-  // 3-WAY OFFICIAL STUDIO LOGIN HANDLERS (TIVO SHOP / GOOGLE / EMAIL+PASSWORD)
-  // =========================================================================
-  let stAuthMode = 'login';
-  document.getElementById('stTabEmailLogin')?.addEventListener('click', () => {
-    stAuthMode = 'login';
-    document.getElementById('stTabEmailLogin').className = 'adm-btn adm-btn-primary';
-    document.getElementById('stTabEmailReg').className = 'adm-btn adm-btn-ghost';
-    document.getElementById('stRegNameInp').style.display = 'none';
-    document.getElementById('stEmailSubmitBtn').textContent = 'Email ဖြင့် Studio ဝင်မည်';
-  });
-  document.getElementById('stTabEmailReg')?.addEventListener('click', () => {
-    stAuthMode = 'register';
-    document.getElementById('stTabEmailReg').className = 'adm-btn adm-btn-primary';
-    document.getElementById('stTabEmailLogin').className = 'adm-btn adm-btn-ghost';
-    document.getElementById('stRegNameInp').style.display = 'block';
-    document.getElementById('stEmailSubmitBtn').textContent = 'အကောင့်သစ်ဖွင့်ပြီး Studio ဝင်မည်';
-  });
-  document.getElementById('stEmailAuthForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const email = document.getElementById('stEmailInp').value.trim();
-    const password = document.getElementById('stPassInp').value;
-    const name = document.getElementById('stRegNameInp').value.trim();
-    const ep = stAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-    const payload = stAuthMode === 'register' ? { name: name || email.split('@')[0], email, password } : { email, password };
-    const d = await (await fetch(api(ep), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })).json();
-    if (d.ok && d.token) {
-      userToken = d.token;
-      localStorage.setItem('tcg_auth_token', userToken);
-      if (await tryEnterStudio()) showBanner('TIVO STUDIO အကောင့်ဝင်ရောက်ပြီးပါပြီ ✓');
-    } else {
-      showBanner(d.error || 'Email သို့မဟုတ် Password မမှန်ကန်ပါ', false);
-    }
-  });
-
-  document.getElementById('stLoginTivoBtn')?.addEventListener('click', async () => {
-    userToken = localStorage.getItem('tcg_auth_token') || '';
-    if (userToken && (await tryEnterStudio())) {
-      showBanner('TIVO SHOP အကောင့်ဖြင့် တိုက်ရိုက်ချိတ်ဆက်ပြီးပါပြီ ✓');
-      return;
-    }
-    location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
-  });
-
-  async function exchangeGoogleIdToken(idToken) {
-    const d = await (await fetch(api('/api/auth/google'), {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: idToken }),
-    })).json();
-    if (d.ok && d.token) {
-      userToken = d.token;
-      localStorage.setItem('tcg_auth_token', userToken);
-      if (await tryEnterStudio()) showBanner('Google (Gmail) ဖြင့် TIVO STUDIO ဝင်ရောက်ပြီးပါပြီ ✓');
-    } else showBanner(d.error || 'Google ဝင်ရောက်မှု မအောင်မြင်ပါ', false);
-  }
-  window.__onNativeGoogleIdToken = (tok) => { if (tok) exchangeGoogleIdToken(tok); };
-
-  document.getElementById('stLoginGoogleBtn')?.addEventListener('click', async () => {
+  async function loadSupportThread() {
+    const box = document.getElementById('stSupportFeed'); if (!box) return;
+    if (!userToken) { box.innerHTML = '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:20px;">Support Team သို့ တိုက်ရိုက်စာပို့ရန် အကောင့်ဖြင့် ဝင်ရောက်ပါ</div>'; return; }
     try {
-      const boot = await (await fetch(api('/api/bootstrap'), { cache: 'no-store' })).json();
-      const cid = boot.googleClientId || '';
-      if (window.TivoAndroid && typeof window.TivoAndroid.nativeGoogleSignIn === 'function') {
-        window.TivoAndroid.nativeGoogleSignIn(cid);
-        return;
-      }
-      if (cid && window.google?.accounts?.id) {
-        window.google.accounts.id.initialize({ client_id: cid, callback: (resp) => resp?.credential && exchangeGoogleIdToken(resp.credential) });
-        const wrap = document.getElementById('stGoogleGsiBtnWrap');
-        wrap.style.display = 'flex';
-        wrap.innerHTML = '';
-        window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', width: 280 });
-        window.google.accounts.id.prompt();
-      } else {
-        location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
-      }
-    } catch (_) {
-      location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
-    }
-  });
-
-  document.getElementById('stSignOutBtn')?.addEventListener('click', () => {
-    localStorage.removeItem('tcg_auth_token');
-    sessionStorage.removeItem('tivo_streamer_key');
-    location.reload();
-  });
-
-  socket.on('studio:admin-warning', ({ message }) => {
-    showBanner(`⚠ ADMIN သတိပေးချက်: ${message || 'Live စည်းကမ်းချက်များကို လိုက်နာပါ'}`, false);
-  });
-
-
-  // =========================================================================
-  // v31.0 STUDIO SERVICE WORKER (FROZEN CACHE — ZERO AUTO-UPDATE!) + PWA INSTALL
-  // =========================================================================
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
-  let deferredStudioPwa = null;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredStudioPwa = e;
-    const pb = document.getElementById('stInstallPwaBtn');
-    if (pb) pb.style.display = 'inline-flex';
-  });
-  document.getElementById('stInstallPwaBtn')?.addEventListener('click', async () => {
-    if (!deferredStudioPwa) return showBanner('Browser Menu မှ "Add to Home Screen" ဖြင့် ထည့်သွင်းနိုင်ပါသည်');
-    deferredStudioPwa.prompt();
-    try { await deferredStudioPwa.userChoice; } catch (_) {}
-    deferredStudioPwa = null;
-    document.getElementById('stInstallPwaBtn').style.display = 'none';
-  });
-
-  // =========================================================================
-  // v31.0 MULTI-LANGUAGE ENGINE FOR LIVE STUDIO (MY / EN / TH)
-  // =========================================================================
-  const ST_DICT = {
-    my: {
-      lang_btn: '🌐 မြန်မာ', tab_sources: '📷 ကင်မရာ & စခရင်', tab_audio: '🎙 အသံ Mixer',
-      tab_gfx: '🏆 Score & ပုံ', tab_rooms: '🔴 Live များ', tab_profile: '👤 ပရိုဖိုင်',
-      stat_lives: 'ပြီးစီးသော Live', stat_followers: 'Followers', stat_status: 'အကောင့်အဆင့်', stat_ver: 'Studio ဗားရှင်း',
-      prof_edit_title: 'ပရိုဖိုင်နှင့် ဘာသာစကား ပြင်ဆင်ရန်', lbl_ch_name: 'Channel / Creator အမည်',
-      lbl_phone: 'ဖုန်းနံပါတ်', lbl_lang: 'ဘာသာစကား (Language)', lbl_bio: 'Studio Bio / ဖော်ပြချက်',
-      btn_save_prof: 'ပရိုဖိုင် သိမ်းဆည်းမည်', upd_sec_title: 'TIVO STUDIO အပ်ဒိတ်စစ်ဆေးရန်',
-      btn_check_upd: '↻ Studio အပ်ဒိတ် စစ်ဆေးမည်', pw_sec_title: 'Password ပြောင်းရန် / သတ်မှတ်ရန်',
-      btn_save_pw: 'Password သိမ်းမည်', bm_title: 'Official Blue Mark ✓ လျှောက်ထားခြင်း',
-    },
-    en: {
-      lang_btn: '🌐 EN', tab_sources: '📷 Cam & Screen', tab_audio: '🎙 Audio Mixer',
-      tab_gfx: '🏆 Score & GFX', tab_rooms: '🔴 Lives', tab_profile: '👤 Profile',
-      stat_lives: 'Completed Lives', stat_followers: 'Followers', stat_status: 'Badge Tier', stat_ver: 'Studio Version',
-      prof_edit_title: 'Edit Studio Profile & Language', lbl_ch_name: 'Channel / Creator Name',
-      lbl_phone: 'Phone Number', lbl_lang: 'Language', lbl_bio: 'Studio Bio',
-      btn_save_prof: 'Save Profile', upd_sec_title: 'TIVO STUDIO Update Center',
-      btn_check_upd: '↻ Check Studio Update', pw_sec_title: 'Change / Set Password',
-      btn_save_pw: 'Save Password', bm_title: 'Official Blue Mark ✓ Application',
-    },
-    th: {
-      lang_btn: '🌐 ไทย', tab_sources: '📷 กล้อง & หน้าจอ', tab_audio: '🎙 มิกเซอร์เสียง',
-      tab_gfx: '🏆 สกอร์ & ภาพ', tab_rooms: '🔴 ไลฟ์สด', tab_profile: '👤 โปรไฟล์',
-      stat_lives: 'ไลฟ์ทั้งหมด', stat_followers: 'ผู้ติดตาม', stat_status: 'สถานะบัญชี', stat_ver: 'เวอร์ชันสตูดิโอ',
-      prof_edit_title: 'แก้ไขโปรไฟล์และภาษา', lbl_ch_name: 'ชื่อช่อง / ครีเอเตอร์',
-      lbl_phone: 'เบอร์โทรศัพท์', lbl_lang: 'ภาษา (Language)', lbl_bio: 'คำอธิบายช่อง',
-      btn_save_prof: 'บันทึกโปรไฟล์', upd_sec_title: 'ตรวจสอบอัปเดต TIVO STUDIO',
-      btn_check_upd: '↻ ตรวจสอบอัปเดตสตูดิโอ', pw_sec_title: 'เปลี่ยน / ตั้งรหัสผ่าน',
-      btn_save_pw: 'บันทึกรหัสผ่าน', bm_title: 'ขอเครื่องหมายยืนยัน Blue Mark ✓',
-    },
-  };
-  let studioLang = localStorage.getItem('tivo_studio_lang') || 'my';
-  function applyStudioLang(lang) {
-    studioLang = ST_DICT[lang] ? lang : 'my';
-    localStorage.setItem('tivo_studio_lang', studioLang);
-    const d = ST_DICT[studioLang];
-    const lb = document.getElementById('stLangCycleBtn');
-    if (lb) lb.textContent = d.lang_btn;
-    const sel = document.getElementById('stProfLangSel');
-    if (sel) sel.value = studioLang;
-    document.querySelectorAll('[data-st-i18n]').forEach((el) => {
-      const k = el.getAttribute('data-st-i18n');
-      if (d[k]) el.textContent = d[k];
-    });
-  }
-  applyStudioLang(studioLang);
-  document.getElementById('stLangCycleBtn')?.addEventListener('click', () => {
-    const order = ['my', 'en', 'th'];
-    applyStudioLang(order[(order.indexOf(studioLang) + 1) % order.length]);
-  });
-
-  // =========================================================================
-  // v31.0 INDEPENDENT STUDIO UPDATE CHECKER & 0%->100% MODAL (ZERO AUTO-UPDATE!)
-  // =========================================================================
-  function getStudioClientVer() {
-    let v = localStorage.getItem('tivo_studio_version');
-    if (!v) { v = '31.0.0'; localStorage.setItem('tivo_studio_version', v); }
-    return v;
-  }
-  function getStudioReleaseId() { return localStorage.getItem('tivo_studio_release_id') || ''; }
-  function cmpVer(a, b) {
-    const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
-    const pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-      if ((pa[i] || 0) > (pb[i] || 0)) return 1;
-      if ((pa[i] || 0) < (pb[i] || 0)) return -1;
-    }
-    return 0;
-  }
-
-  let latestStudioUpd = null;
-  function openStudioUpdateModal(info, hasNew) {
-    const ov = document.getElementById('stUpdateModal');
-    if (!ov) return;
-    const curVer = getStudioClientVer();
-    const isForce = Boolean(info?.forceUpdate) && hasNew;
-    document.getElementById('stUpdVerPill').textContent = hasNew ? `ဗားရှင်းအသစ် v${info.latestVersion}` : `နောက်ဆုံးဗားရှင်း v${curVer}`;
-    document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'TIVO STUDIO နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
-    document.getElementById('stUpdModalSub').textContent = hasNew ? `လက်ရှိ v${curVer} → v${info.latestVersion}` : 'Admin မှ Studio အပ်ဒိတ်အသစ် မဖွင့်ရသေးပါ။';
-    const notes = document.getElementById('stUpdNotesBox');
-    notes.style.display = hasNew && info?.changelog ? 'block' : 'none';
-    notes.textContent = info?.changelog || '';
-    document.getElementById('stUpdProgWrap').style.display = 'none';
-    document.getElementById('stUpdBtnRow').style.display = 'flex';
-    document.getElementById('stUpdStartBtn').style.display = hasNew ? 'block' : 'none';
-    const apkL = document.getElementById('stUpdApkLink');
-    apkL.style.display = hasNew && info?.apkAvailable ? 'block' : 'none';
-    if (info?.apkSizeMb) apkL.textContent = `📲 TIVO-STUDIO.apk ဒေါင်းလုဒ် (${info.apkSizeMb} MB)`;
-    const closeBtn = document.getElementById('stUpdCloseBtn');
-    closeBtn.style.display = isForce ? 'none' : 'block';
-    closeBtn.textContent = hasNew ? 'နောက်မှ' : 'ပိတ်မည်';
-    ov.classList.add('open');
-
-    const skipKey = `tivo_studio_skip_${info?.releaseId || info?.latestVersion || ''}`;
-    closeBtn.onclick = () => { if (hasNew) sessionStorage.setItem(skipKey, '1'); ov.classList.remove('open'); };
-    document.getElementById('stUpdStartBtn').onclick = async () => {
-      document.getElementById('stUpdBtnRow').style.display = 'none';
-      document.getElementById('stUpdProgWrap').style.display = 'block';
-      try {
-        if ('serviceWorker' in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration('/sw.js');
-          reg?.active?.postMessage({ type: 'APPLY_STUDIO_UPDATE' });
-          await reg?.update?.().catch(() => {});
-          reg?.waiting?.postMessage({ type: 'SKIP_WAITING' });
-        }
-        if ('caches' in window) await caches.delete('tivo-studio-frozen-v31').catch(() => {});
-      } catch (_) {}
-      let pct = 0;
-      const bar = document.getElementById('stUpdProgBar');
-      const pctEl = document.getElementById('stUpdProgPct');
-      const lbl = document.getElementById('stUpdProgLbl');
-      const steps = ['Studio ဗားရှင်းအသစ် ချိတ်ဆက်နေသည်...', 'စနစ်ဖိုင်များ ဒေါင်းလုဒ်ဆွဲနေသည်...', 'TIVO STUDIO ထည့်သွင်းနေသည်...', 'အပ်ဒိတ်ပြီးပါပြီ — ပြန်ဖွင့်နေသည်...'];
-      const tmr = setInterval(() => {
-        pct = Math.min(100, pct + 10);
-        bar.style.width = `${pct}%`; pctEl.textContent = `${pct}%`;
-        lbl.textContent = steps[Math.min(steps.length - 1, Math.floor((pct / 100) * steps.length))];
-        if (pct >= 100) {
-          clearInterval(tmr);
-          localStorage.setItem('tivo_studio_version', String(info.latestVersion || '31.0.0'));
-          if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
-          sessionStorage.removeItem(skipKey);
-          setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
-        }
-      }, 150);
-    };
-  }
-
-  async function checkStudioUpdate(manual = false) {
-    try {
-      const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json();
-      if (!d.ok || !d.update) return;
-      latestStudioUpd = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
-      const curVer = getStudioClientVer();
-      const curRel = getStudioReleaseId();
-      const eligible = Boolean(d.eligible);
-      const hasNew = eligible && (cmpVer(d.update.latestVersion, curVer) > 0 || (Boolean(d.update.releaseId) && d.update.releaseId !== curRel));
-      const dot = document.getElementById('stProfileUpdDot');
-      const pill = document.getElementById('stProfUpdStatusPill');
-      const vLbl = document.getElementById('stStatVer');
-      if (vLbl) vLbl.textContent = `v${curVer}`;
-      if (dot) dot.style.display = hasNew ? 'inline-block' : 'none';
-      if (pill) {
-        pill.textContent = hasNew ? `အပ်ဒိတ်အသစ် v${d.update.latestVersion}` : `နောက်ဆုံး v${curVer}`;
-        pill.className = `slip-pill ${hasNew ? 'yellow' : 'green'}`;
-      }
-      const skipKey = `tivo_studio_skip_${d.update.releaseId || d.update.latestVersion}`;
-      if (manual) openStudioUpdateModal(latestStudioUpd, hasNew);
-      else if (hasNew && (d.update.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(latestStudioUpd, true);
+      const d = await (await fetch(api('/api/support/thread'), { headers: hdr(), cache: 'no-store' })).json();
+      if (d.ok && d.thread?.messages) { box.innerHTML = d.thread.messages.map((m) => `<div class="st-sup-msg ${m.sender === 'user' ? 'user' : 'other'}"><div style="font-size:10px;opacity:0.75;margin-bottom:2px;font-weight:800;">${esc(m.senderName || (m.sender === 'user' ? 'You' : 'TIVO Support'))}</div><div>${esc(m.text || '')}</div></div>`).join(''); box.scrollTop = box.scrollHeight; }
     } catch (_) {}
   }
-  document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));
-  socket.on('studio:update-available', () => checkStudioUpdate(false));
+  document.getElementById('stSupportForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!userToken) return showBanner('Support စာပို့ရန် အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်', false);
+    const inp = document.getElementById('stSupportInp'), text = inp.value.trim(); if (!text) return; inp.value = '';
+    const d = await (await fetch(api('/api/support/message'), { method: 'POST', headers: hdr(), body: JSON.stringify({ text }) })).json();
+    if (d.ok) { loadSupportThread(); showBanner('Support Team ထံ စာပို့ပြီးပါပြီ'); } else showBanner(d.error || 'ပို့မရပါ', false);
+  });
 
-  // =========================================================================
-  // v31.0 STUDIO PROFILE, AVATAR UPLOAD, BLUE MARK APPLICATION & PASSWORD
-  // =========================================================================
-  let stBmIdB64 = '';
-  async function loadStudioBlueMark() {
-    if (!userToken) {
-      const b = document.getElementById('stBmBanner');
-      if (b) b.textContent = 'Blue Mark လျှောက်ထားရန် TIVO SHOP / Email / Gmail အကောင့်ဖြင့် ဝင်ရောက်ထားရန် လိုအပ်ပါသည်။';
-      return;
-    }
-    try {
-      const d = await (await fetch(api('/api/verification/status'), { headers: hdr(), cache: 'no-store' })).json();
-      if (!d.ok) return;
-      const ban = document.getElementById('stBmBanner');
-      const chk = document.getElementById('stBmChecklist');
-      const frm = document.getElementById('stBmForm');
-      const stBlue = document.getElementById('stStatBlue');
-      if (stBlue) stBlue.textContent = d.verified ? 'Verified ✓' : (d.pendingRequest ? 'Pending' : 'Standard');
-      if (d.verified) {
-        ban.innerHTML = `<strong style="color:#38BDF8;">✓ ဂုဏ်ယူပါတယ် — သင့်အကောင့်သည် Official Blue Mark ရရှိထားပြီးဖြစ်ပါသည်။</strong>`;
-        frm.style.display = 'none';
-      } else if (d.pendingRequest) {
-        ban.innerHTML = `<strong style="color:#FACC15;">⏳ သင့် Blue Mark လျှောက်လွှာကို Admin စစ်ဆေးနေပါသည် (${esc(d.pendingRequest.channelName)})</strong>`;
-        frm.style.display = 'none';
-      } else if (d.cooldownDaysLeft > 0) {
-        ban.innerHTML = `<strong style="color:#F87171;">✕ ပယ်ချခံထားရပါသည် (${esc(d.lastRejectionReason || '')}) — ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်ပါမည်။</strong>`;
-        frm.style.display = 'none';
-      } else {
-        ban.innerHTML = `<strong>TikTok စတိုင် တရားဝင် Blue Mark ✓ စည်းကမ်းချက်များ:</strong><div style="color:#94A3B8;margin-top:3px;">အောက်ပါအချက်များ ပြည့်စုံပြီး မှတ်ပုံတင်/Channel အထောက်အထား အစစ်အမှန်ဖြင့် Admin စိစစ်အတည်ပြုမှသာ ရရှိပါမည်။</div>`;
-        frm.style.display = d.canApply ? 'flex' : 'none';
-      }
-      if (chk) {
-        const c = d.checks || {};
-        const row = (ok, txt) => `<div style="display:flex;gap:6px;padding:5px 8px;border-radius:7px;background:rgba(2,6,23,0.55);border:1px solid ${ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.35)'};"><span>${ok ? '✅' : '❌'}</span><span>${txt}</span></div>`;
-        chk.innerHTML = row(c.hasRealName, 'အမည်အပြည့်အစုံ (၃ လုံးအထက်)')
-          + row(c.hasCustomAvatar, 'ကိုယ်ပိုင် ပရိုဖိုင်ပုံ အစစ်တင်ထားခြင်း')
-          + row(c.hasPhone, 'ဖုန်းနံပါတ် ဖြည့်သွင်းထားခြင်း')
-          + row(c.hasActivity, `Live လှုပ်ရှားမှု (${d.completedLives || 0} Lives • ${d.followers || 0} Followers)`);
-      }
-    } catch (_) {}
-  }
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '32.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
+  function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
 
   function hydrateStudioProfile(res) {
     const p = res.profile || {};
-    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=310';
+    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=320';
     document.getElementById('stProfNameLbl').textContent = p.name || res.channelName || 'Creator';
-    document.getElementById('stProfBlueTick').innerHTML = (p.verified || res.verified) ? BLUE_TICK_ST : '';
+    document.getElementById('stProfBlueTick').innerHTML = (p.verified || res.verified) ? BLUE_TICK_SVG : '';
     document.getElementById('stProfUidPill').textContent = p.userId || res.userId || 'STUDIO';
-    document.getElementById('stProfEmailLbl').textContent = p.email || (res.role === 'admin' ? 'Admin Official Studio' : '');
+    document.getElementById('stProfEmailLbl').textContent = p.email || 'Official Caster Key';
     document.getElementById('stProfBioLbl').textContent = p.studioBio || '';
     document.getElementById('stProfNameInp').value = p.name || res.channelName || '';
     document.getElementById('stProfPhoneInp').value = p.phone || '';
@@ -1410,88 +675,107 @@
     if (p.lang && ST_DICT[p.lang]) applyStudioLang(p.lang);
     document.getElementById('stStatLives').textContent = String(p.completedLives || 0);
     document.getElementById('stStatFollowers').textContent = String(res.followersCount || 0);
-    document.getElementById('stStatBlue').textContent = (p.verified || res.verified) ? 'Verified ✓' : 'Standard';
-    document.getElementById('stStatVer').textContent = `v${getStudioClientVer()}`;
+    document.getElementById('stStatBlue').textContent = (p.verified || res.verified) ? 'Verified' : 'Standard';
+    document.getElementById('stStatVer').textContent = `v${getStudioVer()}`;
     loadStudioBlueMark();
   }
 
-  document.getElementById('stProfAvatarFile')?.addEventListener('change', async (e) => {
+  document.getElementById('stOpenEditProfBtn').onclick = () => openModal('stEditProfModal');
+  document.getElementById('stOpenPwBtn').onclick = () => openModal('stPwModal');
+  document.getElementById('stOpenBlueMarkBtn').onclick = () => { openModal('stBlueMarkModal'); loadStudioBlueMark(); };
+  document.getElementById('stProfAvatarFile').onchange = async (e) => {
     const f = e.target.files?.[0]; if (!f || !userToken) return;
-    const b64 = await compressLogoToDataUrl(f, 320);
-    const d = await (await fetch(api('/api/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ avatarBase64: b64 }) })).json();
-    if (d.ok && d.profile) {
-      document.getElementById('stProfAvatar').src = d.profile.avatar;
-      showBanner('Studio ပရိုဖိုင်ပုံ ပြောင်းလဲပြီးပါပြီ ✓');
-      loadStudioBlueMark();
-    }
-  });
-
-  document.getElementById('stProfSaveBtn')?.addEventListener('click', async () => {
-    const lang = document.getElementById('stProfLangSel').value;
-    applyStudioLang(lang);
-    if (!userToken) return showBanner('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ ✓');
-    const d = await (await fetch(api('/api/profile'), {
-      method: 'POST', headers: hdr(),
-      body: JSON.stringify({
-        name: document.getElementById('stProfNameInp').value.trim(),
-        phone: document.getElementById('stProfPhoneInp').value.trim(),
-        mlbbId: document.getElementById('stProfMlbbInp').value.trim(),
-        studioBio: document.getElementById('stProfBioInp').value.trim(),
-        lang,
-      }),
-    })).json();
-    if (d.ok && d.profile) {
-      document.getElementById('stProfNameLbl').textContent = d.profile.name;
-      document.getElementById('stProfBioLbl').textContent = d.profile.studioBio || '';
-      document.getElementById('stCasterInp').value = d.profile.name;
-      showBanner('Studio ပရိုဖိုင် သိမ်းဆည်းပြီးပါပြီ ✓');
-      loadStudioBlueMark();
-    } else showBanner(d.error || 'Error', false);
-  });
-
-  document.getElementById('stSavePwBtn')?.addEventListener('click', async () => {
+    const d = await (await fetch(api('/api/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ avatarBase64: await compressLogoToDataUrl(f, 320) }) })).json();
+    if (d.ok && d.profile) { document.getElementById('stProfAvatar').src = d.profile.avatar; document.getElementById('stTopAvatar').src = d.profile.avatar; showBanner('ပရိုဖိုင်ပုံ ပြောင်းလဲပြီးပါပြီ'); loadStudioBlueMark(); }
+  };
+  document.getElementById('stProfSaveBtn').onclick = async () => {
+    if (!userToken) return showBanner('အကောင့်ဝင်ထားမှ ပြင်ဆင်နိုင်ပါသည်', false);
+    const d = await (await fetch(api('/api/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ name: document.getElementById('stProfNameInp').value.trim(), phone: document.getElementById('stProfPhoneInp').value.trim(), mlbbId: document.getElementById('stProfMlbbInp').value.trim(), studioBio: document.getElementById('stProfBioInp').value.trim(), lang: studioLang }) })).json();
+    if (d.ok && d.profile) { document.getElementById('stProfNameLbl').textContent = d.profile.name; document.getElementById('stTopUserName').textContent = d.profile.name; document.getElementById('stProfBioLbl').textContent = d.profile.studioBio || ''; document.getElementById('stCasterInp').value = d.profile.name; closeModal('stEditProfModal'); showBanner('ပရိုဖိုင် သိမ်းဆည်းပြီးပါပြီ'); loadStudioBlueMark(); }
+    else showBanner(d.error || 'Error', false);
+  };
+  document.getElementById('stSavePwBtn').onclick = async () => {
     if (!userToken) return showBanner('အကောင့်ဝင်ထားမှ Password ပြောင်းနိုင်ပါသည်', false);
-    const newPassword = document.getElementById('stNewPwInp').value;
-    if (!newPassword || newPassword.length < 6) return showBanner('Password အသစ် အနည်းဆုံး ၆ လုံး ထည့်ပါ', false);
-    const d = await (await fetch(api('/api/auth/change-password'), {
-      method: 'POST', headers: hdr(),
-      body: JSON.stringify({ currentPassword: document.getElementById('stCurPwInp').value, newPassword }),
-    })).json();
-    if (d.ok) {
-      document.getElementById('stCurPwInp').value = '';
-      document.getElementById('stNewPwInp').value = '';
-      showBanner('Password ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ ✓');
-    } else showBanner(d.error || 'Password မမှန်ကန်ပါ', false);
-  });
+    const newPassword = document.getElementById('stNewPwInp').value; if (!newPassword || newPassword.length < 6) return showBanner('Password အသစ် အနည်းဆုံး ၆ လုံး ထည့်ပါ', false);
+    const d = await (await fetch(api('/api/auth/change-password'), { method: 'POST', headers: hdr(), body: JSON.stringify({ currentPassword: document.getElementById('stCurPwInp').value, newPassword }) })).json();
+    if (d.ok) { document.getElementById('stCurPwInp').value = ''; document.getElementById('stNewPwInp').value = ''; closeModal('stPwModal'); showBanner('Password ပြောင်းလဲပြီးပါပြီ'); }
+    else showBanner(d.error || 'Password မမှန်ကန်ပါ', false);
+  };
 
-  document.getElementById('stBmIdFile')?.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
-    stBmIdB64 = await compressLogoToDataUrl(f, 900);
-    const pv = document.getElementById('stBmIdPrev');
-    if (pv) { pv.src = stBmIdB64; pv.style.display = 'block'; }
-  });
-
-  document.getElementById('stBmForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!stBmIdB64) return showBanner('မှတ်ပုံတင် / အထောက်အထား ဓာတ်ပုံ တင်ပေးပါ', false);
-    const btn = document.getElementById('stBmSubmitBtn');
-    btn.disabled = true; btn.textContent = 'တင်သွင်းနေသည်...';
+  let stBmIdB64 = '';
+  async function loadStudioBlueMark() {
+    if (!userToken) { document.getElementById('stBmBanner').textContent = 'Blue Mark လျှောက်ထားရန် အကောင့်ဖြင့် ဝင်ရောက်ထားရန် လိုအပ်ပါသည်။'; return; }
     try {
-      const d = await (await fetch(api('/api/verification/apply'), {
-        method: 'POST', headers: hdr(),
-        body: JSON.stringify({
-          fullName: document.getElementById('stBmFullName').value.trim(),
-          channelName: document.getElementById('stBmChannel').value.trim(),
-          category: document.getElementById('stBmCategory').value,
-          socialUrl: document.getElementById('stBmSocialUrl').value.trim(),
-          externalFollowers: document.getElementById('stBmExtFol').value.trim(),
-          reason: document.getElementById('stBmReason').value.trim(),
-          idDocBase64: stBmIdB64,
-        }),
-      })).json();
-      if (d.ok) { showBanner('Official Blue Mark ✓ လျှောက်လွှာ တင်သွင်းပြီးပါပြီ — Admin စစ်ဆေးပါမည်'); loadStudioBlueMark(); }
-      else showBanner(d.error || 'လျှောက်ထားမရပါ', false);
-    } finally { btn.disabled = false; btn.textContent = 'Blue Mark ✓ လျှောက်လွှာ တင်သွင်းမည်'; }
-  });
+      const d = await (await fetch(api('/api/verification/status'), { headers: hdr(), cache: 'no-store' })).json(); if (!d.ok) return;
+      const ban = document.getElementById('stBmBanner'), chk = document.getElementById('stBmChecklist'), frm = document.getElementById('stBmForm');
+      document.getElementById('stStatBlue').textContent = d.verified ? 'Verified' : (d.pendingRequest ? 'Pending' : 'Standard');
+      document.getElementById('stBmSubLbl').textContent = d.verified ? 'Official Verified' : (d.pendingRequest ? 'စိစစ်နေဆဲ' : 'တရားဝင် Creator အတည်ပြုချက်');
+      if (d.verified) { ban.innerHTML = '<strong style="color:#20D5EC;">သင့်အကောင့်သည် Official Blue Mark ရရှိထားပြီးဖြစ်ပါသည်။</strong>'; frm.style.display = 'none'; }
+      else if (d.pendingRequest) { ban.innerHTML = `<strong style="color:#FBBF24;">သင့် Blue Mark လျှောက်လွှာကို စိစစ်နေပါသည် (${esc(d.pendingRequest.channelName)})</strong>`; frm.style.display = 'none'; }
+      else if (d.cooldownDaysLeft > 0) { ban.innerHTML = `<strong style="color:#F87171;">ပယ်ချခံထားရပါသည် (${esc(d.lastRejectionReason || '')}) — ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်ပါမည်။</strong>`; frm.style.display = 'none'; }
+      else { ban.innerHTML = '<strong>TikTok Standard Blue Mark စည်းကမ်းချက်များ:</strong><div style="color:var(--st-sub);margin-top:3px;">အောက်ပါအချက်များ ပြည့်စုံပြီး မှတ်ပုံတင်နှင့် Channel အထောက်အထား အစစ်အမှန်ဖြင့် စိစစ်အတည်ပြုမှသာ ရရှိပါမည်။</div>'; frm.style.display = d.canApply ? 'flex' : 'none'; }
+      const c = d.checks || {};
+      const row = (ok, txt) => `<div style="display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:8px;background:var(--st-card);border:1px solid ${ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.35)'};">${ok ? ICO_OK : ICO_NO}<span>${txt}</span></div>`;
+      chk.innerHTML = row(c.hasRealName, 'အမည်အပြည့်အစုံ (၃ လုံးအထက်)') + row(c.hasCustomAvatar, 'ကိုယ်ပိုင် ပရိုဖိုင်ပုံ အစစ်တင်ထားခြင်း') + row(c.hasPhone, 'ဖုန်းနံပါတ် ဖြည့်သွင်းထားခြင်း') + row(c.hasActivity, `Live လှုပ်ရှားမှု (${d.completedLives || 0} Lives • ${d.followers || 0} Followers)`);
+    } catch (_) {}
+  }
+  document.getElementById('stBmIdFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; stBmIdB64 = await compressLogoToDataUrl(f, 900); const pv = document.getElementById('stBmIdPrev'); pv.src = stBmIdB64; pv.style.display = 'block'; };
+  document.getElementById('stBmForm').onsubmit = async (e) => {
+    e.preventDefault(); if (!stBmIdB64) return showBanner('မှတ်ပုံတင် / အထောက်အထား ဓာတ်ပုံ တင်ပေးပါ', false);
+    const btn = document.getElementById('stBmSubmitBtn'); btn.disabled = true;
+    try {
+      const d = await (await fetch(api('/api/verification/apply'), { method: 'POST', headers: hdr(), body: JSON.stringify({ fullName: document.getElementById('stBmFullName').value.trim(), channelName: document.getElementById('stBmChannel').value.trim(), category: document.getElementById('stBmCategory').value, socialUrl: document.getElementById('stBmSocialUrl').value.trim(), externalFollowers: document.getElementById('stBmExtFol').value.trim(), reason: document.getElementById('stBmReason').value.trim(), idDocBase64: stBmIdB64 }) })).json();
+      if (d.ok) { showBanner('Official Blue Mark လျှောက်လွှာ တင်သွင်းပြီးပါပြီ'); loadStudioBlueMark(); } else showBanner(d.error || 'လျှောက်ထားမရပါ', false);
+    } finally { btn.disabled = false; }
+  };
 
+  function openStudioUpdateModal(info, hasNew) {
+    const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
+    document.getElementById('stUpdVerPill').textContent = hasNew ? `v${info.latestVersion}` : `v${curVer}`;
+    document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
+    document.getElementById('stUpdModalSub').textContent = hasNew ? `လက်ရှိ v${curVer} → v${info.latestVersion}` : 'လက်ရှိတွင် Studio အပ်ဒိတ်အသစ် မရှိသေးပါ။';
+    const notes = document.getElementById('stUpdNotesBox'); notes.style.display = hasNew && info?.changelog ? 'block' : 'none'; notes.textContent = info?.changelog || '';
+    document.getElementById('stUpdProgWrap').style.display = 'none'; document.getElementById('stUpdBtnRow').style.display = 'flex';
+    document.getElementById('stUpdStartBtn').style.display = hasNew ? 'inline-flex' : 'none';
+    const apkL = document.getElementById('stUpdApkLink'); apkL.style.display = hasNew && info?.apkAvailable ? 'inline-flex' : 'none';
+    if (info?.apkSizeMb) apkL.textContent = `TIVO-STUDIO.apk (${info.apkSizeMb} MB)`;
+    const closeBtn = document.getElementById('stUpdCloseBtn'); closeBtn.style.display = isForce ? 'none' : 'inline-flex'; closeBtn.textContent = hasNew ? 'နောက်မှ' : 'ပိတ်မည်';
+    openModal('stUpdateModal');
+    const skipKey = `tivo_studio_skip_${info?.releaseId || info?.latestVersion || ''}`;
+    closeBtn.onclick = () => { if (hasNew) sessionStorage.setItem(skipKey, '1'); closeModal('stUpdateModal'); };
+    document.getElementById('stUpdStartBtn').onclick = async () => {
+      document.getElementById('stUpdBtnRow').style.display = 'none'; document.getElementById('stUpdProgWrap').style.display = 'block';
+      try {
+        if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration('/sw.js'); reg?.active?.postMessage({ type: 'APPLY_STUDIO_UPDATE' }); await reg?.update?.().catch(() => {}); reg?.waiting?.postMessage({ type: 'SKIP_WAITING' }); }
+        if ('caches' in window) await caches.delete('tivo-studio-frozen-v32').catch(() => {});
+      } catch (_) {}
+      let pct = 0; const bar = document.getElementById('stUpdProgBar'), pEl = document.getElementById('stUpdProgPct'), lbl = document.getElementById('stUpdProgLbl');
+      const steps = ['ချိတ်ဆက်နေသည်...', 'ဖိုင်များ ဒေါင်းလုဒ်ဆွဲနေသည်...', 'ထည့်သွင်းနေသည်...', 'ပြန်ဖွင့်နေသည်...'];
+      const tmr = setInterval(() => {
+        pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
+        if (pct >= 100) {
+          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '32.0.0'));
+          if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
+          sessionStorage.removeItem(skipKey);
+          setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
+        }
+      }, 150);
+    };
+  }
+  async function checkStudioUpdate(manual = false) {
+    try {
+      const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d.ok || !d.update) return;
+      const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
+      const curVer = getStudioVer(), curRel = getStudioRel();
+      const hasNew = Boolean(d.eligible) && (cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel));
+      document.getElementById('stStatVer').textContent = `v${curVer}`;
+      document.getElementById('stProfUpdStatusLbl').textContent = hasNew ? `အပ်ဒိတ်အသစ် v${info.latestVersion}` : `v${curVer} — Manual Update Only`;
+      ['stProfUpdDot', 'stDesktopUpdDot', 'stMobileUpdDot'].forEach((id) => { const el = document.getElementById(id); if (el) el.style.display = hasNew ? 'inline-block' : 'none'; });
+      const skipKey = `tivo_studio_skip_${info.releaseId || info.latestVersion}`;
+      if (manual) openStudioUpdateModal(info, hasNew);
+      else if (hasNew && (info.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(info, true);
+    } catch (_) {}
+  }
+  document.getElementById('stCheckUpdBtn').onclick = () => checkStudioUpdate(true);
+  socket.on('studio:update-available', () => checkStudioUpdate(false));
 })();

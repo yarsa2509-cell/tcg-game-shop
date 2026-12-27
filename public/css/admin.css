@@ -376,3 +376,40 @@ html, body { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-a
   align-items: center;
   justify-content: center;
 }
+
+/* v32.0 Clean Sub-Tab Navigation for Live & Updates Panels (Zero Clutter) */
+.adm-subtabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 5px;
+  border-radius: 12px;
+  background: var(--a-card);
+  border: 1px solid var(--a-border);
+  margin-bottom: 12px;
+}
+.adm-subtab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--a-sub);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.adm-subtab-btn:hover { color: var(--a-text); background: var(--a-input); }
+.adm-subtab-btn.active {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+.adm-subpane { display: none; }
+.adm-subpane.active { display: block; }
+.adm-pin-wrap { position: relative; display: flex; align-items: center; margin-bottom: 10px; }
+.adm-pin-wrap .adm-input { width: 100%; padding-right: 40px; text-align: center; font-size: 16px; letter-spacing: 0.12em; }
+.adm-pin-eye { position: absolute; right: 6px; width: 32px; height: 32px; border: none; border-radius: 8px; background: transparent; color: var(--a-sub); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }

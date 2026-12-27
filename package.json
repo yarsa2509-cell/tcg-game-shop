@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "31.0.0",
-  "description": "TIVO SHOP & TIVO STUDIO v31.0 — Independent User & Live Studio Updates (Per-User & Zero Auto-Update), Complete Live Studio Profile/Languages/Blue-Mark/3-Way Auth, Google/Chrome SEO Indexing & Dual Signed APKs + Play Store AABs",
+  "version": "32.0.0",
+  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v32.0 — Strict Admin/User/Studio Separation, Zero-Emoji 6-Screen Studio Matching User UI, Detailed 3-Way Logins, Help & Support Center, Clean Sub-Tabbed Admin Panel & Complete Official Brand Assets",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

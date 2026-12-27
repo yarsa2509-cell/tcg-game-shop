@@ -1,29 +1,29 @@
 <!DOCTYPE html>
-<html lang="my" data-theme="blue"><head>
+<html lang="my" data-theme="blue" translate="no"><head>
 <meta charset="UTF-8" />
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#070B14" />
-<link rel="manifest" href="/manifest-studio.json?v=310" />
+<link rel="manifest" href="/manifest-studio.json?v=320" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://tcg-game-shop.onrender.com/studio.html" />
 <meta name="application-name" content="TIVO STUDIO" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="TIVO STUDIO" />
-<meta name="description" content="TIVO STUDIO — Official Live Broadcast Studio & Android APK for Esports, MLBB, PUBG, Free Fire, Dual-Phone HD Camera, Game Screen Live & Blue Mark Creators." />
-<meta name="keywords" content="TIVO STUDIO, TIVO SHOP Live Studio, Live Studio APK Myanmar, MLBB Esports Live, PUBG Live Broadcast, TikTok Live Studio Myanmar, Dual Phone Live" />
-<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=310" sizes="192x192" />
-<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=310" />
+<meta name="description" content="TIVO STUDIO — Official Live Broadcast Studio & Android APK for Esports, MLBB, PUBG, Free Fire, Dual-Phone HD Camera, Outer Game Screen Live & Blue Mark Creators." />
+<meta name="keywords" content="TIVO STUDIO, TIVO SHOP Live Studio, Live Studio APK Myanmar, MLBB Esports Live, PUBG Live Broadcast, Dual Phone Live" />
+<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=320" sizes="192x192" />
+<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=320" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TIVO STUDIO" />
 <meta property="og:title" content="TIVO STUDIO — Official Esports & Creator Live Broadcast App" />
 <meta property="og:description" content="WebRTC HD Live, Dual-Phone Wireless Camera, Outer Game Screen Capture, Floating In-Game CM & Official Blue Mark Creator Studio." />
-<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=310" />
+<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=320" />
 <meta property="og:url" content="https://tcg-game-shop.onrender.com/studio.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TIVO STUDIO — Official Live Broadcast" />
-<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=310" />
+<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=320" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -38,572 +38,544 @@
   "publisher": { "@type": "Organization", "name": "TIVO SHOP", "url": "https://tcg-game-shop.onrender.com/" }
 }
 </script>
-<link rel="stylesheet" href="/css/admin.css?v=310" />
+<link rel="stylesheet" href="/css/studio.css?v=320" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<title>TIVO STUDIO — Official Live Broadcast Studio &amp; APK</title>
-<style>
-  * { box-sizing: border-box; }
-  body { background: #070B14; color: #F8FAFC; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
-  .st-shell { max-width: 1180px; margin: 0 auto; padding: 12px 12px 44px; }
-  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.28); margin-bottom: 12px; }
-  .st-monitor-card { background: #090F1E; border: 1.5px solid rgba(56, 189, 248, 0.42); border-radius: 16px; overflow: hidden; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62); margin-bottom: 12px; }
-  .st-canvas-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #02050B; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
-  .st-canvas-wrap.dragging { cursor: grabbing; }
-  #studioCanvas { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
-  .st-stage-hint { position: absolute; left: 10px; bottom: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(2, 6, 23, 0.72); border: 1px solid rgba(255, 255, 255, 0.16); color: #CBD5E1; font-size: 10.5px; font-weight: 700; pointer-events: none; }
-  .st-quick-bar { display: flex; align-items: center; gap: 6px; padding: 9px 10px; background: rgba(15, 23, 42, 0.96); border-top: 1px solid rgba(148, 163, 184, 0.16); overflow-x: auto; scrollbar-width: none; }
-  .st-quick-bar > button { flex-shrink: 0; white-space: nowrap; }
-  .st-tab-bar { display: grid; grid-template-columns: repeat(6, minmax(84px, 1fr)); gap: 5px; padding: 5px; border-radius: 12px; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(148, 163, 184, 0.18); margin-bottom: 12px; overflow-x: auto; scrollbar-width: none; }
-  .st-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  @media (max-width: 600px) { .st-stat-grid { grid-template-columns: repeat(2, 1fr); } }
-  .st-stat-card { padding: 10px; border-radius: 11px; background: rgba(2, 6, 23, 0.58); border: 1px solid rgba(148, 163, 184, 0.16); text-align: center; }
-  .st-stat-card strong { display: block; font-size: 18px; color: #38BDF8; font-weight: 900; }
-  .st-stat-card span { font-size: 11px; color: #94A3B8; }
-  .st-av-wrap { position: relative; width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0; cursor: pointer; overflow: visible; }
-  .st-av-wrap img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2.5px solid #38BDF8; display: block; }
-  .st-av-cam { position: absolute; right: -2px; bottom: -2px; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFF; display: flex; align-items: center; justify-content: center; border: 2px solid #0B1220; pointer-events: none; font-size: 11px; }
-  .st-av-wrap input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .st-modal-ov { position: fixed; inset: 0; z-index: 990; background: rgba(2, 6, 23, 0.86); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
-  .st-modal-ov.open { display: flex; }
-  .st-prog-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
-  .st-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #38BDF8); transition: width 0.25s ease; }
-  .st-tab-btn { border: none; border-radius: 9px; padding: 9px 6px; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 800; cursor: pointer; transition: all 0.15s ease; }
-  .st-tab-btn.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFF; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
-  .st-panel { display: none; }
-  .st-panel.active { display: block; }
-  .st-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  @media (max-width: 640px) { .st-row-2 { grid-template-columns: 1fr; } }
-  .st-box { padding: 12px; border-radius: 12px; background: rgba(15, 23, 42, 0.88); border: 1px solid rgba(148, 163, 184, 0.18); margin-bottom: 10px; }
-  .st-box-title { font-size: 13.5px; font-weight: 900; color: #F8FAFC; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .st-pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .st-chip { padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(2, 6, 23, 0.55); color: #E2E8F0; font-size: 11.5px; font-weight: 800; cursor: pointer; }
-  .st-chip.active { background: rgba(37, 99, 235, 0.28); border-color: #38BDF8; color: #38BDF8; }
-  .st-score-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
-  @media (max-width: 580px) { .st-score-row { grid-template-columns: 1fr; } }
-  .st-team-card { display: flex; flex-direction: column; gap: 6px; padding: 9px; border-radius: 10px; background: rgba(2, 6, 23, 0.55); border: 1px solid rgba(148, 163, 184, 0.16); }
-  .st-score-ctrl { display: flex; align-items: center; gap: 6px; }
-  .st-score-num { width: 56px; text-align: center; font-size: 18px; font-weight: 900; padding: 6px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.45); background: #0B1220; color: #FACC15; }
-  .st-txt-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 118px 40px auto; gap: 6px; align-items: center; padding: 6px; border-radius: 8px; background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); }
-  @media (max-width: 560px) { .st-txt-row { grid-template-columns: 1fr 1fr; } }
-  .st-badge-live { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 900; background: rgba(148, 163, 184, 0.18); color: #CBD5E1; }
-  .st-badge-live.on { background: rgba(239, 68, 68, 0.25); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.55); }
-  .st-mix-box { padding: 10px 12px; border-radius: 10px; background: rgba(2, 6, 23, 0.58); border: 1px solid rgba(148, 163, 184, 0.18); display: flex; flex-direction: column; gap: 7px; }
-  .st-mix-box input[type="range"], .st-slider { width: 100%; accent-color: #38BDF8; }
-  .st-rec-card { padding: 14px; border-radius: 14px; background: rgba(16, 185, 129, 0.12); border: 1.5px solid rgba(16, 185, 129, 0.55); margin-bottom: 12px; }
-</style>
+<title>TIVO STUDIO — Official Live Broadcast</title>
 </head>
 <body>
-  <div class="st-shell">
-    <div class="st-top">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/images/studio-logo.png?v=310" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
-        <div>
-          <strong style="font-size:15.5px;display:block;">TIVO STUDIO <span id="stHeaderBlueTick"></span></strong>
-          <span id="stRoleLabel" style="font-size:11.5px;color:#94A3B8;">Pro Esports Live • Dual-Phone / PC</span>
+  <!-- STANDALONE CREATOR LOGIN GATE (NO ADMIN ACCESS) -->
+  <div id="stAuthGate" class="st-auth-wrap">
+    <div class="st-auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;">
+        <a href="/live.html" class="st-btn st-btn-sm st-btn-pill">
+          <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+          <span data-st-i18n="back_live">Live</span>
+        </a>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="stGateThemeBtn" class="st-btn st-btn-sm st-btn-pill">
+            <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+            <span id="stGateThemeLbl">Blue</span>
+          </button>
+          <button type="button" id="stGateLangBtn" class="st-btn st-btn-sm st-btn-pill">
+            <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+            <span id="stGateLangLbl">မြန်မာ</span>
+          </button>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-        <button type="button" id="stLangCycleBtn" class="adm-btn adm-btn-ghost" style="padding:5px 9px;font-size:11.5px;">🌐 မြန်မာ</button>
-        <span id="stApkCapBadge" class="st-badge-live">Studio</span>
-        <span id="stLiveBadge" class="st-badge-live">OFFLINE</span>
-        <span id="stViewerBadge" class="st-badge-live">0 ကြည့်ရှုနေ</span>
-        <a id="stDlStudioApkBtn" href="/api/studio-apk" class="adm-btn adm-btn-primary" style="display:none;text-decoration:none;padding:6px 10px;font-size:11.5px;">📲 Studio APK</a>
-        <a href="/live.html" class="adm-btn adm-btn-ghost" style="text-decoration:none;padding:6px 10px;font-size:12px;">Live ↗</a>
-        <button type="button" id="stSignOutBtn" class="adm-btn adm-btn-ghost" style="display:none;padding:6px 10px;font-size:11.5px;">ထွက်မည်</button>
-        <a id="stAdminLinkBtn" href="/admin.html" class="adm-btn adm-btn-ghost" style="display:none;text-decoration:none;padding:6px 10px;font-size:12px;">Admin</a>
-      </div>
-    </div>
 
-    <div id="stBanner" style="display:none;margin-bottom:10px;"></div>
-
-    <!-- OFFICIAL TIVO STUDIO 3-WAY ACCOUNT LOGIN (TIVO SHOP / GMAIL / EMAIL + PASSWORD) -->
-    <div id="stAuthGate" class="adm-card" style="max-width:450px;margin:20px auto;padding:20px;">
       <div style="text-align:center;margin-bottom:16px;">
-        <img src="/assets/images/studio-logo.png?v=310" style="width:68px;height:68px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 8px 24px rgba(225,29,72,0.35);" alt="TIVO STUDIO" />
-        <h2 style="font-size:18px;font-weight:900;margin:0 0 4px;">TIVO Official Live Studio</h2>
-        <p style="font-size:12.5px;color:var(--a-sub);margin:0;">TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် ဝင်ရောက်လွှင့်နိုင်ပါသည်</p>
+        <img src="/assets/images/studio-logo.png?v=320" class="st-auth-logo" alt="TIVO STUDIO" />
+        <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO STUDIO</h1>
+        <p style="font-size:12.5px;color:var(--st-sub);margin:0;line-height:1.5;" data-st-i18n="gate_sub">TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် Creator Live Studio သို့ ဝင်ရောက်ပါ</p>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
-        <button type="button" id="stLoginTivoBtn" class="adm-btn adm-btn-primary" style="width:100%;padding:11px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;">
-          <img src="/assets/images/tivo-logo.png?v=310" style="width:20px;height:20px;border-radius:5px;" alt="" />
-          <span>TIVO SHOP အကောင့်ဖြင့် ဆက်လက်ဝင်မည်</span>
+      <div id="stGateAlert" class="st-toast-bar err"></div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button type="button" id="stLoginTivoBtn" class="st-btn st-btn-primary st-btn-pill" style="width:100%;min-height:44px;font-size:13.5px;">
+          <img src="/assets/images/tivo-logo.png?v=320" style="width:20px;height:20px;border-radius:6px;object-fit:cover;" alt="" />
+          <span data-st-i18n="btn_tivo_login">TIVO SHOP အကောင့်ဖြင့် ဝင်မည်</span>
         </button>
 
-        <button type="button" id="stLoginGoogleBtn" class="adm-btn adm-btn-ghost" style="width:100%;padding:10px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;background:#FFF;color:#0F172A;border-color:rgba(148,163,184,0.4);">
-          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
-          <span style="font-weight:800;">Google (Gmail) ဖြင့် ဝင်မည်</span>
+        <button type="button" id="stLoginGoogleBtn" class="st-btn st-btn-pill" style="width:100%;min-height:44px;font-size:13.5px;background:#FFFFFF;color:#0F172A;border-color:rgba(148,163,184,0.35);">
+          <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span data-st-i18n="btn_google_login">Google (Gmail) ဖြင့် ဆက်လုပ်ရန်</span>
         </button>
         <div id="stGoogleGsiBtnWrap" style="display:none;justify-content:center;"></div>
       </div>
 
-      <div style="display:flex;align-items:center;gap:8px;margin:12px 0;color:#64748B;font-size:11.5px;">
-        <span style="flex:1;height:1px;background:rgba(148,163,184,0.2);"></span>
-        <span>သို့မဟုတ် Email &amp; Password</span>
-        <span style="flex:1;height:1px;background:rgba(148,163,184,0.2);"></span>
+      <div class="st-or-line"><span data-st-i18n="or_email">သို့မဟုတ် Email နှင့် Password</span></div>
+
+      <div class="st-seg-2">
+        <button type="button" id="stTabEmailLogin" class="st-seg-btn active" data-st-i18n="auth_tab_in">အကောင့်ဝင်မည်</button>
+        <button type="button" id="stTabEmailReg" class="st-seg-btn" data-st-i18n="auth_tab_up">အကောင့်သစ်ဖွင့်မည်</button>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
-        <button type="button" id="stTabEmailLogin" class="adm-btn adm-btn-primary" style="padding:7px;font-size:12px;">အကောင့်ဝင်မည်</button>
-        <button type="button" id="stTabEmailReg" class="adm-btn adm-btn-ghost" style="padding:7px;font-size:12px;">အကောင့်သစ်ဖွင့်မည်</button>
-      </div>
-
-      <form id="stEmailAuthForm" style="display:flex;flex-direction:column;gap:8px;">
-        <input id="stRegNameInp" class="adm-input" style="display:none;" placeholder="အမည် / Channel အမည် *" />
-        <input id="stEmailInp" type="email" class="adm-input" placeholder="Email (Gmail) *" required />
-        <input id="stPassInp" type="password" class="adm-input" placeholder="Password (အနည်းဆုံး ၆ လုံး) *" required />
-        <button type="submit" id="stEmailSubmitBtn" class="adm-btn adm-btn-green" style="width:100%;padding:10px;">Email ဖြင့် Studio ဝင်မည်</button>
+      <form id="stEmailAuthForm" style="display:flex;flex-direction:column;gap:9px;">
+        <div id="stRegNameWrap" style="display:none;">
+          <label class="st-lbl" data-st-i18n="lbl_ch_name">Channel / Creator အမည် *</label>
+          <input id="stRegNameInp" class="st-input" placeholder="ဥပမာ Pro Caster MM" />
+        </div>
+        <div id="stRegPhoneWrap" style="display:none;">
+          <label class="st-lbl" data-st-i18n="lbl_phone">ဖုန်းနံပါတ်</label>
+          <input id="stRegPhoneInp" type="tel" class="st-input" placeholder="09xxxxxxxxx" />
+        </div>
+        <div>
+          <label class="st-lbl" data-st-i18n="lbl_email">Gmail / Email လိပ်စာ *</label>
+          <input id="stEmailInp" type="email" class="st-input" placeholder="example@gmail.com" autocomplete="email" required />
+        </div>
+        <div>
+          <label class="st-lbl" data-st-i18n="lbl_pass">Password *</label>
+          <div class="st-pw-wrap">
+            <input id="stPassInp" type="password" class="st-input" placeholder="အနည်းဆုံး ၆ လုံး" autocomplete="current-password" required />
+            <button type="button" class="st-eye-btn" data-st-pw="stPassInp" aria-label="Show password">
+              <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="stRegPw2Wrap" style="display:none;">
+          <label class="st-lbl" data-st-i18n="lbl_pass2">Password အတည်ပြုပါ *</label>
+          <div class="st-pw-wrap">
+            <input id="stPass2Inp" type="password" class="st-input" placeholder="Password ပြန်ရိုက်ပါ" autocomplete="new-password" />
+            <button type="button" class="st-eye-btn" data-st-pw="stPass2Inp" aria-label="Show password">
+              <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" id="stEmailSubmitBtn" class="st-btn st-btn-success" style="width:100%;min-height:42px;" data-st-i18n="btn_email_in">Email ဖြင့် Studio ဝင်မည်</button>
       </form>
 
-      <details style="margin-top:14px;border-top:1px solid rgba(148,163,184,0.18);padding-top:10px;">
-        <summary style="cursor:pointer;font-size:12px;color:#94A3B8;font-weight:800;">Caster Key / Phone 2 Pair Code ဖြင့် ချိတ်မည် ▾</summary>
+      <details style="margin-top:14px;border-top:1px solid var(--st-border);padding-top:11px;">
+        <summary style="cursor:pointer;font-size:12px;color:var(--st-sub);font-weight:800;display:flex;align-items:center;justify-content:space-between;">
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-st-i18n="caster_opt_lbl">Caster Key သို့မဟုတ် Phone 2 ချိတ်ဆက်ရန်</span>
+          </span>
+          <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
           <div style="display:flex;gap:6px;">
-            <input id="stAuthCodeInp" class="adm-input" style="flex:1;" placeholder="Streamer Key (ဥပမာ LIVE-A1B2C3)" />
-            <button type="button" id="stAuthSubmitBtn" class="adm-btn adm-btn-primary" style="white-space:nowrap;">Key ဝင်</button>
+            <input id="stAuthCodeInp" class="st-input" placeholder="Caster Invite Key (LIVE-XXXXXX)" />
+            <button type="button" id="stAuthSubmitBtn" class="st-btn st-btn-primary" data-st-i18n="btn_key_go">ဝင်မည်</button>
           </div>
           <div style="display:flex;gap:6px;">
-            <input id="stPhone2QuickCode" class="adm-input" style="flex:1;" placeholder="Phone 2 Pair Code (၆ လုံး)" />
-            <button type="button" id="stPhone2QuickGoBtn" class="adm-btn adm-btn-green" style="white-space:nowrap;">Phone 2 ချိတ်</button>
+            <input id="stPhone2QuickCode" class="st-input" placeholder="Phone 2 Pair Code (၆ လုံး)" />
+            <button type="button" id="stPhone2QuickGoBtn" class="st-btn st-btn-success" data-st-i18n="btn_p2_go">ချိတ်မည်</button>
           </div>
         </div>
       </details>
-    </div>
 
-    <!-- PHONE 2 SENDER MODE (?pair=XXXXXX) — CAN SEND GAME SCREEN (APK/PC) OR HD CAMERA! -->
-    <div id="stPhone2Pane" class="adm-card" style="display:none;max-width:520px;margin:12px auto;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-        <strong style="font-size:15.5px;">Phone 2 — Wireless Game Screen / HD Camera</strong>
-        <span id="p2StatusPill" class="slip-pill yellow">ချိတ်ရန် အသင့်</span>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding-top:10px;border-top:1px solid var(--st-border);font-size:11px;color:var(--st-muted);font-weight:700;">
+        <a id="stGateApkLink" href="/api/studio-apk" style="color:var(--st-accent-light);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+          <svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>TIVO-STUDIO.apk</span>
+        </a>
+        <span>•</span>
+        <span>Creator Broadcast Platform</span>
       </div>
-      <div class="adm-form-grid" style="margin-bottom:10px;">
-        <div><label class="adm-field-lbl">Pair Code (၆ လုံး)</label><input id="p2CodeInp" class="adm-input" placeholder="123456" /></div>
-        <div><label class="adm-field-lbl">ပို့မည့် Source</label>
-          <select id="p2SourceSel" class="adm-select">
+    </div>
+  </div>
+
+  <!-- PHONE 2 WIRELESS SENDER (?pair=XXXXXX) -->
+  <div id="stPhone2Pane" style="display:none;max-width:560px;margin:18px auto;padding:0 14px;">
+    <div class="st-card accent">
+      <div class="st-card-head">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <img src="/assets/images/studio-logo.png?v=320" style="width:36px;height:36px;border-radius:10px;" alt="" />
+          <div>
+            <strong style="font-size:15px;display:block;">Phone 2 Wireless Link</strong>
+            <span style="font-size:11.5px;color:var(--st-sub);">Camera / Game Screen Sender</span>
+          </div>
+        </div>
+        <span id="p2StatusPill" class="st-pill warn">ချိတ်ရန် အသင့်</span>
+      </div>
+      <div id="p2Toast" class="st-toast-bar"></div>
+      <div class="st-form-grid" style="margin-bottom:10px;">
+        <div><label class="st-lbl">Pair Code (၆ လုံး)</label><input id="p2CodeInp" class="st-input" placeholder="123456" /></div>
+        <div><label class="st-lbl">ပို့မည့် Source</label>
+          <select id="p2SourceSel" class="st-select">
             <option value="screen_internal">ဖုန်းစခရင် / ဂိမ်းစခရင် (+ အတွင်းအသံ)</option>
-            <option value="front_cam">ရှေ့ကင်မရာ (Caster Front HD)</option>
+            <option value="front_cam">ရှေ့ကင်မရာ (Front HD)</option>
             <option value="rear_cam">နောက်ကင်မရာ (Rear HD)</option>
           </select>
         </div>
-        <div><label class="adm-field-lbl">အသံစနစ်</label>
-          <select id="p2AudioSel" class="adm-select">
-            <option value="internal_only">ဖုန်း/ဂိမ်း အတွင်းအသံ သီးသန့် (ပြင်ပအသံမပါ)</option>
-            <option value="mic_clear">Mic အသံ (Noise Cancellation)</option>
+        <div><label class="st-lbl">အသံစနစ်</label>
+          <select id="p2AudioSel" class="st-select">
+            <option value="internal_only">အတွင်းအသံ သီးသန့် (ပြင်ပအသံမပါ)</option>
+            <option value="mic_clear">Caster Mic (Noise Cancellation)</option>
             <option value="mute">အသံမပို့ပါ (Video Only)</option>
           </select>
         </div>
-        <div><label class="adm-field-lbl">ပုံတည့်မတ်မှု (Rotate / Mirror)</label>
+        <div><label class="st-lbl">ပုံတည့်မတ်မှု</label>
           <div style="display:flex;gap:6px;">
-            <button type="button" id="p2RotBtn" class="adm-btn adm-btn-ghost" style="flex:1;padding:7px;">↻ 0°</button>
-            <button type="button" id="p2MirBtn" class="adm-btn adm-btn-ghost" style="flex:1;padding:7px;">↔ Mirror</button>
+            <button type="button" id="p2RotBtn" class="st-btn" style="flex:1;">0°</button>
+            <button type="button" id="p2MirBtn" class="st-btn" style="flex:1;">Mirror</button>
           </div>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button type="button" id="p2ConnectBtn" class="adm-btn adm-btn-green" style="flex:1;">▶ Phone 1 Studio နှင့် ချိတ်ပို့မည်</button>
-        <button type="button" id="p2FlipBtn" class="adm-btn adm-btn-ghost">ရှေ့/နောက်</button>
-        <button type="button" id="p2StopBtn" class="adm-btn adm-btn-red" disabled>⏹ ရပ်</button>
+        <button type="button" id="p2ConnectBtn" class="st-btn st-btn-success" style="flex:1;">Phone 1 နှင့် ချိတ်ပို့မည်</button>
+        <button type="button" id="p2FlipBtn" class="st-btn">ရှေ့/နောက်</button>
+        <button type="button" id="p2StopBtn" class="st-btn st-btn-danger" disabled>ရပ်မည်</button>
       </div>
-      <canvas id="p2OutCanvas" width="1280" height="720" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;border:1px solid rgba(56,189,248,0.35);display:block;"></canvas>
-      <div id="p2HintTxt" style="font-size:11.5px;color:#94A3B8;margin-top:8px;line-height:1.5;">ဖုန်းအပြင်ဂိမ်းစခရင် (MLBB/PUBG) ဖမ်းရန် TIVO SHOP APK ဖြင့် ဖွင့်ပြီး "ဖုန်းစခရင် / ဂိမ်းစခရင်" ကို ရွေးပါ။</div>
+      <canvas id="p2OutCanvas" width="1280" height="720" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;border:1px solid var(--st-border);display:block;"></canvas>
+      <p style="font-size:11.5px;color:var(--st-sub);margin:9px 0 0;line-height:1.5;">ဂိမ်းအပြင်စခရင် (MLBB / PUBG / Free Fire) ဖမ်းယူပို့လွှတ်ရန် TIVO-STUDIO.apk ထဲမှ ဖွင့်ပြီး "ဖုန်းစခရင် / ဂိမ်းစခရင်" ကို ရွေးပါ။</p>
     </div>
+  </div>
 
-    <!-- MAIN STUDIO WORKSPACE (ADMIN OR GUEST HOST) -->
-    <div id="stMainPane" style="display:none;">
-      <!-- POST-LIVE RECORDED VIDEO CARD -->
-      <div id="stPostLiveCard" class="st-rec-card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <strong style="color:#34D399;font-size:14.5px;">✓ Live ဗီဒီယို Record ဖမ်းသိမ်းပြီးပါပြီ</strong>
-          <span id="stRecDurBadge" class="slip-pill green">00:00</span>
-        </div>
-        <video id="stRecPreviewVid" controls playsinline style="width:100%;max-height:240px;border-radius:10px;background:#000;margin-bottom:10px;"></video>
-        <div class="st-row-2" style="margin-bottom:10px;">
-          <input id="stHlTitleInp" class="adm-input" placeholder="Highlight ခေါင်းစဉ် *" />
-          <input id="stHlGameInp" class="adm-input" placeholder="Game (MLBB / PUBG)" />
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="stDownloadRecBtn" class="adm-btn adm-btn-primary">💾 ဖုန်းထဲ Video သိမ်းမည်</button>
-          <button type="button" id="stUploadHlBtn" class="adm-btn adm-btn-green">▶ TIVO Highlights ထဲ တန်းတင်မည်</button>
-          <button type="button" id="stDismissRecBtn" class="adm-btn adm-btn-ghost">ပိတ်မည်</button>
+  <!-- MAIN CREATOR STUDIO APP SHELL (6 SEPARATE SCREENS, ZERO EMOJIS, USER-STYLE UI) -->
+  <div id="stAppShell" style="display:none;">
+    <header class="st-topbar">
+      <div class="st-topbar-inner">
+        <a href="#broadcast" class="st-brand" data-st-nav="broadcast">
+          <img src="/assets/images/studio-logo.png?v=320" class="st-brand-logo" alt="TIVO STUDIO" />
+          <div style="min-width:0;">
+            <div class="st-brand-name"><span>TIVO STUDIO</span><span id="stHeaderBlueTick"></span></div>
+            <div class="st-brand-sub" id="stRoleLabel">CREATOR STUDIO</div>
+          </div>
+        </a>
+
+        <nav class="st-nav-desktop" aria-label="Studio navigation">
+          <button type="button" class="st-nav-btn active" data-st-nav="broadcast"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg><span data-st-i18n="nav_broadcast">Live</span></button>
+          <button type="button" class="st-nav-btn" data-st-nav="sources"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-st-i18n="nav_sources">Sources</span></button>
+          <button type="button" class="st-nav-btn" data-st-nav="match"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-st-i18n="nav_match">Match</span></button>
+          <button type="button" class="st-nav-btn" data-st-nav="chat"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-st-i18n="nav_chat">Live CM</span><span id="stDesktopCmBadge" class="st-nav-badge">0</span></button>
+          <button type="button" class="st-nav-btn" data-st-nav="help"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-st-i18n="nav_help">အကူအညီ</span></button>
+          <button type="button" class="st-nav-btn" data-st-nav="profile"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-st-i18n="nav_profile">ပရိုဖိုင်</span><span id="stDesktopUpdDot" class="st-nav-dot"></span></button>
+        </nav>
+
+        <div class="st-topbar-right">
+          <button type="button" id="stHelpTopBtn" class="st-icon-btn" title="Help" aria-label="Help" data-st-nav="help"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+          <button type="button" id="stThemeCycleBtn" class="st-icon-btn" title="Theme" aria-label="Theme"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
+          <button type="button" id="stChipProfileBtn" class="st-chip-user" data-st-nav="profile"><img id="stTopAvatar" src="/assets/images/studio-logo.png?v=320" alt="Creator" /><span id="stTopUserName">Creator</span></button>
         </div>
       </div>
+    </header>
 
-      <!-- INTERACTIVE 16:9 HD LIVE MONITOR (TOUCH-DRAG & RESIZE CASTER CAM & OVERLAY IMAGE!) -->
-      <div class="st-monitor-card">
-        <div class="st-canvas-wrap" id="stCanvasWrap">
-          <canvas id="studioCanvas" width="1280" height="720"></canvas>
-          <span class="st-stage-hint">ကင်မရာအကွက် / ပုံကို လက်ဖြင့်ဆွဲရွှေ့ပြီး ညာအောက်ထောင့်မှ ချဲ့/ကျုံ့နိုင်သည်</span>
+    <main class="st-main">
+      <div id="stBanner" class="st-toast-bar"></div>
+
+      <!-- SCREEN 1: BROADCAST MONITOR -->
+      <section id="stScreen-broadcast" class="st-screen active">
+        <div class="st-screen-head">
+          <div>
+            <h1 class="st-screen-title" data-st-i18n="sc_bcast_title">Live Broadcast Monitor</h1>
+            <div class="st-screen-sub" id="stRoleModeTag">နောက်ခံ: Auto စခရင် | အကွက်: Auto ကင်မရာ</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="stApkCapBadge" class="st-pill blue">Web Studio</span>
+            <span id="stLiveBadge" class="st-pill"><span class="st-live-dot"></span><span>OFFLINE</span></span>
+            <span id="stViewerBadge" class="st-pill">0 ကြည့်ရှုနေ</span>
+          </div>
         </div>
-        <div class="st-quick-bar">
-          <button type="button" id="stGoLiveBtn" class="adm-btn adm-btn-red">🔴 HD Live စမည်</button>
-          <button type="button" id="stStopLiveBtn" class="adm-btn adm-btn-ghost" disabled>⏹ ရပ်မည်</button>
-          <button type="button" id="stSwapRolesBtn" class="adm-btn adm-btn-primary">🔄 ဖုန်း ၁ ↔ ဖုန်း ၂ လဲမည်</button>
-          <button type="button" id="stFlipCamBtn" class="adm-btn adm-btn-ghost">📷 ရှေ့/နောက်</button>
-          <button type="button" id="stCamRotBtn" class="adm-btn adm-btn-ghost">↻ 0°</button>
-          <button type="button" id="stCamMirBtn" class="adm-btn adm-btn-ghost">↔ Mirror</button>
-          <button type="button" id="stCamFlipVBtn" class="adm-btn adm-btn-ghost">↕ အပေါ်အောက်</button>
-          <button type="button" id="stAspectToggleBtn" class="adm-btn adm-btn-ghost">🖥 16:9 (YouTube)</button>
-          <button type="button" id="stFloatCmBtn" class="adm-btn adm-btn-ghost" style="display:none;">💬 ဂိမ်းပေါ် CM Bubble</button>
+
+        <div id="stPostLiveCard" class="st-card" style="display:none;border-color:rgba(16,185,129,0.55);background:rgba(16,185,129,0.08);">
+          <div class="st-card-head">
+            <strong style="font-size:14.5px;color:#34D399;">Live ဗီဒီယို Record ဖမ်းသိမ်းပြီးပါပြီ</strong>
+            <span id="stRecDurBadge" class="st-pill ok">00:00</span>
+          </div>
+          <video id="stRecPreviewVid" controls playsinline style="width:100%;max-height:240px;border-radius:11px;background:#000;margin-bottom:10px;"></video>
+          <div class="st-form-grid" style="margin-bottom:10px;">
+            <input id="stHlTitleInp" class="st-input" placeholder="Highlight ခေါင်းစဉ် *" />
+            <input id="stHlGameInp" class="st-input" placeholder="Game (MLBB / PUBG)" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="stDownloadRecBtn" class="st-btn st-btn-primary"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>ဖုန်းထဲ Video သိမ်းမည်</span></button>
+            <button type="button" id="stUploadHlBtn" class="st-btn st-btn-success"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg><span>TIVO Highlights တင်မည်</span></button>
+            <button type="button" id="stDismissRecBtn" class="st-btn">ပိတ်မည်</button>
+          </div>
         </div>
-      </div>
 
-      <!-- CLEAN 4-TAB CONTROL DOCK (ZERO CLUTTER!) -->
-      <div class="st-tab-bar" role="tablist">
-        <button type="button" class="st-tab-btn active" data-sttab="sources" data-st-i18n="tab_sources">📷 ကင်မရာ &amp; စခရင်</button>
-        <button type="button" class="st-tab-btn" data-sttab="audio" data-st-i18n="tab_audio">🎙 အသံ Mixer</button>
-        <button type="button" class="st-tab-btn" data-sttab="gfx" data-st-i18n="tab_gfx">🏆 Score &amp; ပုံ</button>
-        <button type="button" class="st-tab-btn" data-sttab="chat">💬 Live CM <span id="stCmUnreadBadge" style="display:none;background:#EF4444;color:#FFF;padding:0 5px;border-radius:999px;font-size:10px;margin-left:3px;">0</span></button>
-        <button type="button" class="st-tab-btn" data-sttab="rooms" data-st-i18n="tab_rooms">🔴 Live များ</button>
-        <button type="button" class="st-tab-btn" data-sttab="profile"><span data-st-i18n="tab_profile">👤 ပရိုဖိုင်</span><span id="stProfileUpdDot" style="display:none;width:7px;height:7px;border-radius:50%;background:#EF4444;margin-left:4px;vertical-align:middle;"></span></button>
-      </div>
+        <div class="st-monitor-shell">
+          <div class="st-canvas-wrap" id="stCanvasWrap">
+            <canvas id="studioCanvas" width="1280" height="720"></canvas>
+            <span class="st-stage-hint" data-st-i18n="stage_hint">ကင်မရာအကွက် / ပုံကို လက်ဖြင့်ဆွဲရွှေ့ပြီး ညာအောက်ထောင့်မှ ချဲ့/ကျုံ့နိုင်သည်</span>
+          </div>
+          <div class="st-quick-bar">
+            <button type="button" id="stGoLiveBtn" class="st-btn st-btn-live"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg><span data-st-i18n="btn_go_live">HD Live စမည်</span></button>
+            <button type="button" id="stStopLiveBtn" class="st-btn" disabled><svg class="st-ico-sm" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span data-st-i18n="btn_stop_live">ရပ်မည်</span></button>
+            <button type="button" id="stSwapRolesBtn" class="st-btn st-btn-primary"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span data-st-i18n="btn_swap">ဖုန်း ၁ နှင့် ၂ လဲမည်</span></button>
+            <button type="button" id="stFlipCamBtn" class="st-btn"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-st-i18n="btn_flip_cam">ရှေ့/နောက်</span></button>
+            <button type="button" id="stCamRotBtn" class="st-btn"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/></svg><span id="stCamRotLbl">0°</span></button>
+            <button type="button" id="stCamMirBtn" class="st-btn">Mirror</button>
+            <button type="button" id="stCamFlipVBtn" class="st-btn">Flip V</button>
+            <button type="button" id="stAspectToggleBtn" class="st-btn">16:9 YouTube</button>
+            <button type="button" id="stFloatCmBtn" class="st-btn" style="display:none;"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Floating CM</span></button>
+          </div>
+        </div>
 
-      <!-- TAB 1: SOURCES, CAMERA ORIENTATION, BOX RESIZE/SHAPE & DUAL-PHONE LINK -->
-      <section class="st-panel active" id="stPane-sources">
-        <div class="st-row-2">
-          <div class="st-box">
-            <div class="st-box-title">
-              <span>၁။ စခရင် &amp; ကင်မရာ ရွေးချယ်မှု</span>
-              <span id="stRoleModeTag" class="slip-pill green">နောက်ခံ: ဂိမ်းစခရင် | အကွက်: ကင်မရာ</span>
+        <div class="st-grid-2">
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head">
+              <strong class="st-card-title"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span data-st-i18n="audio_live_lbl">Live Audio Signal</span></strong>
+              <button type="button" class="st-btn st-btn-sm" data-st-nav="sources" data-st-i18n="btn_open_mixer">Mixer ညှိမည်</button>
             </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px;">
-              <button type="button" id="stPickCamBtn" class="adm-btn adm-btn-amber" style="flex:1;">📷 ဤဖုန်း ကင်မရာဖွင့်</button>
-              <button type="button" id="stPickScreenBtn" class="adm-btn adm-btn-primary" style="flex:1;">🖥 ဖုန်း/PC စခရင်ဖမ်း</button>
-            </div>
-            <div class="adm-form-grid" style="margin-bottom:8px;">
-              <div>
-                <label class="adm-field-lbl">နောက်ခံ Main စခရင် (Game / Full)</label>
-                <select id="stMainSrcSel" class="adm-select">
-                  <option value="auto">Auto (Phone 2 စခရင် သို့ ဤစက် စခရင်)</option>
-                  <option value="remote">Phone 2 မှ ပို့လာသော စခရင်/ကင်မရာ</option>
-                  <option value="local_screen">ဤစက် (Phone 1 / PC) စခရင်</option>
-                  <option value="local_cam">ဤစက် (Phone 1 / PC) ကင်မရာ</option>
-                </select>
-              </div>
-              <div>
-                <label class="adm-field-lbl">ရွှေ့နိုင်သော Caster အကွက် (PiP Box)</label>
-                <select id="stPipSrcSel" class="adm-select">
-                  <option value="auto">Auto (ဤစက် ကင်မရာ သို့ Phone 2)</option>
-                  <option value="local_cam">ဤစက် (Phone 1) ကင်မရာ</option>
-                  <option value="remote">Phone 2 မှ ပို့လာသော ကင်မရာ</option>
-                  <option value="off">ပိတ်ထားမည် (Main အပြည့်)</option>
-                </select>
-              </div>
-            </div>
-            <div class="st-pill-row" style="margin-bottom:8px;">
-              <button type="button" class="st-chip active" data-preset="top_center">EPL အပေါ်လယ်</button>
-              <button type="button" class="st-chip" data-preset="bottom_right">ညာအောက်ထောင့်</button>
-              <button type="button" class="st-chip" data-preset="bottom_left">ဘယ်အောက်ထောင့်</button>
-              <button type="button" class="st-chip" data-preset="split_right">ဘေးကပ် Split</button>
-              <button type="button" class="st-chip" data-preset="full_pip">အကွက်ကြီး</button>
-            </div>
-            <div class="adm-form-grid">
-              <div>
-                <label class="adm-field-lbl">အကွက်အရွယ်အစား (Size): <strong id="stPipScaleLbl">30%</strong></label>
-                <input type="range" id="stPipScaleSlider" class="st-slider" min="15" max="75" value="30" />
-              </div>
-              <div>
-                <label class="adm-field-lbl">ကင်မရာ ကြည်လင်မှု &amp; ပုံသဏ္ဌာန်</label>
-                <div style="display:flex;gap:6px;">
-                  <select id="stFaceFilterSel" class="adm-select" style="flex:1;">
-                    <option value="crisp">HD ကြည်လင်ပြတ်သား</option>
-                    <option value="bright">Studio Bright</option>
-                    <option value="natural">ပုံမှန်</option>
-                  </select>
-                  <select id="stPipShapeSel" class="adm-select" style="flex:1;">
-                    <option value="rounded">ထောင့်ဝိုင်း Card</option>
-                    <option value="sharp">Esports Sharp</option>
-                    <option value="circle">စက်ဝိုင်း Circle</option>
-                  </select>
-                </div>
-              </div>
+            <div class="st-meter-track"><div id="stAudioMeter" class="st-meter-fill"></div></div>
+          </div>
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg><span data-st-i18n="quick_links_lbl">အမြန်ဖွင့်ရန်</span></strong></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="/live.html" target="_blank" rel="noopener" class="st-btn st-btn-sm">User Live ကြည့်မည်</a>
+              <a href="/arena.html" target="_blank" rel="noopener" class="st-btn st-btn-sm">ပြိုင်ပွဲ Live ကြည့်မည်</a>
+              <button type="button" class="st-btn st-btn-sm" data-st-nav="chat">Live CM ဖတ်မည်</button>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="st-box" style="border-color:rgba(56,189,248,0.45);background:rgba(37,99,235,0.12);">
-            <div class="st-box-title">
-              <span>၂။ ဖုန်း ၂ လုံး ချိတ်လွှင့်စနစ် (Phone 1 + Phone 2)</span>
-              <span id="stRemoteCamBadge" class="slip-pill yellow">Phone 2: မချိတ်ရသေး</span>
+      <!-- SCREEN 2: SOURCES, DUAL-PHONE LINK & AUDIO MIXER -->
+      <section id="stScreen-sources" class="st-screen">
+        <div class="st-screen-head">
+          <div>
+            <h1 class="st-screen-title" data-st-i18n="sc_sources_title">Camera, Screen &amp; Audio Mixer</h1>
+            <div class="st-screen-sub">ဖုန်းအပြင်စခရင်၊ ရှေ့/နောက် ကင်မရာ HD၊ ဖုန်း ၂ လုံး ချိတ်ဆက်မှုနှင့် အသံခွဲထိန်းစနစ်</div>
+          </div>
+        </div>
+
+        <div class="st-grid-2">
+          <div class="st-card">
+            <div class="st-card-head"><strong class="st-card-title">၁။ Video Sources &amp; Layout</strong></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button type="button" id="stPickCamBtn" class="st-btn st-btn-primary" style="flex:1;"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>ဤဖုန်း ကင်မရာဖွင့်</span></button>
+              <button type="button" id="stPickScreenBtn" class="st-btn st-btn-success" style="flex:1;"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>ဖုန်း/PC စခရင်ဖမ်း</span></button>
             </div>
-            <p style="font-size:12px;color:#CBD5E1;margin-bottom:10px;line-height:1.55;">
-              <strong>ဥပမာ:</strong> ဖုန်း ၁ ကို <strong>Caster ကင်မရာ</strong> ထားပြီး ဖုန်း ၂ တွင် အောက်ပါလင့်ခ်ဖွင့်ကာ <strong>ဂိမ်းစခရင် + ဖုန်းအတွင်းအသံ</strong> ချိတ်ပို့လိုက်ရုံဖြင့် PC OBS လို တိုက်ရိုက်ပေါင်းလွှင့်နိုင်သည်။
-            </p>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid rgba(56,189,248,0.35);margin-bottom:10px;">
-              <strong id="stPairCodePill" style="font-size:16px;color:#38BDF8;letter-spacing:0.08em;">Code: ------</strong>
-              <div style="display:flex;gap:6px;">
-                <button type="button" id="stGenPairBtn" class="adm-btn adm-btn-ghost" style="padding:5px 9px;font-size:11.5px;">Code အသစ်</button>
-                <button type="button" id="stCopyPairLinkBtn" class="adm-btn adm-btn-green" style="padding:5px 10px;font-size:11.5px;">Phone 2 လင့်ခ် Copy</button>
-              </div>
+            <div class="st-form-grid" style="margin-bottom:10px;">
+              <div><label class="st-lbl">နောက်ခံ Main စခရင်</label><select id="stMainSrcSel" class="st-select"><option value="auto">Auto (Screen သို့ Phone 2)</option><option value="remote">Phone 2 မှ ပို့လာသော Stream</option><option value="local_screen">ဤစက် စခရင်</option><option value="local_cam">ဤစက် ကင်မရာ</option></select></div>
+              <div><label class="st-lbl">Caster အကွက် (PiP Box)</label><select id="stPipSrcSel" class="st-select"><option value="auto">Auto (Cam သို့ Phone 2)</option><option value="local_cam">ဤစက် ကင်မရာ</option><option value="remote">Phone 2 ကင်မရာ</option><option value="off">ပိတ်ထားမည် (Main အပြည့်)</option></select></div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="st-btn st-btn-sm is-on" data-preset="top_center">အပေါ်လယ်</button>
+              <button type="button" class="st-btn st-btn-sm" data-preset="bottom_right">ညာအောက်</button>
+              <button type="button" class="st-btn st-btn-sm" data-preset="bottom_left">ဘယ်အောက်</button>
+              <button type="button" class="st-btn st-btn-sm" data-preset="split_right">Split ဘေး</button>
+              <button type="button" class="st-btn st-btn-sm" data-preset="full_pip">အကွက်ကြီး</button>
+            </div>
+            <div class="st-form-grid" style="margin-bottom:10px;">
+              <div><label class="st-lbl">အကွက်အရွယ်အစား: <strong id="stPipScaleLbl">30%</strong></label><input type="range" id="stPipScaleSlider" class="st-slider" min="15" max="75" value="30" /></div>
+              <div><label class="st-lbl">ကြည်လင်မှု &amp; ပုံသဏ္ဌာန်</label><div style="display:flex;gap:6px;"><select id="stFaceFilterSel" class="st-select" style="flex:1;"><option value="crisp">HD Crisp</option><option value="bright">Studio Bright</option><option value="natural">Natural</option></select><select id="stPipShapeSel" class="st-select" style="flex:1;"><option value="rounded">Rounded</option><option value="sharp">Sharp</option><option value="circle">Circle</option></select></div></div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" id="stMainRotBtn" class="adm-btn adm-btn-ghost" style="font-size:11.5px;padding:6px 10px;">Main စခရင်လှည့်: 0°</button>
-              <button type="button" id="stMainMirBtn" class="adm-btn adm-btn-ghost" style="font-size:11.5px;padding:6px 10px;">Main Mirror</button>
-              <button type="button" id="stResetLayoutBtn" class="adm-btn adm-btn-ghost" style="font-size:11.5px;padding:6px 10px;">နေရာပြန်ညှိ</button>
+              <button type="button" id="stMainRotBtn" class="st-btn st-btn-sm">Main လှည့်: 0°</button>
+              <button type="button" id="stMainMirBtn" class="st-btn st-btn-sm">Main Mirror</button>
+              <button type="button" id="stResetLayoutBtn" class="st-btn st-btn-sm">မူလအတိုင်း ပြန်ညှိ</button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- TAB 2: INDEPENDENT AUDIO MIXER (INTERNAL GAME AUDIO vs EXTERNAL MIC) -->
-      <section class="st-panel" id="stPane-audio">
-        <div class="st-box">
-          <div class="st-box-title"><span>အသံထိန်းချုပ်မှု (Internal Game Audio &amp; External Mic Mixer)</span></div>
-          <div class="st-row-2" style="margin-bottom:10px;">
-            <div class="st-mix-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
-                <span>🎮 ဖုန်း/ဂိမ်း အတွင်းအသံ (ပြင်ပအသံမပါ)</span>
-                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="stIntAudToggle" checked /><span>ဖွင့်</span></label>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="st-card accent" style="margin:0;">
+              <div class="st-card-head">
+                <strong class="st-card-title">၂။ ဖုန်း ၂ လုံး ချိတ်လွှင့်စနစ်</strong>
+                <span id="stRemoteCamBadge" class="st-pill warn">Phone 2: မချိတ်ရသေး</span>
               </div>
-              <input type="range" id="stIntAudVol" min="0" max="1" step="0.05" value="1" />
-            </div>
-            <div class="st-mix-box">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
-                <span>🎙 ကိုယ့်အသံ (Caster Mic + Noise Reduction)</span>
-                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="stMicAudToggle" /><span>ဖွင့်</span></label>
-              </div>
-              <input type="range" id="stMicAudVol" min="0" max="1" step="0.05" value="0.9" />
-            </div>
-          </div>
-          <div style="font-size:11.5px;color:#94A3B8;margin-bottom:4px;">Live Audio Signal Level</div>
-          <div class="audio-meter-track"><div id="stAudioMeter" class="audio-meter-fill"></div></div>
-        </div>
-      </section>
-
-      <!-- TAB 3: SCOREBOARD, TEAM LOGOS, CUSTOM DRAGGABLE IMAGE OVERLAY & TICKERS -->
-      <section class="st-panel" id="stPane-gfx">
-        <div class="st-row-2">
-          <div class="st-box">
-            <div class="st-box-title"><span>ပြိုင်ပွဲ Team Name, Logo &amp; Scoreboard</span></div>
-            <div class="adm-form-grid" style="margin-bottom:10px;">
-              <div><label class="adm-field-lbl">Live ခေါင်းစဉ် *</label><input id="stTitleInp" class="adm-input" value="TIVO Official Esports Live" /></div>
-              <div><label class="adm-field-lbl">Game</label><input id="stGameInp" class="adm-input" value="Mobile Legends: Bang Bang" /></div>
-              <div><label class="adm-field-lbl">Live အမျိုးအစား</label><select id="stRoomKindSel" class="adm-select"><option value="tournament">ပြိုင်ပွဲ Live (Scoreboard ပါ)</option><option value="regular">လိုက်ရိုးရိုး (Regular Studio Live)</option></select></div>
-              <div><label class="adm-field-lbl">Series / Round</label><input id="stSeriesInp" class="adm-input" value="GROUP STAGE • BO3" /></div>
-              <div><label class="adm-field-lbl">Caster / Channel</label><input id="stCasterInp" class="adm-input" value="TIVO SHOP Official" /></div>
-            </div>
-            <div class="st-score-row" style="margin-bottom:10px;">
-              <div class="st-team-card">
-                <span style="font-size:11px;font-weight:900;color:#38BDF8;">TEAM A (BLUE)</span>
-                <input id="stTeamAName" class="adm-input" value="TEAM ALPHA" />
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <img id="stTeamALogoPrev" src="/assets/images/team-alpha.svg" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" alt="" />
-                  <label class="adm-upload-drop" style="min-height:34px;padding:4px 8px;font-size:11px;"><input id="stTeamALogoFile" type="file" accept="image/*" class="adm-native-file-overlay" /><span>Logo တင်</span></label>
-                </div>
-                <div class="st-score-ctrl">
-                  <button type="button" id="stScoreAMinus" class="adm-btn adm-btn-ghost" style="padding:5px 10px;">-</button>
-                  <input id="stScoreAVal" type="number" min="0" value="0" class="st-score-num" />
-                  <button type="button" id="stScoreAPlus" class="adm-btn adm-btn-green" style="padding:5px 10px;">+1 နိုင်</button>
-                </div>
-              </div>
-              <div style="text-align:center;font-weight:900;color:#FACC15;">VS</div>
-              <div class="st-team-card">
-                <span style="font-size:11px;font-weight:900;color:#F87171;">TEAM B (RED)</span>
-                <input id="stTeamBName" class="adm-input" value="TEAM OMEGA" />
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <img id="stTeamBLogoPrev" src="/assets/images/team-omega.svg" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" alt="" />
-                  <label class="adm-upload-drop" style="min-height:34px;padding:4px 8px;font-size:11px;"><input id="stTeamBLogoFile" type="file" accept="image/*" class="adm-native-file-overlay" /><span>Logo တင်</span></label>
-                </div>
-                <div class="st-score-ctrl">
-                  <button type="button" id="stScoreBMinus" class="adm-btn adm-btn-ghost" style="padding:5px 10px;">-</button>
-                  <input id="stScoreBVal" type="number" min="0" value="0" class="st-score-num" />
-                  <button type="button" id="stScoreBPlus" class="adm-btn adm-btn-green" style="padding:5px 10px;">+1 နိုင်</button>
+              <p class="st-card-sub" style="margin-bottom:10px;">ဖုန်း ၁ ကို Caster ကင်မရာထားပြီး ဖုန်း ၂ တွင် Pair Link ဖွင့်ချိတ်၍ ဂိမ်းစခရင်နှင့် အတွင်းအသံ ပို့လွှတ်နိုင်ပါသည်။</p>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:11px;background:var(--st-input);border:1px solid var(--st-border-strong);flex-wrap:wrap;">
+                <strong id="stPairCodePill" style="font-size:17px;color:var(--st-accent-light);letter-spacing:0.08em;">Code: ------</strong>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" id="stGenPairBtn" class="st-btn st-btn-sm">Code အသစ်</button>
+                  <button type="button" id="stCopyPairLinkBtn" class="st-btn st-btn-sm st-btn-success">Link Copy</button>
                 </div>
               </div>
             </div>
-            <button type="button" id="stSyncOverlayBtn" class="adm-btn adm-btn-primary" style="width:100%;">⚡ Score, Logo &amp; စာသားများ User ဘက် ချက်ချင်းပြောင်းမည်</button>
-          </div>
 
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="st-box" style="margin:0;">
-              <div class="st-box-title">
-                <span>စခရင်ပေါ်တင်မည့် ပုံ / Sponsor Banner (ဆွဲရွှေ့ + ချဲ့နိုင်)</span>
-                <button type="button" id="stClearGfxImgBtn" class="adm-btn adm-btn-red" style="padding:4px 8px;font-size:11px;display:none;">ပုံဖျက်</button>
+            <div class="st-card" style="margin:0;">
+              <div class="st-card-head"><strong class="st-card-title">၃။ Independent Audio Mixer</strong></div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <div style="padding:10px;border-radius:11px;background:var(--st-card);border:1px solid var(--st-border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;margin-bottom:6px;"><span>စက်/ဂိမ်း အတွင်းအသံ (Internal Audio)</span><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="stIntAudToggle" checked /><span>ဖွင့်</span></label></div>
+                  <input type="range" id="stIntAudVol" class="st-slider" min="0" max="1" step="0.05" value="1" />
+                </div>
+                <div style="padding:10px;border-radius:11px;background:var(--st-card);border:1px solid var(--st-border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;margin-bottom:6px;"><span>ကိုယ့်အသံ (Caster Mic + Noise Reduction)</span><label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="stMicAudToggle" /><span>ဖွင့်</span></label></div>
+                  <input type="range" id="stMicAudVol" class="st-slider" min="0" max="1" step="0.05" value="0.9" />
+                </div>
               </div>
-              <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
-                <label class="adm-upload-drop" style="min-height:38px;padding:6px 10px;font-size:12px;">
-                  <input id="stGfxImgFile" type="file" accept="image/*" class="adm-native-file-overlay" />
-                  <span>🖼 ပုံ / Logo / Banner တင်မည်</span>
-                </label>
-              </div>
-              <label class="adm-field-lbl">ပုံအရွယ်အစား: <strong id="stGfxScaleLbl">24%</strong></label>
-              <input type="range" id="stGfxScaleSlider" class="st-slider" min="10" max="70" value="24" />
-            </div>
-
-            <div class="st-box" style="margin:0;">
-              <div class="st-box-title">
-                <span>စခရင်ပေါ်ပြမည့် စာသားများ (ကြိုက်သလောက်)</span>
-                <button type="button" id="stAddTextBtn" class="adm-btn adm-btn-primary" style="padding:4px 9px;font-size:11px;">+ ထပ်ထည့်</button>
-              </div>
-              <div id="stTextsList" style="display:flex;flex-direction:column;gap:6px;max-height:185px;overflow-y:auto;"></div>
             </div>
           </div>
         </div>
       </section>
 
-            <!-- TAB 4: IN-STUDIO REAL-TIME LIVE COMMENT READER -->
-      <section class="st-panel" id="stPane-chat">
-        <div class="st-box">
-          <div class="st-box-title">
-            <span>💬 တိုက်ရိုက် ဝင်လာသော မှတ်ချက်များ (Live CM Reader)</span>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;cursor:pointer;color:#38BDF8;">
-              <input type="checkbox" id="stTtsReadCmChk" />
-              <span>🔊 CM အသံဖတ်ပြ</span>
-            </label>
+      <!-- SCREEN 3: MATCH SCOREBOARD & OVERLAYS -->
+      <section id="stScreen-match" class="st-screen">
+        <div class="st-screen-head">
+          <div>
+            <h1 class="st-screen-title" data-st-i18n="sc_match_title">Match Scoreboard &amp; Overlays</h1>
+            <div class="st-screen-sub">ပြိုင်ပွဲ Live သို့မဟုတ် ရိုးရိုး Live အချက်အလက်၊ Team Logo နှင့် စခရင်ပေါ် စာသား/ပုံများ</div>
           </div>
-          <div id="stPinnedCmView" style="display:none;padding:7px 10px;border-radius:8px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);font-size:12px;margin-bottom:8px;justify-content:space-between;align-items:center;gap:8px;">
-            <span id="stPinnedCmTxt"></span>
-            <button type="button" id="stUnpinCmBtn" class="adm-btn adm-btn-ghost" style="padding:3px 7px;font-size:10.5px;">Unpin</button>
+          <button type="button" id="stSyncOverlayBtn" class="st-btn st-btn-primary">Live သို့ ချက်ချင်း Sync</button>
+        </div>
+
+        <div class="st-card">
+          <div class="st-card-head"><strong class="st-card-title">Live အချက်အလက်</strong></div>
+          <div class="st-form-grid">
+            <div><label class="st-lbl">Live ခေါင်းစဉ် *</label><input id="stTitleInp" class="st-input" value="TIVO Creator Live" /></div>
+            <div><label class="st-lbl">Live အမျိုးအစား</label><select id="stRoomKindSel" class="st-select"><option value="regular">ရိုးရိုး Live (Live Tab တွင် ပြသ)</option><option value="tournament">ပြိုင်ပွဲ Live (Arena ပြိုင်ပွဲစခရင်တွင် ပြသ)</option></select></div>
+            <div><label class="st-lbl">Game / အကြောင်းအရာ</label><input id="stGameInp" class="st-input" value="Mobile Legends: Bang Bang" /></div>
+            <div><label class="st-lbl">Series / Round</label><input id="stSeriesInp" class="st-input" value="GROUP STAGE • BO3" /></div>
+            <div><label class="st-lbl">Caster / Channel အမည်</label><input id="stCasterInp" class="st-input" value="Creator Channel" /></div>
           </div>
-          <div id="stLiveCmFeed" style="display:flex;flex-direction:column;gap:6px;height:260px;overflow-y:auto;padding:8px;border-radius:10px;background:rgba(2,6,23,0.65);border:1px solid rgba(148,163,184,0.18);margin-bottom:8px;">
-            <div style="text-align:center;color:#64748B;font-size:12px;padding:24px;">Live စတင်လိုက်သည်နှင့် ကြည့်ရှုသူများ၏ မှတ်ချက်များ ဤနေရာတွင် တိုက်ရိုက်ပေါ်လာပါမည်...</div>
+        </div>
+
+        <div class="st-card">
+          <div class="st-card-head"><strong class="st-card-title">Team A &amp; Team B Scoreboard</strong></div>
+          <div class="st-score-grid">
+            <div class="st-team-box">
+              <span style="font-size:11px;font-weight:900;color:#38BDF8;">TEAM A (BLUE SIDE)</span>
+              <input id="stTeamAName" class="st-input" value="TEAM ALPHA" />
+              <div style="display:flex;align-items:center;gap:8px;"><img id="stTeamALogoPrev" src="/assets/images/team-alpha.svg" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--st-border);" alt="" /><label class="st-upload-lbl"><input id="stTeamALogoFile" type="file" accept="image/*" /><span>Logo တင်မည်</span></label></div>
+              <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="stScoreAMinus" class="st-btn st-btn-sm">-</button><input id="stScoreAVal" type="number" min="0" value="0" class="st-score-num" /><button type="button" id="stScoreAPlus" class="st-btn st-btn-sm st-btn-success">+1 နိုင်</button></div>
+            </div>
+            <div style="text-align:center;font-weight:900;color:var(--st-accent-light);font-size:15px;">VS</div>
+            <div class="st-team-box">
+              <span style="font-size:11px;font-weight:900;color:#F87171;">TEAM B (RED SIDE)</span>
+              <input id="stTeamBName" class="st-input" value="TEAM OMEGA" />
+              <div style="display:flex;align-items:center;gap:8px;"><img id="stTeamBLogoPrev" src="/assets/images/team-omega.svg" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--st-border);" alt="" /><label class="st-upload-lbl"><input id="stTeamBLogoFile" type="file" accept="image/*" /><span>Logo တင်မည်</span></label></div>
+              <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="stScoreBMinus" class="st-btn st-btn-sm">-</button><input id="stScoreBVal" type="number" min="0" value="0" class="st-score-num" /><button type="button" id="stScoreBPlus" class="st-btn st-btn-sm st-btn-success">+1 နိုင်</button></div>
+            </div>
           </div>
-          <form id="stHostCmForm" style="display:flex;gap:7px;">
-            <input id="stHostCmInp" class="adm-input" style="flex:1;" placeholder="Host / Official အဖြစ် မှတ်ချက်ပြန်ရေးရန်..." />
-            <button type="submit" id="stHostCmSendBtn" class="adm-btn adm-btn-primary">ပို့မည်</button>
-          </form>
+        </div>
+
+        <div class="st-grid-2">
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title">စခရင်ပေါ်တင်မည့် ပုံ / Banner</strong><button type="button" id="stClearGfxImgBtn" class="st-btn st-btn-sm st-btn-danger" style="display:none;">ဖျက်မည်</button></div>
+            <label class="st-upload-lbl" style="width:100%;margin-bottom:10px;"><input id="stGfxImgFile" type="file" accept="image/*" /><span>Sponsor Banner / Logo ပုံတင်မည်</span></label>
+            <label class="st-lbl">ပုံအရွယ်အစား: <strong id="stGfxScaleLbl">24%</strong></label>
+            <input type="range" id="stGfxScaleSlider" class="st-slider" min="10" max="70" value="24" />
+          </div>
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title">စခရင်ပေါ်ပြမည့် စာသား / Ticker</strong><button type="button" id="stAddTextBtn" class="st-btn st-btn-sm st-btn-primary">ထပ်ထည့်</button></div>
+            <div id="stTextsList" style="display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto;"></div>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 5: ACTIVE LIVE ROOMS -->
-      <section class="st-panel" id="stPane-rooms">
-        <div class="st-box">
-          <div class="st-box-title"><span>လက်ရှိ လွှင့်နေသော Live များ</span></div>
-          <div id="stActiveRoomsList" style="display:flex;flex-direction:column;gap:7px;"></div>
+      <!-- SCREEN 4: LIVE COMMENTS & ACTIVE STREAMS -->
+      <section id="stScreen-chat" class="st-screen">
+        <div class="st-screen-head">
+          <div>
+            <h1 class="st-screen-title" data-st-i18n="sc_chat_title">Live Comments &amp; Active Streams</h1>
+            <div class="st-screen-sub">ကြည့်ရှုသူ မှတ်ချက်များ ဖတ်ခြင်း၊ Pin တင်ခြင်း၊ ပြန်ဖြေခြင်းနှင့် Spam ဖျက်ခြင်း</div>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;cursor:pointer;color:var(--st-accent-light);"><input type="checkbox" id="stTtsReadCmChk" /><span>CM အသံဖတ်ပြ</span></label>
+        </div>
+
+        <div class="st-grid-2">
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title">တိုက်ရိုက် Live Chat</strong></div>
+            <div id="stPinnedCmView" style="display:none;padding:8px 11px;border-radius:10px;background:rgba(56,189,248,0.14);border:1px solid var(--st-border-strong);font-size:12px;margin-bottom:8px;justify-content:space-between;align-items:center;gap:8px;"><span id="stPinnedCmTxt"></span><button type="button" id="stUnpinCmBtn" class="st-btn st-btn-sm">Unpin</button></div>
+            <div id="stLiveCmFeed" class="st-chat-feed"><div style="text-align:center;color:var(--st-muted);font-size:12px;padding:28px 12px;">Live စတင်လိုက်သည်နှင့် ကြည့်ရှုသူများ၏ မှတ်ချက်များ ဤနေရာတွင် ပေါ်လာပါမည်</div></div>
+            <form id="stHostCmForm" style="display:flex;gap:8px;"><input id="stHostCmInp" class="st-input" placeholder="Host အဖြစ် မှတ်ချက်ပြန်ရေးရန်..." autocomplete="off" /><button type="submit" id="stHostCmSendBtn" class="st-btn st-btn-primary">ပို့မည်</button></form>
+          </div>
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title">လက်ရှိ လွှင့်နေသော Live များ</strong></div>
+            <div id="stActiveRoomsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
         </div>
       </section>
-      <!-- TAB 6: COMPLETE OFFICIAL LIVE STUDIO PROFILE, LANGUAGES, ANALYTICS, BLUE MARK & STUDIO UPDATE -->
-      <section class="st-panel" id="stPane-profile">
-        <!-- Profile Header + Live Stats -->
-        <div class="st-box">
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;">
+
+      <!-- SCREEN 5: HELP & SUPPORT CENTER -->
+      <section id="stScreen-help" class="st-screen">
+        <div class="st-screen-head">
+          <div>
+            <h1 class="st-screen-title" data-st-i18n="sc_help_title">အကူအညီနှင့် Support စင်တာ</h1>
+            <div class="st-screen-sub">Live လွှင့်နည်းလမ်းညွှန်များနှင့် TIVO Support Team သို့ တိုက်ရိုက်ဆက်သွယ်ရန်</div>
+          </div>
+        </div>
+
+        <div class="st-grid-2">
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title">အသုံးပြုနည်း လမ်းညွှန်များ</strong></div>
+            <details class="st-faq-item" open><summary><span>၁။ HD Live စတင်လွှင့်နည်း (16:9 နှင့် 9:16)</span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="st-faq-body">Match စခရင်တွင် Live ခေါင်းစဉ်နှင့် အမျိုးအစား (ရိုးရိုး Live သို့မဟုတ် ပြိုင်ပွဲ Live) ရွေးချယ်ပြီး Sources စခရင်တွင် ကင်မရာ/စခရင်ဖွင့်ပါ။ ထို့နောက် Live စခရင်ရှိ HD Live စမည် ခလုတ်နှိပ်ပါ။</div></details>
+            <details class="st-faq-item"><summary><span>၂။ ဖုန်း ၂ လုံး ချိတ်လွှင့်နည်း (Dual-Phone Link)</span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="st-faq-body">Sources စခရင်မှ Pair Link ကို Copy ကူးပြီး ဖုန်း ၂ တွင် ဖွင့်ချိတ်ပါ။ ဖုန်း ၂ မှ ဂိမ်းစခရင်ပို့လွှတ်ပြီး ဖုန်း ၁ မှ Caster ကင်မရာအဖြစ် ပေါင်းလွှင့်နိုင်ပါသည်။</div></details>
+            <details class="st-faq-item"><summary><span>၃။ ဂိမ်းအပြင်စခရင်ဖမ်းခြင်းနှင့် Floating CM</span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="st-faq-body">MLBB / PUBG / Free Fire ထဲထွက်ဆော့ရင်း စခရင်လွှင့်ရန် TIVO-STUDIO.apk ကို ထည့်သွင်းပြီး "ဖုန်း/PC စခရင်ဖမ်း" နှိပ်ကာ Start now ရွေးပါ။ Floating CM ခလုတ်နှိပ်၍ ဂိမ်းပေါ်တွင် CM များကို တိုက်ရိုက်ဖတ်နိုင်ပါသည်။</div></details>
+            <details class="st-faq-item"><summary><span>၄။ ဂိမ်းအတွင်းအသံနှင့် Mic အသံ ခွဲထိန်းနည်း</span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="st-faq-body">Sources စခရင်ရှိ Independent Audio Mixer တွင် Internal Audio နှင့် Caster Mic တို့ကို သီးခြား ဖွင့်/ပိတ် နှင့် အသံအတိုးအကျယ် ချိန်ညှိနိုင်ပါသည်။</div></details>
+            <details class="st-faq-item"><summary><span>၅။ Official Blue Mark လျှောက်ထားနည်း</span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary><div class="st-faq-body">ပရိုဖိုင် စခရင်ရှိ Official Blue Mark နေရာတွင် အမည်အပြည့်အစုံ၊ ကိုယ်ပိုင်ပရိုဖိုင်ပုံ၊ ဖုန်းနံပါတ် ပြည့်စုံစွာဖြည့်ပြီး မှတ်ပုံတင်/အထောက်အထားနှင့် Social Channel Link တင်၍ လျှောက်ထားနိုင်ပါသည်။</div></details>
+          </div>
+
+          <div class="st-card" style="margin:0;">
+            <div class="st-card-head"><strong class="st-card-title">TIVO Support Team ဆက်သွယ်ရန်</strong><span class="st-pill ok">Online</span></div>
+            <div id="stSupportFeed" class="st-chat-feed" style="height:280px;"><div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">အကူအညီလိုအပ်ပါက အောက်တွင် စာပို့မေးမြန်းနိုင်ပါသည်</div></div>
+            <form id="stSupportForm" style="display:flex;gap:8px;"><input id="stSupportInp" class="st-input" placeholder="ပြဿနာ သို့မဟုတ် မေးခွန်း ရေးပါ..." autocomplete="off" /><button type="submit" id="stSupportSendBtn" class="st-btn st-btn-primary">ပို့မည်</button></form>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: CREATOR PROFILE & SETTINGS -->
+      <section id="stScreen-profile" class="st-screen">
+        <div class="st-card accent">
+          <div class="st-prof-hero">
             <label class="st-av-wrap" title="ပရိုဖိုင်ပုံ ပြောင်းရန်">
-              <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=310" alt="Avatar" />
-              <span class="st-av-cam">📷</span>
+              <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=320" alt="Avatar" />
+              <span class="st-av-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
               <input id="stProfAvatarFile" type="file" accept="image/*" />
             </label>
-            <div style="flex:1;min-width:180px;">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                <strong id="stProfNameLbl" style="font-size:17px;">Creator</strong>
-                <span id="stProfBlueTick"></span>
-                <span id="stProfUidPill" class="adm-reg-code-pill" style="font-size:11px;">ID</span>
-              </div>
-              <div id="stProfEmailLbl" style="font-size:12px;color:#94A3B8;margin-top:2px;">-</div>
-              <div id="stProfBioLbl" style="font-size:12px;color:#CBD5E1;margin-top:4px;"></div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" id="stInstallPwaBtn" class="adm-btn adm-btn-primary" style="display:none;padding:7px 11px;font-size:12px;">📲 Studio App ထည့်မည်</button>
-              <a id="stProfApkBtn" href="/api/studio-apk" class="adm-btn adm-btn-green" style="text-decoration:none;padding:7px 11px;font-size:12px;">⬇ TIVO-STUDIO.apk</a>
+            <div style="flex:1;min-width:170px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong id="stProfNameLbl" style="font-size:18px;">Creator</strong><span id="stProfBlueTick"></span><span id="stProfUidPill" class="st-pill blue">STUDIO</span></div>
+              <div id="stProfEmailLbl" style="font-size:12px;color:var(--st-sub);margin-top:2px;">-</div>
+              <div id="stProfBioLbl" style="font-size:12px;color:var(--st-text);margin-top:4px;"></div>
             </div>
           </div>
-
           <div class="st-stat-grid">
-            <div class="st-stat-card"><strong id="stStatLives">0</strong><span data-st-i18n="stat_lives">ပြီးစီးသော Live</span></div>
-            <div class="st-stat-card"><strong id="stStatFollowers">0</strong><span data-st-i18n="stat_followers">Followers</span></div>
-            <div class="st-stat-card"><strong id="stStatBlue">Standard</strong><span data-st-i18n="stat_status">အကောင့်အဆင့်</span></div>
-            <div class="st-stat-card"><strong id="stStatVer">v31.0.0</strong><span data-st-i18n="stat_ver">Studio ဗားရှင်း</span></div>
+            <div class="st-stat-tile"><strong id="stStatLives">0</strong><span data-st-i18n="stat_lives">ပြီးစီးသော Live</span></div>
+            <div class="st-stat-tile"><strong id="stStatFollowers">0</strong><span data-st-i18n="stat_followers">Followers</span></div>
+            <div class="st-stat-tile"><strong id="stStatBlue">Standard</strong><span data-st-i18n="stat_status">အဆင့်</span></div>
+            <div class="st-stat-tile"><strong id="stStatVer">v32.0.0</strong><span data-st-i18n="stat_ver">Studio Version</span></div>
           </div>
         </div>
 
-        <div class="st-row-2">
-          <!-- Left Column: Edit Profile + Language + Change Password + Studio Update Check -->
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="st-box" style="margin:0;">
-              <div class="st-box-title"><span data-st-i18n="prof_edit_title">ပရိုဖိုင်နှင့် ဘာသာစကား ပြင်ဆင်ရန်</span></div>
-              <div class="adm-form-grid" style="margin-bottom:8px;">
-                <div><label class="adm-field-lbl" data-st-i18n="lbl_ch_name">Channel / Creator အမည်</label><input id="stProfNameInp" class="adm-input" /></div>
-                <div><label class="adm-field-lbl" data-st-i18n="lbl_phone">ဖုန်းနံပါတ်</label><input id="stProfPhoneInp" class="adm-input" placeholder="09..." /></div>
-                <div><label class="adm-field-lbl" data-st-i18n="lbl_lang">ဘာသာစကား (Language)</label>
-                  <select id="stProfLangSel" class="adm-select">
-                    <option value="my">မြန်မာ (Myanmar)</option>
-                    <option value="en">English</option>
-                    <option value="th">ไทย (Thai)</option>
-                  </select>
-                </div>
-                <div><label class="adm-field-lbl">MLBB / Game ID</label><input id="stProfMlbbInp" class="adm-input" placeholder="123456789" /></div>
-              </div>
-              <div style="margin-bottom:8px;">
-                <label class="adm-field-lbl" data-st-i18n="lbl_bio">Studio Bio / ဖော်ပြချက်</label>
-                <input id="stProfBioInp" class="adm-input" placeholder="Esports Caster / MLBB & PUBG Live Creator..." />
-              </div>
-              <button type="button" id="stProfSaveBtn" class="adm-btn adm-btn-primary" style="width:100%;" data-st-i18n="btn_save_prof">ပရိုဖိုင် သိမ်းဆည်းမည်</button>
-            </div>
-
-            <div class="st-box" style="margin:0;">
-              <div class="st-box-title">
-                <span data-st-i18n="upd_sec_title">TIVO STUDIO အပ်ဒိတ်စစ်ဆေးရန်</span>
-                <span id="stProfUpdStatusPill" class="slip-pill green">နောက်ဆုံးဗားရှင်း</span>
-              </div>
-              <p style="font-size:12px;color:#94A3B8;margin:0 0 10px;line-height:1.5;">Live Studio သည် အော်တိုအပ်ဒိတ် မဖြစ်ပါ — Admin မှ ခွင့်ပြုဖွင့်ပေးမှသာ ဗားရှင်းအသစ် မြှင့်တင်နိုင်ပါသည်။</p>
-              <button type="button" id="stCheckUpdBtn" class="adm-btn adm-btn-primary" style="width:100%;" data-st-i18n="btn_check_upd">↻ Studio အပ်ဒိတ် စစ်ဆေးမည်</button>
-            </div>
-
-            <div class="st-box" style="margin:0;">
-              <div class="st-box-title"><span data-st-i18n="pw_sec_title">Password ပြောင်းရန် / သတ်မှတ်ရန်</span></div>
-              <div style="display:flex;flex-direction:column;gap:8px;">
-                <input id="stCurPwInp" type="password" class="adm-input" placeholder="လက်ရှိ Password (Gmail ဖြင့်ဝင်ထားပါက အလွတ်ထားနိုင်)" />
-                <input id="stNewPwInp" type="password" class="adm-input" placeholder="Password အသစ် (အနည်းဆုံး ၆ လုံး)" />
-                <button type="button" id="stSavePwBtn" class="adm-btn adm-btn-ghost" data-st-i18n="btn_save_pw">Password သိမ်းမည်</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right Column: Official Blue Mark ✓ Application & Eligibility Checklist -->
-          <div class="st-box" style="margin:0;border-color:rgba(56,189,248,0.45);">
-            <div class="st-box-title">
-              <span style="display:flex;align-items:center;gap:6px;color:#38BDF8;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg>
-                <span data-st-i18n="bm_title">Official Blue Mark ✓ လျှောက်ထားခြင်း</span>
-              </span>
-            </div>
-            <div id="stBmBanner" style="padding:10px;border-radius:10px;background:rgba(2,6,23,0.6);border:1px solid rgba(148,163,184,0.2);font-size:12px;line-height:1.55;margin-bottom:10px;">စစ်ဆေးနေသည်...</div>
-            <div id="stBmChecklist" style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;font-size:11.5px;"></div>
-            <form id="stBmForm" style="display:none;flex-direction:column;gap:8px;">
-              <input id="stBmFullName" class="adm-input" placeholder="တရားဝင် အမည်အရင်း (မှတ်ပုံတင်အတိုင်း) *" required />
-              <input id="stBmChannel" class="adm-input" placeholder="Channel / Esports Team အမည် *" required />
-              <select id="stBmCategory" class="adm-select">
-                <option value="Esports Pro Player">Esports Pro Player</option>
-                <option value="Official Caster">Official Caster / Commentator</option>
-                <option value="Gaming Creator">Gaming Content Creator / Streamer</option>
-                <option value="Esports Organization">Official Esports Team / Org</option>
-                <option value="Public Figure">Public Figure / Partner</option>
-              </select>
-              <input id="stBmSocialUrl" type="url" class="adm-input" placeholder="YouTube / Facebook / TikTok Channel Link (https://...) *" required />
-              <input id="stBmExtFol" class="adm-input" placeholder="Follower / Subscriber အရေအတွက် *" required />
-              <div>
-                <label class="adm-field-lbl">မှတ်ပုံတင် / တရားဝင်အထောက်အထား ဓာတ်ပုံ *</label>
-                <input id="stBmIdFile" type="file" accept="image/*" class="adm-input" required />
-                <img id="stBmIdPrev" style="display:none;width:100%;max-height:130px;object-fit:contain;border-radius:8px;margin-top:6px;background:#000;" alt="" />
-              </div>
-              <textarea id="stBmReason" rows="2" class="adm-textarea" placeholder="တရားဝင်အကောင့်ဖြစ်ကြောင်း ဖော်ပြချက် (အနည်းဆုံး စာလုံး ၁၅ လုံး) *" required></textarea>
-              <button type="submit" id="stBmSubmitBtn" class="adm-btn adm-btn-primary" style="width:100%;">Blue Mark ✓ လျှောက်လွှာ တင်သွင်းမည်</button>
-            </form>
-          </div>
+        <div class="st-card st-menu-list">
+          <button type="button" class="st-menu-row" id="stOpenEditProfBtn"><span class="st-menu-ico"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_edit_prof">ပရိုဖိုင်နှင့် Bio ပြင်ဆင်ရန်</div><div class="st-menu-sub">Channel အမည်၊ ဖုန်းနံပါတ်၊ Game ID၊ Studio Bio</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stOpenThemeBtn"><span class="st-menu-ico amber"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_theme">မျက်နှာပြင် အလင်း/အမှောင် (Theme)</div><div class="st-menu-sub" id="stThemeSubLbl">Blue Dark</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stOpenLangBtn"><span class="st-menu-ico"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_lang">ဘာသာစကား (Language)</div><div class="st-menu-sub" id="stLangSubLbl">မြန်မာ (Myanmar)</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stOpenBlueMarkBtn"><span class="st-menu-ico"><svg class="st-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_bluemark">Official Blue Mark လျှောက်ထားရန်</div><div class="st-menu-sub" id="stBmSubLbl">တရားဝင် Creator အတည်ပြုချက်</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stCheckUpdBtn"><span class="st-menu-ico green"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_update">Studio အပ်ဒိတ် စစ်ဆေးရန်</div><div class="st-menu-sub" id="stProfUpdStatusLbl">v32.0.0 — Manual Update Only</div></span><span id="stProfUpdDot" class="st-pill warn" style="display:none;">New</span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stOpenPwBtn"><span class="st-menu-ico"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_pw">Password ပြောင်းရန် / သတ်မှတ်ရန်</div><div class="st-menu-sub">အကောင့်လုံခြုံရေး စကားဝှက်</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stInstallPwaBtn" style="display:none;"><span class="st-menu-ico green"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span><span class="st-menu-body"><div class="st-menu-title">TIVO STUDIO Web App ထည့်မည်</div><div class="st-menu-sub">ဖုန်း Home Screen ပေါ် တိုက်ရိုက်ထည့်သွင်းရန်</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <a id="stProfApkBtn" href="/api/studio-apk" class="st-menu-row" style="text-decoration:none;"><span class="st-menu-ico green"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span><span class="st-menu-body"><div class="st-menu-title">TIVO-STUDIO.apk ဒေါင်းလုဒ်</div><div class="st-menu-sub" id="stApkSubLbl">ဂိမ်းစခရင်ဖမ်း &amp; Floating CM ပါဝင်သော Android App</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></a>
+          <button type="button" class="st-menu-row" data-st-nav="help"><span class="st-menu-ico"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="st-menu-body"><div class="st-menu-title" data-st-i18n="m_help">အကူအညီနှင့် Support</div><div class="st-menu-sub">လမ်းညွှန်များနှင့် Support Team ဆက်သွယ်ရန်</div></span><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
+          <button type="button" class="st-menu-row" id="stSignOutBtn"><span class="st-menu-ico red"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span><span class="st-menu-body"><div class="st-menu-title" style="color:#F87171;" data-st-i18n="m_logout">အကောင့်မှ ထွက်မည်</div><div class="st-menu-sub">လက်ရှိ Studio Session ပိတ်မည်</div></span></button>
         </div>
       </section>
-    </div>
+    </main>
+
+    <!-- MOBILE 5-SLOT BOTTOM NAVIGATION -->
+    <nav class="st-bottom-nav" aria-label="Mobile studio navigation">
+      <div class="st-bottom-inner">
+        <button type="button" class="st-mbn-btn active" data-st-nav="broadcast"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-st-i18n="nav_broadcast">Live</span></button>
+        <button type="button" class="st-mbn-btn" data-st-nav="sources"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-st-i18n="nav_sources">Sources</span></button>
+        <button type="button" class="st-mbn-btn" data-st-nav="match"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-st-i18n="nav_match">Match</span></button>
+        <button type="button" class="st-mbn-btn" data-st-nav="chat"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-st-i18n="nav_chat">Live CM</span><span id="stMobileCmBadge" class="st-nav-badge">0</span></button>
+        <button type="button" class="st-mbn-btn" data-st-nav="profile"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-st-i18n="nav_profile">ပရိုဖိုင်</span><span id="stMobileUpdDot" class="st-nav-dot"></span></button>
+      </div>
+    </nav>
   </div>
 
-  <!-- ADMIN-GATED TIVO STUDIO UPDATE MODAL (0% -> 100% — ZERO AUTO-UPDATE!) -->
-  <div id="stUpdateModal" class="st-modal-ov">
-    <div class="adm-card" style="max-width:420px;width:100%;margin:0;text-align:center;border-color:rgba(225,29,72,0.55);">
-      <img src="/assets/images/studio-logo.png?v=310" style="width:66px;height:66px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 8px 24px rgba(225,29,72,0.35);" alt="TIVO STUDIO" />
-      <span id="stUpdVerPill" class="slip-pill green" style="margin-bottom:6px;display:inline-block;">TIVO STUDIO</span>
-      <h3 id="stUpdModalTitle" style="font-size:17px;font-weight:900;margin:4px 0;">TIVO STUDIO အပ်ဒိတ်</h3>
-      <div id="stUpdModalSub" style="font-size:12px;color:#94A3B8;margin-bottom:10px;"></div>
-      <div id="stUpdNotesBox" style="display:none;text-align:left;padding:10px;border-radius:10px;background:rgba(2,6,23,0.6);border:1px solid rgba(148,163,184,0.18);font-size:12px;white-space:pre-line;margin-bottom:12px;color:#E2E8F0;"></div>
-      <div id="stUpdProgWrap" style="display:none;margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#34D399;margin-bottom:5px;">
-          <span id="stUpdProgLbl">Studio အပ်ဒိတ် စတင်နေသည်...</span>
-          <strong id="stUpdProgPct">0%</strong>
-        </div>
-        <div class="st-prog-track"><div id="stUpdProgBar" class="st-prog-fill"></div></div>
-      </div>
-      <div id="stUpdBtnRow" style="display:flex;flex-direction:column;gap:8px;">
-        <button type="button" id="stUpdStartBtn" class="adm-btn adm-btn-green" style="width:100%;padding:10px;">Studio အပ်ဒိတ်တင်မည်</button>
-        <a id="stUpdApkLink" href="/api/studio-apk" class="adm-btn adm-btn-primary" style="display:none;width:100%;text-decoration:none;padding:10px;">📲 TIVO-STUDIO.apk ဒေါင်းလုဒ်</a>
-        <button type="button" id="stUpdCloseBtn" class="adm-btn adm-btn-ghost" style="width:100%;">ပိတ်မည်</button>
-      </div>
+  <!-- MODALS -->
+  <div id="stEditProfModal" class="st-modal-ov"><div class="st-modal-box">
+    <div class="st-card-head"><strong class="st-card-title">ပရိုဖိုင် ပြင်ဆင်ရန်</strong><button type="button" class="st-icon-btn" data-st-close="stEditProfModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div><label class="st-lbl">Channel / Creator အမည်</label><input id="stProfNameInp" class="st-input" /></div>
+      <div><label class="st-lbl">ဖုန်းနံပါတ်</label><input id="stProfPhoneInp" class="st-input" placeholder="09xxxxxxxxx" /></div>
+      <div><label class="st-lbl">MLBB / Game ID</label><input id="stProfMlbbInp" class="st-input" placeholder="123456789" /></div>
+      <div><label class="st-lbl">Studio Bio / ဖော်ပြချက်</label><textarea id="stProfBioInp" rows="2" class="st-textarea" placeholder="Esports Caster / Live Creator..."></textarea></div>
+      <button type="button" id="stProfSaveBtn" class="st-btn st-btn-primary" style="width:100%;">သိမ်းဆည်းမည်</button>
     </div>
-  </div>
+  </div></div>
+
+  <div id="stPwModal" class="st-modal-ov"><div class="st-modal-box">
+    <div class="st-card-head"><strong class="st-card-title">Password ပြောင်းရန်</strong><button type="button" class="st-icon-btn" data-st-close="stPwModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div><label class="st-lbl">လက်ရှိ Password (Gmail ဖြင့်ဝင်ထားပါက အလွတ်ထားနိုင်)</label><input id="stCurPwInp" type="password" class="st-input" /></div>
+      <div><label class="st-lbl">Password အသစ် (အနည်းဆုံး ၆ လုံး)</label><input id="stNewPwInp" type="password" class="st-input" /></div>
+      <button type="button" id="stSavePwBtn" class="st-btn st-btn-primary" style="width:100%;">Password သိမ်းမည်</button>
+    </div>
+  </div></div>
+
+  <div id="stBlueMarkModal" class="st-modal-ov"><div class="st-modal-box">
+    <div class="st-card-head"><strong class="st-card-title" style="color:#20D5EC;"><svg class="st-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg><span>Official Blue Mark လျှောက်ထားခြင်း</span></strong><button type="button" class="st-icon-btn" data-st-close="stBlueMarkModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div id="stBmBanner" style="padding:10px 12px;border-radius:11px;background:var(--st-card);border:1px solid var(--st-border);font-size:12px;line-height:1.55;margin-bottom:10px;">စစ်ဆေးနေသည်...</div>
+    <div id="stBmChecklist" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;font-size:12px;"></div>
+    <form id="stBmForm" style="display:none;flex-direction:column;gap:9px;">
+      <input id="stBmFullName" class="st-input" placeholder="တရားဝင် အမည်အရင်း (မှတ်ပုံတင်အတိုင်း) *" required />
+      <input id="stBmChannel" class="st-input" placeholder="Channel / Esports Team အမည် *" required />
+      <select id="stBmCategory" class="st-select"><option value="Esports Pro Player">Esports Pro Player</option><option value="Official Caster">Official Caster / Commentator</option><option value="Gaming Creator">Gaming Content Creator / Streamer</option><option value="Esports Organization">Official Esports Team / Org</option><option value="Public Figure">Public Figure / Partner</option></select>
+      <input id="stBmSocialUrl" type="url" class="st-input" placeholder="YouTube / Facebook / TikTok Channel Link (https://...) *" required />
+      <input id="stBmExtFol" class="st-input" placeholder="Follower / Subscriber အရေအတွက် *" required />
+      <div><label class="st-lbl">မှတ်ပုံတင် / တရားဝင်အထောက်အထား ဓာတ်ပုံ *</label><input id="stBmIdFile" type="file" accept="image/*" class="st-input" required /><img id="stBmIdPrev" style="display:none;width:100%;max-height:140px;object-fit:contain;border-radius:10px;margin-top:6px;background:#000;" alt="" /></div>
+      <textarea id="stBmReason" rows="2" class="st-textarea" placeholder="တရားဝင်အကောင့်ဖြစ်ကြောင်း ဖော်ပြချက် (အနည်းဆုံး စာလုံး ၁၅ လုံး) *" required></textarea>
+      <button type="submit" id="stBmSubmitBtn" class="st-btn st-btn-primary" style="width:100%;">လျှောက်လွှာ တင်သွင်းမည်</button>
+    </form>
+  </div></div>
+
+  <div id="stUpdateModal" class="st-modal-ov"><div class="st-modal-box" style="max-width:420px;text-align:center;">
+    <img src="/assets/images/studio-logo.png?v=320" style="width:66px;height:66px;border-radius:17px;margin:0 auto 10px;display:block;" alt="TIVO STUDIO" />
+    <span id="stUpdVerPill" class="st-pill ok" style="margin-bottom:6px;">TIVO STUDIO</span>
+    <h3 id="stUpdModalTitle" style="font-size:17px;font-weight:900;margin:4px 0;">TIVO STUDIO Update</h3>
+    <div id="stUpdModalSub" style="font-size:12px;color:var(--st-sub);margin-bottom:10px;"></div>
+    <div id="stUpdNotesBox" style="display:none;text-align:left;padding:10px;border-radius:10px;background:var(--st-card);border:1px solid var(--st-border);font-size:12px;white-space:pre-line;margin-bottom:12px;"></div>
+    <div id="stUpdProgWrap" style="display:none;margin-bottom:12px;"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#34D399;margin-bottom:5px;"><span id="stUpdProgLbl">ပြင်ဆင်နေသည်...</span><strong id="stUpdProgPct">0%</strong></div><div class="st-prog-track"><div id="stUpdProgBar" class="st-prog-fill"></div></div></div>
+    <div id="stUpdBtnRow" style="display:flex;flex-direction:column;gap:8px;"><button type="button" id="stUpdStartBtn" class="st-btn st-btn-success" style="width:100%;">Studio အပ်ဒိတ်တင်မည်</button><a id="stUpdApkLink" href="/api/studio-apk" class="st-btn st-btn-primary" style="display:none;width:100%;">TIVO-STUDIO.apk ဒေါင်းလုဒ်</a><button type="button" id="stUpdCloseBtn" class="st-btn" style="width:100%;">ပိတ်မည်</button></div>
+  </div></div>
+
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=310"></script>
+  <script src="/js/studio.js?v=320"></script>
 </body></html>

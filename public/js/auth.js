@@ -1,10 +1,53 @@
 (async function () {
+  const applyThemeLbl = () => {
+    const t = window.TCG.getTheme();
+    const lbl = document.getElementById('authThemeLbl');
+    if (lbl) lbl.textContent = t === 'gold' ? 'Gold' : (t === 'light' ? 'Light' : 'Blue');
+  };
   window.TCG.setTheme(window.TCG.getTheme());
-  if (window.TCG_I18N) window.TCG_I18N.applyDOM();
+  applyThemeLbl();
+  if (window.TCG_I18N) {
+    window.TCG_I18N.applyDOM();
+    const ll = document.getElementById('authLangLbl');
+    const curL = window.TCG_I18N.detectLang();
+    if (ll) ll.textContent = curL === 'en' ? 'EN' : (curL === 'th' ? 'ไทย' : 'မြန်မာ');
+  }
+
+  document.getElementById('authThemeBtn')?.addEventListener('click', () => {
+    const order = ['blue', 'gold', 'light'];
+    const cur = window.TCG.getTheme();
+    window.TCG.setTheme(order[(order.indexOf(cur) + 1) % order.length]);
+    applyThemeLbl();
+  });
+  document.getElementById('authLangBtn')?.addEventListener('click', () => {
+    if (!window.TCG_I18N) return;
+    const order = ['my', 'en', 'th'];
+    const cur = window.TCG_I18N.detectLang();
+    const next = order[(order.indexOf(cur) + 1) % order.length];
+    window.TCG_I18N.setLang(next);
+    window.TCG_I18N.applyDOM();
+    const ll = document.getElementById('authLangLbl');
+    if (ll) ll.textContent = next === 'en' ? 'EN' : (next === 'th' ? 'ไทย' : 'မြန်မာ');
+  });
+
+  document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const inp = document.getElementById(btn.dataset.togglePw);
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  });
 
   const urlParams = new URLSearchParams(location.search);
   const isApkBridge = urlParams.get('apk_login') === '1';
+  const rawNext = urlParams.get('next') || '/';
+  const safeNext = (rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/admin')) ? rawNext : '/';
   const isNativeApk = window.TCG.isNativeApk();
+
+  if (safeNext.includes('studio')) {
+    const notice = document.getElementById('authStudioReturnNotice');
+    if (notice) notice.style.display = 'flex';
+  }
 
   const tabLogin = document.getElementById('tabLogin');
   const tabSignup = document.getElementById('tabSignup');
@@ -34,12 +77,12 @@
       return;
     }
     window.TCG.setSession(token, user);
-    location.replace('/');
+    location.replace(safeNext);
   }
 
   if (!isApkBridge) {
     const existing = await window.TCG.syncAuthSession();
-    if (existing) { location.replace('/'); return; }
+    if (existing) { location.replace(safeNext); return; }
   } else {
     if (emailSection) emailSection.style.display = 'none';
     if (authSubText) authSubText.textContent = 'TIVO SHOP App သို့ ဝင်ရောက်ရန် Google အကောင့်တစ်ခုကို ရွေးပါ';
@@ -56,12 +99,15 @@
 
   loginForm.onsubmit = async (e) => {
     e.preventDefault(); alertEl.innerHTML = '';
+    const email = document.getElementById('liEmail').value.trim();
+    const password = document.getElementById('liPass').value;
+    if (!email || !password) return showErr('အီးမေးလ်နှင့် စကားဝှက် ဖြည့်သွင်းပါ');
     const btn = document.getElementById('liSubmitBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'ဝင်ရောက်နေသည်...'; }
     try {
       const d = await (await fetch(window.TCG.api('/api/auth/login'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: document.getElementById('liEmail').value, password: document.getElementById('liPass').value }),
+        body: JSON.stringify({ email, password }),
       })).json();
       if (!d.ok) return showErr(d.error || 'အီးမေးလ်နှင့် စကားဝှက် ပြန်စစ်ပါ');
       completeSignIn(d.token, d.user);
@@ -74,17 +120,21 @@
 
   signupForm.onsubmit = async (e) => {
     e.preventDefault(); alertEl.innerHTML = '';
+    const pass = document.getElementById('suPass').value;
+    const pass2 = document.getElementById('suPassConfirm').value;
+    if (pass.length < 6) return showErr('စကားဝှက် အနည်းဆုံး ၆ လုံး ထည့်ပါ');
+    if (pass !== pass2) return showErr('စကားဝှက် နှစ်ကြောင်း တူညီမှုမရှိပါ');
     const btn = document.getElementById('suSubmitBtn');
     if (btn) { btn.disabled = true; btn.textContent = 'ဖွင့်နေသည်...'; }
     try {
       const d = await (await fetch(window.TCG.api('/api/auth/register'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: document.getElementById('suName').value,
-          email: document.getElementById('suEmail').value,
-          phone: document.getElementById('suPhone').value,
-          password: document.getElementById('suPass').value,
-          lang: window.TCG_I18N.detectLang(),
+          name: document.getElementById('suName').value.trim(),
+          email: document.getElementById('suEmail').value.trim(),
+          phone: document.getElementById('suPhone').value.trim(),
+          password: pass,
+          lang: window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my',
         }),
       })).json();
       if (!d.ok) return showErr(d.error || 'အကောင့်အသစ်ဖွင့်မရပါ');
@@ -102,7 +152,7 @@
     try {
       const d = await (await fetch(window.TCG.api('/api/auth/google'), {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, lang: window.TCG_I18N.detectLang() }),
+        body: JSON.stringify({ ...payload, lang: window.TCG_I18N ? window.TCG_I18N.detectLang() : 'my' }),
       })).json();
       if (!d.ok) return showErr(d.error || 'Google ဖြင့် ဝင်ရောက်မရပါ');
       completeSignIn(d.token, d.user);
@@ -122,16 +172,11 @@
 
   if (googleClientId) {
     if (isNativeApk && window.TivoAndroid) {
-      window.__onNativeGoogleIdToken = (idToken) => {
-        if (idToken) finishGoogleLogin({ credential: idToken });
-      };
+      window.__onNativeGoogleIdToken = (idToken) => { if (idToken) finishGoogleLogin({ credential: idToken }); };
       googleSelectBtn.onclick = () => {
         alertEl.innerHTML = '';
-        if (typeof window.TivoAndroid.nativeGoogleSignIn === 'function') {
-          window.TivoAndroid.nativeGoogleSignIn(googleClientId);
-        } else if (typeof window.TivoAndroid.openChromeAuth === 'function') {
-          window.TivoAndroid.openChromeAuth(`${location.origin}/auth.html?apk_login=1`);
-        }
+        if (typeof window.TivoAndroid.nativeGoogleSignIn === 'function') window.TivoAndroid.nativeGoogleSignIn(googleClientId);
+        else if (typeof window.TivoAndroid.openChromeAuth === 'function') window.TivoAndroid.openChromeAuth(`${location.origin}/auth.html?apk_login=1`);
       };
       return;
     }
@@ -139,24 +184,14 @@
     const mountGoogle = () => {
       if (!window.google?.accounts?.id) return setTimeout(mountGoogle, 250);
       window.google.accounts.id.initialize({
-        client_id: googleClientId,
-        auto_select: false,
-        cancel_on_tap_outside: true,
-        use_fedcm_for_prompt: true,
-        context: 'signin',
-        itp_support: true,
-        callback: (resp) => {
-          if (resp?.credential) finishGoogleLogin({ credential: resp.credential });
-        },
+        client_id: googleClientId, auto_select: false, cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true, context: 'signin', itp_support: true,
+        callback: (resp) => { if (resp?.credential) finishGoogleLogin({ credential: resp.credential }); },
       });
       if (window.google?.accounts?.oauth2) {
         oauthTokenClient = window.google.accounts.oauth2.initTokenClient({
-          client_id: googleClientId,
-          scope: 'openid email profile',
-          prompt: 'select_account',
-          callback: (tokResp) => {
-            if (tokResp?.access_token) finishGoogleLogin({ accessToken: tokResp.access_token });
-          },
+          client_id: googleClientId, scope: 'openid email profile', prompt: 'select_account',
+          callback: (tokResp) => { if (tokResp?.access_token) finishGoogleLogin({ accessToken: tokResp.access_token }); },
         });
       }
       try { window.google.accounts.id.prompt(); } catch (_) {}
@@ -165,17 +200,11 @@
 
     googleSelectBtn.onclick = () => {
       alertEl.innerHTML = '';
-      if (oauthTokenClient) {
-        oauthTokenClient.requestAccessToken({ prompt: 'select_account' });
-      } else if (window.google?.accounts?.id) {
-        window.google.accounts.id.prompt();
-      } else {
-        showInfo('Google Sign-In ချိတ်ဆက်နေဆဲဖြစ်ပါသည် — ခဏစောင့်ပြီး ထပ်နှိပ်ပါ');
-      }
+      if (oauthTokenClient) oauthTokenClient.requestAccessToken({ prompt: 'select_account' });
+      else if (window.google?.accounts?.id) window.google.accounts.id.prompt();
+      else showInfo('Google Sign-In ချိတ်ဆက်နေဆဲဖြစ်ပါသည် — ခဏစောင့်ပြီး ထပ်နှိပ်ပါ');
     };
   } else {
-    googleSelectBtn.onclick = () => {
-      showInfo('Google Sign-In ဖွင့်ရန် Render Environment တွင် GOOGLE_CLIENT_ID ချိတ်ဆက်ပေးပါ။');
-    };
+    googleSelectBtn.onclick = () => showInfo('Google Sign-In ဖွင့်ရန် GOOGLE_CLIENT_ID ချိတ်ဆက်ထားခြင်း မရှိသေးပါ');
   }
 })();

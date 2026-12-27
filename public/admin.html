@@ -3,19 +3,28 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=310" />
-  <title>TIVO Admin Command Center v20.1</title>
-<link rel="icon" href="/favicon.ico?v=310" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=310" /></head>
+  <link rel="stylesheet" href="/css/admin.css?v=320" />
+  <title>TIVO SHOP Admin Command Center v32.0</title>
+<link rel="icon" href="/favicon.ico?v=320" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=320" /></head>
 <body>
-  <!-- PIN Login Gate -->
+  <!-- Dedicated Admin Command Center Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
-    <div class="adm-card" style="max-width:380px;width:100%;text-align:center;">
-      <img src="/assets/images/tivo-logo.png?v=310" alt="TIVO" style="width:56px;height:56px;margin:0 auto 10px;" />
-      <h1 style="font-size:19px;font-weight:900;">TIVO SHOP Admin v31.0</h1>
-      <p style="font-size:12.5px;color:var(--a-sub);margin:4px 0 14px;">Admin PIN ထည့်သွင်းပြီး စီမံခန့်ခွဲမှုစခရင်သို့ ဝင်ပါ</p>
+    <div class="adm-card" style="max-width:410px;width:100%;text-align:center;padding:24px;border-color:rgba(56,189,248,0.42);">
+      <img src="/assets/images/tivo-logo.png?v=320" alt="TIVO SHOP" style="width:62px;height:62px;border-radius:16px;margin:0 auto 10px;display:block;border:1.5px solid rgba(56,189,248,0.45);" />
+      <span class="slip-pill green" style="margin-bottom:8px;display:inline-block;">ADMIN PORTAL • ISOLATED ACCESS</span>
+      <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO SHOP Admin v32.0</h1>
+      <p style="font-size:12.5px;color:var(--a-sub);margin:0 0 14px;line-height:1.5;">တရားဝင် Admin PIN ဖြင့် စတိုး၊ အသုံးပြုသူ၊ Live Studio မူဝါဒနှင့် အပ်ဒိတ်များကို စီမံခန့်ခွဲပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
-      <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN" style="margin-bottom:10px;text-align:center;font-size:16px;" />
-      <button type="button" id="adminLoginBtn" class="adm-btn adm-btn-primary" style="width:100%;">ဝင်ရောက်မည်</button>
+      <div class="adm-pin-wrap">
+        <input id="adminPinInput" type="password" class="adm-input" placeholder="Admin PIN ထည့်ပါ" autocomplete="current-password" />
+        <button type="button" id="admPinEyeBtn" class="adm-pin-eye" aria-label="Show PIN">
+          <svg class="ui-ico" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button type="button" id="adminLoginBtn" class="adm-btn adm-btn-primary" style="width:100%;padding:11px;font-size:14px;">Admin Panel သို့ ဝင်ရောက်မည်</button>
+      <div style="margin-top:14px;padding-top:11px;border-top:1px solid var(--a-border);font-size:11px;color:var(--a-sub);">
+        Admin Login သည် TIVO SHOP User နှင့် TIVO STUDIO အကောင့်များမှ သီးခြားခွဲထားပါသည်
+      </div>
     </div>
   </div>
 
@@ -23,16 +32,16 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v31.0</strong>
-      <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;">↻</button></div>
+      <strong style="font-size:14px;">TIVO SHOP Admin v32.0</strong>
+      <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;" aria-label="Refresh"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
     </div>
 
     <div id="admSidebarBackdrop" class="adm-sidebar-backdrop"></div>
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
-          <img src="/assets/images/tivo-logo.png?v=310" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v20.1 COMMAND</div></div>
+          <img src="/assets/images/tivo-logo.png?v=320" style="width:34px;height:34px;" />
+          <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v32.0 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
@@ -139,54 +148,57 @@
 
         <!-- PANEL: LIVE (REGULAR YT/FB/TT AUTO-END + ADMIN AUDIO+VIDEO RECORD-TO-LIVE -> HIGHLIGHT) -->
         <section class="adm-panel" id="panel-live" style="display:none;">
-          <!-- CARD 1: ADMIN EXTERNAL LINK LIVE (YOUTUBE / FACEBOOK / TIKTOK -> REGULAR OR TOURNAMENT) -->
-          <div class="adm-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <div>
-                <h2 style="font-size:15.5px;font-weight:900;">၁။ YouTube / Facebook / TikTok Link Live (Admin)</h2>
-                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">လင့်ခ်ထည့်ပြီး လိုက်ရိုးရိုး သို့မဟုတ် ပြိုင်ပွဲ Live ရွေးချယ်လွှင့်နိုင်သည် (ပြီးဆုံးပါက အလိုအလျောက် ဖျက်ချပေးမည်)</div>
-              </div>
-              <button type="button" id="checkExtLiveBtn" class="adm-btn adm-btn-ghost" style="padding:5px 10px;font-size:11.5px;">↻ Status စစ်မည်</button>
-            </div>
-            <div class="adm-form-grid" style="margin-bottom:8px;">
-              <input id="mrNewTitle" class="adm-input" placeholder="Live ခေါင်းစဉ် *" />
-              <input id="mrNewUrl" class="adm-input" placeholder="YouTube / Facebook / TikTok Live URL *" />
-              <select id="mrNewKind" class="adm-select">
-                <option value="regular">လိုက်ရိုးရိုး (YouTube / FB / TikTok Tab)</option>
-                <option value="tournament">ပြိုင်ပွဲ Live (Scoreboard &amp; Teams ပါ)</option>
-              </select>
-              <input id="mrNewGame" class="adm-input" placeholder="Game / အကြောင်းအရာ" value="Mobile Legends: Bang Bang" />
-            </div>
-            <div id="mrTrnFieldsWrap" class="adm-form-grid" style="display:none;margin-bottom:8px;">
-              <input id="mrNewTeamA" class="adm-input" placeholder="Team A အမည်" value="TEAM ALPHA" />
-              <input id="mrNewTeamB" class="adm-input" placeholder="Team B အမည်" value="TEAM OMEGA" />
-              <input id="mrNewScoreA" type="number" min="0" class="adm-input" value="0" placeholder="Team A Score" />
-              <input id="mrNewScoreB" type="number" min="0" class="adm-input" value="0" placeholder="Team B Score" />
-            </div>
-            <button type="button" id="mrAddRoomBtn" class="adm-btn adm-btn-green">+ Link ဖြင့် Live တန်းဖွင့်မည်</button>
+          <div class="adm-subtabs" role="tablist">
+            <button type="button" class="adm-subtab-btn active" data-lsub="links">Link Live (YT/FB/TT)</button>
+            <button type="button" class="adm-subtab-btn" data-lsub="monitor">Live Studio စောင့်ကြည့် &amp; မူဝါဒ</button>
+            <button type="button" class="adm-subtab-btn" data-lsub="bluemark">Official Blue Mark</button>
+            <button type="button" class="adm-subtab-btn" data-lsub="keys">Caster Keys &amp; Chat</button>
           </div>
 
-          <!-- CARD 2: OFFICIAL LIVE STUDIO GOVERNANCE & LIVE CONTROL CENTER -->
-          <div class="adm-card" style="border-color:rgba(56,189,248,0.55);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-              <div>
-                <h2 style="font-size:15.5px;font-weight:900;color:#38BDF8;">၂။ တရားဝင် Live Studio ထိန်းချုပ်မှုစနစ် (Admin Control)</h2>
-                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">ကြိုက်တဲ့သူ လွှင့်နိုင်သည့် Official Studio ကို Admin မှ ခွင့်ပြု/ပိတ်သိမ်း/Ban/Score ထိန်းချုပ်နိုင်သည်</div>
+          <!-- SUB-TAB 1: ADMIN EXTERNAL LINK LIVE (YOUTUBE / FACEBOOK / TIKTOK) -->
+          <div class="adm-subpane active" id="lsub-links">
+            <div class="adm-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <div>
+                  <h2 style="font-size:15.5px;font-weight:900;">YouTube / Facebook / TikTok Link Live</h2>
+                  <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">လင့်ခ်ထည့်ပြီး လိုက်ရိုးရိုး (Live Tab) သို့မဟုတ် ပြိုင်ပွဲ Live (Arena စခရင်) ရွေးချယ်လွှင့်နိုင်သည်</div>
+                </div>
+                <button type="button" id="checkExtLiveBtn" class="adm-btn adm-btn-ghost" style="padding:5px 10px;font-size:11.5px;">Status စစ်မည်</button>
               </div>
-              <a href="/studio.html" class="adm-btn adm-btn-green" style="text-decoration:none;white-space:nowrap;">▶ Official Live Studio ဖွင့်မည်</a>
+              <div class="adm-form-grid" style="margin-bottom:8px;">
+                <input id="mrNewTitle" class="adm-input" placeholder="Live ခေါင်းစဉ် *" />
+                <input id="mrNewUrl" class="adm-input" placeholder="YouTube / Facebook / TikTok Live URL *" />
+                <select id="mrNewKind" class="adm-select">
+                  <option value="regular">လိုက်ရိုးရိုး (Live စာမျက်နှာတွင် ပြသ)</option>
+                  <option value="tournament">ပြိုင်ပွဲ Live (ပြိုင်ပွဲ Arena စခရင်တွင် ပြသ)</option>
+                </select>
+                <input id="mrNewGame" class="adm-input" placeholder="Game / အကြောင်းအရာ" value="Mobile Legends: Bang Bang" />
+              </div>
+              <div id="mrTrnFieldsWrap" class="adm-form-grid" style="display:none;margin-bottom:8px;">
+                <input id="mrNewTeamA" class="adm-input" placeholder="Team A အမည်" value="TEAM ALPHA" />
+                <input id="mrNewTeamB" class="adm-input" placeholder="Team B အမည်" value="TEAM OMEGA" />
+                <input id="mrNewScoreA" type="number" min="0" class="adm-input" value="0" placeholder="Team A Score" />
+                <input id="mrNewScoreB" type="number" min="0" class="adm-input" value="0" placeholder="Team B Score" />
+              </div>
+              <button type="button" id="mrAddRoomBtn" class="adm-btn adm-btn-green">Link ဖြင့် Live တန်းဖွင့်မည်</button>
             </div>
+          </div>
 
-            <!-- Studio Access Policy Controls -->
-            <div style="padding:11px;border-radius:11px;background:var(--a-input);border:1px solid var(--a-border);margin-bottom:12px;">
-              <strong style="font-size:13px;display:block;margin-bottom:8px;">Official Studio လွှင့်ခွင့်မူဝါဒ (Studio Access Policy)</strong>
+          <!-- SUB-TAB 2: LIVE STUDIO GOVERNANCE, MONITOR & ACTIVE ROOMS -->
+          <div class="adm-subpane" id="lsub-monitor">
+            <div class="adm-card" style="border-color:rgba(56,189,248,0.45);">
+              <div style="margin-bottom:10px;">
+                <h2 style="font-size:15.5px;font-weight:900;color:#38BDF8;">Live Studio လွှင့်ခွင့်မူဝါဒ (Studio Policy)</h2>
+                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">TIVO STUDIO ကို Admin မှ အဝေးထိန်းစနစ်ဖြင့် ခွင့်ပြု/ပိတ်သိမ်း/Ban/စောင့်ကြည့်နိုင်သည်</div>
+              </div>
               <div class="adm-form-grid" style="margin-bottom:8px;">
                 <div>
                   <label class="adm-field-lbl">လွှင့်ခွင့်အဆင့် (Access Mode)</label>
                   <select id="stPolModeSel" class="adm-select">
                     <option value="open">Open — အကောင့်ရှိသူတိုင်း ချက်ချင်းလွှင့်နိုင်</option>
                     <option value="approval">Approval — Admin ခွင့်ပြုမှသာ User ဘက်ပေါ်မည်</option>
-                    <option value="key_only">Key Only — Admin + Streamer Key ရှိသူသာ</option>
-                    <option value="closed">Closed — Official Studio ခဏပိတ်ထားမည်</option>
+                    <option value="key_only">Key Only — Official Caster Key ရှိသူသာ</option>
+                    <option value="closed">Closed — Live Studio ခဏပိတ်ထားမည်</option>
                   </select>
                 </div>
                 <div>
@@ -197,79 +209,83 @@
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
                 <label style="display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;cursor:pointer;">
                   <input type="checkbox" id="stPolAllowHl" checked />
-                  <span>User များ Live Record ကို Highlights ထဲ တင်ခွင့်ပြုမည်</span>
+                  <span>Creator များ Live Record ကို Highlights ထဲ တင်ခွင့်ပြုမည်</span>
                 </label>
                 <button type="button" id="stPolSaveBtn" class="adm-btn adm-btn-primary" style="padding:6px 12px;font-size:12px;">မူဝါဒ သိမ်းဆည်းမည်</button>
               </div>
             </div>
 
-            <!-- Pending Approval Queue (Visible when any user requests live in Approval mode) -->
-            <div id="admPendingLivesCard" style="display:none;padding:11px;border-radius:11px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.5);margin-bottom:12px;">
-              <strong style="font-size:13px;color:#FBBF24;display:block;margin-bottom:8px;">⏳ Admin ခွင့်ပြုချက် စောင့်နေသော Live များ</strong>
+            <div id="admPendingLivesCard" class="adm-card" style="display:none;background:rgba(245,158,11,0.10);border-color:rgba(245,158,11,0.5);">
+              <strong style="font-size:13.5px;color:#FBBF24;display:block;margin-bottom:8px;">Admin ခွင့်ပြုချက် စောင့်နေသော Live များ</strong>
               <div id="admPendingLivesWrap" style="display:flex;flex-direction:column;gap:7px;"></div>
             </div>
 
-            <!-- Active Lives List + One-Click Purge Ghost/Stopped Lives! -->
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <div style="display:flex;align-items:center;gap:7px;">
-                <strong style="font-size:13.5px;">လက်ရှိ လွှင့်နေသော Live အားလုံး</strong>
-                <span id="admMultiLiveCnt" class="slip-pill green">0 Live</span>
+            <div class="adm-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <div style="display:flex;align-items:center;gap:7px;">
+                  <strong style="font-size:14px;">လက်ရှိ လွှင့်နေသော Live အားလုံး</strong>
+                  <span id="admMultiLiveCnt" class="slip-pill green">0 Live</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" id="admPurgeStaleLivesBtn" class="adm-btn adm-btn-amber" style="padding:5px 10px;font-size:11.5px;">ရပ်ထားသော Live ရှင်းမည်</button>
+                  <button type="button" id="admKillAllLivesBtn" class="adm-btn adm-btn-red" style="padding:5px 10px;font-size:11.5px;">Live အားလုံးပိတ်မည်</button>
+                </div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" id="admPurgeStaleLivesBtn" class="adm-btn adm-btn-amber" style="padding:5px 10px;font-size:11.5px;">🧹 ရပ်ထားသော Live ရှင်းမည်</button>
-                <button type="button" id="admKillAllLivesBtn" class="adm-btn adm-btn-red" style="padding:5px 10px;font-size:11.5px;">⏹ Live အားလုံးပိတ်မည်</button>
-              </div>
+              <div id="admMultiRoomsWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
-            <div id="admMultiRoomsWrap" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
 
-            <!-- Banned Streamers List (Unban Control) -->
-            <div id="admBannedStreamersBox" style="display:none;padding:10px;border-radius:10px;background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.35);margin-bottom:12px;">
-              <strong style="font-size:12.5px;color:#FCA5A5;display:block;margin-bottom:6px;">🚫 Live လွှင့်ခွင့် ပိတ်ထားသူများ</strong>
+            <div id="admBannedStreamersBox" class="adm-card" style="display:none;background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.4);">
+              <strong style="font-size:13px;color:#FCA5A5;display:block;margin-bottom:8px;">Live လွှင့်ခွင့် ပိတ်ထားသူများ</strong>
               <div id="admBannedStreamersWrap" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
             </div>
+          </div>
 
-            <!-- Optional Guest Streamer Invite Keys (for non-member casters / Key-Only mode) -->
-            <div style="padding:11px;border-radius:11px;background:var(--a-input);border:1px solid var(--a-border);margin-bottom:12px;">
-              <strong style="font-size:13px;display:block;margin-bottom:6px;">ဧည့်သည် Caster Key ထုတ်ရန် (Optional / Key-Only အတွက်)</strong>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <!-- SUB-TAB 3: OFFICIAL BLUE MARK VERIFICATION REVIEW -->
+          <div class="adm-subpane" id="lsub-bluemark">
+            <div class="adm-card" style="border-color:rgba(14,165,233,0.45);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <h2 style="font-size:15.5px;font-weight:900;color:#38BDF8;">Official Blue Mark လျှောက်လွှာများ စစ်ဆေးရန်</h2>
+                  <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">မှတ်ပုံတင်နှင့် Channel အထောက်အထား စစ်ဆေးပြီး Blue Mark အတည်ပြု/ပယ်ချ သို့မဟုတ် တိုက်ရိုက်ပေးအပ်နိုင်သည်</div>
+                </div>
+                <span id="admVerifyPendingCnt" class="slip-pill yellow">0 Pending</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <input id="admDirectBlueUid" class="adm-input" style="flex:1;min-width:150px;" placeholder="User ID (ဥပမာ TV-938274) တိုက်ရိုက် Blue Mark ပေး/ဖြုတ်ရန်" />
+                <button type="button" id="admGrantBlueBtn" class="adm-btn adm-btn-primary">Blue Mark ပေးမည်</button>
+                <button type="button" id="admRevokeBlueBtn" class="adm-btn adm-btn-red">Blue Mark ဖြုတ်မည်</button>
+              </div>
+              <div id="admVerifyQueueWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 4: CASTER INVITE KEYS & OFFICIAL LIVE CHAT -->
+          <div class="adm-subpane" id="lsub-keys">
+            <div class="adm-card">
+              <strong style="font-size:14px;display:block;margin-bottom:6px;">Official Caster Key ထုတ်ရန် (Key-Only / Invite)</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
                 <input id="skNewName" class="adm-input" style="flex:1;min-width:140px;" placeholder="Caster အမည် *" />
                 <input id="skNewChannel" class="adm-input" style="flex:1;min-width:140px;" placeholder="Channel အမည်" />
-                <button type="button" id="skCreateBtn" class="adm-btn adm-btn-primary">+ Key ထုတ်မည်</button>
+                <button type="button" id="skCreateBtn" class="adm-btn adm-btn-primary">Key ထုတ်မည်</button>
               </div>
               <div id="admStreamerKeysWrap" style="display:flex;flex-direction:column;gap:6px;"></div>
             </div>
-
-            <!-- Official Live Chat Sender -->
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input id="admLiveChatInp" class="adm-input" style="flex:1;min-width:180px;" placeholder="TIVO Official အဖြစ် Live Chat တွင် စာပို့ရန်..." />
-              <select id="admLiveChatChan" class="adm-select" style="max-width:140px;"><option value="regular">Tab 1 Live</option><option value="tournament">Tab 2 Live</option></select>
-              <button type="button" id="admLiveChatSend" class="adm-btn adm-btn-primary">ပို့မည်</button>
-            </div>
-          </div>
-
-          <!-- CARD 3: TIKTOK-STYLE OFFICIAL BLUE MARK VERIFICATION REVIEW QUEUE -->
-          <div class="adm-card" style="border-color:rgba(14,165,233,0.5);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <div>
-                <h2 style="font-size:15.5px;font-weight:900;color:#38BDF8;">၃။ Official Blue Mark ✓ လျှောက်လွှာများ စစ်ဆေးရန်</h2>
-                <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">အသုံးပြုသူများ၏ မှတ်ပုံတင်/Channel အထောက်အထား စစ်ဆေးပြီး Blue Mark အတည်ပြု/ပယ်ချ သို့မဟုတ် တိုက်ရိုက်ပေးအပ်နိုင်သည်</div>
+            <div class="adm-card">
+              <strong style="font-size:14px;display:block;margin-bottom:8px;">TIVO Official အဖြစ် Live Chat စာပို့ရန်</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input id="admLiveChatInp" class="adm-input" style="flex:1;min-width:180px;" placeholder="Live Chat တွင် Official ကြေညာချက် ပို့ရန်..." />
+                <select id="admLiveChatChan" class="adm-select" style="max-width:140px;"><option value="regular">Regular Live</option><option value="tournament">Tournament Live</option></select>
+                <button type="button" id="admLiveChatSend" class="adm-btn adm-btn-primary">ပို့မည်</button>
               </div>
-              <span id="admVerifyPendingCnt" class="slip-pill yellow">0 Pending</span>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <input id="admDirectBlueUid" class="adm-input" style="flex:1;min-width:150px;" placeholder="User ID (ဥပမာ TV-938274) တိုက်ရိုက် Blue Mark ပေး/ဖြုတ်ရန်" />
-              <button type="button" id="admGrantBlueBtn" class="adm-btn adm-btn-primary">✓ Blue Mark ပေးမည်</button>
-              <button type="button" id="admRevokeBlueBtn" class="adm-btn adm-btn-red">✕ Blue Mark ဖြုတ်မည်</button>
-            </div>
-            <div id="admVerifyQueueWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
 
-          <!-- ADMIN LIVE MONITOR PREVIEW MODAL (WATCH ANY ACTIVE STUDIO LIVE RIGHT INSIDE ADMIN!) -->
+          <!-- ADMIN LIVE MONITOR PREVIEW MODAL -->
           <div id="admLiveMonModal" style="display:none;position:fixed;inset:0;z-index:960;background:rgba(2,6,23,0.85);align-items:center;justify-content:center;padding:14px;">
             <div class="adm-card" style="max-width:740px;width:100%;max-height:90vh;overflow-y:auto;margin:0;border-color:#38BDF8;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-                <strong id="admMonTitle" style="font-size:15px;">👁 Live Studio Monitor</strong>
-                <button type="button" id="admMonCloseBtn" class="adm-btn adm-btn-ghost" style="padding:5px 10px;">✕ ပိတ်မည်</button>
+                <strong id="admMonTitle" style="font-size:15px;">Live Studio Monitor</strong>
+                <button type="button" id="admMonCloseBtn" class="adm-btn adm-btn-ghost" style="padding:5px 10px;">ပိတ်မည်</button>
               </div>
               <iframe id="admMonFrame" style="width:100%;height:420px;border:1px solid var(--a-border);border-radius:10px;background:#000;" allow="autoplay; fullscreen"></iframe>
             </div>
@@ -602,7 +618,13 @@
 
         <!-- PANEL: ZERO-DATA-LOSS BACKUP / RESTORE -->
         <section class="adm-panel" id="panel-backup" style="display:none;">
-          <div class="adm-card adm-card-accent">
+          <div class="adm-subtabs" role="tablist">
+            <button type="button" class="adm-subtab-btn active" data-bsub="user_upd">User App အပ်ဒိတ်</button>
+            <button type="button" class="adm-subtab-btn" data-bsub="studio_upd">Live Studio အပ်ဒိတ်</button>
+            <button type="button" class="adm-subtab-btn" data-bsub="ai_ctrl">TIVO AI ထိန်းချုပ်မှု</button>
+            <button type="button" class="adm-subtab-btn" data-bsub="sys_backup">Backup &amp; System</button>
+          </div>
+          <div class="adm-subpane active" id="bsub-user_upd"><div class="adm-card adm-card-accent">
             <div class="adm-card-head">
               <div>
                 <h2 class="adm-card-title">၁။ User App အပ်ဒိတ် ထိန်းချုပ်မှု (TIVO SHOP)</h2>
@@ -612,8 +634,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="31.0.0" placeholder="31.0.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v31.0.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="32.0.0" placeholder="32.0.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v32.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -646,13 +668,12 @@
               <button type="button" id="updDisableBtn" class="adm-btn adm-btn-red">အပ်ဒိတ် ပိတ်မည်</button>
             </div>
             <div id="admApkStatusLine" style="font-size:11.5px;color:var(--a-sub);margin-top:8px;"></div>
-          </div>
-
-          <!-- SEPARATE LIVE STUDIO UPDATE CONTROL CENTER (TIVO STUDIO — ZERO AUTO-UPDATE!) -->
+          </div></div>
+          <div class="adm-subpane" id="bsub-studio_upd"><!-- SEPARATE LIVE STUDIO UPDATE CONTROL CENTER (TIVO STUDIO — ZERO AUTO-UPDATE!) -->
           <div class="adm-card adm-card-accent" style="border-color:rgba(225,29,72,0.5);">
             <div class="adm-card-head">
               <div style="display:flex;align-items:center;gap:10px;">
-                <img src="/assets/images/studio-logo.png?v=310" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;" alt="TIVO STUDIO" />
+                <img src="/assets/images/studio-logo.png?v=320" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;" alt="TIVO STUDIO" />
                 <div>
                   <h2 class="adm-card-title" style="color:#FB7185;">၂။ Live Studio အပ်ဒိတ် ထိန်းချုပ်မှု (TIVO STUDIO)</h2>
                   <div class="adm-card-sub">Live Studio တွင် အော်တိုအပ်ဒိတ် လုံးဝမရှိပါ — Admin မှ ဖွင့်ပေးသောသူများ (အားလုံး သို့ တစ်ဦးချင်း) ထံ၌သာ Studio အပ်ဒိတ် ပေါ်ပါမည်</div>
@@ -662,8 +683,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">Studio ဗားရှင်းနံပါတ် *</label><input id="sUpdVersion" class="adm-input" value="31.0.0" placeholder="31.0.0" /></div>
-              <div><label class="adm-field-lbl">Studio အပ်ဒိတ် ခေါင်းစဉ်</label><input id="sUpdTitle" class="adm-input" value="TIVO STUDIO v31.0.0" placeholder="TIVO STUDIO Update" /></div>
+              <div><label class="adm-field-lbl">Studio ဗားရှင်းနံပါတ် *</label><input id="sUpdVersion" class="adm-input" value="32.0.0" placeholder="32.0.0" /></div>
+              <div><label class="adm-field-lbl">Studio အပ်ဒိတ် ခေါင်းစဉ်</label><input id="sUpdTitle" class="adm-input" value="TIVO STUDIO v32.0.0" placeholder="TIVO STUDIO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -696,9 +717,8 @@
               <button type="button" id="sUpdDisableBtn" class="adm-btn adm-btn-red">Studio အပ်ဒိတ် ပိတ်မည်</button>
             </div>
             <div id="admStudioApkStatusLine" style="font-size:11.5px;color:var(--a-sub);margin-top:8px;"></div>
-          </div>
-
-          <!-- AI CONTROL CENTER (5 GRANULAR ON/OFF SWITCHES + CUSTOM KNOWLEDGE) -->
+          </div></div>
+          <div class="adm-subpane" id="bsub-ai_ctrl"><!-- AI CONTROL CENTER (5 GRANULAR ON/OFF SWITCHES + CUSTOM KNOWLEDGE) -->
           <div class="adm-card adm-card-accent">
             <div class="adm-card-head">
               <div>
@@ -754,9 +774,8 @@
               <button type="button" id="saveAiCfgBtn" class="adm-btn adm-btn-green">AI စက်တင် သိမ်းဆည်းမည်</button>
               <button type="button" id="testAiEngineBtn" class="adm-btn adm-btn-ghost">AI ချိတ်ဆက်မှု စစ်မည်</button>
             </div>
-          </div>
-
-          <div class="adm-card" style="border-color:rgba(16,185,129,0.42);">
+          </div></div>
+          <div class="adm-subpane" id="bsub-sys_backup"><div class="adm-card" style="border-color:rgba(16,185,129,0.42);">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
               <div>
                 <h2 style="font-size:15px;font-weight:900;color:var(--a-green);">Google Sign-In ချိတ်ဆက်မှု</h2>
@@ -776,7 +795,7 @@
               <button type="button" id="downloadBackupBtn" class="adm-btn adm-btn-green">⬇ Backup JSON ဒေါင်းမည်</button>
               <label class="adm-btn adm-btn-amber" style="cursor:pointer;">⬆ Backup JSON ပြန်ထည့်မည် (Restore)<input id="restoreBackupFile" type="file" accept=".json" style="display:none;" /></label>
             </div>
-          </div>
+          </div></div>
         </section>
       </main>
     </div>
@@ -788,7 +807,7 @@
     <div class="adm-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--a-border);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=310" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
+          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=320" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="uiName" style="font-size:16px;">User</strong>
@@ -879,7 +898,7 @@
     <div class="adm-modal-box" style="max-width:440px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
         <strong style="font-size:15px;font-weight:900;">စိတ်ကြိုက်လင့်ခ် ထည့်မည်</strong>
-        <button type="button" class="adm-btn adm-btn-ghost" id="admLnkClose" style="padding:4px 8px;">✕</button>
+        <button type="button" class="adm-btn adm-btn-ghost" id="admLnkClose" style="padding:4px 8px;" aria-label="Close"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
       <div style="margin-bottom:10px;"><label class="adm-field-lbl">လင့်ခ် URL *</label><input id="admLnkUrl" class="adm-input" placeholder="https://t.me/... သို့မဟုတ် https://..." /></div>
       <div style="margin-bottom:10px;"><label class="adm-field-lbl">ပေါ်စေချင်သော စာသား (ဗလာထားလျှင် Link အပြည့်ပေါ်မည်)</label><input id="admLnkLabel" class="adm-input" placeholder="ဥပမာ - နှိပ်ပါ / Group ဝင်ရန် / Admin ဆက်သွယ်ရန်" /></div>
@@ -894,6 +913,6 @@
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=310"></script><script src="/js/admin.js?v=310"></script>
+  <script src="/js/gameCatalog.js?v=320"></script><script src="/js/admin.js?v=320"></script>
 </body>
 </html>

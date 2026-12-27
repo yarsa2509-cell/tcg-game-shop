@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '31.0.0';
+const APP_VERSION = '32.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -555,9 +555,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-3100',
-    latestVersion: '31.0.0',
-    title: 'TIVO SHOP v31.0.0',
+    releaseId: 'REL-3200',
+    latestVersion: '32.0.0',
+    title: 'TIVO SHOP v32.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -567,9 +567,9 @@ const DEFAULT_DB = {
   },
   studioUpdate: {
     enabled: false,
-    releaseId: 'SREL-3100',
-    latestVersion: '31.0.0',
-    title: 'TIVO STUDIO v31.0.0',
+    releaseId: 'SREL-3200',
+    latestVersion: '32.0.0',
+    title: 'TIVO STUDIO v32.0.0',
     changelog: '• Live Studio အဆင့်မြှင့်တင်မှုများ\n• HD WebRTC နှင့် Floating CM စွမ်းဆောင်ရည် မြှင့်တင်ခြင်း',
     forceUpdate: false,
     targetMode: 'all',
@@ -2534,25 +2534,18 @@ setTimeout(() => purgeDeadStudioRooms('startup'), 3000);
 setInterval(() => purgeDeadStudioRooms('interval-sweep'), 15000);
 
 function requireStudioActor(req, res, next) {
+  // Strictly isolated Creator Studio auth: TIVO SHOP / Google / Email account OR Caster Invite Key ONLY.
   const cfg = getStudioConfig();
-  const pin = String(req.headers['x-admin-pin'] || req.body?.pin || '').trim();
-  if (pin && pin === String(ADMIN_PIN)) {
-    req.streamRole = 'admin';
-    req.streamerUserId = 'ADMIN';
-    req.streamerLabel = 'TIVO SHOP Official';
-    req.streamerAvatar = '/assets/images/tivo-logo.png?v=280';
-    return next();
-  }
   const key = String(req.headers['x-streamer-key'] || req.body?.streamerKey || req.query?.key || '').trim().toUpperCase();
   if (key) {
     const sk = (db.streamerKeys || []).find((k) => k.active !== false && String(k.key || '').toUpperCase() === key);
     if (sk) {
-      if (cfg.accessMode === 'closed') return res.status(403).json({ ok: false, error: 'Admin မှ Official Studio ကို ခဏပိတ်ထားပါသည်' });
+      if (cfg.accessMode === 'closed') return res.status(403).json({ ok: false, error: 'TIVO Live Studio ကို ခဏထိန်းသိမ်းပိတ်ထားပါသည်' });
       req.streamRole = 'guest';
       req.streamerKeyObj = sk;
       req.streamerUserId = `KEY:${sk.id}`;
       req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
-      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=280';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=320';
       return next();
     }
   }
@@ -2561,19 +2554,19 @@ function requireStudioActor(req, res, next) {
   if (authU) {
     if (authU.banned) return res.status(403).json({ ok: false, error: 'သင့်အကောင့်ကို ပိတ်ထားပါသည်' });
     if (cfg.bannedStreamerIds.includes(authU.userId)) {
-      return res.status(403).json({ ok: false, error: 'Admin မှ သင့်အကောင့်၏ Live လွှင့်ခွင့်ကို ပိတ်ထားပါသည်' });
+      return res.status(403).json({ ok: false, error: 'သင့်အကောင့်၏ Live လွှင့်ခွင့်ကို ယာယီပိတ်ထားပါသည်' });
     }
     if (cfg.accessMode === 'closed') {
-      return res.status(403).json({ ok: false, error: 'Admin မှ Official Live Studio ကို ခဏပိတ်ထားပါသည်' });
+      return res.status(403).json({ ok: false, error: 'TIVO Live Studio ကို ခဏထိန်းသိမ်းပိတ်ထားပါသည်' });
     }
     if (cfg.accessMode === 'key_only') {
-      return res.status(403).json({ ok: false, error: 'လက်ရှိတွင် Admin ခွင့်ပြု Streamer Key ရှိသူများသာ လွှင့်နိုင်ပါသည်' });
+      return res.status(403).json({ ok: false, error: 'လက်ရှိတွင် Official Caster Key ရှိသူများသာ လွှင့်နိုင်ပါသည်' });
     }
-    req.streamRole = 'user';
+    req.streamRole = 'creator';
     req.streamerUser = authU;
     req.streamerUserId = authU.userId;
     req.streamerLabel = authU.name || 'TIVO Member';
-    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=280';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=320';
     return next();
   }
   return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
@@ -2668,7 +2661,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
 
   // CRITICAL: Studio WebRTC rooms start with isLive = false until studio:broadcast-start actually attaches a live video stream!
   // Only External URL rooms (YouTube/FB/TikTok) go immediately isLive: true!
-  const needsApproval = req.streamRole === 'user' && cfg.accessMode === 'approval';
+  const needsApproval = req.streamRole === 'creator' && cfg.accessMode === 'approval';
 
   if (isNew) {
     rm = {
@@ -2688,7 +2681,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=280',
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=320',
       isOfficial: req.streamRole === 'admin',
       isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
       activePlatform: String(b.activePlatform || detPlat).trim(),
@@ -2771,8 +2764,8 @@ app.post('/api/studio/rooms/:id/stop-beacon', (req, res) => {
 
 app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
   const cfg = getStudioConfig();
-  if (req.streamRole === 'user' && cfg.allowUserHighlights === false) {
-    return res.status(403).json({ ok: false, error: 'Admin မှ User များ Highlight တင်ခွင့်ကို ပိတ်ထားပါသည်' });
+  if (req.streamRole === 'creator' && cfg.allowUserHighlights === false) {
+    return res.status(403).json({ ok: false, error: 'Highlight တင်ခွင့်ကို ယာယီပိတ်ထားပါသည်' });
   }
   const { title, game = 'MLBB', summary = '', duration = '', videoBase64 = '', uploadedVideoUrl = '', videoUrl = '', thumbnailBase64 = '' } = req.body || {};
   if (!String(title || '').trim()) return res.status(400).json({ ok: false, error: 'Highlight ခေါင်းစဉ် ထည့်ပါ' });
@@ -2782,7 +2775,7 @@ app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=280') : '/assets/images/tivo-logo.png?v=280';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=320') : '/assets/images/tivo-logo.png?v=320';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -2829,6 +2822,72 @@ app.delete('/api/studio/rooms/:id', requireStudioActor, (req, res) => {
 // =========================================================================
 // ADMIN STUDIO GOVERNANCE ENDPOINTS (FULL CONTROL OVER OFFICIAL STUDIO)
 // =========================================================================
+
+// Dedicated Admin-Only Live Room Endpoints (strictly separated from Creator /api/studio/*)
+app.post('/api/admin/live/rooms', requireAdmin, (req, res) => {
+  const b = req.body || {};
+  db.liveRooms = Array.isArray(db.liveRooms) ? db.liveRooms : [];
+  const rawUrl = String(b.streamUrl || b.youtubeUrl || b.facebookUrl || b.tiktokUrl || '').trim();
+  if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+    return res.status(400).json({ ok: false, error: 'တရားဝင် YouTube / Facebook / TikTok Live URL (https://...) ထည့်ပါ' });
+  }
+  const detPlat = liveMonitor.detectPlatform ? liveMonitor.detectPlatform(rawUrl) : (rawUrl.includes('youtu') ? 'youtube' : (rawUrl.includes('facebook') || rawUrl.includes('fb.watch')) ? 'facebook' : rawUrl.includes('tiktok') ? 'tiktok' : 'link');
+  const rm = {
+    id: `LIVE-${Date.now().toString().slice(-6)}`,
+    kind: b.kind === 'tournament' ? 'tournament' : 'regular',
+    isLive: true, webrtcActive: false, approvalStatus: 'approved',
+    ownerRole: 'admin', ownerUserId: 'ADMIN', ownerName: 'TIVO SHOP Official',
+    title: String(b.title || 'TIVO SHOP Official Live').trim(),
+    description: String(b.description || '').trim(),
+    game: String(b.game || 'Mobile Legends: Bang Bang').trim(),
+    category: String(b.category || b.game || 'Gaming').trim(),
+    aspectMode: 'landscape', pinnedComment: null,
+    channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
+    channelAvatar: '/assets/images/tivo-logo.png?v=320',
+    isOfficial: true, isVerified: true, activePlatform: detPlat,
+    streamUrl: rawUrl,
+    youtubeUrl: detPlat === 'youtube' ? rawUrl : '',
+    facebookUrl: detPlat === 'facebook' ? rawUrl : '',
+    tiktokUrl: detPlat === 'tiktok' ? rawUrl : '',
+    autoEndEnabled: b.autoEndEnabled !== false,
+    seriesLabel: String(b.seriesLabel || 'OFFICIAL MATCH • BO3').trim(),
+    casterName: 'TIVO SHOP Official',
+    teamA: { name: String(b.teamAName || 'TEAM ALPHA').trim(), logo: '/assets/images/team-alpha.svg', score: Math.max(0, Number(b.teamAScore) || 0) },
+    teamB: { name: String(b.teamBName || 'TEAM OMEGA').trim(), logo: '/assets/images/team-omega.svg', score: Math.max(0, Number(b.teamBScore) || 0) },
+    onScreenTexts: [], viewers: 1, likes: 0,
+    reactions: { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0 },
+    userReactions: {}, comments: [],
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+  };
+  db.liveRooms.unshift(rm); saveDB(); broadcastLiveRooms();
+  const destUrl = rm.kind === 'tournament' ? `/arena.html?room=${rm.id}` : `/live.html?room=${rm.id}`;
+  pushToUserInbox(null, { title: `LIVE — ${rm.title}`, body: `TIVO SHOP Official • ${rm.game}`, url: destUrl, type: 'live' });
+  notifyUsersPush({ eventType: 'live_started', prefKey: 'live', ctx: { game: rm.game, title: rm.title, matchTitle: rm.title }, url: destUrl }).catch(() => {});
+  res.json({ ok: true, room: sanitizeLiveRoom(rm) });
+});
+
+app.post('/api/admin/live/rooms/:id/score', requireAdmin, (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  const rm = (db.liveRooms || []).find((r) => r.id === rid);
+  if (!rm) return res.status(404).json({ ok: false, error: 'Live Room မတွေ့ပါ' });
+  if (req.body?.teamAScore !== undefined) rm.teamA.score = Math.max(0, Number(req.body.teamAScore) || 0);
+  if (req.body?.teamBScore !== undefined) rm.teamB.score = Math.max(0, Number(req.body.teamBScore) || 0);
+  rm.updatedAt = new Date().toISOString(); saveDB(); broadcastLiveRooms();
+  res.json({ ok: true, room: sanitizeLiveRoom(rm) });
+});
+
+app.delete('/api/admin/live/rooms/:id', requireAdmin, (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  const hostInfo = activeBroadcastHosts.get(rid);
+  if (hostInfo?.hostSocketId) io.to(hostInfo.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'Official Review Team မှ ဤ Live ကို ပိတ်သိမ်းလိုက်ပါပြီ' });
+  const st = activeRoomStreams.get(rid);
+  if (st) { try { st.fileStream?.end(); } catch (_) {} activeRoomStreams.delete(rid); }
+  activeBroadcastHosts.delete(rid);
+  db.liveRooms = (db.liveRooms || []).filter((r) => r.id !== rid);
+  saveDB(); broadcastLiveRooms(); io.emit('live:room-ended', { roomId: rid });
+  res.json({ ok: true });
+});
+
 app.post('/api/admin/studio-config', requireAdmin, (req, res) => {
   const b = req.body || {};
   const cfg = getStudioConfig();
@@ -2850,7 +2909,7 @@ app.post('/api/admin/live/approve/:id', requireAdmin, (req, res) => {
   if (!rm) return res.status(404).json({ ok: false, error: 'Live Room မတွေ့ပါ' });
   const hostInfo = activeBroadcastHosts.get(rid);
   if (action === 'reject') {
-    if (hostInfo?.hostSocketId) io.to(hostInfo.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'Admin မှ Live လွှင့်ခွင့် မပြုပါ' });
+    if (hostInfo?.hostSocketId) io.to(hostInfo.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'သင့် Live လွှင့်ခွင့်တောင်းဆိုမှုကို ငြင်းပယ်လိုက်ပါသည်' });
     activeBroadcastHosts.delete(rid);
     db.liveRooms = db.liveRooms.filter((r) => r.id !== rid);
     saveDB();
@@ -2878,7 +2937,7 @@ app.post('/api/admin/live/ban-streamer', requireAdmin, (req, res) => {
     // Also immediately kill any active live room owned by this user!
     (db.liveRooms || []).filter((r) => r.ownerUserId === uid).forEach((r) => {
       const h = activeBroadcastHosts.get(r.id);
-      if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: r.id, reason: 'Admin မှ သင့် Live လွှင့်ခွင့်ကို ပိတ်လိုက်ပါပြီ' });
+      if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: r.id, reason: 'သင့် Live လွှင့်ခွင့်ကို ပိတ်သိမ်းလိုက်ပါပြီ' });
       activeBroadcastHosts.delete(r.id);
       io.emit('live:room-ended', { roomId: r.id });
     });
@@ -2896,7 +2955,7 @@ app.post('/api/admin/live/purge-stale', requireAdmin, (req, res) => {
   const killAll = Boolean(req.body?.killAll);
   if (killAll) {
     activeBroadcastHosts.forEach((h, rid) => {
-      if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'Admin မှ Live အားလုံး ပိတ်သိမ်းလိုက်ပါပြီ' });
+      if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: rid, reason: 'Live အားလုံးကို ပိတ်သိမ်းလိုက်ပါပြီ' });
       io.emit('live:room-ended', { roomId: rid });
     });
     activeBroadcastHosts.clear();
@@ -2939,7 +2998,7 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     userId: req.streamerUserId,
     channelName: req.streamerLabel,
     verified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=310',
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=320',
     profile: req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' },
     followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
     studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
@@ -3025,7 +3084,7 @@ app.post('/api/verification/apply', requireAuth, (req, res) => {
     userId: u.userId,
     userName: u.name,
     userEmail: u.email,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=300',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=320',
     fullName,
     channelName,
     category,
@@ -4189,19 +4248,17 @@ io.on('connection', (socket) => {
   });
 
   // Real-Time WebRTC HD Broadcast Host Registration
-  socket.on('studio:broadcast-start', ({ roomId, pin, streamerKey, userToken } = {}, ack) => {
+  socket.on('studio:broadcast-start', ({ roomId, streamerKey, userToken } = {}, ack) => {
     const cfg = getStudioConfig();
     let actorRole = '', actorUid = '';
-    if (String(pin || '') === String(ADMIN_PIN)) {
-      actorRole = 'admin'; actorUid = 'ADMIN';
-    } else if (streamerKey && (db.streamerKeys || []).some((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase())) {
-      if (cfg.accessMode === 'closed') return ack && ack({ ok: false, error: 'Admin မှ Studio ခဏပိတ်ထားပါသည်' });
+    if (streamerKey && (db.streamerKeys || []).some((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase())) {
+      if (cfg.accessMode === 'closed') return ack && ack({ ok: false, error: 'TIVO Live Studio ကို ခဏပိတ်ထားပါသည်' });
       actorRole = 'guest';
     } else if (userToken) {
       const u = getAuthUser({ headers: { authorization: `Bearer ${userToken}` } });
       if (!u || u.banned) return ack && ack({ ok: false, error: 'အကောင့်ဝင်ရောက်မှု မမှန်ကန်ပါ' });
-      if (cfg.bannedStreamerIds.includes(u.userId)) return ack && ack({ ok: false, error: 'Admin မှ သင့် Live လွှင့်ခွင့်ကို ပိတ်ထားပါသည်' });
-      if (cfg.accessMode === 'closed' || cfg.accessMode === 'key_only') return ack && ack({ ok: false, error: 'လက်ရှိတွင် Admin ခွင့်ပြုသူများသာ လွှင့်နိုင်ပါသည်' });
+      if (cfg.bannedStreamerIds.includes(u.userId)) return ack && ack({ ok: false, error: 'သင့်အကောင့်၏ Live လွှင့်ခွင့်ကို ယာယီပိတ်ထားပါသည်' });
+      if (cfg.accessMode === 'closed' || cfg.accessMode === 'key_only') return ack && ack({ ok: false, error: 'လက်ရှိတွင် Official Caster Key ရှိသူများသာ လွှင့်နိုင်ပါသည်' });
       actorRole = 'user'; actorUid = u.userId;
     }
     if (!actorRole) return ack && ack({ ok: false, error: 'Unauthorized' });
@@ -4302,7 +4359,7 @@ io.on('connection', (socket) => {
       roomId,
       userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
       name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
-      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=290' : (u?.avatar || '/assets/images/tivo-logo.png?v=290'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=320' : (u?.avatar || '/assets/images/tivo-logo.png?v=320'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
       isVerified: isAdmin || Boolean(u?.verified),

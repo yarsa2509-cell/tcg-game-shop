@@ -49,6 +49,29 @@ const OFFICIAL_ITEMS = [
   { key: 'item-tg-stars', fallback: 'item-tg-stars.svg', label: 'Telegram Stars', type: 'direct', directUrls: ['https://telegram.org/img/t_logo_2x.png'] },
   { key: 'item-gplay', fallback: 'item-gplay.svg', label: 'Google Play Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=play.google.com&sz=256'] },
 
+
+  // ---- 20 OFFICIAL HIGH-DEMAND PRODUCTS, AI & PRO APPS (v32.0) ----
+  { key: 'game-tiktok-coins', fallback: 'game-tiktok-coins.svg', label: 'TikTok Coins', type: 'app', playId: 'com.zhiliaoapp.musically', itunesId: '835599320', itunesTerm: 'TikTok', directUrls: ['https://www.google.com/s2/favicons?domain=tiktok.com&sz=256'] },
+  { key: 'app-netflix', fallback: 'app-netflix.svg', label: 'Netflix', type: 'app', playId: 'com.netflix.mediaclient', itunesId: '363590051', itunesTerm: 'Netflix', directUrls: ['https://www.google.com/s2/favicons?domain=netflix.com&sz=256'] },
+  { key: 'game-bloodstrike', fallback: 'game-bloodstrike.svg', label: 'Blood Strike', type: 'app', playId: 'com.netease.newspike', itunesId: '6443850949', itunesTerm: 'Blood Strike' },
+  { key: 'game-garena', fallback: 'game-garena.svg', label: 'Garena', type: 'app', playId: 'com.garena.gaslite', itunesTerm: 'Garena', directUrls: ['https://www.google.com/s2/favicons?domain=garena.com&sz=256'] },
+  { key: 'game-razer', fallback: 'game-razer.svg', label: 'Razer Gold', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=gold.razer.com&sz=256'] },
+  { key: 'game-deltaforce', fallback: 'game-deltaforce.svg', label: 'Delta Force', type: 'app', playId: 'com.proxima.dfm', itunesTerm: 'Delta Force' },
+  { key: 'game-supercell', fallback: 'game-supercell.svg', label: 'Clash of Clans', type: 'app', playId: 'com.supercell.clashofclans', itunesId: '529479190', itunesTerm: 'Clash of Clans' },
+  { key: 'app-discord', fallback: 'app-discord.svg', label: 'Discord', type: 'app', playId: 'com.discord', itunesId: '985746746', itunesTerm: 'Discord', directUrls: ['https://www.google.com/s2/favicons?domain=discord.com&sz=256'] },
+  { key: 'app-vpn', fallback: 'app-vpn.svg', label: 'NordVPN', type: 'app', playId: 'com.nordvpn.android', itunesId: '905953485', itunesTerm: 'NordVPN' },
+  { key: 'app-disney', fallback: 'app-disney.svg', label: 'Disney+', type: 'app', playId: 'com.disney.disneyplus', itunesId: '1446075923', itunesTerm: 'Disney+', directUrls: ['https://www.google.com/s2/favicons?domain=disneyplus.com&sz=256'] },
+  { key: 'ai-chatgpt', fallback: 'ai-chatgpt.svg', label: 'ChatGPT', type: 'app', playId: 'com.openai.chatgpt', itunesId: '6448311069', itunesTerm: 'ChatGPT', directUrls: ['https://www.google.com/s2/favicons?domain=openai.com&sz=256'] },
+  { key: 'ai-claude', fallback: 'ai-claude.svg', label: 'Claude AI', type: 'app', playId: 'com.anthropic.claude', itunesId: '6473753684', itunesTerm: 'Claude', directUrls: ['https://www.google.com/s2/favicons?domain=claude.ai&sz=256'] },
+  { key: 'ai-gemini', fallback: 'ai-gemini.svg', label: 'Google Gemini', type: 'app', playId: 'com.google.android.apps.bard', itunesId: '6477489729', itunesTerm: 'Google Gemini', directUrls: ['https://www.google.com/s2/favicons?domain=gemini.google.com&sz=256'] },
+  { key: 'ai-midjourney', fallback: 'ai-midjourney.svg', label: 'Midjourney', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=midjourney.com&sz=256'] },
+  { key: 'app-capcut', fallback: 'app-capcut.svg', label: 'CapCut', type: 'app', playId: 'com.lemon.lvoverseas', itunesId: '1500855883', itunesTerm: 'CapCut' },
+  { key: 'app-canva', fallback: 'app-canva.svg', label: 'Canva', type: 'app', playId: 'com.canva.editor', itunesId: '897446215', itunesTerm: 'Canva', directUrls: ['https://www.google.com/s2/favicons?domain=canva.com&sz=256'] },
+  { key: 'app-youtube', fallback: 'app-youtube.svg', label: 'YouTube Premium', type: 'app', playId: 'com.google.android.youtube', itunesId: '544007664', itunesTerm: 'YouTube' },
+  { key: 'app-spotify', fallback: 'app-spotify.svg', label: 'Spotify', type: 'app', playId: 'com.spotify.music', itunesId: '324684580', itunesTerm: 'Spotify', directUrls: ['https://www.google.com/s2/favicons?domain=spotify.com&sz=256'] },
+  { key: 'game-playstation', fallback: 'game-playstation.svg', label: 'PlayStation', type: 'app', playId: 'com.scee.psxandroid', itunesId: '410896080', itunesTerm: 'PlayStation App', directUrls: ['https://www.google.com/s2/favicons?domain=playstation.com&sz=256'] },
+  { key: 'game-apple', fallback: 'game-apple.svg', label: 'Apple Gift Card', type: 'direct', directUrls: ['https://www.google.com/s2/favicons?domain=apple.com&sz=256'] },
+
   // ---- 6 OFFICIAL SOCIAL APP LOGOS ----
   { key: 'social-facebook', fallback: 'social-facebook.svg', label: 'Facebook Official', type: 'app', playId: 'com.facebook.katana', itunesId: '284882215', itunesTerm: 'Facebook', directUrls: ['https://www.google.com/s2/favicons?domain=facebook.com&sz=256'] },
   { key: 'social-youtube', fallback: 'social-youtube.svg', label: 'YouTube Official', type: 'app', playId: 'com.google.android.youtube', itunesId: '544007664', itunesTerm: 'YouTube', directUrls: ['https://www.google.com/s2/favicons?domain=youtube.com&sz=256'] },

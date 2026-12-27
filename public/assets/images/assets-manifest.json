@@ -1,10 +1,10 @@
 {
-  "version": 1798273142931,
+  "version": 1798378894557,
   "syncTag": "v17.1",
-  "syncedCount": 183,
-  "totalCount": 189,
+  "syncedCount": 203,
+  "totalCount": 209,
   "mlbbHeroCount": 134,
-  "updatedAt": "2026-12-26T08:19:02.932Z",
+  "updatedAt": "2026-12-27T13:41:34.557Z",
   "items": {
     "game-mlbb": {
       "key": "game-mlbb",
@@ -1369,6 +1369,146 @@
       "label": "MLBB Zhuxin",
       "urlPath": "/assets/images/official/hero-zhuxin.png",
       "source": "Moonton Official MLBB CDN",
+      "status": "official_real"
+    },
+    "game-tiktok-coins": {
+      "key": "game-tiktok-coins",
+      "label": "TikTok Coins",
+      "urlPath": "/assets/images/official/game-tiktok-coins.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-netflix": {
+      "key": "app-netflix",
+      "label": "Netflix",
+      "urlPath": "/assets/images/official/app-netflix.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-bloodstrike": {
+      "key": "game-bloodstrike",
+      "label": "Blood Strike",
+      "urlPath": "/assets/images/official/game-bloodstrike.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-garena": {
+      "key": "game-garena",
+      "label": "Garena",
+      "urlPath": "/assets/images/official/game-garena.jpg",
+      "source": "App Store Official CDN",
+      "status": "official_real"
+    },
+    "game-razer": {
+      "key": "game-razer",
+      "label": "Razer Gold",
+      "urlPath": "/assets/images/official/game-razer.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "game-deltaforce": {
+      "key": "game-deltaforce",
+      "label": "Delta Force",
+      "urlPath": "/assets/images/official/game-deltaforce.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-supercell": {
+      "key": "game-supercell",
+      "label": "Clash of Clans",
+      "urlPath": "/assets/images/official/game-supercell.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-discord": {
+      "key": "app-discord",
+      "label": "Discord",
+      "urlPath": "/assets/images/official/app-discord.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-vpn": {
+      "key": "app-vpn",
+      "label": "NordVPN",
+      "urlPath": "/assets/images/official/app-vpn.jpg",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-disney": {
+      "key": "app-disney",
+      "label": "Disney+",
+      "urlPath": "/assets/images/official/app-disney.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "ai-chatgpt": {
+      "key": "ai-chatgpt",
+      "label": "ChatGPT",
+      "urlPath": "/assets/images/official/ai-chatgpt.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "ai-claude": {
+      "key": "ai-claude",
+      "label": "Claude AI",
+      "urlPath": "/assets/images/official/ai-claude.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "ai-gemini": {
+      "key": "ai-gemini",
+      "label": "Google Gemini",
+      "urlPath": "/assets/images/official/ai-gemini.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "ai-midjourney": {
+      "key": "ai-midjourney",
+      "label": "Midjourney",
+      "urlPath": "/assets/images/official/ai-midjourney.png",
+      "source": "Official Direct CDN",
+      "status": "official_real"
+    },
+    "app-capcut": {
+      "key": "app-capcut",
+      "label": "CapCut",
+      "urlPath": "/assets/images/official/app-capcut.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-canva": {
+      "key": "app-canva",
+      "label": "Canva",
+      "urlPath": "/assets/images/official/app-canva.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-youtube": {
+      "key": "app-youtube",
+      "label": "YouTube Premium",
+      "urlPath": "/assets/images/official/app-youtube.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "app-spotify": {
+      "key": "app-spotify",
+      "label": "Spotify",
+      "urlPath": "/assets/images/official/app-spotify.jpg",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-playstation": {
+      "key": "game-playstation",
+      "label": "PlayStation",
+      "urlPath": "/assets/images/official/game-playstation.png",
+      "source": "Google Play Official CDN",
+      "status": "official_real"
+    },
+    "game-apple": {
+      "key": "game-apple",
+      "label": "Apple Gift Card",
+      "urlPath": "/assets/images/official/game-apple.png",
+      "source": "Official Direct CDN",
       "status": "official_real"
     }
   }
