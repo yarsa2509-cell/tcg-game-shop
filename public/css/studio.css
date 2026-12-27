@@ -341,3 +341,49 @@ button, input, select, textarea { font-family: inherit; }
   min-width: 0;
   overflow-wrap: break-word;
 }
+
+/* =========================================================================
+   v34.0 DISMISSIBLE AD (X), SPINNING PENDING RING, 3-STEP WIZARD & COMPACT RESPONSIVE UI
+========================================================================= */
+.tivo-ad-close-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 5;
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.28);
+  background: rgba(7,11,20,0.78); backdrop-filter: blur(8px);
+  color: #FFF; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.14s ease, background 0.14s ease;
+}
+.tivo-ad-close-btn:hover { background: rgba(225,29,72,0.88); transform: scale(1.06); }
+
+.bm-spin-ring {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+  border: 3px solid rgba(250,204,21,0.24);
+  border-top-color: #FACC15;
+  animation: bmSpin34 0.85s linear infinite;
+  display: inline-block;
+}
+@keyframes bmSpin34 { to { transform: rotate(360deg); } }
+
+.bm-step-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
+.bm-step-pill {
+  text-align: center; padding: 6px 4px; border-radius: 8px;
+  font-size: 11px; font-weight: 800; color: var(--text-secondary, #94A3B8);
+  background: var(--bg-card, #101B33); border: 1px solid var(--border, rgba(148,163,184,0.18));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bm-step-pill.active {
+  background: rgba(37,99,235,0.22); border-color: rgba(56,189,248,0.58); color: #38BDF8;
+}
+
+/* Compact Anti-Wrap Responsive Button Hardening (Phone / Tablet / PC) */
+.btn, .st-btn, .mode-chip, .lh-tab-btn, .yt-act-pill, .nav-link, .st-nav-btn {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  .btn, .st-btn { font-size: clamp(11px, 3vw, 12.5px); padding: 7px 10px; }
+  .lh-tab-btn { font-size: clamp(11px, 3vw, 12.5px); padding: 8px 6px; }
+  .tivo-ad-media { max-height: 210px; }
+}

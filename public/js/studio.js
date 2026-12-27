@@ -258,7 +258,7 @@
       document.getElementById('stRoleLabel').textContent = res.role === 'guest' ? 'OFFICIAL CASTER' : 'CREATOR STUDIO';
       document.getElementById('stHeaderBlueTick').innerHTML = (res.studioVerified || res.verified) ? CREATOR_TICK_SVG : (res.userVerified ? BLUE_TICK_SVG : '');
       document.getElementById('stTopUserName').textContent = res.channelName || 'Creator';
-      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=330';
+      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=340';
       document.getElementById('stCasterInp').value = res.channelName || 'Creator Channel';
       hydrateStudioProfile(res); renderTextsEditor(); renderRoomsList(res.rooms || []);
       if (!canvasLoopStarted) { canvasLoopStarted = true; startCanvasLoop(); createPairCode(); }
@@ -696,7 +696,7 @@
 
   function renderStudioCmFeed() {
     const box = document.getElementById('stLiveCmFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=330')}" onerror="this.src='/assets/images/studio-logo.png?v=330'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
+    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=340')}" onerror="this.src='/assets/images/studio-logo.png?v=340'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
     box.scrollTop = box.scrollHeight;
     box.querySelectorAll('.st-cm-pin').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
     box.querySelectorAll('.st-cm-del').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
@@ -746,13 +746,13 @@
     if (d.ok) { loadSupportThread(); showBanner('Support Team ထံ စာပို့ပြီးပါပြီ'); } else showBanner(d.error || 'ပို့မရပါ', false);
   });
 
-  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '33.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '34.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
 
   function hydrateStudioProfile(res) {
     const p = res.profile || {};
-    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=330';
+    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=340';
     document.getElementById('stProfNameLbl').textContent = p.name || res.channelName || 'Creator';
     document.getElementById('stProfBlueTick').innerHTML = (p.studioVerified || res.studioVerified) ? CREATOR_TICK_SVG : (p.userVerified ? BLUE_TICK_SVG : '');
     document.getElementById('stProfUidPill').textContent = p.userId || res.userId || 'STUDIO';
@@ -810,16 +810,14 @@
     if (!userToken) { document.getElementById('stBmBanner').textContent = 'Studio Creator Mark လျှောက်ထားရန် အကောင့်ဖြင့် ဝင်ရောက်ထားရန် လိုအပ်ပါသည်။'; return; }
     try {
       const d = await (await fetch(api('/api/verification/status?type=studio'), { headers: hdr(), cache: 'no-store' })).json(); if (!d.ok) return;
-      const ban = document.getElementById('stBmBanner'), chk = document.getElementById('stBmChecklist'), frm = document.getElementById('stBmForm');
+      const ban = document.getElementById('stBmBanner'), frm = document.getElementById('stBmForm');
       document.getElementById('stStatBlue').textContent = d.verified ? 'Creator Mark' : (d.pendingRequest ? 'Pending' : 'Standard');
       document.getElementById('stBmSubLbl').textContent = d.verified ? `Official Creator (${d.verifiedCode || 'Verified'})` : (d.pendingRequest ? '18+ Creator KYC စိစစ်နေဆဲ' : 'တရားဝင် Studio Creator Mark (18+ KYC)');
       if (d.verified) { ban.innerHTML = `<strong style="color:#FACC15;">သင့်အကောင့်သည် TIVO STUDIO Official Creator Mark (${esc(d.verifiedCode || 'OFFICIAL')}) ရရှိထားပြီးဖြစ်ပါသည်။</strong>`; frm.style.display = 'none'; }
-      else if (d.pendingRequest) { ban.innerHTML = `<strong style="color:#FBBF24;">သင့် Studio Creator Mark (18+ KYC) လျှောက်လွှာကို စိစစ်နေပါသည် (${esc(d.pendingRequest.channelName)})</strong>`; frm.style.display = 'none'; }
+      else if (d.pendingRequest) { ban.innerHTML = `<div style="display:flex;align-items:center;gap:11px;"><span class="bm-spin-ring"></span><div><strong style="color:#FBBF24;">Studio Creator Mark လျှောက်ထားနေသည် (Pending Review)</strong><div style="font-size:11.5px;color:var(--st-sub);margin-top:2px;">Channel: ${esc(d.pendingRequest.channelName)} • စိစစ်အတည်ပြုပြီးမှသာ Creator Mark အမှန်ခြစ် ပေါ်လာပါမည်။</div></div></div>`; frm.style.display = 'none'; }
       else if (d.cooldownDaysLeft > 0) { ban.innerHTML = `<strong style="color:#F87171;">ပယ်ချခံထားရပါသည် (${esc(d.lastRejectionReason || '')}) — ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်ပါမည်။</strong>`; frm.style.display = 'none'; }
       else { ban.innerHTML = '<strong>Studio Creator Mark (18+ KYC) စည်းကမ်းချက်များ:</strong><div style="color:var(--st-sub);margin-top:3px;">အသက် ၁၈ နှစ်ပြည့်ပြီးသူဖြစ်ရမည်။ မှတ်ပုံတင် အရှေ့/အနောက် + မှတ်ပုံတင်ကိုင် Selfie + Channel ပိုင်ဆိုင်ကြောင်း Screenshot ၄ ပုံလုံး စိစစ်အတည်ပြုမှသာ ရရှိပါမည်။</div>'; frm.style.display = d.canApply ? 'flex' : 'none'; }
-      const c = d.checks || {};
-      const row = (ok, txt) => `<div style="display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:8px;background:var(--st-card);border:1px solid ${ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.35)'};">${ok ? ICO_OK : ICO_NO}<span>${txt}</span></div>`;
-      chk.innerHTML = row(c.hasRealName, 'အမည်အပြည့်အစုံ (၃ လုံးအထက်)') + row(c.hasCustomAvatar, 'ကိုယ်ပိုင် ပရိုဖိုင်ပုံ အစစ်တင်ထားခြင်း') + row(c.hasPhone, 'ဖုန်းနံပါတ် ဖြည့်သွင်းထားခြင်း') + row(c.hasActivity, `Live လှုပ်ရှားမှု (${d.completedLives || 0} Lives • ${d.followers || 0} Followers)`);
+      
     } catch (_) {}
   }
 
@@ -874,7 +872,7 @@
   };
   const renderFsChat = () => {
     const box = document.getElementById('stFsChatFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=330')}" onerror="this.src='/assets/images/studio-logo.png?v=330'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
+    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=340')}" onerror="this.src='/assets/images/studio-logo.png?v=340'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
     box.scrollTop = box.scrollHeight;
   };
   const setFullScreenLive = (open) => {
@@ -950,7 +948,7 @@
       const tmr = setInterval(() => {
         pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
         if (pct >= 100) {
-          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '33.0.0'));
+          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '34.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);

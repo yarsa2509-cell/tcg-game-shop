@@ -1,26 +1,26 @@
-const SW_VERSION = 'tivo-sw-dual-gated-v33';
-const FROZEN_USER_CACHE = 'tivo-user-frozen-v33';
-const FROZEN_STUDIO_CACHE = 'tivo-studio-frozen-v33';
+const SW_VERSION = 'tivo-sw-dual-gated-v34';
+const FROZEN_USER_CACHE = 'tivo-user-frozen-v34';
+const FROZEN_STUDIO_CACHE = 'tivo-studio-frozen-v34';
 
 const USER_PRECACHE = [
   '/',
-  '/manifest.json?v=330',
-  '/assets/images/tivo-logo.png?v=330',
-  '/assets/images/icon-192.png?v=330',
-  '/assets/images/icon-512.png?v=330',
-  '/css/user.css?v=330',
-  '/js/i18n.js?v=330',
-  '/js/config.js?v=330',
-  '/js/motion-engine.js?v=330',
+  '/manifest.json?v=340',
+  '/assets/images/tivo-logo.png?v=340',
+  '/assets/images/icon-192.png?v=340',
+  '/assets/images/icon-512.png?v=340',
+  '/css/user.css?v=340',
+  '/js/i18n.js?v=340',
+  '/js/config.js?v=340',
+  '/js/motion-engine.js?v=340',
 ];
 
 const STUDIO_PRECACHE = [
   '/studio.html',
-  '/manifest-studio.json?v=330',
-  '/assets/images/studio-logo.png?v=330',
-  '/assets/images/studio-icon-192.png?v=330',
-  '/css/studio.css?v=330',
-  '/js/studio.js?v=330',
+  '/manifest-studio.json?v=340',
+  '/assets/images/studio-logo.png?v=340',
+  '/assets/images/studio-icon-192.png?v=340',
+  '/css/studio.css?v=340',
+  '/js/studio.js?v=340',
 ];
 
 function isStudioPath(pathname) {
@@ -130,8 +130,8 @@ self.addEventListener('push', (event) => {
     body: 'သတိပေးချက်အသစ် ရောက်ရှိပါသည်',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=330',
-    badge: '/assets/images/icon-192.png?v=330',
+    icon: '/assets/images/icon-192.png?v=340',
+    badge: '/assets/images/icon-192.png?v=340',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -143,8 +143,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=330',
-      badge: data.badge || '/assets/images/icon-192.png?v=330',
+      icon: data.icon || '/assets/images/icon-192.png?v=340',
+      badge: data.badge || '/assets/images/icon-192.png?v=340',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

@@ -1,3 +1,16 @@
+
+function cleanAiOutputText(raw) {
+  let s = String(raw || '').trim();
+  // Strip raw markdown asterisks/stars & heading hashes so UI and Voice TTS stay 100% clean!
+  s = s.replace(/\*\*(.*?)\*\*/g, '$1');
+  s = s.replace(/__(.*?)__/g, '$1');
+  s = s.replace(/^\s*[\*\-]\s+/gm, '• ');
+  s = s.replace(/^\s*#{1,6}\s+/gm, '');
+  s = s.replace(/\*/g, '');
+  s = s.replace(/\n{3,}/g, '\n\n');
+  return s.trim();
+}
+
 let _cachedWorkingModel = '';
 let _cachedVisionModel = '';
 
