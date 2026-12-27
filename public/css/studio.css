@@ -387,3 +387,91 @@ button, input, select, textarea { font-family: inherit; }
   .lh-tab-btn { font-size: clamp(11px, 3vw, 12.5px); padding: 8px 6px; }
   .tivo-ad-media { max-height: 210px; }
 }
+
+/* =========================================================================
+   v35.0 ZERO-TRUNCATION 2-TIER STUDIO DECK, DEVICE STATUS STRIP & MULTI-DEVICE POLISH
+========================================================================= */
+.st-conn-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  margin-bottom: 10px;
+}
+.st-conn-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--st-surface);
+  border: 1px solid var(--st-border);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--st-sub);
+  white-space: nowrap;
+}
+.st-conn-chip.ok { border-color: rgba(16,185,129,0.45); color: #34D399; }
+.st-conn-chip.live { border-color: rgba(56,189,248,0.55); color: #38BDF8; }
+.st-conn-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+.st-deck-wrap {
+  padding: 11px;
+  background: var(--st-surface);
+  border-top: 1px solid var(--st-border);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.st-primary-deck {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.st-primary-deck .st-btn {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+@media (max-width: 760px) {
+  .st-primary-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-primary-deck #stGoLiveBtn { grid-column: 1 / -1; min-height: 44px; font-size: 13.5px; }
+}
+
+.st-tools-rail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 1px;
+  -webkit-overflow-scrolling: touch;
+}
+.st-tool-pill {
+  flex: 0 0 auto !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--st-border);
+  background: var(--st-card);
+  color: var(--st-text);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.st-tool-pill:hover { border-color: var(--st-border-strong); background: var(--st-card-hover); }
+.st-tool-pill.is-on { border-color: var(--st-border-strong); color: var(--st-accent-light); background: rgba(56,189,248,0.16); }
+
+.st-monitor-shell.is-fullscreen .st-deck-wrap { display: none !important; }

@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "34.0.0",
-  "description": "TIVO SHOP & TIVO STUDIO v34.0 — Compact Responsive UI (Zero Text Overflow), Non-Intrusive Dismissible Video Ads (X Close + Studio APK/Web), 3-Step 18+ Blue Mark Wizard with Spinning Pending Ring, Upgraded Star-Free TIVO AI (Vision + General/External Web Knowledge + Human-Like Voice)",
+  "version": "35.0.0",
+  "description": "TIVO SHOP & TIVO STUDIO v35.0 — Ultra-Clean Zero-Truncation Multi-Device UI (Phone/Tablet/Laptop/PC), 2-Tier Live-Switchable Studio Monitor + Camera Frames + Smooth Chroma Key, Exact 16:9 Adaptive Web/App Studio Ad with (X) Close, Polished Device-Connected Notification Center, Dynamic 12-Month Festival Engine & Star-Free Human-Voice TIVO AI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
