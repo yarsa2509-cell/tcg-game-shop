@@ -4,6 +4,51 @@
   const socket = io(API_BASE || undefined);
   const qs = new URLSearchParams(location.search);
 
+
+  const BLUE_TICK_ST = `<span class="tivo-blue-tick" title="Official Verified"><svg viewBox="0 0 24 24" fill="currentColor" style="width:15px;height:15px;color:#38BDF8;vertical-align:-2px;"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>`;
+  const apkTokParam = qs.get('apk_token');
+  if (apkTokParam && apkTokParam.length >= 16) {
+    localStorage.setItem('tcg_auth_token', apkTokParam);
+    history.replaceState({}, '', location.pathname);
+  }
+  function compressLogoToDataUrl(file, maxDim = 256) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          const sc = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          c.width = Math.max(64, Math.round((img.width || maxDim) * sc));
+          c.height = Math.max(64, Math.round((img.height || maxDim) * sc));
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(String(reader.result || ''));
+        img.src = reader.result;
+      };
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(file);
+    });
+  }
+  const isStudioApk = Boolean(window.TivoAndroid && typeof window.TivoAndroid.isStudioApk === 'function');
+  if (!isStudioApk) {
+    fetch(api('/api/studio-apk/status'), { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+      const btn = document.getElementById('stDlStudioApkBtn');
+      if (btn && d?.available) { btn.style.display = 'inline-flex'; btn.textContent = `📲 Studio APK${d.sizeMb ? ` (${d.sizeMb}MB)` : ''}`; }
+    }).catch(() => {});
+  }
+  const floatBtn = document.getElementById('stFloatCmBtn');
+  if (floatBtn && window.TivoAndroid && typeof window.TivoAndroid.showFloatingCmBubble === 'function') {
+    floatBtn.style.display = 'inline-flex';
+    floatBtn.onclick = () => {
+      window.TivoAndroid.showFloatingCmBubble();
+      showBanner('ဂိမ်းပေါ်တွင် ပေါ်မည့် Floating Live CM Bubble ဖွင့်လိုက်ပါပြီ ✓');
+    };
+  }
+
   let authPin = localStorage.getItem('tivo_admin_pin') || sessionStorage.getItem('tivo_admin_pin') || '';
   let userToken = localStorage.getItem('tcg_auth_token') || '';
   let streamerKey = qs.get('key') || sessionStorage.getItem('tivo_streamer_key') || '';
@@ -297,6 +342,8 @@
     if (admLink) admLink.style.display = res.role === 'admin' ? 'inline-flex' : 'none';
     const roleTag = res.role === 'admin' ? 'Admin Official Studio' : (res.role === 'guest' ? 'Official Caster' : 'Member Studio');
     document.getElementById('stRoleLabel').textContent = `${roleTag}: ${res.channelName}`;
+    const bt = document.getElementById('stHeaderBlueTick'); if (bt) bt.innerHTML = res.verified ? BLUE_TICK_ST : '';
+    const so = document.getElementById('stSignOutBtn'); if (so) so.style.display = 'inline-flex';
     document.getElementById('stCasterInp').value = res.channelName || 'TIVO SHOP Official';
     renderTextsEditor();
     renderRoomsList(res.rooms || []);
@@ -478,8 +525,8 @@
   window.addEventListener('touchend', onPointerEnd);
 
   // Team Logos & Scores + Unlimited On-Screen Texts
-  document.getElementById('stTeamALogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamALogoB64 = await fileToB64(f); document.getElementById('stTeamALogoPrev').src = teamALogoB64; };
-  document.getElementById('stTeamBLogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamBLogoB64 = await fileToB64(f); document.getElementById('stTeamBLogoPrev').src = teamBLogoB64; };
+  document.getElementById('stTeamALogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamALogoB64 = await compressLogoToDataUrl(f, 256); document.getElementById('stTeamALogoPrev').src = teamALogoB64; if (currentRoomId) syncRoomMetadata(true); else showBanner('Team A Logo ရွေးပြီးပါပြီ ✓'); };
+  document.getElementById('stTeamBLogoFile').onchange = async (e) => { const f = e.target.files?.[0]; if (!f) return; teamBLogoB64 = await compressLogoToDataUrl(f, 256); document.getElementById('stTeamBLogoPrev').src = teamBLogoB64; if (currentRoomId) syncRoomMetadata(true); else showBanner('Team B Logo ရွေးပြီးပါပြီ ✓'); };
   const bumpScore = (id, d) => { const el = document.getElementById(id); el.value = Math.max(0, (Number(el.value) || 0) + d); if (currentRoomId) syncRoomMetadata(false); };
   document.getElementById('stScoreAMinus').onclick = () => bumpScore('stScoreAVal', -1);
   document.getElementById('stScoreAPlus').onclick = () => bumpScore('stScoreAVal', 1);
@@ -751,6 +798,7 @@
       if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
         viewerPcs.delete(viewerSocketId);
         document.getElementById('stViewerBadge').textContent = `${viewerPcs.size} ကြည့်ရှုနေ`;
+      if (window.TivoAndroid && typeof window.TivoAndroid.updateFloatingStats === 'function') { try { window.TivoAndroid.updateFloatingStats(viewerPcs.size); } catch (_) {} }
       }
     };
     try {
@@ -1004,6 +1052,7 @@
     stRoomComments.push(c);
     if (stRoomComments.length > 120) stRoomComments = stRoomComments.slice(-120);
     renderStudioCmFeed();
+    if (window.TivoAndroid && typeof window.TivoAndroid.pushFloatingCm === 'function') { try { window.TivoAndroid.pushFloatingCm(`${c.name}: ${c.text}`); } catch (_) {} }
     const chatPane = document.getElementById('stPane-chat');
     if (chatPane && !chatPane.classList.contains('active')) {
       stCmUnread++;
@@ -1031,6 +1080,96 @@
     if (roomId !== currentRoomId) return;
     stRoomComments = stRoomComments.filter((x) => x.id !== commentId);
     renderStudioCmFeed();
+  });
+
+
+  // =========================================================================
+  // 3-WAY OFFICIAL STUDIO LOGIN HANDLERS (TIVO SHOP / GOOGLE / EMAIL+PASSWORD)
+  // =========================================================================
+  let stAuthMode = 'login';
+  document.getElementById('stTabEmailLogin')?.addEventListener('click', () => {
+    stAuthMode = 'login';
+    document.getElementById('stTabEmailLogin').className = 'adm-btn adm-btn-primary';
+    document.getElementById('stTabEmailReg').className = 'adm-btn adm-btn-ghost';
+    document.getElementById('stRegNameInp').style.display = 'none';
+    document.getElementById('stEmailSubmitBtn').textContent = 'Email ဖြင့် Studio ဝင်မည်';
+  });
+  document.getElementById('stTabEmailReg')?.addEventListener('click', () => {
+    stAuthMode = 'register';
+    document.getElementById('stTabEmailReg').className = 'adm-btn adm-btn-primary';
+    document.getElementById('stTabEmailLogin').className = 'adm-btn adm-btn-ghost';
+    document.getElementById('stRegNameInp').style.display = 'block';
+    document.getElementById('stEmailSubmitBtn').textContent = 'အကောင့်သစ်ဖွင့်ပြီး Studio ဝင်မည်';
+  });
+  document.getElementById('stEmailAuthForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('stEmailInp').value.trim();
+    const password = document.getElementById('stPassInp').value;
+    const name = document.getElementById('stRegNameInp').value.trim();
+    const ep = stAuthMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+    const payload = stAuthMode === 'register' ? { name: name || email.split('@')[0], email, password } : { email, password };
+    const d = await (await fetch(api(ep), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })).json();
+    if (d.ok && d.token) {
+      userToken = d.token;
+      localStorage.setItem('tcg_auth_token', userToken);
+      if (await tryEnterStudio()) showBanner('TIVO STUDIO အကောင့်ဝင်ရောက်ပြီးပါပြီ ✓');
+    } else {
+      showBanner(d.error || 'Email သို့မဟုတ် Password မမှန်ကန်ပါ', false);
+    }
+  });
+
+  document.getElementById('stLoginTivoBtn')?.addEventListener('click', async () => {
+    userToken = localStorage.getItem('tcg_auth_token') || '';
+    if (userToken && (await tryEnterStudio())) {
+      showBanner('TIVO SHOP အကောင့်ဖြင့် တိုက်ရိုက်ချိတ်ဆက်ပြီးပါပြီ ✓');
+      return;
+    }
+    location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
+  });
+
+  async function exchangeGoogleIdToken(idToken) {
+    const d = await (await fetch(api('/api/auth/google'), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential: idToken }),
+    })).json();
+    if (d.ok && d.token) {
+      userToken = d.token;
+      localStorage.setItem('tcg_auth_token', userToken);
+      if (await tryEnterStudio()) showBanner('Google (Gmail) ဖြင့် TIVO STUDIO ဝင်ရောက်ပြီးပါပြီ ✓');
+    } else showBanner(d.error || 'Google ဝင်ရောက်မှု မအောင်မြင်ပါ', false);
+  }
+  window.__onNativeGoogleIdToken = (tok) => { if (tok) exchangeGoogleIdToken(tok); };
+
+  document.getElementById('stLoginGoogleBtn')?.addEventListener('click', async () => {
+    try {
+      const boot = await (await fetch(api('/api/bootstrap'), { cache: 'no-store' })).json();
+      const cid = boot.googleClientId || '';
+      if (window.TivoAndroid && typeof window.TivoAndroid.nativeGoogleSignIn === 'function') {
+        window.TivoAndroid.nativeGoogleSignIn(cid);
+        return;
+      }
+      if (cid && window.google?.accounts?.id) {
+        window.google.accounts.id.initialize({ client_id: cid, callback: (resp) => resp?.credential && exchangeGoogleIdToken(resp.credential) });
+        const wrap = document.getElementById('stGoogleGsiBtnWrap');
+        wrap.style.display = 'flex';
+        wrap.innerHTML = '';
+        window.google.accounts.id.renderButton(wrap, { theme: 'outline', size: 'large', width: 280 });
+        window.google.accounts.id.prompt();
+      } else {
+        location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
+      }
+    } catch (_) {
+      location.href = '/auth.html?next=' + encodeURIComponent('/studio.html');
+    }
+  });
+
+  document.getElementById('stSignOutBtn')?.addEventListener('click', () => {
+    localStorage.removeItem('tcg_auth_token');
+    sessionStorage.removeItem('tivo_streamer_key');
+    location.reload();
+  });
+
+  socket.on('studio:admin-warning', ({ message }) => {
+    showBanner(`⚠ ADMIN သတိပေးချက်: ${message || 'Live စည်းကမ်းချက်များကို လိုက်နာပါ'}`, false);
   });
 
 })();

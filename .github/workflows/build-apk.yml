@@ -1,10 +1,11 @@
-name: Build Official TIVO SHOP Android APK & Play Store AAB
+name: Build Official TIVO SHOP & TIVO STUDIO Android APKs
 
 on:
   push:
     branches: [ main ]
     paths:
       - 'android-apk/**'
+      - 'studio-apk/**'
       - 'package.json'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
@@ -63,7 +64,7 @@ jobs:
           fi
           echo "TIVO_KEYSTORE_PATH=$(pwd)/tivo-release.jks" >> $GITHUB_ENV
 
-      - name: Install Capacitor, Generate Full-Bleed Icons & Configure TIVO SHOP Release
+      - name: Build TIVO SHOP User App (APK + Play Store AAB)
         working-directory: android-apk
         run: |
           npm install
@@ -72,26 +73,35 @@ jobs:
           npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#0A131C' --iconBackgroundColorDark '#0A131C' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
           npx cap sync android
           node scripts/configure-android.js
-
-      - name: Build Signed Release APK & Google Play Store AAB
-        working-directory: android-apk/android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease --no-daemon
+          cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
           mkdir -p ../../public/downloads
           cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-SHOP.apk
           cp app/build/outputs/apk/release/app-release.apk ../../TIVO-SHOP.apk
           cp app/build/outputs/bundle/release/app-release.aab ../../TIVO-SHOP-PlayStore.aab
-          ls -lh ../../public/downloads/TIVO-SHOP.apk ../../TIVO-SHOP-PlayStore.aab
 
-      - name: Publish Signed Release APK to Render Server Downloads
+      - name: Build TIVO STUDIO Official Live Broadcaster App (TIVO-STUDIO.apk)
+        working-directory: studio-apk
+        run: |
+          npm install
+          rm -rf android
+          npx cap add android
+          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#070B14' --iconBackgroundColorDark '#070B14' --splashBackgroundColor '#060A14' --splashBackgroundColorDark '#060A14'
+          npx cap sync android
+          node scripts/configure-studio-android.js
+          cd android && chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+          mkdir -p ../../public/downloads
+          cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-STUDIO.apk
+          cp app/build/outputs/apk/release/app-release.apk ../../TIVO-STUDIO.apk
+          ls -lh ../../public/downloads/TIVO-SHOP.apk ../../public/downloads/TIVO-STUDIO.apk
+
+      - name: Publish Signed APKs to Render Server Downloads
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f public/downloads/TIVO-Gaming-Shop.apk
           git add -A public/downloads/
           if ! git diff --cached --quiet; then
-            git commit -m "chore: deploy signed TIVO-SHOP.apk"
+            git commit -m "chore: deploy signed TIVO-SHOP.apk and TIVO-STUDIO.apk"
             git pull --rebase origin main || true
             git push origin main
           fi
@@ -100,22 +110,24 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: TIVO-SHOP-Android-APK-and-AAB
+          name: TIVO-SHOP-and-TIVO-STUDIO-APKs
           retention-days: 7
           path: |
             TIVO-SHOP.apk
+            TIVO-STUDIO.apk
             TIVO-SHOP-PlayStore.aab
 
-      - name: Publish Release APK & Play Store AAB to GitHub Releases
+      - name: Publish Release APKs to GitHub Releases
         continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: TIVO SHOP Official Android Release (APK + Play Store AAB)
+          name: TIVO SHOP & TIVO STUDIO Official Android Release
           body: |
-            Official TIVO SHOP Signed Android APK (TIVO-SHOP.apk) and Google Play Store App Bundle (TIVO-SHOP-PlayStore.aab).
+            Official Signed Android APKs: TIVO-SHOP.apk (User Store) & TIVO-STUDIO.apk (Live Studio Broadcaster) + TIVO-SHOP-PlayStore.aab.
           files: |
             TIVO-SHOP.apk
+            TIVO-STUDIO.apk
             TIVO-SHOP-PlayStore.aab
           make_latest: true
         env:

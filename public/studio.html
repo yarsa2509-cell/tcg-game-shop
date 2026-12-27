@@ -4,9 +4,10 @@
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#0A131C" />
-<link rel="icon" href="/favicon.ico?v=290" sizes="any" />
-<link rel="stylesheet" href="/css/admin.css?v=290" />
-<title>TIVO SHOP — Pro Broadcast Studio</title>
+<link rel="icon" href="/favicon.ico?v=300" sizes="any" />
+<link rel="stylesheet" href="/css/admin.css?v=300" />
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<title>TIVO STUDIO — Official Live Broadcast Studio</title>
 <style>
   * { box-sizing: border-box; }
   body { background: #070B14; color: #F8FAFC; margin: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -49,9 +50,9 @@
   <div class="st-shell">
     <div class="st-top">
       <div style="display:flex;align-items:center;gap:10px;">
-        <img src="/assets/images/tivo-logo.png?v=290" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
+        <img src="/assets/images/studio-logo.png?v=300" style="width:38px;height:38px;border-radius:10px;" alt="TIVO SHOP" />
         <div>
-          <strong style="font-size:15.5px;display:block;">TIVO SHOP Studio</strong>
+          <strong style="font-size:15.5px;display:block;">TIVO STUDIO <span id="stHeaderBlueTick"></span></strong>
           <span id="stRoleLabel" style="font-size:11.5px;color:#94A3B8;">Pro Esports Live • Dual-Phone / PC</span>
         </div>
       </div>
@@ -59,29 +60,67 @@
         <span id="stApkCapBadge" class="st-badge-live">Studio</span>
         <span id="stLiveBadge" class="st-badge-live">OFFLINE</span>
         <span id="stViewerBadge" class="st-badge-live">0 ကြည့်ရှုနေ</span>
-        <a href="/live.html#tournament" target="_blank" class="adm-btn adm-btn-ghost" style="text-decoration:none;padding:6px 10px;font-size:12px;">User Live ↗</a>
+        <a id="stDlStudioApkBtn" href="/api/studio-apk" class="adm-btn adm-btn-primary" style="display:none;text-decoration:none;padding:6px 10px;font-size:11.5px;">📲 Studio APK</a>
+        <a href="/live.html" class="adm-btn adm-btn-ghost" style="text-decoration:none;padding:6px 10px;font-size:12px;">Live ↗</a>
+        <button type="button" id="stSignOutBtn" class="adm-btn adm-btn-ghost" style="display:none;padding:6px 10px;font-size:11.5px;">ထွက်မည်</button>
         <a id="stAdminLinkBtn" href="/admin.html" class="adm-btn adm-btn-ghost" style="display:none;text-decoration:none;padding:6px 10px;font-size:12px;">Admin</a>
       </div>
     </div>
 
     <div id="stBanner" style="display:none;margin-bottom:10px;"></div>
 
-    <!-- GUEST STREAMER KEY GATE -->
-    <div id="stAuthGate" class="adm-card" style="max-width:440px;margin:28px auto;">
-      <h2 style="font-size:16px;font-weight:900;margin-bottom:6px;">Broadcast Studio ဝင်ရောက်ရန်</h2>
-      <p style="font-size:12.5px;color:var(--a-sub);margin-bottom:12px;">Admin ပေးထားသော Streamer Key (ဥပမာ LIVE-A1B2C3) ထည့်ပြီး ဝင်ရောက်လွှင့်နိုင်ပါသည်။ Admin ဖြစ်ပါက Admin Panel ထဲမှ တိုက်ရိုက်နှိပ်ဝင်နိုင်ပါသည်။</p>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <input id="stAuthCodeInp" class="adm-input" placeholder="Streamer Key (ဥပမာ LIVE-A1B2C3)" />
-        <button type="button" id="stAuthSubmitBtn" class="adm-btn adm-btn-primary">Studio ဝင်မည်</button>
-        <a href="/auth.html" class="adm-btn adm-btn-ghost" style="text-decoration:none;text-align:center;">TIVO SHOP အကောင့်ဖြင့် ဝင်ပြီး Live လွှင့်မည်</a>
-        <div style="border-top:1px solid rgba(148,163,184,0.2);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
-          <label class="adm-field-lbl" style="margin:0;">သို့မဟုတ် Phone 2 စခရင်/ကင်မရာ ချိတ်ပို့မည် (၆ လုံး Pair Code)</label>
+    <!-- OFFICIAL TIVO STUDIO 3-WAY ACCOUNT LOGIN (TIVO SHOP / GMAIL / EMAIL + PASSWORD) -->
+    <div id="stAuthGate" class="adm-card" style="max-width:450px;margin:20px auto;padding:20px;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <img src="/assets/images/studio-logo.png?v=300" style="width:68px;height:68px;border-radius:16px;margin:0 auto 10px;display:block;box-shadow:0 8px 24px rgba(225,29,72,0.35);" alt="TIVO STUDIO" />
+        <h2 style="font-size:18px;font-weight:900;margin:0 0 4px;">TIVO Official Live Studio</h2>
+        <p style="font-size:12.5px;color:var(--a-sub);margin:0;">TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် ဝင်ရောက်လွှင့်နိုင်ပါသည်</p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
+        <button type="button" id="stLoginTivoBtn" class="adm-btn adm-btn-primary" style="width:100%;padding:11px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;">
+          <img src="/assets/images/tivo-logo.png?v=300" style="width:20px;height:20px;border-radius:5px;" alt="" />
+          <span>TIVO SHOP အကောင့်ဖြင့် ဆက်လက်ဝင်မည်</span>
+        </button>
+
+        <button type="button" id="stLoginGoogleBtn" class="adm-btn adm-btn-ghost" style="width:100%;padding:10px;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;background:#FFF;color:#0F172A;border-color:rgba(148,163,184,0.4);">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+          <span style="font-weight:800;">Google (Gmail) ဖြင့် ဝင်မည်</span>
+        </button>
+        <div id="stGoogleGsiBtnWrap" style="display:none;justify-content:center;"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;margin:12px 0;color:#64748B;font-size:11.5px;">
+        <span style="flex:1;height:1px;background:rgba(148,163,184,0.2);"></span>
+        <span>သို့မဟုတ် Email &amp; Password</span>
+        <span style="flex:1;height:1px;background:rgba(148,163,184,0.2);"></span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+        <button type="button" id="stTabEmailLogin" class="adm-btn adm-btn-primary" style="padding:7px;font-size:12px;">အကောင့်ဝင်မည်</button>
+        <button type="button" id="stTabEmailReg" class="adm-btn adm-btn-ghost" style="padding:7px;font-size:12px;">အကောင့်သစ်ဖွင့်မည်</button>
+      </div>
+
+      <form id="stEmailAuthForm" style="display:flex;flex-direction:column;gap:8px;">
+        <input id="stRegNameInp" class="adm-input" style="display:none;" placeholder="အမည် / Channel အမည် *" />
+        <input id="stEmailInp" type="email" class="adm-input" placeholder="Email (Gmail) *" required />
+        <input id="stPassInp" type="password" class="adm-input" placeholder="Password (အနည်းဆုံး ၆ လုံး) *" required />
+        <button type="submit" id="stEmailSubmitBtn" class="adm-btn adm-btn-green" style="width:100%;padding:10px;">Email ဖြင့် Studio ဝင်မည်</button>
+      </form>
+
+      <details style="margin-top:14px;border-top:1px solid rgba(148,163,184,0.18);padding-top:10px;">
+        <summary style="cursor:pointer;font-size:12px;color:#94A3B8;font-weight:800;">Caster Key / Phone 2 Pair Code ဖြင့် ချိတ်မည် ▾</summary>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
           <div style="display:flex;gap:6px;">
-            <input id="stPhone2QuickCode" class="adm-input" style="flex:1;" placeholder="ဥပမာ 378466" />
+            <input id="stAuthCodeInp" class="adm-input" style="flex:1;" placeholder="Streamer Key (ဥပမာ LIVE-A1B2C3)" />
+            <button type="button" id="stAuthSubmitBtn" class="adm-btn adm-btn-primary" style="white-space:nowrap;">Key ဝင်</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input id="stPhone2QuickCode" class="adm-input" style="flex:1;" placeholder="Phone 2 Pair Code (၆ လုံး)" />
             <button type="button" id="stPhone2QuickGoBtn" class="adm-btn adm-btn-green" style="white-space:nowrap;">Phone 2 ချိတ်</button>
           </div>
         </div>
-      </div>
+      </details>
     </div>
 
     <!-- PHONE 2 SENDER MODE (?pair=XXXXXX) — CAN SEND GAME SCREEN (APK/PC) OR HD CAMERA! -->
@@ -157,6 +196,7 @@
           <button type="button" id="stCamMirBtn" class="adm-btn adm-btn-ghost">↔ Mirror</button>
           <button type="button" id="stCamFlipVBtn" class="adm-btn adm-btn-ghost">↕ အပေါ်အောက်</button>
           <button type="button" id="stAspectToggleBtn" class="adm-btn adm-btn-ghost">🖥 16:9 (YouTube)</button>
+          <button type="button" id="stFloatCmBtn" class="adm-btn adm-btn-ghost" style="display:none;">💬 ဂိမ်းပေါ် CM Bubble</button>
         </div>
       </div>
 
@@ -385,5 +425,5 @@
     </div>
   </div>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=290"></script>
+  <script src="/js/studio.js?v=300"></script>
 </body></html>

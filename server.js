@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '29.0.0';
+const APP_VERSION = '30.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -411,6 +411,110 @@ const DEFAULT_DB = {
         { id: 'apl-50', supplierSku: 'apple_50_usd', title: 'Apple $50 Gift Card', amount: 'US Code', bonus: 'Fast', priceMmk: 227000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-apple.svg' },
       ],
     },
+    {
+      key: 'tiktok-coins', name: 'TikTok Coins (Live Recharge)', shortName: 'TikTok Coins', category: 'voucher', active: true,
+      eventTag: 'OFFICIAL LIVE COINS', eventTitle: 'TikTok Coins Instant Top-Up', eventSubtitle: 'TikTok Live လက်ဆောင်ပေးရန် အမြန်ငွေဖြည့် • အသက်သာဆုံးဈေး',
+      logo: '/assets/images/game-tiktok-coins.svg', heroIcon: '/assets/images/game-tiktok-coins.svg', currencyName: 'Coins', requiresServerId: false, idPlaceholder: '@username', serverPlaceholder: '',
+      packages: [
+        { id: 'tt-70', supplierSku: 'tiktok_70', title: '70 TikTok Coins', amount: '70 Coins', bonus: 'Instant', priceMmk: 4200, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/game-tiktok-coins.svg' },
+        { id: 'tt-350', supplierSku: 'tiktok_350', title: '350 TikTok Coins', amount: '350 Coins', bonus: 'Popular', priceMmk: 20500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-tiktok-coins.svg' },
+        { id: 'tt-700', supplierSku: 'tiktok_700', title: '700 TikTok Coins', amount: '700 Coins', bonus: 'Fast', priceMmk: 40500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-tiktok-coins.svg' },
+        { id: 'tt-1400', supplierSku: 'tiktok_1400', title: '1,400 TikTok Coins', amount: '1400 Coins', bonus: 'VIP', priceMmk: 80000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/game-tiktok-coins.svg' },
+        { id: 'tt-3500', supplierSku: 'tiktok_3500', title: '3,500 TikTok Coins', amount: '3500 Coins', bonus: 'Best Value', priceMmk: 198000, discountPct: 0, badge: 'BEST', badgeTone: 'gold', icon: '/assets/images/game-tiktok-coins.svg' },
+      ],
+    },
+    {
+      key: 'netflix', name: 'Netflix Premium (4K UHD)', shortName: 'Netflix 4K', category: 'apps', active: true,
+      eventTag: '4K ULTRA HD STREAMING', eventTitle: 'Netflix Premium Plans', eventSubtitle: '4K UHD • TV, Phone & Laptop အကုန်ကြည့်နိုင် • Warranty အပြည့်',
+      logo: '/assets/images/app-netflix.svg', heroIcon: '/assets/images/app-netflix.svg', currencyName: 'Plans', requiresServerId: false, idPlaceholder: 'Phone / Telegram / Email', serverPlaceholder: '',
+      packages: [
+        { id: 'nf-1m-share', supplierSku: 'netflix_1m_profile', title: 'Netflix 4K (1 Profile • 1 Month)', amount: '1 Month PIN Lock', bonus: 'Warranty', priceMmk: 14500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/app-netflix.svg' },
+        { id: 'nf-3m-share', supplierSku: 'netflix_3m_profile', title: 'Netflix 4K (1 Profile • 3 Months)', amount: '3 Months PIN Lock', bonus: 'Save 10%', priceMmk: 41000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/app-netflix.svg' },
+        { id: 'nf-1m-priv', supplierSku: 'netflix_1m_private', title: 'Netflix 4K Private Full Account (1M)', amount: '5 Profiles Full', bonus: 'Private', priceMmk: 58000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/app-netflix.svg' },
+      ],
+    },
+    {
+      key: 'bloodstrike', name: 'Blood Strike (Global)', shortName: 'Blood Strike', category: 'br', active: true,
+      eventTag: 'STRIKE PASS & GOLD', eventTitle: 'Blood Strike Direct Gold Top-Up', eventSubtitle: 'UID ထည့်ရုံဖြင့် စက္ကန့်ပိုင်းအတွင်း Gold တိုက်ရိုက်ဝင်ရောက်သည်',
+      logo: '/assets/images/game-bloodstrike.svg', heroIcon: '/assets/images/game-bloodstrike.svg', currencyName: 'Gold', requiresServerId: false, idPlaceholder: 'Player UID', serverPlaceholder: '',
+      packages: [
+        { id: 'bs-100', supplierSku: 'bloodstrike_100', title: '100 + 5 Gold', amount: '105 Gold', bonus: 'Instant', priceMmk: 4600, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/game-bloodstrike.svg' },
+        { id: 'bs-300', supplierSku: 'bloodstrike_300', title: '300 + 20 Gold', amount: '320 Gold', bonus: 'Fast', priceMmk: 13500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-bloodstrike.svg' },
+        { id: 'bs-500', supplierSku: 'bloodstrike_500', title: '500 + 40 Gold', amount: '540 Gold', bonus: 'Strike Pass', priceMmk: 22000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-bloodstrike.svg' },
+        { id: 'bs-1000', supplierSku: 'bloodstrike_1000', title: '1000 + 100 Gold', amount: '1100 Gold', bonus: 'Bonus', priceMmk: 43500, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/game-bloodstrike.svg' },
+      ],
+    },
+    {
+      key: 'garena-shells', name: 'Garena Shells PIN', shortName: 'Garena Shells', category: 'voucher', active: true,
+      eventTag: 'OFFICIAL GARENA PIN', eventTitle: 'Garena Shells Top-Up Voucher', eventSubtitle: 'Free Fire, RoV, CODM အတွက် တရားဝင် Garena PIN ကုဒ်',
+      logo: '/assets/images/game-garena.svg', heroIcon: '/assets/images/game-garena.svg', currencyName: 'Shells', requiresServerId: false, idPlaceholder: 'Email / Phone (PIN ပို့ရန်)', serverPlaceholder: '',
+      packages: [
+        { id: 'gs-33', supplierSku: 'garena_33', title: '33 Garena Shells PIN', amount: '33 Shells', bonus: 'Instant PIN', priceMmk: 3600, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-garena.svg' },
+        { id: 'gs-66', supplierSku: 'garena_66', title: '66 Garena Shells PIN', amount: '66 Shells', bonus: 'Fast', priceMmk: 7100, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-garena.svg' },
+        { id: 'gs-165', supplierSku: 'garena_165', title: '165 Garena Shells PIN', amount: '165 Shells', bonus: 'Hot', priceMmk: 17500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/game-garena.svg' },
+        { id: 'gs-330', supplierSku: 'garena_330', title: '330 Garena Shells PIN', amount: '330 Shells', bonus: 'Best', priceMmk: 34500, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/game-garena.svg' },
+      ],
+    },
+    {
+      key: 'razer-gold', name: 'Razer Gold Global PIN', shortName: 'Razer Gold', category: 'voucher', active: true,
+      eventTag: 'UNIVERSAL GAMING PIN', eventTitle: 'Razer Gold Global Voucher', eventSubtitle: 'ဂိမ်းပေါင်း ၁၀၀၀+ ငွေဖြည့်နိုင်သော Razer Gold Global PIN',
+      logo: '/assets/images/game-razer.svg', heroIcon: '/assets/images/game-razer.svg', currencyName: 'USD PIN', requiresServerId: false, idPlaceholder: 'Email / Phone', serverPlaceholder: '',
+      packages: [
+        { id: 'rg-5', supplierSku: 'razer_5usd', title: 'Razer Gold $5 PIN', amount: '$5 Global', bonus: 'Instant', priceMmk: 23500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-razer.svg' },
+        { id: 'rg-10', supplierSku: 'razer_10usd', title: 'Razer Gold $10 PIN', amount: '$10 Global', bonus: 'Hot', priceMmk: 46500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/game-razer.svg' },
+        { id: 'rg-20', supplierSku: 'razer_20usd', title: 'Razer Gold $20 PIN', amount: '$20 Global', bonus: 'VIP', priceMmk: 92500, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/game-razer.svg' },
+      ],
+    },
+    {
+      key: 'delta-force', name: 'Delta Force / Arena Breakout', shortName: 'Delta Force', category: 'br', active: true,
+      eventTag: 'TACTICAL FPS TOP-UP', eventTitle: 'Delta Force & Arena Breakout Coins', eventSubtitle: 'Direct UID Instant Delivery • Global Server',
+      logo: '/assets/images/game-deltaforce.svg', heroIcon: '/assets/images/game-deltaforce.svg', currencyName: 'Coins', requiresServerId: false, idPlaceholder: 'Player UID', serverPlaceholder: '',
+      packages: [
+        { id: 'df-60', supplierSku: 'deltaforce_60', title: '60 Delta Coins', amount: '60 Coins', bonus: 'Fast', priceMmk: 4800, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/game-deltaforce.svg' },
+        { id: 'df-300', supplierSku: 'deltaforce_300', title: '300 + 20 Delta Coins', amount: '320 Coins', bonus: 'Popular', priceMmk: 22500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-deltaforce.svg' },
+        { id: 'df-680', supplierSku: 'deltaforce_680', title: '680 + 70 Delta Coins', amount: '750 Coins', bonus: 'Hot', priceMmk: 45500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/game-deltaforce.svg' },
+      ],
+    },
+    {
+      key: 'supercell', name: 'Clash of Clans / Supercell', shortName: 'Supercell', category: 'mobile', active: true,
+      eventTag: 'GOLD PASS & GEMS', eventTitle: 'Supercell Official Gold Pass & Gems', eventSubtitle: 'Clash of Clans, Clash Royale & Brawl Stars Official Top-Up',
+      logo: '/assets/images/game-supercell.svg', heroIcon: '/assets/images/game-supercell.svg', currencyName: 'Gems', requiresServerId: false, idPlaceholder: 'Player Tag (#ABC123)', serverPlaceholder: '',
+      packages: [
+        { id: 'sc-gp', supplierSku: 'coc_goldpass', title: 'COC Gold Pass (Season)', amount: '1 Season Pass', bonus: 'Best Seller', priceMmk: 31500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/game-supercell.svg' },
+        { id: 'sc-500', supplierSku: 'coc_500gems', title: '500 Gems Pack', amount: '500 Gems', bonus: 'Instant', priceMmk: 23000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/game-supercell.svg' },
+        { id: 'sc-1200', supplierSku: 'coc_1200gems', title: '1,200 Gems Pack', amount: '1200 Gems', bonus: 'Bonus', priceMmk: 45500, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/game-supercell.svg' },
+      ],
+    },
+    {
+      key: 'discord-nitro', name: 'Discord Nitro & Boost', shortName: 'Discord Nitro', category: 'apps', active: true,
+      eventTag: 'GAMING COMMUNITY PRO', eventTitle: 'Discord Nitro Subscriptions', eventSubtitle: 'HD Screen Share, Custom Emojis & 2 Server Boosts',
+      logo: '/assets/images/app-discord.svg', heroIcon: '/assets/images/app-discord.svg', currencyName: 'Plans', requiresServerId: false, idPlaceholder: 'Discord Username', serverPlaceholder: '',
+      packages: [
+        { id: 'dc-basic', supplierSku: 'discord_nitro_basic_1m', title: 'Nitro Basic (1 Month)', amount: '1 Month', bonus: 'Fast', priceMmk: 14500, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/app-discord.svg' },
+        { id: 'dc-full', supplierSku: 'discord_nitro_1m', title: 'Nitro + 2 Boosts (1 Month)', amount: 'Full Nitro', bonus: 'Popular', priceMmk: 34500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/app-discord.svg' },
+        { id: 'dc-1y', supplierSku: 'discord_nitro_1y', title: 'Nitro Full (1 Year)', amount: '12 Months', bonus: 'Save 25%', priceMmk: 320000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/app-discord.svg' },
+      ],
+    },
+    {
+      key: 'vpn-pro', name: 'VPN Premium (Express / Nord)', shortName: 'VPN Pro', category: 'apps', active: true,
+      eventTag: 'FAST & SECURE CONNECTION', eventTitle: 'Premium High-Speed VPN Keys', eventSubtitle: 'ဂိမ်း Ping ငြိမ်ပြီး Facebook/YouTube/AI အမြန်သုံးနိုင်သော VPN',
+      logo: '/assets/images/app-vpn.svg', heroIcon: '/assets/images/app-vpn.svg', currencyName: 'Plans', requiresServerId: false, idPlaceholder: 'Phone / Email', serverPlaceholder: '',
+      packages: [
+        { id: 'vpn-1m', supplierSku: 'vpn_pro_1m', title: 'VPN Premium (1 Month)', amount: '1 Device • Fast', bonus: 'Warranty', priceMmk: 11500, discountPct: 0, badge: 'HOT', badgeTone: 'red', icon: '/assets/images/app-vpn.svg' },
+        { id: 'vpn-3m', supplierSku: 'vpn_pro_3m', title: 'VPN Premium (3 Months)', amount: '3 Months Key', bonus: 'Popular', priceMmk: 31000, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/app-vpn.svg' },
+        { id: 'vpn-1y', supplierSku: 'vpn_pro_1y', title: 'VPN Premium (1 Year Private)', amount: '12 Months', bonus: 'Best Value', priceMmk: 98000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/app-vpn.svg' },
+      ],
+    },
+    {
+      key: 'disney-plus', name: 'Disney+ / Prime Video', shortName: 'Disney+ & Prime', category: 'apps', active: true,
+      eventTag: 'MOVIES & SERIES HD', eventTitle: 'Disney+ Hotstar & Amazon Prime', eventSubtitle: 'ရုပ်ရှင်နှင့် စီးရီးအသစ်များ HD/4K တိုက်ရိုက်ကြည့်ရှုရန်',
+      logo: '/assets/images/app-disney.svg', heroIcon: '/assets/images/app-disney.svg', currencyName: 'Plans', requiresServerId: false, idPlaceholder: 'Phone / Email', serverPlaceholder: '',
+      packages: [
+        { id: 'dp-1m', supplierSku: 'disney_1m', title: 'Disney+ Premium (1 Month)', amount: '1 Month HD', bonus: 'Fast', priceMmk: 13500, discountPct: 0, badge: 'POPULAR', badgeTone: 'blue', icon: '/assets/images/app-disney.svg' },
+        { id: 'pv-1m', supplierSku: 'prime_1m', title: 'Amazon Prime Video (1 Month)', amount: '1 Month 4K', bonus: 'Warranty', priceMmk: 12000, discountPct: 0, badge: '', badgeTone: '', icon: '/assets/images/app-disney.svg' },
+        { id: 'dp-combo', supplierSku: 'disney_prime_3m', title: 'Disney+ & Prime Combo (3M)', amount: '3 Months Combo', bonus: 'Save 15%', priceMmk: 59000, discountPct: 0, badge: 'VIP', badgeTone: 'gold', icon: '/assets/images/app-disney.svg' },
+      ],
+    }
   ],
   regularLive: {
     isLive: false, title: '', description: '', activePlatform: 'youtube', youtubeUrl: '', facebookUrl: '', tiktokUrl: '',
@@ -449,16 +553,16 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-2900',
-    latestVersion: '29.0.0',
-    title: 'TIVO SHOP v29.0.0',
+    releaseId: 'REL-3000',
+    latestVersion: '30.0.0',
+    title: 'TIVO SHOP v30.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
     targetUserIds: [],
     apkUrl: '/api/app-apk',
     publishedAt: new Date().toISOString(),
-  }, highlights: [], liveRooms: [], streamerKeys: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
+  }, highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
 
 let db = dbStore.loadLocalDB(DEFAULT_DB);
@@ -557,7 +661,7 @@ function addLog(level, event) {
 }
 function saveBase64Media(base64Str, prefix) {
   if (!base64Str || !base64Str.startsWith('data:')) return null;
-  const match = base64Str.match(/^data:(image|video)\/(png|jpeg|jpg|webp|svg\+xml|mp4|webm|quicktime);base64,(.+)$/i);
+  const match = base64Str.match(/^data:(image|video)\/(png|jpeg|jpg|webp|gif|avif|svg\+xml|mp4|webm|quicktime);base64,(.+)$/i);
   if (!match) return null;
   const kind = match[1].toLowerCase();
   let ext = match[2].toLowerCase().replace('+xml', '');
@@ -566,7 +670,7 @@ function saveBase64Media(base64Str, prefix) {
   const filename = `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}.${ext}`;
   const buf = Buffer.from(match[3], 'base64');
   fs.writeFileSync(path.join(UPLOAD_DIR, filename), buf);
-  if (kind === 'image' && buf.length <= 360 * 1024) {
+  if (kind === 'image' && buf.length <= 650 * 1024) {
     db.mediaFiles = db.mediaFiles || {};
     db.mediaFiles[filename] = base64Str;
     const keys = Object.keys(db.mediaFiles);
@@ -694,6 +798,8 @@ function sanitizeUser(u) {
     ban: getActiveBan(u.userId) || null,
     latestAppeal: (db.appeals || []).find((a) => a.userId === u.userId) || null,
     createdAt: u.createdAt, lastLoginAt: u.lastLoginAt,
+      verified: Boolean(u.verified),
+    verifiedCategory: u.verifiedCategory || '',
   };
 }
 function createSessionForUser(user) {
@@ -1160,6 +1266,65 @@ async function probeRemoteApk() {
   } catch (_) {}
   return { ok: false, sizeMb: '', url: '' };
 }
+
+
+const STUDIO_APK_LOCAL = path.join(__dirname, 'public', 'downloads', 'TIVO-STUDIO.apk');
+const GH_RELEASE_STUDIO_APK_URL = 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/download/latest-apk/TIVO-STUDIO.apk';
+
+function getLocalStudioApkMeta() {
+  try {
+    if (fs.existsSync(STUDIO_APK_LOCAL)) {
+      const st = fs.statSync(STUDIO_APK_LOCAL);
+      if (st.size > 100 * 1024) {
+        return { exists: true, filePath: STUDIO_APK_LOCAL, sizeBytes: st.size, sizeMb: (st.size / (1024 * 1024)).toFixed(1), updatedAt: st.mtime.toISOString() };
+      }
+    }
+  } catch (_) {}
+  return { exists: false };
+}
+
+app.get('/api/studio-apk/status', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const local = getLocalStudioApkMeta();
+  if (local.exists) {
+    return res.json({ ok: true, available: true, source: 'server', downloadUrl: '/api/studio-apk', sizeMb: local.sizeMb, updatedAt: local.updatedAt });
+  }
+  try {
+    const head = await fetch(GH_RELEASE_STUDIO_APK_URL, { method: 'HEAD', redirect: 'follow' });
+    if (head.ok) {
+      const len = Number(head.headers.get('content-length') || 0);
+      return res.json({ ok: true, available: true, source: 'release_proxy', downloadUrl: '/api/studio-apk', sizeMb: len ? (len / (1024 * 1024)).toFixed(1) : '8.0' });
+    }
+  } catch (_) {}
+  return res.json({ ok: true, available: false, source: 'building', downloadUrl: '', sizeMb: '' });
+});
+
+app.get('/api/studio-apk', async (req, res) => {
+  const local = getLocalStudioApkMeta();
+  if (local.exists) {
+    res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+    res.setHeader('Content-Disposition', 'attachment; filename="TIVO-STUDIO.apk"');
+    res.setHeader('Content-Length', String(local.sizeBytes));
+    res.setHeader('Cache-Control', 'no-store');
+    return res.sendFile(local.filePath);
+  }
+  try {
+    const hdrs = {};
+    if (process.env.GITHUB_TOKEN) hdrs.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    const upstream = await fetch(GH_RELEASE_STUDIO_APK_URL, { redirect: 'follow', headers: hdrs });
+    if (upstream.ok) {
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      if (buf.length > 100 * 1024) {
+        res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+        res.setHeader('Content-Disposition', 'attachment; filename="TIVO-STUDIO.apk"');
+        res.setHeader('Content-Length', String(buf.length));
+        res.setHeader('Cache-Control', 'no-store');
+        return res.send(buf);
+      }
+    }
+  } catch (_) {}
+  return res.status(404).json({ ok: false, error: 'TIVO-STUDIO.apk ကို တည်ဆောက်နေဆဲဖြစ်ပါသည်။ ခဏအကြာ ထပ်မံစစ်ဆေးပါ။' });
+});
 
 app.get('/api/app-apk/status', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -2381,8 +2546,10 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
     }
   }
 
-  const teamALogo = b.teamALogoBase64 ? (saveBase64Image(b.teamALogoBase64, 'rm-ta') || '/assets/images/team-alpha.svg') : (b.teamALogoUrl || rm?.teamA?.logo || '/assets/images/team-alpha.svg');
-  const teamBLogo = b.teamBLogoBase64 ? (saveBase64Image(b.teamBLogoBase64, 'rm-tb') || '/assets/images/team-omega.svg') : (b.teamBLogoUrl || rm?.teamB?.logo || '/assets/images/team-omega.svg');
+  const _taSaved = b.teamALogoBase64 ? saveBase64Image(b.teamALogoBase64, 'rm-ta') : null;
+  const teamALogo = _taSaved ? `${_taSaved}?t=${Date.now()}` : (b.teamALogoUrl || rm?.teamA?.logo || '/assets/images/team-alpha.svg');
+  const _tbSaved = b.teamBLogoBase64 ? saveBase64Image(b.teamBLogoBase64, 'rm-tb') : null;
+  const teamBLogo = _tbSaved ? `${_tbSaved}?t=${Date.now()}` : (b.teamBLogoUrl || rm?.teamB?.logo || '/assets/images/team-omega.svg');
   const cleanTexts = Array.isArray(b.onScreenTexts)
     ? b.onScreenTexts.map((x, i) => ({ id: String(x?.id || `ot-${Date.now()}-${i}`), text: String(x?.text || '').trim(), position: String(x?.position || 'bottom_ticker'), color: String(x?.color || '#38BDF8'), active: x?.active !== false })).filter((x) => x.text).slice(0, 30)
     : (rm?.onScreenTexts || []);
@@ -2415,6 +2582,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
       channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=280',
       isOfficial: req.streamRole === 'admin',
+      isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
       activePlatform: String(b.activePlatform || detPlat).trim(),
       streamUrl: rawUrl,
       youtubeUrl: String(b.youtubeUrl || (detPlat === 'youtube' ? rawUrl : '')).trim(),
@@ -2662,9 +2830,173 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     role: req.streamRole,
     userId: req.streamerUserId,
     channelName: req.streamerLabel,
+    verified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified),
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=300',
     studioConfig: { accessMode: cfg.accessMode, allowUserHighlights: cfg.allowUserHighlights },
     rooms: (db.liveRooms || []).filter(isRoomTrulyLive).map(sanitizeLiveRoom),
   });
+});
+
+
+// =========================================================================
+// v30.0 TIKTOK-STYLE OFFICIAL BLUE CHECKMARK VERIFICATION (HARD TO EARN)
+// =========================================================================
+function getUserBlueMarkEligibility(u) {
+  const chKey = `ch-${String(u.userId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const followers = Array.isArray(db.channelFollowers?.[chKey]) ? db.channelFollowers[chKey].length : 0;
+  const completedLives = Number(u.liveStats?.completedLives || 0);
+  const hasRealName = String(u.name || '').trim().length >= 3;
+  const hasCustomAvatar = Boolean(u.avatar && (u.avatar.startsWith('/uploads/') || u.avatar.startsWith('http')));
+  const hasPhone = String(u.phone || '').replace(/\D/g, '').length >= 7;
+  const hasActivity = completedLives >= 1 || followers >= 10;
+
+  const existingReqs = (db.verificationRequests || []).filter((r) => r.userId === u.userId);
+  const pendingReq = existingReqs.find((r) => r.status === 'pending') || null;
+  const latestRejected = existingReqs.find((r) => r.status === 'rejected') || null;
+  let cooldownDaysLeft = 0;
+  if (latestRejected && latestRejected.reviewedAt) {
+    const diffDays = (Date.now() - new Date(latestRejected.reviewedAt).getTime()) / (1000 * 60 * 60 * 24);
+    if (diffDays < 14) cooldownDaysLeft = Math.ceil(14 - diffDays);
+  }
+  return {
+    verified: Boolean(u.verified),
+    verifiedCategory: u.verifiedCategory || '',
+    verifiedAt: u.verifiedAt || '',
+    followers,
+    completedLives,
+    checks: { hasRealName, hasCustomAvatar, hasPhone, hasActivity },
+    canApply: !u.verified && !pendingReq && cooldownDaysLeft === 0 && hasRealName && hasCustomAvatar && hasPhone,
+    cooldownDaysLeft,
+    pendingRequest: pendingReq ? { id: pendingReq.id, status: pendingReq.status, channelName: pendingReq.channelName, category: pendingReq.category, createdAt: pendingReq.createdAt } : null,
+    lastRejectionReason: latestRejected?.adminNote || '',
+  };
+}
+
+app.get('/api/verification/status', requireAuth, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, ...getUserBlueMarkEligibility(req.authUser) });
+});
+
+app.post('/api/verification/apply', requireAuth, (req, res) => {
+  const u = req.authUser;
+  const elig = getUserBlueMarkEligibility(u);
+  if (elig.verified) return res.status(400).json({ ok: false, error: 'သင့်အကောင့်သည် Official Blue Mark ရရှိပြီးဖြစ်ပါသည်' });
+  if (elig.pendingRequest) return res.status(400).json({ ok: false, error: 'သင့်လျှောက်လွှာကို Admin စစ်ဆေးနေဆဲဖြစ်ပါသည်' });
+  if (elig.cooldownDaysLeft > 0) return res.status(429).json({ ok: false, error: `နောက်ထပ် ${elig.cooldownDaysLeft} ရက်ပြည့်မှ ပြန်လည်လျှောက်ထားနိုင်ပါမည်` });
+  if (!elig.checks.hasRealName || !elig.checks.hasCustomAvatar || !elig.checks.hasPhone) {
+    return res.status(400).json({ ok: false, error: 'အမည်အပြည့်အစုံ၊ ကိုယ်ပိုင်ပရိုဖိုင်ပုံနှင့် ဖုန်းနံပါတ် အပြည့်အစုံ ဖြည့်သွင်းပြီးမှ လျှောက်ထားနိုင်ပါမည်' });
+  }
+
+  const b = req.body || {};
+  const fullName = String(b.fullName || '').trim();
+  const channelName = String(b.channelName || '').trim();
+  const category = String(b.category || 'Gaming Creator').trim();
+  const socialUrl = String(b.socialUrl || '').trim();
+  const externalFollowers = String(b.externalFollowers || '').trim();
+  const reason = String(b.reason || '').trim();
+  const idDocUrl = b.idDocBase64 ? saveBase64Image(b.idDocBase64, 'verify-id') : '';
+
+  if (fullName.length < 3 || channelName.length < 2) {
+    return res.status(400).json({ ok: false, error: 'တရားဝင်အမည်အရင်းနှင့် Channel/Brand အမည် မှန်ကန်စွာ ဖြည့်ပါ' });
+  }
+  if (!socialUrl || !/^https?:\/\//i.test(socialUrl)) {
+    return res.status(400).json({ ok: false, error: 'တရားဝင် YouTube / Facebook / TikTok Channel လင့်ခ်အစစ် (https://...) ထည့်သွင်းပါ' });
+  }
+  if (!idDocUrl) {
+    return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင် / တရားဝင်အထောက်အထား ဓာတ်ပုံ တင်ပေးရန် မဖြစ်မနေ လိုအပ်ပါသည်' });
+  }
+  if (reason.length < 15) {
+    return res.status(400).json({ ok: false, error: 'တရားဝင်အကောင့်ဖြစ်ကြောင်း အကြောင်းအရာကို အနည်းဆုံး စာလုံး ၁၅ လုံး ရေးသားဖော်ပြပါ' });
+  }
+
+  db.verificationRequests = Array.isArray(db.verificationRequests) ? db.verificationRequests : [];
+  const item = {
+    id: `VR-${Date.now().toString().slice(-6)}`,
+    userId: u.userId,
+    userName: u.name,
+    userEmail: u.email,
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=300',
+    fullName,
+    channelName,
+    category,
+    socialUrl,
+    externalFollowers,
+    reason,
+    idDocUrl,
+    platformFollowers: elig.followers,
+    completedLives: elig.completedLives,
+    status: 'pending',
+    adminNote: '',
+    createdAt: new Date().toISOString(),
+    reviewedAt: '',
+  };
+  db.verificationRequests.unshift(item);
+  saveDB();
+  addLog('INFO', `Blue Mark verification application submitted by ${u.userId} (${channelName})`);
+  res.json({ ok: true, request: item });
+});
+
+app.get('/api/admin/verifications', requireAdmin, (req, res) => {
+  res.json({ ok: true, requests: db.verificationRequests || [] });
+});
+
+app.post('/api/admin/verifications/:id/review', requireAdmin, async (req, res) => {
+  const vr = (db.verificationRequests || []).find((x) => x.id === req.params.id);
+  if (!vr) return res.status(404).json({ ok: false, error: 'လျှောက်လွှာ မတွေ့ပါ' });
+  const approve = req.body?.action === 'approve';
+  const note = String(req.body?.adminNote || '').trim();
+  vr.status = approve ? 'approved' : 'rejected';
+  vr.adminNote = note || (approve ? 'Official Verified Creator' : 'အထောက်အထား မပြည့်စုံသေးပါ');
+  vr.reviewedAt = new Date().toISOString();
+
+  const u = (db.users || []).find((x) => x.userId === vr.userId);
+  if (u) {
+    if (approve) {
+      u.verified = true;
+      u.verifiedCategory = vr.category || 'Official Creator';
+      u.verifiedAt = new Date().toISOString();
+    }
+    pushToUserInbox(u.userId, {
+      title: approve ? '✓ Official Blue Mark အတည်ပြုပြီးပါပြီ!' : 'Blue Mark လျှောက်လွှာ ပယ်ချခံရပါသည်',
+      body: approve
+        ? `ဂုဏ်ယူပါတယ် ${vr.channelName} — သင့်အကောင့်တွင် တရားဝင် Blue Checkmark ✓ ရရှိသွားပါပြီ။`
+        : `အကြောင်းရင်း: ${vr.adminNote} (၁၄ ရက်အကြာ ပြန်လည်လျှောက်ထားနိုင်ပါသည်)`,
+      url: '/profile.html',
+      type: 'system',
+    });
+  }
+  saveDB();
+  broadcastLiveRooms();
+  res.json({ ok: true, request: vr });
+});
+
+app.post('/api/admin/users/:userId/blue-mark', requireAdmin, (req, res) => {
+  const u = (db.users || []).find((x) => x.userId === req.params.userId);
+  if (!u) return res.status(404).json({ ok: false, error: 'User မတွေ့ပါ' });
+  const grant = Boolean(req.body?.verified);
+  u.verified = grant;
+  u.verifiedCategory = grant ? String(req.body?.category || u.verifiedCategory || 'Official Verified').trim() : '';
+  u.verifiedAt = grant ? new Date().toISOString() : '';
+  pushToUserInbox(u.userId, {
+    title: grant ? '✓ Official Blue Mark ရရှိပါပြီ' : 'Blue Mark ရုပ်သိမ်းခံရပါသည်',
+    body: grant ? 'Admin မှ သင့်အကောင့်ကို တရားဝင် Blue Checkmark ✓ ပေးအပ်လိုက်ပါသည်။' : 'Admin မှ သင့်အကောင့်၏ Blue Mark ကို ရုပ်သိမ်းလိုက်ပါသည်။',
+    url: '/profile.html',
+    type: 'system',
+  });
+  saveDB();
+  broadcastLiveRooms();
+  res.json({ ok: true, verified: u.verified });
+});
+
+// Admin Live Monitor: Send Live Warning Directly to Broadcaster's Studio Screen!
+app.post('/api/admin/live/warn/:id', requireAdmin, (req, res) => {
+  const rid = String(req.params.id || '').trim();
+  const msg = String(req.body?.message || 'Admin သတိပေးချက် — Live စည်းကမ်းချက်များကို လိုက်နာပါ').trim();
+  const h = activeBroadcastHosts.get(rid);
+  if (h && h.hostSocketId) {
+    io.to(h.hostSocketId).emit('studio:admin-warning', { roomId: rid, message: msg });
+  }
+  res.json({ ok: true });
 });
 
 app.get('/studio', (req, res) => res.sendFile(path.join(__dirname, 'public', 'studio.html')));
@@ -3795,6 +4127,14 @@ io.on('connection', (socket) => {
   });
 
   socket.on('studio:broadcast-stop', ({ roomId, removeRoom = true } = {}, ack) => {
+    const _stoppingRm = (db.liveRooms || []).find((r) => r.id === (roomId || socket.data?.hostedRoomId));
+    if (_stoppingRm && _stoppingRm.ownerUserId && _stoppingRm.ownerUserId !== 'ADMIN') {
+      const _ownerU = (db.users || []).find((x) => x.userId === _stoppingRm.ownerUserId);
+      if (_ownerU) {
+        _ownerU.liveStats = _ownerU.liveStats || { completedLives: 0 };
+        _ownerU.liveStats.completedLives = Number(_ownerU.liveStats.completedLives || 0) + 1;
+      }
+    }
     const rid = roomId || socket.data?.hostedRoomId;
     if (rid) {
       activeBroadcastHosts.delete(rid);
@@ -3855,6 +4195,7 @@ io.on('connection', (socket) => {
       avatar: isAdmin ? '/assets/images/tivo-logo.png?v=290' : (u?.avatar || '/assets/images/tivo-logo.png?v=290'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
+      isVerified: isAdmin || Boolean(u?.verified),
       text: clean,
       createdAt: new Date().toISOString(),
     };

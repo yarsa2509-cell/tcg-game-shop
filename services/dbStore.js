@@ -43,7 +43,7 @@ function migrateDB(raw, defaultDb) {
 
   const merged = { ...deepClone(defaultDb), ...raw };
   merged.schemaVersion = 16;
-  merged.appVersion = '29.0.0';
+  merged.appVersion = '30.0.0';
 
   merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
   merged.mediaFiles = { ...(raw.mediaFiles || {}) };

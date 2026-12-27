@@ -46,54 +46,159 @@
     banks = d.banks || [];
     if (d.paymentConfig) paymentConfig = d.paymentConfig;
 
-    const renderArenaTournamentLives = (rooms = [], legacyLm = null) => {
+    const BLUE_TICK_AR = `<span class="tivo-blue-tick" title="Official Verified"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>`;
+    let arRooms = [], arSelId = new URLSearchParams(location.search).get('room') || '', arMountedKey = '';
+    let arPc = null, arWatchRoomId = '';
+
+    const closeArRtc = () => {
+      if (arWatchRoomId) socket.emit('live:room-leave', { roomId: arWatchRoomId });
+      if (arPc) { try { arPc.close(); } catch (_) {} arPc = null; }
+      arWatchRoomId = '';
+    };
+    const renderArChat = (list = []) => {
+      const box = document.getElementById('arChatFeed');
+      if (!box) return;
+      box.innerHTML = list.slice(-80).map((c) => `
+        <div class="yt-cm-row ${c.isOfficial ? 'is-official' : c.isHost ? 'is-host' : ''}">
+          <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=300')}" class="yt-cm-av" onerror="this.src='/assets/images/tivo-logo.png?v=300'" alt="" />
+          <div class="yt-cm-content"><span class="yt-cm-name">${esc(c.name)}</span>${c.isOfficial || c.isVerified ? BLUE_TICK_AR : ''}${c.isOfficial ? '<span class="yt-cm-badge official">Official</span>' : c.isHost ? '<span class="yt-cm-badge host">Host</span>' : ''}<span class="yt-cm-text">${esc(c.text)}</span></div>
+        </div>`).join('') || '<div class="yt-cm-empty">ပြိုင်ပွဲအားပေးစကား ရေးလိုက်ပါ...</div>';
+      box.scrollTop = box.scrollHeight;
+    };
+    const mountArExt = (url) => {
+      const c = document.getElementById('arPlayerContainer');
+      const u = String(url || '').trim();
+      const ytM = u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytM) c.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytM[1]}?autoplay=1&rel=0&playsinline=1" style="width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
+      else if (u.includes('facebook.com') || u.includes('fb.watch')) c.innerHTML = `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&autoplay=true" style="width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+      else if (u.includes('tiktok.com')) c.innerHTML = `<div style="position:relative;width:100%;height:100%;background:#060912;"><iframe src="${esc(u)}" style="width:100%;height:100%;border:none;" allowfullscreen></iframe><a href="${esc(u)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="position:absolute;bottom:10px;right:10px;">TikTok ↗</a></div>`;
+      else c.innerHTML = `<iframe src="${esc(u)}" style="width:100%;height:100%;border:none;" allowfullscreen></iframe>`;
+    };
+    const startArRtc = (roomId) => {
+      closeArRtc(); arWatchRoomId = roomId;
+      const c = document.getElementById('arPlayerContainer');
+      c.innerHTML = `<video id="arRtcVideo" autoplay muted playsinline style="width:100%;height:100%;object-fit:contain;background:#000;"></video>`;
+      const v = document.getElementById('arRtcVideo');
+      const ov = document.getElementById('arConnectingOv');
+      const ctrl = document.getElementById('arCornerCtrl');
+      if (ov) ov.style.display = 'flex';
+      if (ctrl) ctrl.style.display = 'flex';
+      v.onplaying = () => { if (ov) ov.style.display = 'none'; };
+      v.onloadeddata = () => { if (ov) ov.style.display = 'none'; };
+      document.getElementById('arMuteBtn').onclick = () => {
+        v.muted = !v.muted; v.play().catch(() => {});
+        document.getElementById('arMuteOff').style.display = v.muted ? 'block' : 'none';
+        document.getElementById('arMuteOn').style.display = v.muted ? 'none' : 'block';
+      };
+      document.getElementById('arFsBtn').onclick = () => {
+        const st = document.getElementById('arVideoStage');
+        if (!document.fullscreenElement) (st.requestFullscreen || v.webkitEnterFullscreen || (() => {})).call(st.requestFullscreen ? st : v);
+        else document.exitFullscreen?.();
+      };
+      socket.emit('live:room-join', { roomId });
+    };
+
+    if (!window._tivoArLiveBound) {
+      window._tivoArLiveBound = true;
+      socket.on('live:webrtc-signal', async ({ fromSocketId, roomId, signal }) => {
+        if (!roomId || roomId !== arWatchRoomId || !signal) return;
+        try {
+          if (signal.sdp && signal.sdp.type === 'offer') {
+            if (arPc) { try { arPc.close(); } catch (_) {} }
+            arPc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            arPc.onicecandidate = (ev) => { if (ev.candidate) socket.emit('live:webrtc-signal', { targetSocketId: fromSocketId, roomId, signal: { candidate: ev.candidate } }); };
+            arPc.ontrack = (ev) => {
+              const v = document.getElementById('arRtcVideo');
+              if (v && ev.streams?.[0]) { v.srcObject = ev.streams[0]; v.play().catch(() => {}); const ov = document.getElementById('arConnectingOv'); if (ov) ov.style.display = 'none'; }
+            };
+            await arPc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+            const ans = await arPc.createAnswer();
+            await arPc.setLocalDescription(ans);
+            socket.emit('live:webrtc-signal', { targetSocketId: fromSocketId, roomId, signal: { sdp: arPc.localDescription } });
+          } else if (signal.candidate && arPc) {
+            await arPc.addIceCandidate(new RTCIceCandidate(signal.candidate));
+          }
+        } catch (_) {}
+      });
+      socket.on('live:room-new-comment', (c) => {
+        const rm = arRooms.find((r) => r.id === c.roomId);
+        if (rm) { rm.comments = rm.comments || []; rm.comments.push(c); if (rm.id === arSelId) renderArChat(rm.comments); }
+      });
+      socket.on('live:room-viewers', ({ roomId, viewers }) => {
+        if (roomId === arSelId) { document.getElementById('arLiveViewers').textContent = String(viewers); document.getElementById('arChatWatch').textContent = String(viewers); }
+      });
+      socket.on('live:room-reactions', ({ roomId, likes }) => {
+        if (roomId === arSelId) document.getElementById('arLiveLikes').textContent = String(likes);
+      });
+      socket.on('live:room-pinned', ({ roomId, pinnedComment }) => {
+        if (roomId !== arSelId) return;
+        const p = document.getElementById('arPinnedCm');
+        if (p) { p.style.display = pinnedComment?.text ? 'flex' : 'none'; p.innerHTML = pinnedComment?.text ? `<span class="yt-pin-ico">📌</span><strong>${esc(pinnedComment.name)}:</strong> ${esc(pinnedComment.text)}` : ''; }
+      });
+      document.getElementById('arChatForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('arChatInp');
+        const text = inp.value.trim(); if (!text || !arSelId) return;
+        inp.value = '';
+        socket.emit('live:room-comment', { roomId: arSelId, token: window.TCG.getToken(), text });
+      });
+    }
+
+    const renderArenaTournamentLives = (rooms = []) => {
+      arRooms = (rooms || []).filter((r) => r && r.isLive && r.kind === 'tournament');
       const lb = document.getElementById('trnLiveBannerWrap');
       if (!lb) return;
-      const cards = [];
-      (rooms || []).filter((r) => r && r.isLive && r.kind === 'tournament').forEach((r) => {
-        cards.push(`
-          <div class="arena-live-card">
-            <div class="alc-left">
-              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
-                <span class="live-pill-red" style="padding:2px 7px;font-size:10px;"><span class="live-pulse-dot" style="background:#FFF;"></span>TOURNAMENT LIVE</span>
-                <span style="font-size:11px;font-weight:800;color:var(--accent-light);">${esc(r.game || 'Esports')}</span>
-                <span style="font-size:11px;color:var(--text-secondary);">• ${Number(r.viewers || 1)} ကြည့်ရှုနေ</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px;font-weight:900;">
-                <img src="${esc(r.teamA?.logo || '/assets/images/team-alpha.svg')}" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" alt="" />
-                <span>${esc(r.teamA?.name || 'Team A')}</span>
-                <span style="padding:1px 7px;border-radius:6px;background:rgba(56,189,248,0.18);color:#38BDF8;">${Number(r.teamA?.score || 0)} : ${Number(r.teamB?.score || 0)}</span>
-                <span>${esc(r.teamB?.name || 'Team B')}</span>
-                <img src="${esc(r.teamB?.logo || '/assets/images/team-omega.svg')}" style="width:22px;height:22px;border-radius:6px;object-fit:cover;" alt="" />
-              </div>
-              <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${esc(r.title || '')} • ${esc(r.channelName || 'TIVO SHOP Official')}</div>
-            </div>
-            <a href="/live.html?room=${esc(r.id)}#tournament" class="btn btn-primary btn-sm" style="white-space:nowrap;text-decoration:none;border-radius:999px;">▶ ကြည့်ရှုမည်</a>
-          </div>`);
-      });
-      if (!cards.length && legacyLm && legacyLm.isLive) {
-        cards.push(`
-          <div class="arena-live-card">
-            <div class="alc-left">
-              <span class="live-pill-red" style="padding:2px 7px;font-size:10px;">TOURNAMENT LIVE</span>
-              <strong style="margin-left:8px;">${esc(legacyLm.teamA?.name || 'Team A')} vs ${esc(legacyLm.teamB?.name || 'Team B')}</strong>
-              <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${esc(legacyLm.game)} • ${esc(legacyLm.matchTitle || '')}</div>
-            </div>
-            <a href="/live.html#tournament" class="btn btn-primary btn-sm" style="white-space:nowrap;text-decoration:none;border-radius:999px;">▶ ကြည့်ရှုမည်</a>
-          </div>`);
+      if (!arRooms.length) { closeArRtc(); arMountedKey = ''; lb.style.display = 'none'; return; }
+      lb.style.display = 'block';
+      if (!arSelId || !arRooms.some((x) => x.id === arSelId)) arSelId = arRooms[0].id;
+
+      const strip = document.getElementById('arenaTrnRoomStrip');
+      strip.style.display = arRooms.length > 1 ? 'flex' : 'none';
+      if (arRooms.length > 1) {
+        strip.innerHTML = arRooms.map((r) => `<button type="button" class="ml-room-chip ${r.id === arSelId ? 'active' : ''}" data-arid="${esc(r.id)}"><span class="live-pulse-dot" style="background:#EF4444;"></span><span class="ml-room-txt"><strong>${esc(r.title)}</strong><small>${esc(r.teamA?.name || 'A')} ${r.teamA?.score ?? 0}:${r.teamB?.score ?? 0} ${esc(r.teamB?.name || 'B')}</small></span></button>`).join('');
+        strip.querySelectorAll('[data-arid]').forEach((b) => { b.onclick = () => { arSelId = b.dataset.arid; arMountedKey = ''; renderArenaTournamentLives(arRooms); }; });
       }
-      if (cards.length) {
-        lb.style.display = 'flex';
-        lb.style.flexDirection = 'column';
-        lb.style.gap = '8px';
-        lb.innerHTML = cards.join('');
-      } else {
-        lb.style.display = 'none';
-        lb.innerHTML = '';
+
+      const rm = arRooms.find((x) => x.id === arSelId) || arRooms[0];
+      // FRESH CACHE-BUSTED TEAM LOGOS + LIVE SCORES!
+      const logoA = rm.teamA?.logo || '/assets/images/team-alpha.svg';
+      const logoB = rm.teamB?.logo || '/assets/images/team-omega.svg';
+      document.getElementById('arLiveTeamALogo').src = logoA;
+      document.getElementById('arLiveTeamAName').textContent = rm.teamA?.name || 'TEAM A';
+      document.getElementById('arLiveTeamAScore').textContent = String(rm.teamA?.score ?? 0);
+      document.getElementById('arLiveTeamBLogo').src = logoB;
+      document.getElementById('arLiveTeamBName').textContent = rm.teamB?.name || 'TEAM B';
+      document.getElementById('arLiveTeamBScore').textContent = String(rm.teamB?.score ?? 0);
+      document.getElementById('arLiveSeries').textContent = rm.seriesLabel || 'BO3';
+      document.getElementById('arLiveTitle').textContent = rm.title || 'Tournament Live';
+      document.getElementById('arLiveChan').textContent = rm.channelName || 'TIVO SHOP Official';
+      document.getElementById('arLiveBlueTick').innerHTML = (rm.isOfficial || rm.isVerified) ? BLUE_TICK_AR : '';
+      document.getElementById('arLiveGame').textContent = rm.game || 'Esports';
+      document.getElementById('arLiveViewers').textContent = String(rm.viewers || 1);
+      document.getElementById('arChatWatch').textContent = String(rm.viewers || 1);
+      document.getElementById('arLiveLikes').textContent = String(rm.likes || 0);
+      document.getElementById('arLiveQualPill').textContent = rm.webrtcActive ? 'WEBRTC HD' : (rm.activePlatform || 'LIVE').toUpperCase();
+
+      const texts = (rm.onScreenTexts || []).filter((x) => x && x.active !== false && String(x.text || '').trim());
+      const promos = texts.filter((x) => x.position !== 'bottom_ticker');
+      const ticks = texts.filter((x) => x.position === 'bottom_ticker');
+      document.getElementById('arBelowPromo').style.display = promos.length ? 'block' : 'none';
+      if (promos.length) document.getElementById('arBelowPromo').textContent = promos.map((x) => x.text).join(' • ');
+      document.getElementById('arBelowTicker').style.display = ticks.length ? 'block' : 'none';
+      if (ticks.length) document.getElementById('arBelowTickerIn').textContent = ticks.map((x) => `★  ${x.text}`).join('        ');
+
+      const dKey = rm.webrtcActive ? `webrtc:${rm.id}` : `ext:${rm.streamUrl || rm.youtubeUrl || rm.facebookUrl || rm.tiktokUrl || ''}`;
+      if (arMountedKey !== dKey) {
+        arMountedKey = dKey;
+        if (rm.webrtcActive) startArRtc(rm.id);
+        else { closeArRtc(); document.getElementById('arConnectingOv').style.display = 'none'; document.getElementById('arCornerCtrl').style.display = 'none'; socket.emit('live:room-join', { roomId: rm.id }); mountArExt(rm.streamUrl || rm.youtubeUrl || rm.facebookUrl || rm.tiktokUrl || ''); }
       }
+      document.getElementById('arLiveLikeBtn').onclick = () => socket.emit('live:room-react', { roomId: rm.id, token: window.TCG.getToken(), type: 'like' });
+      document.getElementById('arLiveShareBtn').onclick = () => window.TCG.openShareSheet({ title: rm.title, url: `${location.origin}/arena.html?room=${rm.id}` });
+      renderArChat(rm.comments || []);
     };
     window._tivoRenderArenaTrnLives = renderArenaTournamentLives;
-    renderArenaTournamentLives(d.liveTournamentRooms || [], d.liveMatch || null);
+    renderArenaTournamentLives(d.liveTournamentRooms || []);
 
     const tabsEl = document.getElementById('trnGameTabs');
     const activeGames = d.games || [];
@@ -178,7 +283,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=290')}" onerror="this.src='/assets/images/tivo-logo.png?v=290'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=300')}" onerror="this.src='/assets/images/tivo-logo.png?v=300'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -804,7 +909,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=290')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=300')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

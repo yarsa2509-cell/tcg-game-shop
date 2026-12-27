@@ -1,0 +1,24 @@
+{
+  "appId": "com.tivogamingshop.studio",
+  "appName": "TIVO STUDIO",
+  "webDir": "www",
+  "server": {
+    "url": "https://tcg-game-shop.onrender.com/studio.html",
+    "cleartext": false,
+    "allowNavigation": [
+      "tcg-game-shop.onrender.com",
+      "*.onrender.com",
+      "*.firebaseapp.com",
+      "*.web.app",
+      "accounts.google.com",
+      "*.google.com",
+      "*.googleusercontent.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "appendUserAgent": "TIVOStudioApp/30.0"
+  }
+}
