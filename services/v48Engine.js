@@ -4,7 +4,8 @@ const path = require('path');
 const crypto = require('crypto');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const STATE_FILE = path.join(DATA_DIR, 'v47-state.json');
+const STATE_FILE = path.join(DATA_DIR, 'v48-state.json');
+const LEGACY_V47_FILE = path.join(DATA_DIR, 'v47-state.json');
 const UPLOAD_DIR = path.join(__dirname, '..', 'public', 'uploads');
 
 const DEFAULT_GIFTS = [
@@ -27,27 +28,25 @@ const DEFAULT_GAME_GIFTS = [
 ];
 
 const SEASONAL_THEMES = {
-  newyear:     { id: 'newyear',     nameMy: 'နှစ်သစ်ကူး အထူးဒီဇိုင်း',      nameEn: 'New Year Gold',          accent: '#FACC15', accent2: '#3B82F6', glow: 'rgba(250,204,21,0.34)', badge: 'NEW YEAR' },
-  union_love:  { id: 'union_love',  nameMy: 'ဖေဖော်ဝါရီ အထူးဒီဇိုင်း',       nameEn: 'February Rose & Indigo', accent: '#FB7185', accent2: '#6366F1', glow: 'rgba(251,113,133,0.32)', badge: 'FEB SPECIAL' },
-  spring_gold: { id: 'spring_gold', nameMy: 'တပေါင်း/နွေဦး ရွှေရောင်',        nameEn: 'Golden Spring',          accent: '#F59E0B', accent2: '#EA580C', glow: 'rgba(245,158,11,0.32)', badge: 'SPRING' },
-  thingyan:    { id: 'thingyan',    nameMy: 'သင်္ကြန် ရေသဘင် အထူးဒီဇိုင်း',   nameEn: 'Thingyan Water Fest',    accent: '#06B6D4', accent2: '#FACC15', glow: 'rgba(6,182,212,0.38)',   badge: 'THINGYAN' },
-  kason:       { id: 'kason',       nameMy: 'ကဆုန်လပြည့် စိမ်းလန်းဒီဇိုင်း',  nameEn: 'Kason Emerald',          accent: '#10B981', accent2: '#0EA5E9', glow: 'rgba(16,185,129,0.32)',  badge: 'KASON' },
-  monsoon:     { id: 'monsoon',     nameMy: 'မိုးရာသီ နီလာရောင်',            nameEn: 'Monsoon Sapphire',       accent: '#38BDF8', accent2: '#2563EB', glow: 'rgba(56,189,248,0.34)',  badge: 'MONSOON' },
-  waso:        { id: 'waso',        nameMy: 'ဝါဆိုလ ခရမ်းရောင်ဒီဇိုင်း',      nameEn: 'Waso Royal Violet',      accent: '#A855F7', accent2: '#3B82F6', glow: 'rgba(168,85,247,0.34)',  badge: 'WASO' },
-  harvest:     { id: 'harvest',     nameMy: 'တော်သလင်း မြစိမ်းရောင်',        nameEn: 'Jade Season',            accent: '#14B8A6', accent2: '#2563EB', glow: 'rgba(20,184,166,0.32)',  badge: 'AUTUMN' },
-  thadingyut:  { id: 'thadingyut',  nameMy: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',    nameEn: 'Thadingyut Lights',      accent: '#F59E0B', accent2: '#E11D48', glow: 'rgba(245,158,11,0.38)',  badge: 'THADINGYUT' },
-  tazaungdaing:{ id: 'tazaungdaing',nameMy: 'တန်ဆောင်တိုင် မီးပုံးပျံပွဲ',     nameEn: 'Tazaungdaing Lantern',   accent: '#F97316', accent2: '#A855F7', glow: 'rgba(249,115,22,0.36)',  badge: 'LANTERN FEST' },
-  christmas:   { id: 'christmas',   nameMy: 'ခရစ္စမတ်နှင့် ဆောင်းရာသီ',       nameEn: 'Christmas & Winter',     accent: '#EF4444', accent2: '#10B981', glow: 'rgba(239,68,68,0.36)',   badge: 'CHRISTMAS' },
-  winter_pro:  { id: 'winter_pro',  nameMy: 'ဆောင်းရာသီ နှင်းပြာရောင်',       nameEn: 'Winter Frost Blue',      accent: '#38BDF8', accent2: '#1D4ED8', glow: 'rgba(56,189,248,0.34)',  badge: 'WINTER' },
+  newyear:      { id: 'newyear',      nameMy: 'နှစ်သစ်ကူး အထူးဒီဇိုင်း',     nameEn: 'New Year Gold',          accent: '#FACC15', accent2: '#2563EB', glow: 'rgba(250,204,21,0.34)', badge: 'NEW YEAR' },
+  union_love:   { id: 'union_love',   nameMy: 'ဖေဖော်ဝါရီ အထူးဒီဇိုင်း',      nameEn: 'February Rose & Indigo', accent: '#FB7185', accent2: '#6366F1', glow: 'rgba(251,113,133,0.32)', badge: 'FEB SPECIAL' },
+  spring_gold:  { id: 'spring_gold',  nameMy: 'တပေါင်း/နွေဦး ရွှေရောင်',       nameEn: 'Golden Spring',          accent: '#F59E0B', accent2: '#EA580C', glow: 'rgba(245,158,11,0.32)', badge: 'SPRING' },
+  thingyan:     { id: 'thingyan',     nameMy: 'သင်္ကြန် ရေသဘင် အထူးဒီဇိုင်း',  nameEn: 'Thingyan Water Fest',    accent: '#06B6D4', accent2: '#FACC15', glow: 'rgba(6,182,212,0.38)',   badge: 'THINGYAN' },
+  kason:        { id: 'kason',        nameMy: 'ကဆုန်လပြည့် စိမ်းလန်းဒီဇိုင်း', nameEn: 'Kason Emerald',          accent: '#10B981', accent2: '#0EA5E9', glow: 'rgba(16,185,129,0.32)',  badge: 'KASON' },
+  monsoon:      { id: 'monsoon',      nameMy: 'မိုးရာသီ နီလာရောင်',           nameEn: 'Monsoon Sapphire',       accent: '#38BDF8', accent2: '#2563EB', glow: 'rgba(56,189,248,0.34)',  badge: 'MONSOON' },
+  waso:         { id: 'waso',         nameMy: 'ဝါဆိုလ ခရမ်းရောင်ဒီဇိုင်း',     nameEn: 'Waso Royal Violet',      accent: '#A855F7', accent2: '#3B82F6', glow: 'rgba(168,85,247,0.34)',  badge: 'WASO' },
+  harvest:      { id: 'harvest',      nameMy: 'တော်သလင်း မြစိမ်းရောင်',       nameEn: 'Jade Season',            accent: '#14B8A6', accent2: '#2563EB', glow: 'rgba(20,184,166,0.32)',  badge: 'AUTUMN' },
+  thadingyut:   { id: 'thadingyut',   nameMy: 'သီတင်းကျွတ် မီးထွန်းပွဲတော်',   nameEn: 'Thadingyut Lights',      accent: '#F59E0B', accent2: '#E11D48', glow: 'rgba(245,158,11,0.38)',  badge: 'THADINGYUT' },
+  tazaungdaing: { id: 'tazaungdaing', nameMy: 'တန်ဆောင်တိုင် မီးပုံးပျံပွဲ',    nameEn: 'Tazaungdaing Lantern',   accent: '#F97316', accent2: '#A855F7', glow: 'rgba(249,115,22,0.36)',  badge: 'LANTERN FEST' },
+  christmas:    { id: 'christmas',    nameMy: 'ခရစ္စမတ်နှင့် ဆောင်းရာသီ',      nameEn: 'Christmas & Winter',     accent: '#EF4444', accent2: '#10B981', glow: 'rgba(239,68,68,0.36)',   badge: 'XMAS' },
+  winter_pro:   { id: 'winter_pro',   nameMy: 'ဆောင်းရာသီ နှင်းပြာရောင်',      nameEn: 'Winter Frost Blue',      accent: '#38BDF8', accent2: '#1D4ED8', glow: 'rgba(56,189,248,0.34)',  badge: 'WINTER' },
 };
 
 function detectActiveTheme(overrideId) {
   if (overrideId && overrideId !== 'auto' && SEASONAL_THEMES[overrideId]) {
     return { ...SEASONAL_THEMES[overrideId], mode: 'manual' };
   }
-  const now = new Date();
-  const m = now.getMonth() + 1;
-  const d = now.getDate();
+  const now = new Date(), m = now.getMonth() + 1, d = now.getDate();
   let key = 'winter_pro';
   if ((m === 12 && d >= 28) || (m === 1 && d <= 7)) key = 'newyear';
   else if (m === 12 && d >= 18 && d <= 27) key = 'christmas';
@@ -56,18 +55,19 @@ function detectActiveTheme(overrideId) {
   else if (m === 10 && d >= 12 && d <= 28) key = 'thadingyut';
   else if (m === 11 && d >= 10 && d <= 26) key = 'tazaungdaing';
   else {
-    const monthMap = { 1: 'winter_pro', 2: 'union_love', 3: 'spring_gold', 4: 'thingyan', 5: 'kason', 6: 'monsoon', 7: 'waso', 8: 'monsoon', 9: 'harvest', 10: 'thadingyut', 11: 'tazaungdaing', 12: 'winter_pro' };
-    key = monthMap[m] || 'winter_pro';
+    const map = { 1: 'winter_pro', 2: 'union_love', 3: 'spring_gold', 4: 'thingyan', 5: 'kason', 6: 'monsoon', 7: 'waso', 8: 'monsoon', 9: 'harvest', 10: 'thadingyut', 11: 'tazaungdaing', 12: 'winter_pro' };
+    key = map[m] || 'winter_pro';
   }
   return { ...SEASONAL_THEMES[key], mode: 'auto', month: m, day: d };
 }
 
 const DEFAULT_STATE = () => ({
-  version: '47.0.0',
+  version: '48.0.0',
   themeConfig: { override: 'auto', enableSeasonalButtons: true },
   adSettings: {
     enabled: true,
     dailyLimit: 2,
+    autoShowInstallCardOnEnd: true,
     strictPlatformIsolation: true,
     hideSelfDownloadInNativeApp: true,
   },
@@ -77,10 +77,11 @@ const DEFAULT_STATE = () => ({
       title: 'TIVO SHOP Official App',
       subtitle: 'ဂိမ်းစိန်၊ UC၊ AI နှင့် Live ကြည့်ရှုမှု အမြန်ဆုံးသုံးရန်',
       promoHeadline: 'TIVO SHOP တရားဝင် Android App ကို ဖုန်းထဲ တိုက်ရိုက်သွင်းယူပါ',
-      mediaType: 'image', mediaUrl: '/assets/images/og-banner.png?v=470', appIconUrl: '/assets/images/tivo-logo.png?v=470',
-      appRating: '4.9', appCategory: 'Shopping', appDeveloper: 'TIVO Official', skipSeconds: 5,
+      mediaType: 'image', mediaUrl: '/assets/images/og-banner.png?v=480', appIconUrl: '/assets/images/tivo-logo.png?v=480',
+      appRating: '4.9', appCategory: 'Shopping', appDeveloper: 'TIVO Official', appSize: '14 MB',
+      skipSeconds: 5,
       ctaLabel: 'ဝဘ်ဆိုက် ဖွင့်ကြည့်ရန်', ctaUrl: '/',
-      fileLabel: 'သွင်းရန် (TIVO SHOP APK)', fileUrl: '/api/app-apk', fileName: 'TIVO-SHOP.apk',
+      fileLabel: 'သွင်းရန်', fileUrl: '/api/app-apk', fileName: 'TIVO-SHOP.apk',
       impressions: 0, clicks: 0, createdAt: new Date().toISOString(),
     },
     {
@@ -88,10 +89,11 @@ const DEFAULT_STATE = () => ({
       title: 'TIVO STUDIO Official App',
       subtitle: '1080p60 Live၊ Scoreboard နှင့် ဖုန်း ၂ လုံးချိတ် စနစ်',
       promoHeadline: 'TIVO STUDIO တရားဝင် Broadcaster App ကို ဖုန်းထဲ တိုက်ရိုက်သွင်းယူပါ',
-      mediaType: 'image', mediaUrl: '/assets/images/studio-og.png?v=470', appIconUrl: '/assets/images/studio-logo.png?v=470',
-      appRating: '4.9', appCategory: 'Video Tools', appDeveloper: 'TIVO STUDIO Official', skipSeconds: 5,
+      mediaType: 'image', mediaUrl: '/assets/images/studio-og.png?v=480', appIconUrl: '/assets/images/studio-logo.png?v=480',
+      appRating: '4.9', appCategory: 'Video Tools', appDeveloper: 'TIVO STUDIO Official', appSize: '15 MB',
+      skipSeconds: 5,
       ctaLabel: 'Live Studio ဖွင့်မည်', ctaUrl: '/studio.html',
-      fileLabel: 'သွင်းရန် (TIVO STUDIO APK)', fileUrl: '/api/studio-apk', fileName: 'TIVO-STUDIO.apk',
+      fileLabel: 'သွင်းရန်', fileUrl: '/api/studio-apk', fileName: 'TIVO-STUDIO.apk',
       impressions: 0, clicks: 0, createdAt: new Date().toISOString(),
     },
   ],
@@ -100,36 +102,17 @@ const DEFAULT_STATE = () => ({
     blockMessageMy: 'သင့်ဒေသ/နိုင်ငံမှ ဤဝန်ဆောင်မှုကို ဝင်ရောက်အသုံးပြုခွင့် ယာယီပိတ်ထားပါသည်။',
     blockMessageEn: 'Access from your country or region is restricted by administrator policy.',
   },
-  blueMarkConfig: {
-    allowFreeApplication: true,
-    allowPaidApplication: true,
-    paidPriceMmk: 15000,
-    freeTrialDays: 30,
-    requireSecurityPin: true,
-  },
+  blueMarkConfig: { allowFreeApplication: true, allowPaidApplication: true, paidPriceMmk: 15000, requireSecurityPin: true },
   blueMarkQueue: [],
   verifiedSecurityLocks: {},
   giftCatalog: DEFAULT_GIFTS,
   gameGiftCatalog: DEFAULT_GAME_GIFTS,
-  aiVoiceConfig: {
-    enabled: true,
-    defaultLang: 'my-MM',
-    rate: 1.0,
-    pitch: 1.0,
-    announceGameGifts: true,
-    allowViewerVoiceMessage: true,
-  },
-  withdrawalRules: {
-    enabled: true,
-    minMmk: 10000,
-    maxDailyMmk: 500000,
-    feePercent: 5,
-    allowTransferToShopWallet: true,
-    minTransferMmk: 1000,
-  },
+  aiVoiceConfig: { enabled: true, defaultLang: 'my-MM', rate: 1.0, pitch: 1.0, announceGameGifts: true },
+  withdrawalRules: { enabled: true, minMmk: 10000, maxDailyMmk: 500000, feePercent: 5, allowTransferToShopWallet: true, minTransferMmk: 1000 },
   creatorGiftConfigs: {},
   creatorBalances: {},
   creatorBlockedViewers: {},
+  tempBans: {}, // { [accountId]: { untilMs, reason, bannedAt, by } }
   giftOrders: [],
   giftLedger: [],
   withdrawals: [],
@@ -145,12 +128,13 @@ const ensureDir = (d) => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: t
 
 function loadState() {
   ensureDir(DATA_DIR); ensureDir(UPLOAD_DIR);
+  const srcFile = fs.existsSync(STATE_FILE) ? STATE_FILE : (fs.existsSync(LEGACY_V47_FILE) ? LEGACY_V47_FILE : null);
   try {
-    if (fs.existsSync(STATE_FILE)) {
-      const raw = JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    if (srcFile) {
+      const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw,
+        ...def, ...raw, version: '48.0.0',
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
         geoRules: { ...def.geoRules, ...(raw.geoRules || {}) },
@@ -164,6 +148,7 @@ function loadState() {
         creatorBalances: raw.creatorBalances || {},
         creatorBlockedViewers: raw.creatorBlockedViewers || {},
         verifiedSecurityLocks: raw.verifiedSecurityLocks || {},
+        tempBans: raw.tempBans || {},
         blueMarkQueue: Array.isArray(raw.blueMarkQueue) ? raw.blueMarkQueue : [],
         giftOrders: Array.isArray(raw.giftOrders) ? raw.giftOrders : [],
         giftLedger: Array.isArray(raw.giftLedger) ? raw.giftLedger : [],
@@ -172,6 +157,7 @@ function loadState() {
         appeals: Array.isArray(raw.appeals) ? raw.appeals : [],
         adminAlerts: Array.isArray(raw.adminAlerts) ? raw.adminAlerts : [],
       };
+      if (srcFile !== STATE_FILE) saveState();
       return state;
     }
   } catch (_) {}
@@ -197,8 +183,29 @@ function pushAdminAlert(io, { type, severity = 'info', title, detail, refId = ''
   st.adminAlerts.unshift(item);
   st.adminAlerts = st.adminAlerts.slice(0, 120);
   saveState();
-  if (io) io.emit('admin:v47-alert', item);
+  if (io) io.emit('admin:v48-alert', item);
   return item;
+}
+
+function sweepExpiredTempBans(db, saveDB) {
+  const st = getState();
+  const now = Date.now();
+  let changedDb = false, changedSt = false;
+  for (const [accId, info] of Object.entries(st.tempBans || {})) {
+    if (info && info.untilMs && now >= Number(info.untilMs)) {
+      if (accId.startsWith('ST-')) {
+        const sa = (db.studioAccounts || []).find((a) => a.studioId === accId);
+        if (sa && sa.banned) { sa.banned = false; sa.banReason = ''; sa.bannedUntil = null; changedDb = true; }
+      } else {
+        const u = (db.users || []).find((x) => x.userId === accId);
+        if (u && u.banned) { u.banned = false; u.banReason = ''; u.bannedUntil = null; changedDb = true; }
+      }
+      delete st.tempBans[accId];
+      changedSt = true;
+    }
+  }
+  if (changedDb && typeof saveDB === 'function') saveDB();
+  if (changedSt) saveState();
 }
 
 function extractClientIp(reqOrSocket) {
@@ -278,7 +285,7 @@ function evaluateGeoRules({ ip, country, region }, rules) {
 
 function isGeoExemptPath(pathname) {
   const p = String(pathname || '').toLowerCase();
-  return p === '/admin' || p === '/admin.html' || p.startsWith('/api/admin') || p.startsWith('/api/v47/admin') || p.startsWith('/css/admin') || p.startsWith('/js/admin') || p.startsWith('/js/tivo-v47-admin') || p.startsWith('/assets/') || p === '/favicon.ico';
+  return p === '/admin' || p === '/admin.html' || p.startsWith('/api/admin') || p.startsWith('/api/v48/admin') || p.startsWith('/css/admin') || p.startsWith('/js/admin') || p.startsWith('/js/tivo-v48-admin') || p.startsWith('/assets/') || p === '/favicon.ico';
 }
 
 function geoBlockMiddleware() {
@@ -303,7 +310,7 @@ async function checkSocketGeo(socket) {
   return evaluateGeoRules(await resolveGeo(socket), rules);
 }
 
-function saveBase64Asset(dataUrl, prefix = 'v47', allowedExts = ['png', 'jpg', 'jpeg', 'webp', 'mp4', 'webm', 'apk', 'pdf', 'zip']) {
+function saveBase64Asset(dataUrl, prefix = 'v48', allowedExts = ['png', 'jpg', 'jpeg', 'webp', 'mp4', 'webm', 'apk', 'pdf', 'zip']) {
   const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/i);
   if (!m) return null;
   const mime = m[1].toLowerCase();
@@ -330,7 +337,6 @@ function scanSuspiciousSlips(db, st) {
 
   const txCounts = {};
   all.forEach((r) => { const k = r.txId.toLowerCase(); if (k && k.length >= 4) txCounts[k] = (txCounts[k] || 0) + 1; });
-
   const flagged = [];
   all.forEach((r) => {
     const reasons = [];
@@ -362,7 +368,7 @@ function computeBlueMarkRisk({ user, handle, socialProofUrl, contactEmail, conta
   return { score, level: score >= 60 ? 'HIGH' : score >= 30 ? 'MEDIUM' : 'LOW', signals, ageDays };
 }
 
-function mountV47Routes(app, io, hooks = {}) {
+function mountV48Routes(app, io, hooks = {}) {
   loadState();
   const {
     requireAdmin = (req, res, next) => res.status(401).json({ ok: false, error: 'Admin auth required' }),
@@ -372,8 +378,10 @@ function mountV47Routes(app, io, hooks = {}) {
     getAuthStudioAccount = () => null,
   } = hooks;
 
-  // Middleware to monitor original payment/order/support routes and notify Admin in real-time!
+  // Sweep expired temporary bans periodically + monitor shop payments/support for Admin alerts
+  setInterval(() => { try { sweepExpiredTempBans(getDb() || {}, saveDB); } catch (_) {} }, 60 * 1000);
   app.use((req, res, next) => {
+    try { sweepExpiredTempBans(getDb() || {}, saveDB); } catch (_) {}
     if (req.method === 'POST') {
       const p = req.path.toLowerCase();
       if (p.includes('/deposit') || p.includes('/orders') || p.includes('/support') || p.includes('/wagers')) {
@@ -388,14 +396,33 @@ function mountV47Routes(app, io, hooks = {}) {
     next();
   });
 
-  // ---------------- 1. SEASONAL & ICONIC FESTIVAL THEME ----------------
-  app.get('/api/v47/theme', (req, res) => {
+  // ---------------- 1. THEME & ACCOUNT BAN-STATUS CHECK ----------------
+  app.get('/api/v48/theme', (req, res) => {
     const st = getState();
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, activeTheme: detectActiveTheme(st.themeConfig.override), themeConfig: st.themeConfig, catalog: Object.values(SEASONAL_THEMES) });
   });
 
-  // ---------------- 2. PLATFORM-ISOLATED GOOGLE-STYLE ADS ----------------
+  app.get('/api/v48/account-ban-status', (req, res) => {
+    const u = getAuthUser(req), sa = getAuthStudioAccount(req);
+    const st = getState();
+    const actor = sa || u;
+    if (!actor) return res.json({ ok: true, banned: false });
+    const id = sa ? sa.studioId : u.userId;
+    const tb = st.tempBans?.[id] || null;
+    const banned = Boolean(actor.banned || (tb && Number(tb.untilMs) > Date.now()));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      accountId: id,
+      banned,
+      temporary: Boolean(tb && Number(tb.untilMs) > Date.now()),
+      bannedUntil: tb?.untilMs ? new Date(tb.untilMs).toISOString() : (actor.bannedUntil || null),
+      reason: actor.banReason || tb?.reason || '',
+    });
+  });
+
+  // ---------------- 2. GOOGLE-STYLE ADS (PLATFORM-ISOLATED) ----------------
   const handleGetAds = (req, res) => {
     const st = getState();
     const platform = req.query.platform === 'studio' ? 'studio' : 'shop';
@@ -420,10 +447,8 @@ function mountV47Routes(app, io, hooks = {}) {
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ok: true, adSettings: st.adSettings, ads: items });
   };
-  app.get('/api/v47/ads', handleGetAds);
-  app.get('/api/v46/ads', handleGetAds);
-
-  app.post('/api/v47/ads/:id/track', (req, res) => {
+  app.get('/api/v48/ads', handleGetAds);
+  app.post('/api/v48/ads/:id/track', (req, res) => {
     const ad = getState().ads.find((x) => x.id === req.params.id);
     if (!ad) return res.status(404).json({ ok: false });
     const ev = req.body?.event === 'click' ? 'clicks' : 'impressions';
@@ -432,14 +457,13 @@ function mountV47Routes(app, io, hooks = {}) {
     res.json({ ok: true });
   });
 
-  // ---------------- 3. LIVE GIFTS (STICKER + CREATOR-GATED DIAMOND/UC) + AI VOICE ----------------
-  app.get('/api/v47/gifts/catalog', (req, res) => {
+  // ---------------- 3. LIVE GIFTS (STICKER + CREATOR-GATED DIAMOND/UC) ----------------
+  app.get('/api/v48/gifts/catalog', (req, res) => {
     const st = getState(), db = getDb() || {};
     const roomId = String(req.query.roomId || '').trim();
     const rm = (db.liveRooms || []).find((r) => r.id === roomId);
     const ownerId = rm?.ownerUserId || String(req.query.ownerId || '').trim();
     const creatorCfg = ownerId ? (st.creatorGiftConfigs[ownerId] || null) : null;
-    // STRICT RULE: Diamond/UC game gifts ONLY appear if the streamer explicitly configured & enabled their Game ID!
     const gameGiftsEnabled = Boolean(creatorCfg && creatorCfg.acceptGameGifts && creatorCfg.gameId && String(creatorCfg.gameId).trim().length >= 3);
     const banks = [db.paymentMethods, db.banks, db.bankAccounts, db.paymentAccounts, db.settings?.banks].find((x) => Array.isArray(x) && x.length) || [];
 
@@ -458,54 +482,47 @@ function mountV47Routes(app, io, hooks = {}) {
     });
   });
 
-  app.get('/api/v47/studio/gift-config', (req, res) => {
+  app.get('/api/v48/studio/gift-config', (req, res) => {
     const sa = getAuthStudioAccount(req);
     if (!sa) return res.status(401).json({ ok: false, error: 'Studio login required' });
     const st = getState();
-    const bal = st.creatorBalances[sa.studioId] || { availableMmk: 0, totalEarnedMmk: 0, withdrawnMmk: 0 };
-    const cfg = st.creatorGiftConfigs[sa.studioId] || { acceptGameGifts: false, game: 'MLBB', gameId: '', serverId: '' };
-    const blocked = st.creatorBlockedViewers[sa.studioId] || [];
-    const myWd = st.withdrawals.filter((w) => w.studioId === sa.studioId).slice(0, 20);
-    res.json({ ok: true, giftConfig: cfg, balance: bal, withdrawalRules: st.withdrawalRules, blockedViewers: blocked, withdrawals: myWd, aiVoiceConfig: st.aiVoiceConfig });
+    res.json({
+      ok: true,
+      giftConfig: st.creatorGiftConfigs[sa.studioId] || { acceptGameGifts: false, game: 'MLBB', gameId: '', serverId: '' },
+      balance: st.creatorBalances[sa.studioId] || { availableMmk: 0, totalEarnedMmk: 0, withdrawnMmk: 0 },
+      withdrawalRules: st.withdrawalRules,
+      blockedViewers: st.creatorBlockedViewers[sa.studioId] || [],
+      withdrawals: st.withdrawals.filter((w) => w.studioId === sa.studioId).slice(0, 20),
+      aiVoiceConfig: st.aiVoiceConfig,
+    });
   });
 
-  app.post('/api/v47/studio/gift-config', (req, res) => {
+  app.post('/api/v48/studio/gift-config', (req, res) => {
     const sa = getAuthStudioAccount(req);
     if (!sa) return res.status(401).json({ ok: false, error: 'Studio login required' });
     const st = getState(), b = req.body || {};
     const gameId = String(b.gameId || '').trim().slice(0, 64);
     const acceptGameGifts = Boolean(b.acceptGameGifts && gameId.length >= 3);
-    st.creatorGiftConfigs[sa.studioId] = {
-      acceptGameGifts,
-      game: String(b.game || 'MLBB').trim().slice(0, 32),
-      gameId,
-      serverId: String(b.serverId || '').trim().slice(0, 32),
-      updatedAt: new Date().toISOString(),
-    };
+    st.creatorGiftConfigs[sa.studioId] = { acceptGameGifts, game: String(b.game || 'MLBB').trim().slice(0, 32), gameId, serverId: String(b.serverId || '').trim().slice(0, 32), updatedAt: new Date().toISOString() };
     saveState();
     io.emit('live:creator-gift-config-updated', { ownerUserId: sa.studioId, acceptGameGifts });
     res.json({ ok: true, giftConfig: st.creatorGiftConfigs[sa.studioId] });
   });
 
-  app.post('/api/v47/live/gift', (req, res) => {
+  app.post('/api/v48/live/gift', (req, res) => {
     const user = getAuthUser(req);
     if (!user) return res.status(401).json({ ok: false, error: 'လက်ဆောင်ပေးရန် TIVO SHOP အကောင့် အရင်ဝင်ပါ' });
     const st = getState(), db = getDb() || {}, b = req.body || {};
     const roomId = String(b.roomId || '').trim();
     const rm = (db.liveRooms || []).find((r) => r.id === roomId) || { id: roomId || 'general', title: 'TIVO Live', channelName: 'Creator', ownerUserId: '' };
-
-    // Check if blocked by streamer
     if (rm.ownerUserId && (st.creatorBlockedViewers[rm.ownerUserId] || []).some((x) => x.userId === user.userId)) {
       return res.status(403).json({ ok: false, error: 'ဤ Streamer မှ သင့်အား Block ထားပါသည်' });
     }
-
     const isGameGift = b.giftKind === 'game';
     let item = null, gameTarget = null;
     if (isGameGift) {
       const cCfg = rm.ownerUserId ? st.creatorGiftConfigs[rm.ownerUserId] : null;
-      if (!cCfg || !cCfg.acceptGameGifts || !cCfg.gameId) {
-        return res.status(400).json({ ok: false, error: 'ဤ Streamer သည် စိန်/UC လက်ဆောင်လက်ခံမှု မဖွင့်ထားပါ' });
-      }
+      if (!cCfg || !cCfg.acceptGameGifts || !cCfg.gameId) return res.status(400).json({ ok: false, error: 'ဤ Streamer သည် စိန်/UC လက်ဆောင်လက်ခံမှု မဖွင့်ထားပါ' });
       item = st.gameGiftCatalog.find((g) => g.id === String(b.giftId || '') && g.active !== false);
       if (!item) return res.status(404).json({ ok: false, error: 'Diamond/UC Package မတွေ့ပါ' });
       gameTarget = { game: cCfg.game, gameId: cCfg.gameId, serverId: cCfg.serverId || '' };
@@ -543,16 +560,13 @@ function mountV47Routes(app, io, hooks = {}) {
       const ev = {
         id: `GFT-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`,
         roomId: rm.id, ownerUserId: rm.ownerUserId,
-        senderId: user.userId, senderName: user.name || 'Viewer', senderAvatar: user.avatar || '/assets/images/tivo-logo.png?v=470',
+        senderId: user.userId, senderName: user.name || 'Viewer', senderAvatar: user.avatar || '/assets/images/tivo-logo.png?v=480',
         giftKind: isGameGift ? 'game' : 'sticker', giftId: item.id, giftName, giftLabel,
         amountMmk: cost, durationSec, color: item.color || '#FACC15',
-        paymentMethod: cost === 0 ? 'free' : 'wallet',
-        gameTarget, message, createdAt: new Date().toISOString(),
+        paymentMethod: cost === 0 ? 'free' : 'wallet', gameTarget, message, createdAt: new Date().toISOString(),
       };
       st.giftLedger.unshift(ev); st.giftLedger = st.giftLedger.slice(0, 400); saveState();
-      if (isGameGift) {
-        pushAdminAlert(io, { type: 'game_gift', severity: 'warn', title: `စိန်/UC လက်ဆောင် (${giftName})`, detail: `${user.name} → ${rm.channelName} (ID: ${gameTarget.gameId}${gameTarget.serverId ? ' / ' + gameTarget.serverId : ''})`, refId: ev.id });
-      }
+      if (isGameGift) pushAdminAlert(io, { type: 'game_gift', severity: 'warn', title: `စိန်/UC လက်ဆောင် (${giftName})`, detail: `${user.name} → ${rm.channelName} (ID: ${gameTarget.gameId})`, refId: ev.id });
       io.to(`room:${rm.id}`).emit('live:room-gift', ev);
       io.emit(`studio:room-gift:${rm.ownerUserId}`, ev);
       return res.json({ ok: true, mode: 'instant', gift: ev, walletBalanceMmk: Number(user.walletBalanceMmk || 0) });
@@ -567,7 +581,7 @@ function mountV47Routes(app, io, hooks = {}) {
     }
     const order = {
       id: `GORD-${Date.now()}`, status: 'PENDING', roomId: rm.id, roomTitle: rm.title, ownerUserId: rm.ownerUserId, channelName: rm.channelName,
-      senderId: user.userId, senderName: user.name || 'Viewer', senderAvatar: user.avatar || '/assets/images/tivo-logo.png?v=470',
+      senderId: user.userId, senderName: user.name || 'Viewer', senderAvatar: user.avatar || '/assets/images/tivo-logo.png?v=480',
       giftKind: isGameGift ? 'game' : 'sticker', giftId: item.id, giftName, giftLabel,
       amountMmk: cost, durationSec, color: item.color || '#FACC15', gameTarget, message,
       bankName: String(b.bankName || 'KBZPay').slice(0, 48), txId, slipUrl, createdAt: new Date().toISOString(),
@@ -577,26 +591,19 @@ function mountV47Routes(app, io, hooks = {}) {
     return res.json({ ok: true, mode: 'pending_bank', order, message: 'ဘဏ်ငွေလွှဲ လက်ဆောင်တင်သွင်းပြီးပါပြီ — Admin အတည်ပြုပြီးသည်နှင့် Live စခရင်ပေါ် တိုက်ရိုက်ပေါ်ပါမည်။' });
   });
 
-  // ---------------- 4. CREATOR EARNINGS -> TIVO SHOP WALLET OR BANK CASHOUT ----------------
-  app.post('/api/v47/studio/withdraw', (req, res) => {
+  // ---------------- 4. CREATOR EARNINGS -> SHOP WALLET OR BANK CASHOUT ----------------
+  app.post('/api/v48/studio/withdraw', (req, res) => {
     const sa = getAuthStudioAccount(req);
     if (!sa) return res.status(401).json({ ok: false, error: 'Studio login required' });
-    const st = getState(), db = getDb() || {}, b = req.body || {};
-    const rules = st.withdrawalRules || { enabled: true, minMmk: 10000, maxDailyMmk: 500000, feePercent: 5, allowTransferToShopWallet: true, minTransferMmk: 1000 };
+    const st = getState(), db = getDb() || {}, b = req.body || {}, rules = st.withdrawalRules;
     if (!rules.enabled) return res.status(403).json({ ok: false, error: 'ငွေထုတ်ယူမှုစနစ် ယာယီပိတ်ထားပါသည်' });
-
     const bal = st.creatorBalances[sa.studioId] || { availableMmk: 0, totalEarnedMmk: 0, withdrawnMmk: 0 };
     const amountMmk = Math.floor(Number(b.amountMmk || 0));
     const mode = b.mode === 'shop_wallet' ? 'shop_wallet' : 'bank';
-
-    if (amountMmk <= 0 || amountMmk > bal.availableMmk) {
-      return res.status(400).json({ ok: false, error: `လက်ကျန် Gift ငွေ မလုံလောက်ပါ (လက်ကျန် ${bal.availableMmk.toLocaleString()} MMK)` });
-    }
+    if (amountMmk <= 0 || amountMmk > bal.availableMmk) return res.status(400).json({ ok: false, error: `လက်ကျန် Gift ငွေ မလုံလောက်ပါ (${bal.availableMmk.toLocaleString()} MMK)` });
 
     if (mode === 'shop_wallet') {
-      if (!rules.allowTransferToShopWallet) return res.status(403).json({ ok: false, error: 'TIVO SHOP Wallet သို့ ပြောင်းလဲခွင့် ပိတ်ထားပါသည်' });
-      const minT = Number(rules.minTransferMmk || 1000);
-      if (amountMmk < minT) return res.status(400).json({ ok: false, error: `အနည်းဆုံး ${minT.toLocaleString()} MMK မှ စတင်ပြောင်းလဲနိုင်သည်` });
+      if (amountMmk < Number(rules.minTransferMmk || 1000)) return res.status(400).json({ ok: false, error: `အနည်းဆုံး ${Number(rules.minTransferMmk).toLocaleString()} MMK မှ ပြောင်းနိုင်သည်` });
       const hostU = (db.users || []).find((u) => (sa.linkedTivoUserId && u.userId === sa.linkedTivoUserId) || u.email === sa.email);
       if (!hostU) return res.status(404).json({ ok: false, error: 'ချိတ်ဆက်ထားသော TIVO SHOP အကောင့် မတွေ့ပါ' });
       bal.availableMmk -= amountMmk; bal.withdrawnMmk += amountMmk;
@@ -611,218 +618,153 @@ function mountV47Routes(app, io, hooks = {}) {
 
     if (amountMmk < Number(rules.minMmk || 10000)) return res.status(400).json({ ok: false, error: `ဘဏ်သို့ထုတ်ယူရန် အနည်းဆုံး ${Number(rules.minMmk).toLocaleString()} MMK ရှိရပါမည်` });
     const todayStr = new Date().toISOString().slice(0, 10);
-    const todayTotal = st.withdrawals.filter((w) => w.studioId === sa.studioId && w.mode === 'bank' && w.status !== 'REJECTED' && String(w.createdAt).startsWith(todayStr)).reduce((s, w) => s + Number(w.amountMmk || 0), 0);
-    if (todayTotal + amountMmk > Number(rules.maxDailyMmk || 500000)) {
-      return res.status(400).json({ ok: false, error: `တစ်နေ့ အများဆုံးထုတ်ယူခွင့် ${Number(rules.maxDailyMmk).toLocaleString()} MMK ကျော်လွန်နေပါသည်` });
-    }
-    const bankName = String(b.bankName || 'KBZPay').trim().slice(0, 48);
-    const accountName = String(b.accountName || '').trim().slice(0, 64);
-    const accountNumber = String(b.accountNumber || '').trim().slice(0, 48);
-    if (!accountName || accountNumber.length < 5) return res.status(400).json({ ok: false, error: 'ဘဏ်အကောင့်အမည်နှင့် နံပါတ် အပြည့်အစုံ ထည့်ပေးပါ' });
-
+    const todayTot = st.withdrawals.filter((w) => w.studioId === sa.studioId && w.mode === 'bank' && w.status !== 'REJECTED' && String(w.createdAt).startsWith(todayStr)).reduce((s, w) => s + Number(w.amountMmk || 0), 0);
+    if (todayTot + amountMmk > Number(rules.maxDailyMmk || 500000)) return res.status(400).json({ ok: false, error: `တစ်နေ့ အများဆုံးထုတ်ယူခွင့် ${Number(rules.maxDailyMmk).toLocaleString()} MMK ကျော်လွန်နေပါသည်` });
+    const bankName = String(b.bankName || 'KBZPay').slice(0, 48), accountName = String(b.accountName || '').trim().slice(0, 64), accountNumber = String(b.accountNumber || '').trim().slice(0, 48);
+    if (!accountName || accountNumber.length < 5) return res.status(400).json({ ok: false, error: 'ဘဏ်အကောင့်အမည်နှင့် နံပါတ် အပြည့်အစုံ ထည့်ပါ' });
     const feeMmk = Math.round((amountMmk * Number(rules.feePercent || 0)) / 100);
     const netMmk = Math.max(0, amountMmk - feeMmk);
-    bal.availableMmk -= amountMmk;
-    st.creatorBalances[sa.studioId] = bal;
+    bal.availableMmk -= amountMmk; st.creatorBalances[sa.studioId] = bal;
     const rec = { id: `WD-${Date.now()}`, studioId: sa.studioId, channelName: sa.channelName, mode: 'bank', amountMmk, feeMmk, netMmk, bankName, accountName, accountNumber, status: 'PENDING', createdAt: new Date().toISOString() };
-    st.withdrawals.unshift(rec); st.withdrawals = st.withdrawals.slice(0, 250); saveState();
-    pushAdminAlert(io, { type: 'withdrawal', severity: 'warn', title: `Creator ငွေထုတ်တောင်းဆိုမှု (${netMmk.toLocaleString()} MMK)`, detail: `${sa.channelName} • ${bankName} (${accountNumber})`, refId: rec.id });
-    res.json({ ok: true, withdrawal: rec, balance: bal, message: `ငွေထုတ်လွှာ (${netMmk.toLocaleString()} MMK) တင်သွင်းပြီးပါပြီ — Admin စစ်ဆေးလွှဲပေးပါမည်။` });
+    st.withdrawals.unshift(rec); saveState();
+    pushAdminAlert(io, { type: 'withdrawal', severity: 'warn', title: `Creator ငွေထုတ် (${netMmk.toLocaleString()} MMK)`, detail: `${sa.channelName} • ${bankName} (${accountNumber})`, refId: rec.id });
+    res.json({ ok: true, withdrawal: rec, balance: bal, message: `ငွေထုတ်လွှာ (${netMmk.toLocaleString()} MMK) တင်သွင်းပြီးပါပြီ` });
   });
 
-  // ---------------- 5. STREAMER BLOCK VIEWER + LIVE REPORT + BAN APPEAL ----------------
-  app.post('/api/v47/studio/block-viewer', (req, res) => {
+  // ---------------- 5. BLOCK VIEWER + REPORTS + APPEALS (BANNED-ONLY!) ----------------
+  app.post('/api/v48/studio/block-viewer', (req, res) => {
     const sa = getAuthStudioAccount(req);
     if (!sa) return res.status(401).json({ ok: false, error: 'Studio login required' });
-    const st = getState(), b = req.body || {};
-    const targetUserId = String(b.userId || '').trim();
-    if (!targetUserId) return res.status(400).json({ ok: false, error: 'User ID required' });
+    const st = getState(), b = req.body || {}, uid = String(b.userId || '').trim();
+    if (!uid) return res.status(400).json({ ok: false, error: 'User ID required' });
     st.creatorBlockedViewers[sa.studioId] = Array.isArray(st.creatorBlockedViewers[sa.studioId]) ? st.creatorBlockedViewers[sa.studioId] : [];
-    if (b.unblock) {
-      st.creatorBlockedViewers[sa.studioId] = st.creatorBlockedViewers[sa.studioId].filter((x) => x.userId !== targetUserId);
-    } else if (!st.creatorBlockedViewers[sa.studioId].some((x) => x.userId === targetUserId)) {
-      st.creatorBlockedViewers[sa.studioId].unshift({ userId: targetUserId, userName: String(b.userName || targetUserId).slice(0, 48), reason: String(b.reason || 'Blocked by streamer').slice(0, 120), blockedAt: new Date().toISOString() });
-      io.emit('live:viewer-kicked', { roomId: b.roomId || '', ownerUserId: sa.studioId, targetUserId, reason: 'Streamer မှ သင့်အား ဤ Channel မှ Block လိုက်ပါသည်' });
+    if (b.unblock) st.creatorBlockedViewers[sa.studioId] = st.creatorBlockedViewers[sa.studioId].filter((x) => x.userId !== uid);
+    else if (!st.creatorBlockedViewers[sa.studioId].some((x) => x.userId === uid)) {
+      st.creatorBlockedViewers[sa.studioId].unshift({ userId: uid, userName: String(b.userName || uid).slice(0, 48), blockedAt: new Date().toISOString() });
+      io.emit('live:viewer-kicked', { roomId: b.roomId || '', ownerUserId: sa.studioId, targetUserId: uid, reason: 'Streamer မှ သင့်အား Block လိုက်ပါသည်' });
     }
-    saveState();
-    res.json({ ok: true, blockedViewers: st.creatorBlockedViewers[sa.studioId] });
+    saveState(); res.json({ ok: true, blockedViewers: st.creatorBlockedViewers[sa.studioId] });
   });
 
-  app.post('/api/v47/reports', (req, res) => {
+  app.post('/api/v48/reports', (req, res) => {
     const u = getAuthUser(req), sa = getAuthStudioAccount(req), b = req.body || {}, db = getDb() || {};
-    const roomId = String(b.roomId || '').trim();
-    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    const roomId = String(b.roomId || '').trim(), rm = (db.liveRooms || []).find((r) => r.id === roomId);
     const category = String(b.category || 'စည်းကမ်းချိုးဖောက်မှု').trim().slice(0, 60);
     const customText = String(b.customText || b.reason || '').trim().slice(0, 320);
-    if (!category && !customText) return res.status(400).json({ ok: false, error: 'တိုင်ကြားရသည့် အကြောင်းအရင်း ရေးပါ' });
     const rep = {
       id: `REP-${Date.now()}`,
       reporterId: sa?.studioId || u?.userId || 'guest',
       reporterName: sa?.channelName || u?.name || 'Guest Viewer',
-      reporterType: sa ? 'studio' : (u ? 'user' : 'guest'),
       targetId: String(b.targetId || rm?.ownerUserId || ''),
       targetName: String(b.targetName || rm?.channelName || b.roomTitle || 'Unknown'),
-      targetType: b.targetType || (rm ? 'studio' : 'user'),
       roomId, roomTitle: String(b.roomTitle || rm?.title || ''),
-      category, customText, status: 'OPEN', adminAction: '', createdAt: new Date().toISOString(),
+      category, customText, status: 'OPEN', adminAction: '', tempHours: 0, createdAt: new Date().toISOString(),
     };
-    const st = getState();
-    st.reports.unshift(rep); st.reports = st.reports.slice(0, 250); saveState();
-    pushAdminAlert(io, { type: 'report', severity: 'danger', title: `တိုင်ကြားမှုအသစ် (${category})`, detail: `တိုင်သူ: ${rep.reporterName} → တိုင်ခံရသူ: ${rep.targetName}`, refId: rep.id });
+    const st = getState(); st.reports.unshift(rep); st.reports = st.reports.slice(0, 250); saveState();
+    pushAdminAlert(io, { type: 'report', severity: 'danger', title: `တိုင်ကြားမှု (${category})`, detail: `တိုင်သူ: ${rep.reporterName} → တိုင်ခံရသူ: ${rep.targetName}`, refId: rep.id });
     res.json({ ok: true, report: rep });
   });
 
-  app.post('/api/v47/appeals', (req, res) => {
-    const u = getAuthUser(req), sa = getAuthStudioAccount(req), b = req.body || {};
+  app.post('/api/v48/appeals', (req, res) => {
+    const u = getAuthUser(req), sa = getAuthStudioAccount(req), b = req.body || {}, db = getDb() || {}, st = getState();
     const accountId = String(b.accountId || sa?.studioId || u?.userId || '').trim().slice(0, 48);
     const contact = String(b.contact || sa?.email || u?.email || '').trim().slice(0, 80);
     const message = String(b.message || '').trim().slice(0, 400);
-    if (!accountId || message.length < 6) return res.status(400).json({ ok: false, error: 'အကောင့် ID (TV-ID / ST-ID) နှင့် အယူခံစာ အပြည့်အစုံ ရေးပါ' });
-    const ap = {
-      id: `APL-${Date.now()}`, accountId, accountType: accountId.startsWith('ST-') ? 'studio' : 'user',
-      name: String(b.name || sa?.channelName || u?.name || accountId).slice(0, 60),
-      contact, message, status: 'PENDING', adminReply: '', createdAt: new Date().toISOString(),
-    };
-    const st = getState();
+    if (!accountId || message.length < 6) return res.status(400).json({ ok: false, error: 'အကောင့် ID နှင့် အယူခံစာ အပြည့်အစုံ ရေးပါ' });
+    // Verify the account is actually banned before accepting appeal!
+    const acc = accountId.startsWith('ST-')
+      ? (db.studioAccounts || []).find((a) => a.studioId === accountId)
+      : (db.users || []).find((x) => x.userId === accountId || x.email === accountId);
+    const isBanned = Boolean(acc?.banned || (st.tempBans?.[acc?.studioId || acc?.userId || accountId]?.untilMs > Date.now()));
+    if (acc && !isBanned) return res.status(400).json({ ok: false, error: 'ဤအကောင့်သည် ပိတ်ခံထားရခြင်း မရှိသဖြင့် အယူခံတင်ရန် မလိုအပ်ပါ' });
+
+    const ap = { id: `APL-${Date.now()}`, accountId: acc?.studioId || acc?.userId || accountId, accountType: accountId.startsWith('ST-') ? 'studio' : 'user', name: acc?.channelName || acc?.name || accountId, contact, message, status: 'PENDING', createdAt: new Date().toISOString() };
     st.appeals.unshift(ap); st.appeals = st.appeals.slice(0, 200); saveState();
-    pushAdminAlert(io, { type: 'appeal', severity: 'warn', title: `အကောင့်ပိတ် အယူခံစာ (${accountId})`, detail: message.slice(0, 120), refId: ap.id });
+    pushAdminAlert(io, { type: 'appeal', severity: 'warn', title: `အကောင့်ပိတ် အယူခံ (${ap.accountId})`, detail: message.slice(0, 120), refId: ap.id });
     res.json({ ok: true, appeal: ap, message: 'အယူခံစာကို Admin ထံ ပေးပို့ပြီးပါပြီ' });
   });
 
-  // ---------------- 6. 100% HIGH-SECURITY BLUE MARK (FREE + PAID + ADMIN GRANT/REVOKE) ----------------
-  app.get('/api/v47/bluemark/status', (req, res) => {
+  // ---------------- 6. 100% HIGH-SECURITY BLUE MARK ----------------
+  app.get('/api/v48/bluemark/status', (req, res) => {
     const u = getAuthUser(req), s = getAuthStudioAccount(req);
     const actorId = s?.studioId || u?.userId || '';
     if (!actorId) return res.status(401).json({ ok: false, error: 'Login required' });
     const st = getState();
-    res.json({
-      ok: true, actorId, actorType: s ? 'studio' : 'user',
-      verified: Boolean(s ? s.studioVerified : u?.verified),
-      securityLockEnabled: Boolean(st.verifiedSecurityLocks[actorId]),
-      config: st.blueMarkConfig,
-      applications: st.blueMarkQueue.filter((a) => a.actorId === actorId).slice(0, 5),
-    });
+    res.json({ ok: true, actorId, actorType: s ? 'studio' : 'user', verified: Boolean(s ? s.studioVerified : u?.verified), config: st.blueMarkConfig, applications: st.blueMarkQueue.filter((a) => a.actorId === actorId).slice(0, 5) });
   });
 
-  app.post('/api/v47/bluemark/apply', (req, res) => {
+  app.post('/api/v48/bluemark/apply', (req, res) => {
     const u = getAuthUser(req), s = getAuthStudioAccount(req), db = getDb() || {};
     if (!u && !s) return res.status(401).json({ ok: false, error: 'အကောင့်ဝင်ပြီးမှ လျှောက်ထားနိုင်ပါသည်' });
     const b = req.body || {};
-    if (b.nrcImage || b.idCardImage || b.passportImage || b.documentBase64) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင်/အထောက်အထားပုံ တင်ရန် လုံးဝမလိုပါ (Zero-ID High-Security)' });
-
-    const st = getState(), cfg = st.blueMarkConfig;
-    const actorId = s?.studioId || u.userId, actorType = s ? 'studio' : 'user';
+    if (b.nrcImage || b.idCardImage || b.passportImage || b.documentBase64) return res.status(400).json({ ok: false, error: 'မှတ်ပုံတင်ပုံ တင်ရန် လုံးဝမလိုပါ' });
+    const st = getState(), cfg = st.blueMarkConfig, actorId = s?.studioId || u.userId, actorType = s ? 'studio' : 'user';
     const channelName = String(b.channelName || s?.channelName || u?.name || '').trim().slice(0, 60);
     const handle = String(b.handle || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 28);
     const planType = ['free', 'paid_wallet', 'paid_bank'].includes(b.planType) ? b.planType : 'free';
     const securityPin = String(b.securityPin || '').trim();
-
     if (channelName.length < 2) return res.status(400).json({ ok: false, error: 'အမည်/Channel အမည် ထည့်ပါ' });
     if (handle.length < 3) return res.status(400).json({ ok: false, error: 'Handle (@username) အနည်းဆုံး ၃ လုံး ထည့်ပါ' });
-    if (cfg.requireSecurityPin && !/^\d{6}$/.test(securityPin)) return res.status(400).json({ ok: false, error: 'Blue Mark 100% လုံခြုံရေးအတွက် ဂဏန်း ၆ လုံး Security PIN သတ်မှတ်ပါ' });
-    if (!b.pledgeAccepted) return res.status(400).json({ ok: false, error: 'လုံခြုံရေး စည်းကမ်းချက်ကို သဘောတူရန် အမှန်ခြစ်ပါ' });
-    if (st.blueMarkQueue.find((a) => a.actorId === actorId && a.status === 'PENDING')) return res.status(409).json({ ok: false, error: 'စိစစ်နေဆဲ လျှောက်လွှာတစ်ခု ရှိနေပါသည်' });
-    if (st.blueMarkQueue.find((a) => a.handle === handle && a.actorId !== actorId && String(a.status).startsWith('APPROVED'))) return res.status(409).json({ ok: false, error: `@${handle} ကို အခြားအကောင့်က သုံးပြီးသားဖြစ်ပါသည်` });
+    if (cfg.requireSecurityPin && !/^\d{6}$/.test(securityPin)) return res.status(400).json({ ok: false, error: '100% လုံခြုံရေးအတွက် ဂဏန်း ၆ လုံး Security PIN သတ်မှတ်ပါ' });
+    if (!b.pledgeAccepted) return res.status(400).json({ ok: false, error: 'လုံခြုံရေးစည်းကမ်းချက်ကို အမှန်ခြစ်ပါ' });
+    if (st.blueMarkQueue.find((a) => a.actorId === actorId && a.status === 'PENDING')) return res.status(409).json({ ok: false, error: 'စိစစ်နေဆဲ လျှောက်လွှာ ရှိနေပါသည်' });
 
     let paidAmountMmk = 0, bankName = '', txId = '', slipUrl = '';
     if (planType === 'paid_wallet') {
       const price = Number(cfg.paidPriceMmk || 15000);
       const payer = u || (s?.linkedTivoUserId ? (db.users || []).find((x) => x.userId === s.linkedTivoUserId) : null);
-      if (!payer || Number(payer.walletBalanceMmk || 0) < price) return res.status(400).json({ ok: false, error: `TIVO Wallet လက်ကျန်ငွေ မလုံလောက်ပါ (${price.toLocaleString()} MMK လိုအပ်သည်)` });
-      payer.walletBalanceMmk -= price;
-      payer.walletHistory = Array.isArray(payer.walletHistory) ? payer.walletHistory : [];
-      payer.walletHistory.unshift({ id: `wh-${Date.now()}`, type: 'DEBIT', amountMmk: price, balanceAfter: payer.walletBalanceMmk, note: `Blue Mark Verification (${handle})`, createdAt: new Date().toISOString() });
-      saveDB(); paidAmountMmk = price;
+      if (!payer || Number(payer.walletBalanceMmk || 0) < price) return res.status(400).json({ ok: false, error: `TIVO Wallet လက်ကျန်ငွေ မလုံလောက်ပါ (${price.toLocaleString()} MMK)` });
+      payer.walletBalanceMmk -= price; saveDB(); paidAmountMmk = price;
     } else if (planType === 'paid_bank') {
-      paidAmountMmk = Number(cfg.paidPriceMmk || 15000);
-      bankName = String(b.bankName || 'KBZPay').slice(0, 48);
-      txId = String(b.txId || '').trim().slice(0, 80);
-      if (txId.length < 4) return res.status(400).json({ ok: false, error: 'ငွေလွှဲ Transaction ID ထည့်ပါ' });
-      if (b.slipBase64) {
-        try { const sv = saveBase64Asset(b.slipBase64, 'bm-slip', ['png', 'jpg', 'jpeg', 'webp']); if (sv) slipUrl = sv.url; }
-        catch (e) { return res.status(400).json({ ok: false, error: e.message }); }
-      }
+      paidAmountMmk = Number(cfg.paidPriceMmk || 15000); bankName = String(b.bankName || 'KBZPay').slice(0, 48); txId = String(b.txId || '').trim().slice(0, 80);
+      if (txId.length < 4) return res.status(400).json({ ok: false, error: 'Transaction ID ထည့်ပါ' });
+      if (b.slipBase64) { try { const sv = saveBase64Asset(b.slipBase64, 'bm-slip', ['png', 'jpg', 'jpeg', 'webp']); if (sv) slipUrl = sv.url; } catch (e) { return res.status(400).json({ ok: false, error: e.message }); } }
     }
-
-    const ip = extractClientIp(req);
-    const deviceHash = crypto.createHash('sha256').update(`${b.deviceSeed || req.headers['user-agent'] || ''}|${ip}`).digest('hex').slice(0, 16);
+    const ip = extractClientIp(req), deviceHash = crypto.createHash('sha256').update(`${b.deviceSeed || req.headers['user-agent'] || ''}|${ip}`).digest('hex').slice(0, 16);
     if (securityPin) st.verifiedSecurityLocks[actorId] = { pinHash: crypto.createHash('sha256').update(securityPin).digest('hex'), deviceHash, lockedAt: new Date().toISOString() };
-
-    const socialProofUrl = String(b.socialProofUrl || '').trim().slice(0, 220);
-    const contactEmail = String(b.contactEmail || s?.email || u?.email || '').trim().toLowerCase();
-    const contactPhone = String(b.contactPhone || s?.phone || u?.phone || '').trim().slice(0, 32);
+    const socialProofUrl = String(b.socialProofUrl || '').trim().slice(0, 220), contactEmail = String(b.contactEmail || s?.email || u?.email || '').trim().toLowerCase(), contactPhone = String(b.contactPhone || s?.phone || u?.phone || '').trim().slice(0, 32);
     const risk = computeBlueMarkRisk({ user: s || u, handle, socialProofUrl, contactEmail, contactPhone, deviceHash, ip, recentApps: st.blueMarkQueue });
-    const entry = {
-      id: `BM-${Date.now()}`, actorId, actorType, channelName, handle, planType, paidAmountMmk, bankName, txId, slipUrl,
-      socialProofUrl, contactEmail, contactPhone, note: String(b.note || '').slice(0, 240),
-      deviceHash, ip, riskScore: risk.score, riskLevel: risk.level, securitySignals: risk.signals,
-      securityPinSet: Boolean(securityPin), status: 'PENDING', createdAt: new Date().toISOString(),
-    };
-    st.blueMarkQueue.unshift(entry); st.blueMarkQueue = st.blueMarkQueue.slice(0, 200); saveState();
-    pushAdminAlert(io, { type: 'bluemark', severity: risk.level === 'HIGH' ? 'danger' : 'info', title: `Blue Mark လျှောက်လွှာ (${planType})`, detail: `${channelName} (@${handle}) • Risk ${risk.level}(${risk.score})`, refId: entry.id });
+    const entry = { id: `BM-${Date.now()}`, actorId, actorType, channelName, handle, planType, paidAmountMmk, bankName, txId, slipUrl, socialProofUrl, contactEmail, contactPhone, deviceHash, ip, riskScore: risk.score, riskLevel: risk.level, securityPinSet: Boolean(securityPin), status: 'PENDING', createdAt: new Date().toISOString() };
+    st.blueMarkQueue.unshift(entry); saveState();
+    pushAdminAlert(io, { type: 'bluemark', severity: risk.level === 'HIGH' ? 'danger' : 'info', title: `Blue Mark (${planType})`, detail: `${channelName} (@${handle}) • Risk ${risk.level}`, refId: entry.id });
     res.json({ ok: true, application: entry });
   });
 
-  // ---------------- 7. STUDIO AI ASSISTANT (SHOUTOUT / TITLE / GIFT SCRIPT) ----------------
-  app.post('/api/v47/studio/ai-assist', (req, res) => {
-    const b = req.body || {};
-    const prompt = String(b.prompt || '').trim();
-    const lang = String(b.lang || 'my');
-    const channel = String(b.channelName || 'TIVO Creator');
-    let reply = '';
-    if (lang === 'en') {
-      reply = prompt.toLowerCase().includes('gift')
-        ? `Huge shoutout to our supporter! Thank you for fueling ${channel} on TIVO STUDIO — keep the hearts coming!`
-        : `Welcome everyone to ${channel} Live on TIVO STUDIO! Double-tap the screen for hearts, follow the channel, and top up instantly at TIVO SHOP.`;
-    } else if (lang === 'th') {
-      reply = `ยินดีต้อนรับสู่ไลฟ์ของ ${channel} บน TIVO STUDIO! กดหัวใจและติดตามช่องไว้ได้เลยครับ`;
-    } else {
-      reply = /လက်ဆောင်|gift|စိန်|uc/i.test(prompt)
-        ? `${channel} Live ကို လက်ဆောင်ပေးပြီး အားပေးတဲ့အတွက် အထူးကျေးဇူးတင်ပါတယ်ဗျာ — စခရင်ကို နှစ်ချက်တို့ပြီး အသဲလေးတွေ ပေးသွားကြပါဦး။`
-        : `${channel} ရဲ့ တိုက်ရိုက် Live ထုတ်လွှင့်မှုမှ ကြိုဆိုပါတယ် — Follow လုပ်ထားပြီး TIVO SHOP မှာ ဂိမ်းစိန်နဲ့ UC တွေ အမြန်ဆုံး ဖြည့်သွင်းနိုင်ပါတယ်ဗျာ။`;
-    }
+  app.post('/api/v48/studio/ai-assist', (req, res) => {
+    const b = req.body || {}, prompt = String(b.prompt || ''), lang = String(b.lang || 'my'), ch = String(b.channelName || 'TIVO Creator');
+    const reply = lang === 'en'
+      ? `Welcome to ${ch} Live on TIVO STUDIO! Double-tap for hearts, follow now, and grab instant game diamonds at TIVO SHOP.`
+      : (/လက်ဆောင်|gift|စိန်|uc/i.test(prompt)
+        ? `${ch} Live ကို လက်ဆောင်ပေးအားပေးတဲ့အတွက် အထူးကျေးဇူးတင်ပါတယ်ဗျာ — စခရင်ကို နှစ်ချက်တို့ပြီး အသဲလေးတွေ ပေးသွားကြပါဦး။`
+        : `${ch} ရဲ့ တိုက်ရိုက် Live မှ ကြိုဆိုပါတယ် — Follow လုပ်ထားပြီး TIVO SHOP မှာ ဂိမ်းစိန်နဲ့ UC တွေ အမြန်ဆုံး ဖြည့်သွင်းနိုင်ပါတယ်ဗျာ။`);
     res.json({ ok: true, reply });
   });
 
-  // ---------------- 8. ADMIN MASTER CONTROL ENDPOINTS ----------------
-  app.get('/api/v47/admin/state', requireAdmin, (req, res) => {
+  // ---------------- 7. ADMIN INTEGRATED ENDPOINTS (INCLUDING TEMP BAN 24H/3D/7D/30D!) ----------------
+  app.get('/api/v48/admin/state', requireAdmin, (req, res) => {
     const st = getState(), db = getDb() || {};
+    sweepExpiredTempBans(db, saveDB);
     res.setHeader('Cache-Control', 'no-store');
-    res.json({
-      ok: true,
-      state: st,
-      activeTheme: detectActiveTheme(st.themeConfig.override),
-      themeCatalog: Object.values(SEASONAL_THEMES),
-      suspiciousSlips: scanSuspiciousSlips(db, st),
-    });
+    res.json({ ok: true, state: st, activeTheme: detectActiveTheme(st.themeConfig.override), themeCatalog: Object.values(SEASONAL_THEMES), suspiciousSlips: scanSuspiciousSlips(db, st) });
   });
 
-  app.post('/api/v47/admin/alerts/read-all', requireAdmin, (req, res) => {
-    getState().adminAlerts.forEach((a) => { a.read = true; });
-    saveState(); res.json({ ok: true });
-  });
-
-  app.post('/api/v47/admin/theme', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/alerts/read-all', requireAdmin, (req, res) => { getState().adminAlerts.forEach((a) => { a.read = true; }); saveState(); res.json({ ok: true }); });
+  app.post('/api/v48/admin/theme', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {};
     st.themeConfig = { override: String(b.override || 'auto'), enableSeasonalButtons: b.enableSeasonalButtons !== false };
-    saveState();
-    const activeTheme = detectActiveTheme(st.themeConfig.override);
-    io.emit('v47:theme-updated', activeTheme);
-    res.json({ ok: true, activeTheme, themeConfig: st.themeConfig });
+    saveState(); const activeTheme = detectActiveTheme(st.themeConfig.override); io.emit('v48:theme-updated', activeTheme);
+    res.json({ ok: true, activeTheme });
   });
-
-  app.post('/api/v47/admin/upload', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/upload', requireAdmin, (req, res) => {
     try { const sv = saveBase64Asset(req.body?.dataUrl, req.body?.prefix || 'ad'); if (!sv) return res.status(400).json({ ok: false, error: 'Invalid file' }); res.json({ ok: true, ...sv }); }
     catch (e) { res.status(400).json({ ok: false, error: e.message }); }
   });
-
-  app.post('/api/v47/admin/ads/settings', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/ads/settings', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {};
-    st.adSettings = { enabled: b.enabled !== false, dailyLimit: Math.max(1, Math.min(20, Number(b.dailyLimit || 2))), strictPlatformIsolation: b.strictPlatformIsolation !== false, hideSelfDownloadInNativeApp: b.hideSelfDownloadInNativeApp !== false };
+    st.adSettings = { enabled: b.enabled !== false, dailyLimit: Math.max(1, Math.min(20, Number(b.dailyLimit || 2))), autoShowInstallCardOnEnd: b.autoShowInstallCardOnEnd !== false, strictPlatformIsolation: true, hideSelfDownloadInNativeApp: true };
     saveState(); res.json({ ok: true, adSettings: st.adSettings });
   });
-
-  app.post('/api/v47/admin/ads', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/ads', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {}, title = String(b.title || '').trim();
     if (!title) return res.status(400).json({ ok: false, error: 'ကြော်ငြာခေါင်းစဉ် ထည့်ပါ' });
     const id = b.id || `ad-${Date.now()}-${crypto.randomBytes(2).toString('hex')}`;
@@ -830,13 +772,14 @@ function mountV47Routes(app, io, hooks = {}) {
     const obj = {
       id, platform: ['shop', 'studio', 'both'].includes(b.platform) ? b.platform : 'shop',
       surface: ['web', 'app', 'both'].includes(b.surface) ? b.surface : 'web',
-      placement: ['interstitial', 'top_banner', 'bottom_dock', 'all'].includes(b.placement) ? b.placement : 'interstitial',
-      active: b.active !== false, title: title.slice(0, 80), subtitle: String(b.subtitle || '').slice(0, 140),
+      placement: 'interstitial', active: b.active !== false,
+      title: title.slice(0, 80), subtitle: String(b.subtitle || '').slice(0, 140),
       promoHeadline: String(b.promoHeadline || '').slice(0, 180), mediaType: b.mediaType === 'video' ? 'video' : 'image',
-      mediaUrl: String(b.mediaUrl || '/assets/images/og-banner.png?v=470').trim(),
-      appIconUrl: String(b.appIconUrl || (b.platform === 'studio' ? '/assets/images/studio-logo.png?v=470' : '/assets/images/tivo-logo.png?v=470')).trim(),
+      mediaUrl: String(b.mediaUrl || '/assets/images/og-banner.png?v=480').trim(),
+      appIconUrl: String(b.appIconUrl || (b.platform === 'studio' ? '/assets/images/studio-logo.png?v=480' : '/assets/images/tivo-logo.png?v=480')).trim(),
       appRating: String(b.appRating || '4.9').slice(0, 8), appCategory: String(b.appCategory || 'App').slice(0, 32),
-      appDeveloper: String(b.appDeveloper || 'TIVO Official').slice(0, 48), skipSeconds: Math.max(0, Math.min(600, Number(b.skipSeconds ?? 5))),
+      appDeveloper: String(b.appDeveloper || 'TIVO Official').slice(0, 48), appSize: String(b.appSize || '15 MB').slice(0, 16),
+      skipSeconds: Math.max(0, Math.min(600, Number(b.skipSeconds ?? 5))),
       ctaLabel: String(b.ctaLabel || 'ဝဘ်ဆိုက် ဖွင့်ရန်').slice(0, 40), ctaUrl: String(b.ctaUrl || '').trim(),
       fileLabel: String(b.fileLabel || 'သွင်းရန်').slice(0, 40), fileUrl: String(b.fileUrl || '').trim(), fileName: String(b.fileName || '').slice(0, 80),
       impressions: ex ? Number(ex.impressions || 0) : 0, clicks: ex ? Number(ex.clicks || 0) : 0, createdAt: ex ? ex.createdAt : new Date().toISOString(),
@@ -844,82 +787,58 @@ function mountV47Routes(app, io, hooks = {}) {
     if (ex) Object.assign(ex, obj); else st.ads.unshift(obj);
     saveState(); res.json({ ok: true, ad: obj });
   });
-  app.delete('/api/v47/admin/ads/:id', requireAdmin, (req, res) => { const st = getState(); st.ads = st.ads.filter((x) => x.id !== req.params.id); saveState(); res.json({ ok: true }); });
+  app.delete('/api/v48/admin/ads/:id', requireAdmin, (req, res) => { const st = getState(); st.ads = st.ads.filter((x) => x.id !== req.params.id); saveState(); res.json({ ok: true }); });
 
-  app.post('/api/v47/admin/geo', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/geo', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {};
     const split = (v, up = false) => [...new Set((Array.isArray(v) ? v : String(v || '').split(/[,\n]+/)).map((x) => (up ? String(x).trim().toUpperCase() : String(x).trim())).filter(Boolean))];
     st.geoRules = { enabled: Boolean(b.enabled), mode: b.mode === 'whitelist' ? 'whitelist' : 'blacklist', countries: split(b.countries, true), regions: split(b.regions, false), blockedIps: split(b.blockedIps, false), allowlistIps: split(b.allowlistIps, false), blockMessageMy: String(b.blockMessageMy || st.geoRules.blockMessageMy).slice(0, 240), blockMessageEn: String(b.blockMessageEn || st.geoRules.blockMessageEn).slice(0, 240) };
     saveState(); res.json({ ok: true, geoRules: st.geoRules });
   });
-  app.get('/api/v47/admin/geo/test', requireAdmin, async (req, res) => {
+  app.get('/api/v48/admin/geo/test', requireAdmin, async (req, res) => {
     const st = getState(), liveGeo = await resolveGeo(req);
     const probe = { ip: String(req.query.ip || liveGeo.ip || '').trim(), country: String(req.query.country || liveGeo.country || '').trim().toUpperCase(), region: String(req.query.region || liveGeo.region || '').trim() };
     res.json({ ok: true, probe, liveGeo, verdict: evaluateGeoRules(probe, st.geoRules) });
   });
 
-  app.post('/api/v47/admin/bluemark/config', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/bluemark/config', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {};
-    st.blueMarkConfig = {
-      allowFreeApplication: b.allowFreeApplication !== false,
-      allowPaidApplication: b.allowPaidApplication !== false,
-      paidPriceMmk: Math.max(0, Number(b.paidPriceMmk ?? 15000)),
-      freeTrialDays: Math.max(0, Number(b.freeTrialDays ?? 30)),
-      requireSecurityPin: b.requireSecurityPin !== false,
-    };
+    st.blueMarkConfig = { allowFreeApplication: b.allowFreeApplication !== false, allowPaidApplication: b.allowPaidApplication !== false, paidPriceMmk: Math.max(0, Number(b.paidPriceMmk ?? 15000)), requireSecurityPin: b.requireSecurityPin !== false };
     saveState(); res.json({ ok: true, blueMarkConfig: st.blueMarkConfig });
   });
-
-  app.post('/api/v47/admin/bluemark/direct', requireAdmin, (req, res) => {
-    const db = getDb() || {}, b = req.body || {};
-    const targetId = String(b.targetId || '').trim();
-    const grant = b.grant !== false;
-    const reason = String(b.reason || (grant ? 'Admin Free Grant' : 'Revoked by Admin')).slice(0, 160);
+  app.post('/api/v48/admin/bluemark/direct', requireAdmin, (req, res) => {
+    const db = getDb() || {}, b = req.body || {}, targetId = String(b.targetId || '').trim(), grant = b.grant !== false;
     let found = false;
-    if (targetId.startsWith('ST-')) {
-      const sa = (db.studioAccounts || []).find((a) => a.studioId === targetId);
-      if (sa) { sa.studioVerified = grant; found = true; saveDB(); }
-    } else {
-      const u = (db.users || []).find((x) => x.userId === targetId || x.email === targetId);
-      if (u) { u.verified = grant; u.blueMark = grant; found = true; saveDB(); }
-    }
+    if (targetId.startsWith('ST-')) { const sa = (db.studioAccounts || []).find((a) => a.studioId === targetId); if (sa) { sa.studioVerified = grant; found = true; saveDB(); } }
+    else { const u = (db.users || []).find((x) => x.userId === targetId || x.email === targetId); if (u) { u.verified = grant; u.blueMark = grant; found = true; saveDB(); } }
     if (!found) return res.status(404).json({ ok: false, error: `အကောင့် (${targetId}) မတွေ့ပါ` });
-    pushAdminAlert(io, { type: 'bluemark_direct', severity: 'info', title: grant ? `Free Blue Mark ပေးပြီး (${targetId})` : `Blue Mark ဖြုတ်ပြီး (${targetId})`, detail: reason });
     res.json({ ok: true, targetId, verified: grant });
   });
-
-  app.post('/api/v47/admin/bluemark/:id/decision', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/bluemark/:id/decision', requireAdmin, (req, res) => {
     const st = getState(), db = getDb() || {}, entry = st.blueMarkQueue.find((a) => a.id === req.params.id);
     if (!entry) return res.status(404).json({ ok: false, error: 'Not found' });
-    const dec = String(req.body?.decision || 'REJECTED').toUpperCase();
-    const ok = dec === 'APPROVED_BLUE' || dec === 'APPROVED_CREATOR';
+    const dec = String(req.body?.decision || 'REJECTED').toUpperCase(), ok = dec === 'APPROVED_BLUE' || dec === 'APPROVED_CREATOR';
     entry.status = dec; entry.reviewedAt = new Date().toISOString();
     if (entry.actorType === 'studio') { const sa = (db.studioAccounts || []).find((a) => a.studioId === entry.actorId); if (sa) { sa.studioVerified = ok; saveDB(); } }
     else { const u = (db.users || []).find((x) => x.userId === entry.actorId); if (u) { u.verified = ok; u.blueMark = ok; saveDB(); } }
     saveState(); res.json({ ok: true, entry });
   });
 
-  app.post('/api/v47/admin/gifts/config', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/gifts/config', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {};
     if (Array.isArray(b.giftCatalog)) {
       st.giftCatalog = b.giftCatalog.map((g) => ({
-        id: String(g.id || `g-${Date.now()}`).replace(/[^a-z0-9_-]/gi, ''),
-        name: String(g.name || 'Gift').slice(0, 40),
-        labelMy: String(g.labelMy || g.name || 'Gift').slice(0, 60),
-        labelEn: String(g.labelEn || g.name || 'Gift').slice(0, 60),
-        priceMmk: Math.max(0, Number(g.priceMmk || 0)),
-        durationSec: Math.max(3, Math.min(30, Number(g.durationSec || 6))),
+        id: String(g.id || `g-${Date.now()}`).replace(/[^a-z0-9_-]/gi, ''), name: String(g.name || 'Gift').slice(0, 40),
+        labelMy: String(g.labelMy || g.name || 'Gift').slice(0, 60), labelEn: String(g.labelEn || g.name || 'Gift').slice(0, 60),
+        priceMmk: Math.max(0, Number(g.priceMmk || 0)), durationSec: Math.max(3, Math.min(30, Number(g.durationSec || 6))),
         tier: String(g.tier || 'basic'), color: String(g.color || '#FACC15'), active: g.active !== false,
       }));
     }
-    if (b.aiVoiceConfig) {
-      st.aiVoiceConfig = { ...st.aiVoiceConfig, enabled: b.aiVoiceConfig.enabled !== false, rate: Math.max(0.6, Math.min(1.6, Number(b.aiVoiceConfig.rate || 1))), pitch: Math.max(0.6, Math.min(1.6, Number(b.aiVoiceConfig.pitch || 1))), announceGameGifts: b.aiVoiceConfig.announceGameGifts !== false, allowViewerVoiceMessage: b.aiVoiceConfig.allowViewerVoiceMessage !== false };
-    }
-    saveState(); res.json({ ok: true, giftCatalog: st.giftCatalog, aiVoiceConfig: st.aiVoiceConfig });
+    if (b.aiVoiceConfig) st.aiVoiceConfig = { ...st.aiVoiceConfig, enabled: b.aiVoiceConfig.enabled !== false, rate: Math.max(0.6, Math.min(1.6, Number(b.aiVoiceConfig.rate || 1))) };
+    saveState(); res.json({ ok: true });
   });
-
-  app.post('/api/v47/admin/gifts/orders/:id/decision', requireAdmin, (req, res) => {
-    const st = getState(), db = getDb() || {}, ord = st.giftOrders.find((o) => o.id === req.params.id);
+  app.post('/api/v48/admin/gifts/orders/:id/decision', requireAdmin, (req, res) => {
+    const st = getState(), ord = st.giftOrders.find((o) => o.id === req.params.id);
     if (!ord || ord.status !== 'PENDING') return res.status(400).json({ ok: false, error: 'Order not pending' });
     const approve = req.body?.approve === true; ord.status = approve ? 'APPROVED' : 'REJECTED';
     if (approve) {
@@ -933,49 +852,55 @@ function mountV47Routes(app, io, hooks = {}) {
       io.to(`room:${ord.roomId}`).emit('live:room-gift', ev);
       io.emit(`studio:room-gift:${ord.ownerUserId}`, ev);
     }
-    saveState(); res.json({ ok: true, order: ord });
+    saveState(); res.json({ ok: true });
   });
 
-  app.post('/api/v47/admin/withdrawal-rules', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/withdrawal-rules', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {};
-    st.withdrawalRules = {
-      enabled: b.enabled !== false,
-      minMmk: Math.max(1000, Number(b.minMmk || 10000)),
-      maxDailyMmk: Math.max(10000, Number(b.maxDailyMmk || 500000)),
-      feePercent: Math.max(0, Math.min(40, Number(b.feePercent ?? 5))),
-      allowTransferToShopWallet: b.allowTransferToShopWallet !== false,
-      minTransferMmk: Math.max(100, Number(b.minTransferMmk || 1000)),
-    };
-    saveState(); res.json({ ok: true, withdrawalRules: st.withdrawalRules });
+    st.withdrawalRules = { enabled: b.enabled !== false, minMmk: Math.max(1000, Number(b.minMmk || 10000)), maxDailyMmk: Math.max(10000, Number(b.maxDailyMmk || 500000)), feePercent: Math.max(0, Math.min(40, Number(b.feePercent ?? 5))), allowTransferToShopWallet: b.allowTransferToShopWallet !== false, minTransferMmk: Math.max(100, Number(b.minTransferMmk || 1000)) };
+    saveState(); res.json({ ok: true });
   });
-
-  app.post('/api/v47/admin/withdrawals/:id/decision', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/withdrawals/:id/decision', requireAdmin, (req, res) => {
     const st = getState(), wd = st.withdrawals.find((w) => w.id === req.params.id);
-    if (!wd || wd.status !== 'PENDING') return res.status(400).json({ ok: false, error: 'Withdrawal not pending' });
-    const approve = req.body?.approve === true;
-    wd.status = approve ? 'PAID' : 'REJECTED';
-    wd.reviewedAt = new Date().toISOString();
+    if (!wd || wd.status !== 'PENDING') return res.status(400).json({ ok: false, error: 'Not pending' });
+    const approve = req.body?.approve === true; wd.status = approve ? 'PAID' : 'REJECTED';
     const bal = st.creatorBalances[wd.studioId] || { availableMmk: 0, totalEarnedMmk: 0, withdrawnMmk: 0 };
-    if (approve) bal.withdrawnMmk += Number(wd.amountMmk || 0);
-    else bal.availableMmk += Number(wd.amountMmk || 0);
-    st.creatorBalances[wd.studioId] = bal;
-    saveState(); res.json({ ok: true, withdrawal: wd });
+    if (approve) bal.withdrawnMmk += Number(wd.amountMmk || 0); else bal.availableMmk += Number(wd.amountMmk || 0);
+    st.creatorBalances[wd.studioId] = bal; saveState(); res.json({ ok: true });
   });
 
-  app.post('/api/v47/admin/reports/:id/action', requireAdmin, (req, res) => {
+  // REPORT ACTION WITH TEMPORARY BAN (24h / 3d / 7d / 30d) + PERMANENT BAN + STOP LIVE
+  app.post('/api/v48/admin/reports/:id/action', requireAdmin, (req, res) => {
     const st = getState(), db = getDb() || {}, rep = st.reports.find((r) => r.id === req.params.id);
     if (!rep) return res.status(404).json({ ok: false, error: 'Report not found' });
     const action = String(req.body?.action || 'dismiss');
-    const reason = String(req.body?.reason || rep.category || 'Violation').slice(0, 160);
-    rep.adminAction = action; rep.status = 'RESOLVED'; rep.resolvedAt = new Date().toISOString();
-    if (action === 'ban_target' && rep.targetId) {
-      if (rep.targetId.startsWith('ST-')) {
-        const sa = (db.studioAccounts || []).find((a) => a.studioId === rep.targetId);
-        if (sa) { sa.banned = true; sa.banReason = reason; saveDB(); }
+    const tempHours = Math.max(0, Number(req.body?.tempHours || 0));
+    const reason = String(req.body?.reason || rep.category || 'Policy Violation').slice(0, 160);
+    rep.adminAction = tempHours > 0 ? `temp_ban_${tempHours}h` : action;
+    rep.tempHours = tempHours;
+    rep.status = 'RESOLVED';
+    rep.resolvedAt = new Date().toISOString();
+
+    const applyBan = (targetId, hours) => {
+      if (!targetId) return;
+      const untilMs = hours > 0 ? Date.now() + hours * 3600 * 1000 : null;
+      const fullReason = hours > 0 ? `ယာယီပိတ်ထားသည် (${hours} နာရီ) — ${reason}` : reason;
+      if (targetId.startsWith('ST-')) {
+        const sa = (db.studioAccounts || []).find((a) => a.studioId === targetId);
+        if (sa) { sa.banned = true; sa.banReason = fullReason; sa.bannedUntil = untilMs ? new Date(untilMs).toISOString() : null; saveDB(); }
       } else {
-        const u = (db.users || []).find((x) => x.userId === rep.targetId);
-        if (u) { u.banned = true; u.banReason = reason; saveDB(); }
+        const u = (db.users || []).find((x) => x.userId === targetId);
+        if (u) { u.banned = true; u.banReason = fullReason; u.bannedUntil = untilMs ? new Date(untilMs).toISOString() : null; saveDB(); }
       }
+      if (untilMs) st.tempBans[targetId] = { untilMs, reason: fullReason, bannedAt: new Date().toISOString() };
+      else delete st.tempBans[targetId];
+    };
+
+    if (action === 'temp_ban' && rep.targetId) {
+      applyBan(rep.targetId, tempHours || 24);
+      if (rep.roomId) io.emit('studio:force-stop', { roomId: rep.roomId, reason });
+    } else if (action === 'ban_target' && rep.targetId) {
+      applyBan(rep.targetId, 0);
       if (rep.roomId) io.emit('studio:force-stop', { roomId: rep.roomId, reason });
     } else if (action === 'stop_live' && rep.roomId) {
       const rm = (db.liveRooms || []).find((r) => r.id === rep.roomId);
@@ -985,24 +910,18 @@ function mountV47Routes(app, io, hooks = {}) {
     saveState(); res.json({ ok: true, report: rep });
   });
 
-  app.post('/api/v47/admin/appeals/:id/decision', requireAdmin, (req, res) => {
+  app.post('/api/v48/admin/appeals/:id/decision', requireAdmin, (req, res) => {
     const st = getState(), db = getDb() || {}, ap = st.appeals.find((a) => a.id === req.params.id);
     if (!ap) return res.status(404).json({ ok: false, error: 'Appeal not found' });
     const approve = req.body?.approve === true;
-    ap.status = approve ? 'APPROVED_UNBANNED' : 'REJECTED';
-    ap.adminReply = String(req.body?.reply || '').slice(0, 200);
-    ap.reviewedAt = new Date().toISOString();
+    ap.status = approve ? 'APPROVED_UNBANNED' : 'REJECTED'; ap.reviewedAt = new Date().toISOString();
     if (approve) {
-      if (ap.accountType === 'studio') {
-        const sa = (db.studioAccounts || []).find((a) => a.studioId === ap.accountId);
-        if (sa) { sa.banned = false; sa.banReason = ''; saveDB(); }
-      } else {
-        const u = (db.users || []).find((x) => x.userId === ap.accountId);
-        if (u) { u.banned = false; u.banReason = ''; saveDB(); }
-      }
+      delete st.tempBans[ap.accountId];
+      if (ap.accountType === 'studio') { const sa = (db.studioAccounts || []).find((a) => a.studioId === ap.accountId); if (sa) { sa.banned = false; sa.banReason = ''; sa.bannedUntil = null; saveDB(); } }
+      else { const u = (db.users || []).find((x) => x.userId === ap.accountId); if (u) { u.banned = false; u.banReason = ''; u.bannedUntil = null; saveDB(); } }
     }
     saveState(); res.json({ ok: true, appeal: ap });
   });
 }
 
-module.exports = { loadState, getState, geoBlockMiddleware, checkSocketGeo, mountV47Routes, detectActiveTheme };
+module.exports = { loadState, getState, geoBlockMiddleware, checkSocketGeo, mountV48Routes, detectActiveTheme };

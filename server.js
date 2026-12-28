@@ -1,4 +1,4 @@
-const v47Engine = require('./services/v47Engine');
+const v48Engine = require('./services/v48Engine');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '47.0.0';
+const APP_VERSION = '48.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -32,7 +32,7 @@ const SESSION_DAYS = 90;
 
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
-app.use(v47Engine.geoBlockMiddleware());
+app.use(v48Engine.geoBlockMiddleware());
 // Built-in Zero-Dependency Gzip Compression for Blazing Fast Mobile Loading
 app.use((req, res, next) => {
   const ae = String(req.headers['accept-encoding'] || '');
@@ -5440,7 +5440,7 @@ app.post('/api/admin/unban', requireAdmin, (req, res) => { db.bans = db.bans.fil
 const liveViewerSockets = new Set();
 let activeRecordLiveStream = null;
 
-io.use(async (socket, next) => { try { const v = await v47Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
+io.use(async (socket, next) => { try { const v = await v48Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
 io.on('connection', (socket) => {
   socket.on('live:join', () => {
     liveViewerSockets.add(socket.id);
@@ -5895,7 +5895,9 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 
 
 
-v47Engine.mountV47Routes(app, io, {
+
+
+v48Engine.mountV48Routes(app, io, {
   requireAdmin: typeof requireAdmin === 'function' ? requireAdmin : undefined,
   getDb: () => (typeof db !== 'undefined' ? db : {}),
   saveDB: () => (typeof saveDB === 'function' ? saveDB() : null),
