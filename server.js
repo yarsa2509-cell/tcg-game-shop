@@ -1,3 +1,4 @@
+const v46Engine = require('./services/v46Engine');
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -31,6 +32,7 @@ const io = new Server(server, { cors: { origin: '*' } });
 app.set('trust proxy', true);
 app.use(cors());
 app.use(express.json({ limit: '55mb' }));
+app.use(v46Engine.geoBlockMiddleware());
 app.use(createGeoMiddleware(() => db.geoRules));
 app.use(express.static(PUBLIC_DIR, { etag: true, maxAge: '0' }));
 
@@ -1004,6 +1006,7 @@ io.use(async (socket, next) => {
   next();
 });
 
+io.use(async (socket, next) => { try { const v = await v46Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
 io.on('connection', (socket) => {
   socket.on('studio:broadcast-start', ({ roomId, studioToken } = {}, ack) => {
     const sa = studioToken ? getAuthStudio({ headers: { authorization: `Bearer ${studioToken}` } }) : null;
@@ -1148,6 +1151,15 @@ io.on('connection', (socket) => {
 app.get('/admin', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'admin.html')));
 app.get('/studio', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'studio.html')));
 app.get('/live', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'live.html')));
+
+
+v46Engine.mountV46Routes(app, io, {
+  requireAdmin: typeof requireAdmin === 'function' ? requireAdmin : undefined,
+  getDb: () => (typeof db !== 'undefined' ? db : {}),
+  saveDB: () => (typeof saveDB === 'function' ? saveDB() : null),
+  getAuthUser: (req) => (typeof getAuthUser === 'function' ? getAuthUser(req) : null),
+  getAuthStudioAccount: (req) => (typeof getAuthStudioAccount === 'function' ? getAuthStudioAccount(req) : null),
+});
 
 server.listen(PORT, () => {
   console.log(`TIVO SHOP, TIVO STUDIO & ADMIN v${APP_VERSION} running on http://localhost:${PORT}`);
