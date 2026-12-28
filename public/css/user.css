@@ -4277,3 +4277,5 @@ html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
   .prof-row-sub { font-size: 11px !important; line-height: 1.45; }
   .tivo-ad-actions { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 7px; }
 }
+
+.tivo-user-upd-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;margin-bottom:12px;border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(37,99,235,0.14));border:1.5px solid rgba(52,211,153,0.52);box-shadow:var(--shadow-card);}
