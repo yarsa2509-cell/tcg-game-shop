@@ -95,7 +95,7 @@
 
   function startWebRtcWatch(roomId) {
     closeViewerWebRtc();
-    viewerRoomId = roomId;
+    viewerRoomId = roomId; window._tivoActiveViewerRoomId = roomId;
     const container = document.getElementById('regPlayerContainer');
     const connOv = document.getElementById('regConnectingOverlay');
     const corner = document.getElementById('regCornerControls');
@@ -112,7 +112,14 @@
       else document.exitFullscreen?.();
     };
     vid.onplaying = () => { if (connOv) connOv.style.display = 'none'; };
-    vid.onloadeddata = () => { if (connOv) connOv.style.display = 'none'; };
+    const syncVideoAspect = () => {
+      const st = document.getElementById('regVideoStage');
+      if (!st || !vid.videoWidth || !vid.videoHeight) return;
+      st.classList.toggle('is-portrait', vid.videoHeight > vid.videoWidth);
+    };
+    vid.onloadedmetadata = syncVideoAspect;
+    vid.onresize = syncVideoAspect;
+    vid.onloadeddata = () => { if (connOv) connOv.style.display = 'none'; syncVideoAspect(); };
     socket.emit('live:room-join', { roomId });
     viewerRetryTimer = setTimeout(() => { if (viewerRoomId === roomId && (!vid.srcObject || vid.readyState < 2)) socket.emit('live:room-join', { roomId }); }, 3500);
   }
@@ -507,5 +514,92 @@
       const d = await (await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...window.TCG.authHeaders() }, body: JSON.stringify({ roomTitle: title, reason: reason.trim() }) })).json();
       window.TCG?.showToast?.(d.ok ? 'တိုင်ကြားမှုကို Admin ထံ ပေးပို့ပြီးပါပြီ' : (d.error || 'Error'), d.ok);
     } catch (_) {}
+  });
+})();
+
+// =========================================================================
+// v45.0 LIVE GIFTS, HEART BURST, GIFT ALERT OVERLAY & GO-LIVE FOLLOWER NOTI
+// =========================================================================
+(function () {
+  const sk = typeof io === 'function' ? io() : null;
+  let giftCatalog = [
+    { id: 'heart_free', name: 'Heart Burst', label: 'အသဲစတစ်ကာ (Free)', priceMmk: 0, color: '#FB7185' },
+    { id: 'rose', name: 'Rose', label: 'နှင်းဆီပန်း (100 MMK)', priceMmk: 100, color: '#F43F5E' },
+    { id: 'fire_heart', name: 'Fire Heart', label: 'မီးတောက်အသဲ (500 MMK)', priceMmk: 500, color: '#F97316' },
+    { id: 'diamond_star', name: 'Diamond Star', label: 'စိန်ကြယ်စင် (2,000 MMK)', priceMmk: 2000, color: '#38BDF8' },
+    { id: 'golden_crown', name: 'Golden Crown', label: 'ရွှေသရဖူ (5,000 MMK)', priceMmk: 5000, color: '#FACC15' },
+    { id: 'dragon_trophy', name: 'Dragon Trophy', label: 'နဂါးဆုဖလား (10,000 MMK)', priceMmk: 10000, color: '#A855F7' },
+  ];
+  let selGiftId = 'heart_free';
+
+  function spawnHeartParticles(color = '#FB7185', count = 7) {
+    const layer = document.getElementById('regFloatingLayer');
+    if (!layer) return;
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('span');
+      sp.textContent = '♥';
+      sp.style.cssText = `position:absolute;bottom:16px;right:${16 + Math.random() * 52}px;font-size:${18 + Math.random() * 14}px;color:${color};pointer-events:none;transition:transform 1.6s ease-out,opacity 1.6s ease-out;z-index:22;`;
+      layer.appendChild(sp);
+      requestAnimationFrame(() => { sp.style.transform = `translate(${(Math.random() - 0.5) * 60}px, -${140 + Math.random() * 110}px) scale(1.2)`; sp.style.opacity = '0'; });
+      setTimeout(() => sp.remove(), 1700);
+    }
+  }
+
+  function showViewerGiftAlert(g) {
+    const stage = document.getElementById('regVideoStage');
+    if (!stage || !g) return;
+    stage.querySelector('.live-gift-banner')?.remove();
+    const div = document.createElement('div');
+    div.className = 'live-gift-banner';
+    div.style.borderColor = g.color || '#FACC15';
+    div.innerHTML = `<img src="${window.TCG.escapeHtml(g.senderAvatar || '/assets/images/tivo-logo.png?v=450')}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid ${g.color || '#FACC15'};flex-shrink:0;" alt="" /><div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:900;">${window.TCG.escapeHtml(g.senderName)} <span style="color:${g.color || '#FACC15'};">→ ${window.TCG.escapeHtml(g.giftName)}</span></div>${g.message ? `<div style="font-size:12px;color:#E2E8F0;margin-top:2px;">${window.TCG.escapeHtml(g.message)}</div>` : ''}</div>${g.amountMmk > 0 ? `<span style="padding:3px 8px;border-radius:999px;background:rgba(250,204,21,0.2);color:#FDE047;font-size:11px;font-weight:900;">${Number(g.amountMmk).toLocaleString()} K</span>` : ''}`;
+    stage.appendChild(div);
+    spawnHeartParticles(g.color || '#FACC15', 10);
+    setTimeout(() => div.remove(), 5500);
+  }
+
+  function renderGiftGrid() {
+    const grid = document.getElementById('regGiftGrid'); if (!grid) return;
+    grid.innerHTML = giftCatalog.map((g) => `<button type="button" class="live-gift-tile ${g.id === selGiftId ? 'active' : ''}" data-gid="${g.id}"><div style="font-size:20px;color:${g.color};font-weight:900;">${g.priceMmk === 0 ? '♥' : '★'}</div><strong style="font-size:12.5px;display:block;margin-top:3px;">${window.TCG.escapeHtml(g.name)}</strong><span style="font-size:11px;color:var(--text-secondary);">${g.priceMmk === 0 ? 'Free' : Number(g.priceMmk).toLocaleString() + ' MMK'}</span></button>`).join('');
+    grid.querySelectorAll('[data-gid]').forEach((b) => { b.onclick = () => { selGiftId = b.dataset.gid; renderGiftGrid(); }; });
+  }
+
+  document.getElementById('regHeartBurstBtn')?.addEventListener('click', () => {
+    spawnHeartParticles('#FB7185', 8);
+    document.getElementById('regLikeBtn')?.click();
+  });
+  document.getElementById('regOpenGiftBtn')?.addEventListener('click', async () => {
+    if (!window.TCG?.getToken?.()) return window.TCG?.showToast?.('လက်ဆောင်ပေးရန် TIVO SHOP အကောင့် အရင်ဝင်ပါ', false);
+    const m = document.getElementById('regLiveGiftModal'); if (!m) return;
+    const u = window.TCG.getUser?.();
+    const bl = document.getElementById('regGiftBalLbl');
+    if (bl && u) bl.textContent = `TIVO Wallet လက်ကျန်: ${Number(u.walletBalanceMmk || 0).toLocaleString()} MMK`;
+    renderGiftGrid();
+    m.style.display = 'flex';
+  });
+  document.getElementById('regCloseGiftBtn')?.addEventListener('click', () => { const m = document.getElementById('regLiveGiftModal'); if (m) m.style.display = 'none'; });
+  document.getElementById('regSendGiftConfirmBtn')?.addEventListener('click', async () => {
+    const btn = document.getElementById('regSendGiftConfirmBtn');
+    const msg = document.getElementById('regGiftMsgInp')?.value.trim() || '';
+    const activeChip = document.querySelector('#regRoomStrip .ml-room-chip.active');
+    const roomId = activeChip?.dataset?.rid || window._tivoActiveViewerRoomId || '';
+    if (!roomId) return window.TCG?.showToast?.('လက်ရှိ Live ခန်း မတွေ့ပါ', false);
+    btn.disabled = true;
+    try {
+      const d = await (await fetch(window.TCG.api('/api/live/gift'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...window.TCG.authHeaders() }, body: JSON.stringify({ roomId, giftId: selGiftId, message: msg }) })).json();
+      if (d.ok) {
+        document.getElementById('regGiftMsgInp').value = '';
+        document.getElementById('regLiveGiftModal').style.display = 'none';
+        window.TCG?.showToast?.('လက်ဆောင် ပေးပို့ပြီးပါပြီ!');
+      } else window.TCG?.showToast?.(d.error || 'ပေးပို့မရပါ', false);
+    } finally { btn.disabled = false; }
+  });
+
+  sk?.on('live:room-gift', showViewerGiftAlert);
+  sk?.on('live:channel-started', (p) => {
+    const me = window.TCG?.getUser?.();
+    if (me && Array.isArray(p?.followerUserIds) && p.followerUserIds.includes(me.userId)) {
+      window.TCG?.showAppNotificationBanner?.({ title: `${p.channelName || 'Creator'} Live စတင်နေပါပြီ`, body: p.title || 'ကြည့်ရှုရန် နှိပ်ပါ', url: '/live.html' });
+    }
   });
 })();

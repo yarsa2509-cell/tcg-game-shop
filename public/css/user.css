@@ -4346,3 +4346,45 @@ html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
 
 /* v44.0 GOOGLE PLAY / ADMOB FULL-SCREEN INTERSTITIAL AD */
 .tivo-gp-ad-ov{position:fixed;inset:0;z-index:10000;background:#202124;display:flex;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.22s ease;}.tivo-gp-ad-ov.open{opacity:1;pointer-events:auto;}.tivo-gp-sheet{width:100%;max-width:480px;height:100dvh;background:#202124;color:#E8EAED;display:flex;flex-direction:column;overflow:hidden;}.tivo-gp-topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 8px;background:#202124;flex-shrink:0;}.tivo-gp-tag{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(168,199,250,0.16);color:#A8C7FA;border:1px solid rgba(168,199,250,0.38);}.tivo-gp-ico-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#E8EAED;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}.tivo-gp-skip-btn{min-height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.1);color:#FFF;font-size:12.5px;font-weight:800;cursor:pointer;}.tivo-gp-skip-btn.counting{color:#FDD663;cursor:default;}.tivo-gp-scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;}.tivo-gp-app-head{display:flex;align-items:center;gap:14px;padding:12px 18px 16px;}.tivo-gp-app-ico{width:76px;height:76px;border-radius:18px;object-fit:cover;flex-shrink:0;box-shadow:0 8px 20px rgba(0,0,0,0.45);}.tivo-gp-app-title{margin:0;font-size:19px;font-weight:800;color:#F8FAFC;line-height:1.25;}.tivo-gp-app-sub{font-size:13px;color:#BDC1C6;margin-top:3px;}.tivo-gp-store-row{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:#BDC1C6;font-weight:600;}.tivo-gp-meta-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin:0 16px 14px;border-top:1px solid rgba(255,255,255,0.12);border-bottom:1px solid rgba(255,255,255,0.12);}.tivo-gp-meta-col{flex:1;text-align:center;min-width:0;padding:0 4px;}.tivo-gp-meta-div{width:1px;height:38px;background:rgba(255,255,255,0.16);flex-shrink:0;}.tivo-gp-meta-lbl{font-size:11px;color:#9AA0A6;margin-bottom:4px;}.tivo-gp-meta-val{font-size:17px;font-weight:800;color:#F8FAFC;display:block;}.tivo-gp-stars{font-size:12px;color:#E8EAED;letter-spacing:1px;margin-top:2px;}.tivo-gp-meta-txt{font-size:11.5px;color:#E8EAED;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}.tivo-gp-media{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex-shrink:0;}.tivo-gp-media video,.tivo-gp-media img{width:100%;height:100%;object-fit:contain;display:block;}.tivo-gp-headline{padding:18px 20px;text-align:center;font-size:19px;font-weight:700;color:#F8FAFC;line-height:1.45;}.tivo-gp-footer{padding:12px 20px calc(18px + env(safe-area-inset-bottom,0px));background:#202124;flex-shrink:0;text-align:center;}.tivo-gp-install-btn{width:100%;min-height:48px;border-radius:999px;border:none;background:#A8C7FA;color:#062E6F;font-size:16px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 20px rgba(168,199,250,0.28);}.tivo-gp-web-link{display:inline-block;margin-top:9px;font-size:12.5px;color:#A8C7FA;text-decoration:none;font-weight:700;}
+
+/* v45.0 UNIVERSAL RESPONSIVE LIVE PLAYER (FIXES PHONE HALF-SCREEN SHIFT + ADAPTIVE 9:16 & 16:9 + GIFT ALERT) */
+.live-grid > *, .yt-watch-layout > * { min-width: 0 !important; max-width: 100% !important; }
+.below-ticker-bar, .below-promo-bar, .yt-info-card, .yt-action-strip { max-width: 100% !important; overflow-x: auto; box-sizing: border-box; }
+.video-stage-wrap {
+  position: relative !important; width: 100% !important; max-width: 100% !important;
+  aspect-ratio: 16 / 9; background: #050811 !important; overflow: hidden !important;
+  display: flex; align-items: center; justify-content: center;
+}
+.video-stage-wrap.is-portrait {
+  aspect-ratio: 9 / 16 !important; max-height: 76dvh !important; margin: 0 auto !important;
+  background: radial-gradient(circle at center, #111827 0%, #03060E 100%) !important;
+}
+@media (min-width: 720px) {
+  .video-stage-wrap.is-portrait { max-width: 430px !important; }
+}
+#regPlayerContainer {
+  position: relative; width: 100% !important; height: 100% !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  overflow: hidden !important;
+}
+#regPlayerContainer video {
+  width: 100% !important; height: 100% !important; display: block !important;
+  object-fit: contain !important; margin: 0 auto !important;
+}
+.video-stage-wrap.is-portrait #regPlayerContainer video { object-fit: cover !important; }
+
+/* Live Gift Alert Banner on Viewer Stage */
+.live-gift-banner {
+  position: absolute; left: 10px; right: 10px; top: 52px; z-index: 25;
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: 14px; background: rgba(7, 12, 24, 0.90); backdrop-filter: blur(12px);
+  border: 1.5px solid #FACC15; box-shadow: 0 12px 28px rgba(0,0,0,0.6);
+  color: #F8FAFC; animation: giftPopIn 0.28s ease; pointer-events: none;
+}
+@keyframes giftPopIn { from { opacity: 0; transform: translateY(-14px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.live-gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.live-gift-tile {
+  padding: 10px 8px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--bg-card); text-align: center; cursor: pointer; transition: all 0.14s ease;
+}
+.live-gift-tile.active { border-color: #FACC15; background: rgba(250,204,21,0.12); transform: translateY(-1px); }
