@@ -1557,7 +1557,7 @@
 
     // Ensure custom logo upload automatically enables watermark visibility
     document.getElementById('stLiveWmFile')?.addEventListener('change', () => {
-      window._stWmVisible = true;
+      window._stWmVisible = false;
       const chk = document.getElementById('stLiveWmToggle'); if (chk) chk.checked = true;
     });
 
