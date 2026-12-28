@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#DC2626"/><stop offset="100%" stop-color="#450A0A"/></linearGradient></defs>
-  <circle cx="64" cy="64" r="58" fill="url(#o)" stroke="#F87171" stroke-width="6"/>
-  <text x="64" y="82" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="56" fill="#FFFFFF">B</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#0F172A"/><path d="M60 16L100 34V62C100 84 82 100 60 108C38 100 20 84 20 62V34L60 16Z" fill="#BE123C" stroke="#FB7185" stroke-width="4"/><text x="60" y="72" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="900" font-size="42">B</text></svg>

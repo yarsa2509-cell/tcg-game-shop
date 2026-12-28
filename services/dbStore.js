@@ -1,222 +1,222 @@
+'use strict';
 const fs = require('fs');
 const path = require('path');
 
-let PgPool = null;
-try { PgPool = require('pg').Pool; } catch (_) { PgPool = null; }
+const DATA_DIR = path.join(__dirname, '..', 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
 
-const DATA_DIR = String(process.env.DATA_DIR || '').trim()
-  ? path.resolve(String(process.env.DATA_DIR).trim())
-  : path.join(__dirname, '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'db.json');
-const BACKUP_DIR = path.join(DATA_DIR, 'backups');
+const DEFAULT_DB = () => ({
+  appVersion: '46.0.0',
+  users: [],
+  studioAccounts: [],
+  sessions: {},
+  studioSessions: {},
+  games: [
+    {
+      id: 'mlbb',
+      name: 'Mobile Legends: Bang Bang',
+      category: 'Games',
+      badge: 'POPULAR',
+      active: true,
+      packages: [
+        { id: 'ml-86', title: '86 Diamonds', priceMmk: 5200 },
+        { id: 'ml-172', title: '172 Diamonds', priceMmk: 10300 },
+        { id: 'ml-257', title: '257 Diamonds', priceMmk: 15200 },
+        { id: 'ml-wkp', title: 'Weekly Diamond Pass', priceMmk: 6200 },
+      ],
+    },
+    {
+      id: 'pubgm',
+      name: 'PUBG Mobile',
+      category: 'Games',
+      badge: 'HOT',
+      active: true,
+      packages: [
+        { id: 'pg-60', title: '60 UC', priceMmk: 3600 },
+        { id: 'pg-325', title: '325 UC', priceMmk: 17900 },
+        { id: 'pg-660', title: '660 UC', priceMmk: 35500 },
+      ],
+    },
+    {
+      id: 'freefire',
+      name: 'Free Fire',
+      category: 'Games',
+      badge: 'INSTANT',
+      active: true,
+      packages: [
+        { id: 'ff-100', title: '100 Diamonds', priceMmk: 3400 },
+        { id: 'ff-310', title: '310 Diamonds', priceMmk: 10200 },
+        { id: 'ff-520', title: '520 Diamonds', priceMmk: 16900 },
+      ],
+    },
+    {
+      id: 'tivo-ai',
+      name: 'TIVO AI Subscriptions',
+      category: 'AI Services',
+      badge: 'PRO',
+      active: true,
+      packages: [
+        { id: 'ai-go', title: 'TIVO AI GO (30 Days)', priceMmk: 12000 },
+        { id: 'ai-plus', title: 'TIVO AI PLUS (30 Days)', priceMmk: 29000 },
+      ],
+    },
+  ],
+  banks: [
+    { id: 'kbzpay', name: 'KBZPay', accountName: 'TIVO OFFICIAL', accountNumber: '09700000001', active: true },
+    { id: 'wavepay', name: 'WavePay', accountName: 'TIVO OFFICIAL', accountNumber: '09700000002', active: true },
+    { id: 'ayapay', name: 'AYA Pay', accountName: 'TIVO OFFICIAL', accountNumber: '09700000003', active: true },
+    { id: 'uab', name: 'uab Visa / Pay', accountName: 'TIVO OFFICIAL', accountNumber: '09700000004', active: true },
+  ],
+  deposits: [],
+  orders: [],
+  tournaments: [
+    {
+      id: 'trn-mlbb-s1',
+      title: 'TIVO Official MLBB Championship',
+      game: 'MLBB',
+      prizePool: '1,000,000 MMK',
+      entryFeeMmk: 0,
+      maxTeams: 16,
+      status: 'OPEN',
+      rules: '5v5 Custom Draft Pick • Official TIVO Referee • Fair Play Required',
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  registrations: [],
+  liveRooms: [],
+  highlights: [],
+  channelFollowers: {},
+  liveReports: [],
+  studioConfig: {
+    accessMode: 'open',
+    maxConcurrentLives: 20,
+    allowUserHighlights: true,
+    requireTivoShopAccount: true,
+  },
+  adSettings: {
+    enabled: true,
+    dailyLimit: 2,
+    strictPlatformIsolation: true,
+    hideSelfDownloadInNativeApp: true,
+  },
+  ads: [
+    {
+      id: 'ad-shop-official',
+      platform: 'shop',
+      surface: 'web',
+      placement: 'interstitial',
+      active: true,
+      title: 'TIVO SHOP Official App',
+      subtitle: 'ဂိမ်းစိန်၊ UC နှင့် Live ကြည့်ရှုမှု အမြန်ဆုံးသုံးရန်',
+      promoHeadline: 'TIVO SHOP တရားဝင် Android App ကို ဖုန်းထဲ တိုက်ရိုက်သွင်းယူပါ',
+      mediaType: 'image',
+      mediaUrl: '/assets/images/og-banner.png?v=460',
+      appIconUrl: '/assets/images/tivo-logo.png?v=460',
+      appRating: '4.9',
+      appCategory: 'Shopping',
+      appDeveloper: 'TIVO Official',
+      skipSeconds: 5,
+      ctaLabel: 'ဝဘ်ဆိုက် ဖွင့်ကြည့်ရန်',
+      ctaUrl: '/',
+      fileLabel: 'သွင်းရန် (TIVO SHOP APK)',
+      fileUrl: '/api/app-apk',
+      fileName: 'TIVO-SHOP.apk',
+      impressions: 0,
+      clicks: 0,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      id: 'ad-studio-official',
+      platform: 'studio',
+      surface: 'web',
+      placement: 'interstitial',
+      active: true,
+      title: 'TIVO STUDIO Official App',
+      subtitle: '1080p HD Live၊ Scoreboard နှင့် ဖုန်း ၂ လုံးချိတ် စနစ်',
+      promoHeadline: 'TIVO STUDIO တရားဝင် Broadcaster App ကို ဖုန်းထဲ တိုက်ရိုက်သွင်းယူပါ',
+      mediaType: 'image',
+      mediaUrl: '/assets/images/studio-og.png?v=460',
+      appIconUrl: '/assets/images/studio-logo.png?v=460',
+      appRating: '4.9',
+      appCategory: 'Video Tools',
+      appDeveloper: 'TIVO STUDIO Official',
+      skipSeconds: 5,
+      ctaLabel: 'Studio Web ဖွင့်မည်',
+      ctaUrl: '/studio.html',
+      fileLabel: 'သွင်းရန် (TIVO STUDIO APK)',
+      fileUrl: '/api/studio-apk',
+      fileName: 'TIVO-STUDIO.apk',
+      impressions: 0,
+      clicks: 0,
+      createdAt: new Date().toISOString(),
+    },
+  ],
+  geoRules: {
+    enabled: false,
+    mode: 'blacklist',
+    countries: [],
+    regions: [],
+    blockedIps: [],
+    allowlistIps: [],
+    blockMessageMy: 'သင့်ဒေသ/နိုင်ငံမှ ဤဝန်ဆောင်မှုကို ဝင်ရောက်အသုံးပြုခွင့် ယာယီပိတ်ထားပါသည်။',
+    blockMessageEn: 'Access from your country or region is restricted by administrator policy.',
+  },
+  blueMarkQueue: [],
+  giftCatalog: [
+    { id: 'heart_free', name: 'Heart Burst', label: 'အသဲစတစ်ကာ (အခမဲ့)', priceMmk: 0, tier: 'free', color: '#FB7185', active: true },
+    { id: 'rose', name: 'Rose', label: 'နှင်းဆီပန်း', priceMmk: 100, tier: 'basic', color: '#F43F5E', active: true },
+    { id: 'fire_heart', name: 'Fire Heart', label: 'မီးတောက်အသဲ', priceMmk: 500, tier: 'silver', color: '#F97316', active: true },
+    { id: 'diamond_star', name: 'Diamond Star', label: 'စိန်ကြယ်စင်', priceMmk: 2000, tier: 'gold', color: '#38BDF8', active: true },
+    { id: 'golden_crown', name: 'Golden Crown', label: 'ရွှေသရဖူ', priceMmk: 5000, tier: 'epic', color: '#FACC15', active: true },
+    { id: 'dragon_trophy', name: 'Dragon Trophy', label: 'နဂါးဆုဖလား', priceMmk: 10000, tier: 'legend', color: '#A855F7', active: true },
+  ],
+  giftOrders: [],
+  giftLedger: [],
+  supportMessages: [],
+  appUpdate: { enabled: false, latestVersion: '46.0.0', minSupportedVersion: '45.0.0', blockLegacyVersions: false, title: 'TIVO SHOP v46.0.0', changelog: '' },
+  studioUpdate: { enabled: false, latestVersion: '46.0.0', minSupportedVersion: '45.0.0', blockLegacyVersions: false, title: 'TIVO STUDIO v46.0.0', changelog: '' },
+  logs: [],
+});
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-fs.mkdirSync(BACKUP_DIR, { recursive: true });
+let dbCache = null;
 
-let pgPool = null;
-let pgReady = false;
-let pgSaveQueue = Promise.resolve();
-
-function getStorageMode() {
-  if (pgReady && pgPool) return 'postgresql+local';
-  if (process.env.DATA_DIR) return 'persistent_disk';
-  return 'local_atomic_json';
-}
-
-function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
-
-function backupBeforeMigration(raw, fromVersion) {
+function loadDB() {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  const def = DEFAULT_DB();
   try {
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    fs.writeFileSync(path.join(BACKUP_DIR, `db-backup-v${fromVersion || 0}-${stamp}.json`), JSON.stringify(raw, null, 2), 'utf8');
-    const files = fs.readdirSync(BACKUP_DIR).filter((f) => f.endsWith('.json')).sort();
-    while (files.length > 15) {
-      try { fs.unlinkSync(path.join(BACKUP_DIR, files.shift())); } catch (_) {}
+    if (fs.existsSync(DB_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      dbCache = {
+        ...def,
+        ...raw,
+        appVersion: '46.0.0',
+        studioConfig: { ...def.studioConfig, ...(raw.studioConfig || {}) },
+        adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
+        geoRules: { ...def.geoRules, ...(raw.geoRules || {}) },
+        appUpdate: { ...def.appUpdate, ...(raw.appUpdate || {}) },
+        studioUpdate: { ...def.studioUpdate, ...(raw.studioUpdate || {}) },
+      };
+      return dbCache;
     }
-  } catch (_) {}
-}
-
-function migrateDB(raw, defaultDb) {
-  if (!raw || typeof raw !== 'object') return deepClone(defaultDb);
-  const prevVer = Number(raw.schemaVersion || 12);
-  if (prevVer < 16) backupBeforeMigration(raw, prevVer);
-
-  const merged = { ...deepClone(defaultDb), ...raw };
-  merged.schemaVersion = 16;
-  merged.appVersion = '43.0.0';
-
-  merged.socialLinks = { ...defaultDb.socialLinks, ...(raw.socialLinks || {}) };
-  merged.mediaFiles = { ...(raw.mediaFiles || {}) };
-  merged.exchangeRates = { ...defaultDb.exchangeRates, ...(raw.exchangeRates || {}) };
-  merged.seasonConfig = { autoMode: true, id: 'dec_christmas', targetScope: 'both', userOverrides: {}, ...defaultDb.seasonConfig, ...(raw.seasonConfig || {}) };
-  if (!merged.seasonConfig.userOverrides || typeof merged.seasonConfig.userOverrides !== 'object') merged.seasonConfig.userOverrides = {};
-  merged.appUpdate = { ...(defaultDb.appUpdate || {}), ...(raw.appUpdate || {}) };
-  merged.studioUpdate = { ...(defaultDb.studioUpdate || {}), ...(raw.studioUpdate || {}) };
-  merged.appConfig = { ...(defaultDb.appConfig || {}), ...(raw.appConfig || {}) };
-  merged.aiIntelligence = { totalChats: 0, learnedFacts: [], topicCounts: {}, activeModel: 'tivo-adaptive-core', ...(raw.aiIntelligence || {}) };
-  merged.aiConfig = { voiceEnabled: true, voiceRate: 1.0, voicePitch: 1.0, ...(defaultDb.aiConfig || {}), ...(raw.aiConfig || {}) };
-  merged.paymentConfig = { allBanksEnabled: true, ...(defaultDb.paymentConfig || {}), ...(raw.paymentConfig || {}) };
-  if (raw.vapidKeys && raw.vapidKeys.publicKey && raw.vapidKeys.privateKey) {
-    merged.vapidKeys = { publicKey: raw.vapidKeys.publicKey, privateKey: raw.vapidKeys.privateKey };
-  }
-  merged.regularLive = { ...defaultDb.regularLive, ...(raw.regularLive || {}) };
-  merged.liveMatch = { ...defaultDb.liveMatch, ...(raw.liveMatch || {}) };
-  merged.liveMatch.teamA = { ...defaultDb.liveMatch.teamA, ...(raw.liveMatch?.teamA || {}) };
-  merged.liveMatch.teamB = { ...defaultDb.liveMatch.teamB, ...(raw.liveMatch?.teamB || {}) };
-  merged.liveMatch.adBanner = { ...defaultDb.liveMatch.adBanner, ...(raw.liveMatch?.adBanner || {}) };
-  merged.liveMatch.streamSources = { ...defaultDb.liveMatch.streamSources, ...(raw.liveMatch?.streamSources || {}) };
-
-  ['regularLive', 'liveMatch'].forEach((k) => {
-    merged[k].userReactions = merged[k].userReactions && typeof merged[k].userReactions === 'object' ? merged[k].userReactions : {};
-    merged[k].reactions = { like: 0, love: 0, haha: 0, wow: 0, sad: 0, angry: 0, ...(merged[k].reactions || {}) };
-  });
-
-  const existingBanks = Array.isArray(raw.banks) && raw.banks.length ? deepClone(raw.banks) : deepClone(defaultDb.banks);
-  existingBanks.forEach((b) => { if (!b.currency) b.currency = (b.key === 'krungthai' || b.key === 'truemoney') ? 'THB' : b.key === 'visa' ? 'USD' : 'MMK'; if (b.enabled === undefined) b.enabled = true; });
-  defaultDb.banks.forEach((defB) => { if (!existingBanks.find((x) => x.key === defB.key)) existingBanks.push(deepClone(defB)); });
-  merged.banks = existingBanks;
-
-  const existingGames = Array.isArray(raw.games) && raw.games.length ? deepClone(raw.games) : deepClone(defaultDb.games);
-  existingGames.forEach((g) => { if (!Array.isArray(g.packages)) g.packages = []; if (g.active === undefined) g.active = true; });
-  defaultDb.games.forEach((defG) => {
-    if (!existingGames.find((x) => x.key === defG.key)) existingGames.push(deepClone(defG));
-  });
-  merged.games = existingGames;
-
-  [
-    'gameEvents', 'tournaments', 'registrations', 'wagers', 'wagerRequests',
-    'orders', 'deposits', 'suspiciousQueue', 'users', 'sessions',
-    'pushSubscriptions', 'supportThreads', 'comments', 'regularComments',
-    'reports', 'bans', 'appeals', 'highlights', 'systemLogs'
-  ].forEach((k) => {
-    merged[k] = Array.isArray(raw[k]) ? raw[k] : (Array.isArray(defaultDb[k]) ? deepClone(defaultDb[k]) : []);
-  });
-
-  // Backfill unique 4-digit regCode & country/customLinks on existing registrations
-  const usedRegCodes = new Set(merged.registrations.map((r) => String(r.regCode || '')).filter((c) => /^\d{4}$/.test(c)));
-  merged.registrations.forEach((r) => {
-    if (!/^\d{4}$/.test(String(r.regCode || ''))) {
-      let code = '';
-      for (let k = 0; k < 500; k++) {
-        const cand = String(1000 + Math.floor(Math.random() * 9000));
-        if (!usedRegCodes.has(cand)) { code = cand; break; }
-      }
-      if (!code) code = String(1000 + (usedRegCodes.size % 9000));
-      usedRegCodes.add(code);
-      r.regCode = code;
-    }
-    if (!r.country) r.country = 'Myanmar';
-    if (!Array.isArray(r.customLinks)) r.customLinks = [];
-  });
-
-  // Backfill v13 Wager fields without losing existing wagers
-  merged.wagers.forEach((w) => {
-    if (!Array.isArray(w.messages)) w.messages = [];
-    if (!Array.isArray(w.paymentProofs)) w.paymentProofs = [];
-    if (!Array.isArray(w.challengers)) w.challengers = [];
-    if (w.autoJoin === undefined) w.autoJoin = true;
-    if (!w.heroA) w.heroA = { key: '', name: '', role: '', image: '' };
-    if (!w.heroB) w.heroB = { key: '', name: '', role: '', image: '' };
-    if (w.posterUrl === undefined) w.posterUrl = '';
-    if (w.videoUrl === undefined) w.videoUrl = '';
-    if (w.directLink === undefined) w.directLink = '';
-    if (w.scheduleTime === undefined) w.scheduleTime = '';
-    if (w.laneOrMap === undefined) w.laneOrMap = '';
-    if (w.escrowLockedMmk === undefined) w.escrowLockedMmk = 0;
-    if (!Array.isArray(w.escrowContributors)) w.escrowContributors = [];
-  });
-
-  // Ensure default seasonal banners on initial gameEvents if empty
-  merged.gameEvents.forEach((e) => {
-    if (!e.posterUrl) {
-      if (e.gameKey === 'mlbb') e.posterUrl = '/assets/images/event-mlbb-season.png';
-      else if (e.gameKey === 'pubg') e.posterUrl = '/assets/images/event-pubg-season.png';
-      else if (e.gameKey === 'freefire') e.posterUrl = '/assets/images/event-ff-season.png';
-    }
-  });
-
-  merged.highlights.forEach((h) => {
-    if (typeof h.views !== 'number') h.views = 0;
-    if (typeof h.likes !== 'number') h.likes = 0;
-    if (!Array.isArray(h.likedBy)) h.likedBy = [];
-    if (!h.duration) h.duration = '';
-  });
-  return merged;
-}
-
-function writeAtomicLocal(data) {
-  const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
-  fs.renameSync(tmpPath, DB_PATH);
-}
-
-function loadLocalDB(defaultDb) {
-  try {
-    if (fs.existsSync(DB_PATH)) {
-      const migrated = migrateDB(JSON.parse(fs.readFileSync(DB_PATH, 'utf8')), defaultDb);
-      writeAtomicLocal(migrated);
-      return migrated;
-    }
-  } catch (e) { console.error('Local DB load warning:', e.message); }
-  const fresh = migrateDB(defaultDb, defaultDb);
-  writeAtomicLocal(fresh);
-  return fresh;
-}
-
-async function initCloudSync(currentDb, defaultDb, onHydrate) {
-  const dbUrl = String(process.env.DATABASE_URL || '').trim();
-  if (!dbUrl || !PgPool) return false;
-  try {
-    pgPool = new PgPool({
-      connectionString: dbUrl,
-      ssl: dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1') ? false : { rejectUnauthorized: false },
-      max: 4,
-    });
-    await pgPool.query(`
-      CREATE TABLE IF NOT EXISTS tivo_state_store (
-        store_key TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      );
-    `);
-    const res = await pgPool.query('SELECT payload FROM tivo_state_store WHERE store_key = $1', ['main_db']);
-    pgReady = true;
-    if (res.rows && res.rows[0] && res.rows[0].payload) {
-      const cloudDb = migrateDB(res.rows[0].payload, defaultDb);
-      writeAtomicLocal(cloudDb);
-      onHydrate && onHydrate(cloudDb);
-      console.log('TIVO v13 DB hydrated from Supabase/PostgreSQL (zero-data-loss active).');
-    } else {
-      await persistCloud(currentDb);
-      console.log('TIVO v13 DB initialized in PostgreSQL cloud store.');
-    }
-    return true;
   } catch (e) {
-    console.error('PostgreSQL cloud sync fallback:', e.message);
-    pgReady = false;
-    return false;
+    console.warn('[dbStore] Failed reading db.json, resetting defaults:', e.message);
+  }
+  dbCache = def;
+  saveDB(dbCache);
+  return dbCache;
+}
+
+function saveDB(db) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const target = db || dbCache;
+    if (!target) return;
+    const tmp = DB_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(target, null, 2), 'utf8');
+    fs.renameSync(tmp, DB_FILE);
+  } catch (e) {
+    console.warn('[dbStore] saveDB failed:', e.message);
   }
 }
 
-function persistCloud(data) {
-  if (!pgReady || !pgPool) return Promise.resolve();
-  const snapshot = JSON.stringify(data);
-  pgSaveQueue = pgSaveQueue
-    .then(() =>
-      pgPool.query(
-        `INSERT INTO tivo_state_store (store_key, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (store_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        ['main_db', snapshot]
-      )
-    )
-    .catch((err) => console.error('Cloud DB sync error:', err.message));
-  return pgSaveQueue;
-}
-
-function saveDB(data) {
-  try { writeAtomicLocal(data); } catch (e) { console.error('Local saveDB error:', e.message); }
-  persistCloud(data);
-}
-
-module.exports = { DATA_DIR, DB_PATH, BACKUP_DIR, getStorageMode, migrateDB, loadLocalDB, initCloudSync, saveDB, backupBeforeMigration };
+module.exports = { loadDB, saveDB, DEFAULT_DB };

@@ -1,32 +1,20 @@
 {
-  "id": "/studio.html",
-  "name": "TIVO STUDIO — Official Live Broadcast",
+  "name": "TIVO STUDIO Broadcaster",
   "short_name": "TIVO STUDIO",
-  "description": "Official TIVO Live Studio for HD WebRTC Esports Broadcasting, Dual-Phone Link, Outer Game Screen Capture & Blue Mark Creators.",
-  "start_url": "/studio.html?source=pwa",
-  "scope": "/",
+  "start_url": "/studio.html",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#070B14",
-  "theme_color": "#070B14",
-  "categories": [
-    "entertainment",
-    "games",
-    "social",
-    "video"
-  ],
+  "theme_color": "#BE123C",
   "icons": [
     {
-      "src": "/assets/images/studio-icon-192.png?v=430",
+      "src": "/assets/images/studio-icon-192.png?v=460",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "/assets/images/studio-logo.png?v=430",
+      "src": "/assets/images/studio-icon-512.png?v=460",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
