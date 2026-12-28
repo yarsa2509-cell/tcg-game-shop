@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "38.0.0",
-  "description": "TIVO SHOP & TIVO STUDIO v38.0 — True Zero Auto-Update (Permanent Locked User & Studio Caches + Client-Frozen About Version), Ultra-Clean Separate-Screen Live Studio + TIVO AI, Country On/Off & Ban, Smooth 18+ Blue Mark + Security Shield, 12-Month & Holiday Button Engine, 12-Language OS Notifications & Store-Only Official Ads",
+  "version": "39.0.0",
+  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v39.0 — Separate Studio Accounts with English ST-IDs, Studio Temp/Perm Block + Countdown + Appeals, Full Admin Studio Inspector, TIVO AI Everywhere (User + Studio + Admin), Strict Zero Auto-Update + Client-Frozen About Versions & Phone-First Polished UI",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

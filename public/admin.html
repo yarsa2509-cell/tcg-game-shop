@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" /><meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="stylesheet" href="/css/admin.css?v=380" />
-  <title>TIVO SHOP Admin Command Center v38.0</title>
-<link rel="icon" href="/favicon.ico?v=380" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=380" /></head>
+  <link rel="stylesheet" href="/css/admin.css?v=390" />
+  <title>TIVO SHOP Admin Command Center v39.0</title>
+<link rel="icon" href="/favicon.ico?v=390" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=390" /></head>
 <body>
   <!-- Dedicated Admin Command Center Login Gate -->
   <div id="adminPinGate" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px;">
     <div class="adm-card" style="max-width:410px;width:100%;text-align:center;padding:24px;border-color:rgba(56,189,248,0.42);">
-      <img src="/assets/images/tivo-logo.png?v=380" alt="TIVO SHOP" style="width:62px;height:62px;border-radius:16px;margin:0 auto 10px;display:block;border:1.5px solid rgba(56,189,248,0.45);" />
+      <img src="/assets/images/tivo-logo.png?v=390" alt="TIVO SHOP" style="width:62px;height:62px;border-radius:16px;margin:0 auto 10px;display:block;border:1.5px solid rgba(56,189,248,0.45);" />
       <span class="slip-pill green" style="margin-bottom:8px;display:inline-block;">ADMIN PORTAL • ISOLATED ACCESS</span>
-      <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO SHOP Admin v38.0</h1>
+      <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO SHOP Admin v39.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:0 0 14px;line-height:1.5;">တရားဝင် Admin PIN ဖြင့် စတိုး၊ အသုံးပြုသူ၊ Live Studio မူဝါဒနှင့် အပ်ဒိတ်များကို စီမံခန့်ခွဲပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <div class="adm-pin-wrap">
@@ -32,7 +32,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v38.0</strong>
+      <strong style="font-size:14px;">TIVO SHOP Admin v39.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;" aria-label="Refresh"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
     </div>
 
@@ -40,14 +40,15 @@
     <div class="admin-shell">
       <aside class="admin-sidebar" id="adminSidebar">
         <div style="display:flex;align-items:center;gap:10px;padding:6px 8px 12px;border-bottom:1px solid var(--a-border);margin-bottom:6px;">
-          <img src="/assets/images/tivo-logo.png?v=380" style="width:34px;height:34px;" />
-          <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v38.0 COMMAND</div></div>
+          <img src="/assets/images/tivo-logo.png?v=390" style="width:34px;height:34px;" />
+          <div><div style="font-size:14px;font-weight:900;">TIVO SHOP ADMIN</div><div style="font-size:10px;color:var(--a-accent);font-weight:800;">v39.0 COMMAND</div></div>
           <button type="button" id="closeSidebarBtn" class="adm-btn adm-btn-ghost adm-close-sb-btn" style="margin-left:auto;padding:5px 8px;"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </div>
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="suspicious"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg><span data-ai18n="nav_suspicious">မသင်္ကာစလစ်များ</span></span><span id="navSusBadge" class="adm-badge" style="display:none;">0</span></button>
         <button type="button" class="adm-nav-btn" data-panel="orders"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span data-ai18n="nav_orders">ငွေဖြည့်နှင့် အော်ဒါ</span></span><span id="navOrdBadge" class="adm-badge" style="display:none;">0</span></button>
         <button type="button" class="adm-nav-btn" data-panel="users"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-ai18n="nav_users">အသုံးပြုသူများနှင့် ငွေထည့်/နှုတ်</span></span></button>
+                <button type="button" class="adm-nav-btn" data-panel="studio-accounts"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-ai18n="nav_studio_accts">Studio အကောင့်များ (ST-ID)</span></span><span id="navStAppealBadge" class="adm-badge" style="display:none;background:#F59E0B;color:#0B0D12;">0</span></button>
         <button type="button" class="adm-nav-btn" data-panel="live"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-ai18n="nav_live">တိုက်ရိုက်ထုတ်လွှင့်မှု</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="tournaments"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-ai18n="nav_tournaments">ပြိုင်ပွဲများနှင့် လင့်ခ်</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="wagers"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-ai18n="nav_wagers">ကြေးပွဲ စီမံခန့်ခွဲမှု</span></span><span id="navWgrBadge" class="adm-badge" style="display:none;background:#F59E0B;color:#0B0D12;">0</span></button>
@@ -147,6 +148,39 @@
         </section>
 
         <!-- PANEL: LIVE (REGULAR YT/FB/TT AUTO-END + ADMIN AUDIO+VIDEO RECORD-TO-LIVE -> HIGHLIGHT) -->
+                <!-- PANEL: DEDICATED LIVE STUDIO CREATOR ACCOUNTS (ENGLISH ST-XXXXXX IDs, SEPARATE FROM USER ACCOUNTS) -->
+        <section class="adm-panel" id="panel-studio-accounts" style="display:none;">
+          <div class="adm-card" style="border-color:rgba(245,158,11,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <h2 style="font-size:15.5px;font-weight:900;color:var(--a-amber);">Studio အကောင့် အယူခံတင်သွင်းမှုများ (Studio Ban Appeals)</h2>
+                <div style="font-size:12px;color:var(--a-sub);margin-top:2px;">Block ခံထားရသော Live Studio Creator (ST-ID) များ တင်သွင်းလာသည့် အယူခံများကို သီးခြားစစ်ဆေးနိုင်သည်</div>
+              </div>
+              <span id="stAppealsPendingBadge" class="slip-pill yellow">0 Pending</span>
+            </div>
+            <div id="stAppealsListWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+
+          <div class="adm-card" style="border-color:rgba(225,29,72,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+              <div>
+                <h2 style="font-size:16px;font-weight:900;">Live Studio Creator စာရင်း <span id="stAccountsTotalPill" class="slip-pill green" style="margin-left:6px;">0 Creators</span></h2>
+                <div style="font-size:12px;color:var(--a-sub);margin-top:2px;">Creator (ST-XXXXXX) တစ်ဦးချင်းစီကို နှိပ်ပြီး အသေးစိတ်ကြည့်ခြင်း၊ ယာယီ/အမြဲတမ်း Block၊ တစ်ဦးချင်း Studio အပ်ဒိတ်နှင့် Creator Mark ထိန်းချုပ်နိုင်သည်</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="stAcctStatusFilter" class="adm-select" style="width:150px;">
+                  <option value="all">အားလုံး (All)</option>
+                  <option value="active">Active Studios</option>
+                  <option value="blocked">Blocked Studios</option>
+                  <option value="verified">Creator Mark</option>
+                </select>
+                <input id="stAcctSearchInput" class="adm-input" style="max-width:240px;" placeholder="Channel / ST-ID / Email ရှာရန်..." />
+              </div>
+            </div>
+            <div id="stAccountsWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </section>
+
         <section class="adm-panel" id="panel-live" style="display:none;">
           <div class="adm-subtabs" role="tablist">
             <button type="button" class="adm-subtab-btn active" data-lsub="links">Link Live (YT/FB/TT)</button>
@@ -679,8 +713,8 @@
             </div>
 
             <div class="adm-form-grid">
-              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="38.0.0" placeholder="38.0.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v38.0.0" placeholder="TIVO Update" /></div>
+              <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="39.0.0" placeholder="39.0.0" /></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v39.0.0" placeholder="TIVO Update" /></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -718,7 +752,7 @@
             <div class="adm-card adm-card-accent" style="border-color:rgba(225,29,72,0.5);">
               <div class="adm-card-head">
                 <div style="display:flex;align-items:center;gap:10px;">
-                  <img src="/assets/images/studio-logo.png?v=380" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;" alt="TIVO STUDIO" />
+                  <img src="/assets/images/studio-logo.png?v=390" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;" alt="TIVO STUDIO" />
                   <div>
                     <h2 class="adm-card-title" style="color:#FB7185;">Live Studio အပ်ဒိတ် ထိန်းချုပ်မှု (Admin-Controlled)</h2>
                     <div class="adm-card-sub">Live Studio တွင် အော်တိုအပ်ဒိတ် လုံးဝမရှိပါ — Admin မှ ဖွင့်ပေးမှသာ Creator များ အပ်ဒိတ်တင်နိုင်မည်</div>
@@ -727,8 +761,8 @@
                 <span id="admCurrentStudioUpdBadge" class="slip-pill yellow">ပိတ်ထားသည်</span>
               </div>
               <div class="adm-form-grid">
-                <div><label class="adm-field-lbl">Studio ဗားရှင်း *</label><input id="sUpdVersion" class="adm-input" value="38.0.0" placeholder="38.0.0" /></div>
-                <div><label class="adm-field-lbl">ခေါင်းစဉ်</label><input id="sUpdTitle" class="adm-input" value="TIVO STUDIO v38.0.0" placeholder="Studio Update Title" /></div>
+                <div><label class="adm-field-lbl">Studio ဗားရှင်း *</label><input id="sUpdVersion" class="adm-input" value="39.0.0" placeholder="39.0.0" /></div>
+                <div><label class="adm-field-lbl">ခေါင်းစဉ်</label><input id="sUpdTitle" class="adm-input" value="TIVO STUDIO v39.0.0" placeholder="Studio Update Title" /></div>
               </div>
               <div style="margin-bottom:10px;"><label class="adm-field-lbl">အသစ်ပြင်ဆင်ချက်များ</label><textarea id="sUpdChangelog" rows="2" class="adm-textarea" placeholder="Release notes..."></textarea></div>
               <div class="adm-upd-target-box">
@@ -901,7 +935,7 @@
     <div class="adm-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--a-border);margin-bottom:14px;">
         <div style="display:flex;align-items:center;gap:12px;min-width:0;">
-          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=380" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
+          <img id="uiAvatar" src="/assets/images/tivo-logo.png?v=390" class="user-row-avatar" style="width:52px;height:52px;" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="uiName" style="font-size:16px;">User</strong>
@@ -1005,7 +1039,80 @@
     </div>
   </div>
 
+  <!-- FULL STUDIO ACCOUNT INSPECTOR MODAL (MIRRORS USER INSPECTOR — STRICTLY SEPARATED ST-XXXXXX) -->
+  <div id="studioInspectorModal" class="adm-modal-overlay" style="z-index:255;">
+    <div class="adm-modal-box" style="max-width:560px;max-height:92vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <strong style="font-size:16px;font-weight:900;">Studio Creator အသေးစိတ် ထိန်းချုပ်မှု</strong>
+        <button type="button" id="siCloseBtn" class="adm-btn adm-btn-ghost" style="padding:5px 9px;" aria-label="Close"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div id="siHeaderInfo" class="adm-card" style="padding:12px;margin-bottom:10px;"></div>
+
+      <div class="adm-card" style="padding:12px;margin-bottom:10px;border-color:rgba(239,68,68,0.42);">
+        <strong style="font-size:13px;display:block;margin-bottom:8px;">Studio ယာယီ / အမြဲတမ်း Block နှင့် အပ်ဒိတ် ထိန်းချုပ်မှု</strong>
+        <div class="adm-form-grid" style="margin-bottom:8px;">
+          <input id="siBanHours" type="number" min="1" value="24" class="adm-input" placeholder="ယာယီ Block နာရီ (ဥပမာ 24)" />
+          <input id="siBanReason" class="adm-input" placeholder="Block အကြောင်းရင်း" value="Studio စည်းကမ်းချိုးဖောက်မှု" />
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="siTempBlockBtn" class="adm-btn adm-btn-amber">ယာယီ Block မည်</button>
+          <button type="button" id="siPermBlockBtn" class="adm-btn adm-btn-red">အမြဲတမ်း Block မည်</button>
+          <button type="button" id="siUnblockBtn" class="adm-btn adm-btn-green">Unblock ဖြည်မည်</button>
+          <button type="button" id="siSendUpdBtn" class="adm-btn adm-btn-primary">Studio အပ်ဒိတ် ပို့မည်</button>
+          <button type="button" id="siToggleMarkBtn" class="adm-btn adm-btn-ghost" style="border-color:rgba(250,204,21,0.5);color:#FACC15;">Creator Mark</button>
+          <button type="button" id="siDeleteAcctBtn" class="adm-btn adm-btn-ghost" style="color:#EF4444;border-color:rgba(239,68,68,0.45);margin-left:auto;">အကောင့်ဖျက်မည်</button>
+        </div>
+      </div>
+
+      <div class="adm-card" style="padding:12px;margin-bottom:0;">
+        <strong style="font-size:13px;display:block;margin-bottom:8px;">Studio Creator ထံ တိုက်ရိုက်အသိပေးစာ ပို့ရန်</strong>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="siNotifTitle" class="adm-input" placeholder="ခေါင်းစဉ်" value="TIVO STUDIO Official Notice" />
+          <textarea id="siNotifBody" rows="2" class="adm-textarea" placeholder="Creator ၏ Studio Inbox သို့ ပို့မည့်စာ..."></textarea>
+          <button type="button" id="siSendNotifBtn" class="adm-btn adm-btn-primary">အသိပေးစာ ပို့မည်</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN FLOATING TIVO AI COMMAND ASSISTANT (AVAILABLE ON EVERY ADMIN SCREEN!) -->
+  <button type="button" id="admAiFab" style="position:fixed;right:16px;bottom:18px;z-index:210;display:none;align-items:center;gap:7px;padding:10px 15px;border-radius:999px;border:1px solid rgba(56,189,248,0.55);background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#FFF;font-size:12.5px;font-weight:900;box-shadow:0 10px 28px rgba(37,99,235,0.48);cursor:pointer;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z"/></svg>
+    <span>TIVO AI</span>
+  </button>
+
+  <div id="admAiModal" class="adm-modal-overlay" style="z-index:280;">
+    <div class="adm-modal-box" style="max-width:520px;max-height:90vh;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:15px;font-weight:900;color:#38BDF8;display:flex;align-items:center;gap:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z"/></svg>
+          <span>TIVO AI — Admin Command Assistant</span>
+        </strong>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="admAiVoiceBtn" class="adm-btn adm-btn-ghost" style="padding:4px 9px;font-size:11px;">Voice On</button>
+          <button type="button" id="admAiCloseBtn" class="adm-btn adm-btn-ghost" style="padding:4px 8px;" aria-label="Close"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+      </div>
+      <div id="admAiFeed" style="flex:1;min-height:240px;max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:var(--a-input);border:1px solid var(--a-border);margin-bottom:10px;">
+        <div style="padding:9px 11px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);font-size:12.5px;line-height:1.5;"><strong>TIVO AI</strong><div style="margin-top:3px;color:var(--a-sub);">မင်္ဂလာပါ Admin — Dashboard စာရင်းများ၊ ငွေလွှဲပြေစာ/ဓာတ်ပုံ စစ်ဆေးခြင်း၊ ပြင်ပ Website Link ဖတ်ရှုခြင်းနှင့် ကြေညာစာရေးသားခြင်းအားလုံး မေးမြန်းနိုင်ပါသည်။</div></div>
+      </div>
+      <div id="admAiImgBar" style="display:none;align-items:center;gap:8px;margin-bottom:8px;padding:6px 9px;border-radius:9px;background:var(--a-card);border:1px solid var(--a-border);font-size:11.5px;">
+        <img id="admAiImgPrev" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" alt="" />
+        <span style="flex:1;">ပုံထည့်ထားပြီး</span>
+        <button type="button" id="admAiImgClrBtn" class="adm-btn adm-btn-red" style="padding:3px 8px;font-size:11px;">ဖျက်</button>
+      </div>
+      <form id="admAiForm" style="display:flex;gap:7px;align-items:center;">
+        <label class="adm-btn adm-btn-ghost" style="padding:8px 10px;cursor:pointer;position:relative;overflow:hidden;" title="Attach image">
+          <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <input id="admAiImgInp" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;" />
+        </label>
+        <input id="admAiInp" class="adm-input" style="flex:1;" placeholder="Admin မေးခွန်း သို့မဟုတ် Website Link ရေးပါ..." autocomplete="off" />
+        <button type="submit" id="admAiSendBtn" class="adm-btn adm-btn-primary">ပို့</button>
+      </form>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/gameCatalog.js?v=380"></script><script src="/js/admin.js?v=380"></script>
+  <script src="/js/gameCatalog.js?v=390"></script><script src="/js/admin.js?v=390"></script>
 </body>
 </html>

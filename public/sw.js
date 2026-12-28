@@ -1,25 +1,25 @@
-const SW_VERSION = 'tivo-sw-strict-lock-v38';
+const SW_VERSION = 'tivo-sw-strict-lock-v39';
 const USER_LOCK_CACHE = 'tivo-user-locked-cache';
 const STUDIO_LOCK_CACHE = 'tivo-studio-locked-cache';
 
 const USER_PRECACHE = [
   '/',
-  '/manifest.json?v=380',
-  '/assets/images/tivo-logo.png?v=380',
-  '/assets/images/icon-192.png?v=380',
-  '/css/user.css?v=380',
-  '/js/i18n.js?v=380',
-  '/js/config.js?v=380',
-  '/js/motion-engine.js?v=380',
+  '/manifest.json?v=390',
+  '/assets/images/tivo-logo.png?v=390',
+  '/assets/images/icon-192.png?v=390',
+  '/css/user.css?v=390',
+  '/js/i18n.js?v=390',
+  '/js/config.js?v=390',
+  '/js/motion-engine.js?v=390',
 ];
 
 const STUDIO_PRECACHE = [
   '/studio.html',
-  '/manifest-studio.json?v=380',
-  '/assets/images/studio-logo.png?v=380',
-  '/assets/images/studio-icon-192.png?v=380',
-  '/css/studio.css?v=380',
-  '/js/studio.js?v=380',
+  '/manifest-studio.json?v=390',
+  '/assets/images/studio-logo.png?v=390',
+  '/assets/images/studio-icon-192.png?v=390',
+  '/css/studio.css?v=390',
+  '/js/studio.js?v=390',
 ];
 
 function isStudioPath(pathname) {
@@ -141,8 +141,8 @@ self.addEventListener('push', (event) => {
     body: 'New notification received',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=380',
-    badge: '/assets/images/icon-192.png?v=380',
+    icon: '/assets/images/icon-192.png?v=390',
+    badge: '/assets/images/icon-192.png?v=390',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -150,8 +150,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=380',
-      badge: data.badge || '/assets/images/icon-192.png?v=380',
+      icon: data.icon || '/assets/images/icon-192.png?v=390',
+      badge: data.badge || '/assets/images/icon-192.png?v=390',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

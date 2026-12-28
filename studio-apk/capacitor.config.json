@@ -19,6 +19,6 @@
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
-    "appendUserAgent": "TIVOStudioApp/38.0"
+    "appendUserAgent": "TIVOStudioApp/39.0"
   }
 }
