@@ -193,11 +193,8 @@
       }
       crest.innerHTML = svgIcon;
     }
-
-    // 6. CapCut-style Dismissible Floating Seasonal Sticker (bottom-left above nav so never collides with TIVO AI!)
-    const dismissedKey = `tivo_fest_sticker_off_${season.id}`;
-    if (sessionStorage.getItem(dismissedKey) !== '1') {
-      le    document.getElementById('capcutFloatSticker')?.remove();
+    // 6. Ensure no bottom-left floating sticker overlaps phone UI
+    document.getElementById('capcutFloatSticker')?.remove();
   }
 
   function applyFestivalTheme(season) {

@@ -1120,7 +1120,7 @@
         if (s.accent) document.documentElement.style.setProperty('--fest-accent', s.accent);
         if (s.btnGrad) document.documentElement.style.setProperty('--fest-btn-grad', s.btnGrad);
         if (s.btnGlow) document.documentElement.style.setProperty('--fest-btn-glow', s.btnGlow);
-        if (window.TIVO_MOTION?.applyFestivalTheme) window.TIVO_MOTION.applyFestivalTheme(s);
+        if (window.TIVO_MOTION?.initSeasonCanvas) window.TIVO_MOTION.initSeasonCanvas(s); else if (window.TIVO_MOTION?.applyFestivalTheme) window.TIVO_MOTION.applyFestivalTheme(s);
       }
     } catch (_) {}
   }

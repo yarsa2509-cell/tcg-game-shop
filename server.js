@@ -4021,6 +4021,21 @@ function getPromoAdsList() {
   if (!Array.isArray(db.promoAds) || !db.promoAds.length) {
     db.promoAds = JSON.parse(JSON.stringify(DEFAULT_DB.promoAds));
   }
+  db.promoAds.forEach((a) => {
+    if (a && a.id === 'ad-official-tivo-v33' && !a.fileUrl) {
+      a.badge = 'SPONSORED';
+      a.title = 'Official Platform Spotlight';
+      a.subtitle = 'Official Digital Store & Live Broadcast Experience';
+      a.appIconUrl = '/assets/images/studio-logo.png?v=411';
+      a.ctaLabel = 'Open Website';
+      a.ctaUrl = '/studio.html';
+      a.fileUrl = '/api/studio-apk';
+      a.fileName = 'TIVO-STUDIO.apk';
+      a.fileLabel = 'Download App (APK)';
+      a.showPlayStoreEndCard = true;
+      a.placement = 'store';
+    }
+  });
   return db.promoAds;
 }
 
