@@ -2,22 +2,42 @@
   'use strict';
 
   document.body.classList.add('v50-admin-page');
-  let memPin = '', data = null;
+  let memPin = '';
+  let data = null;
+  let activePanelId = 'overview';
   const origFetch = window.fetch.bind(window);
+
+  // Volatile RAM-only PIN capture (zero localStorage/sessionStorage persistence)
   window.fetch = async (input, init) => {
     const u = typeof input === 'string' ? input : (input?.url || '');
+    try {
+      const h = init?.headers;
+      if (h) {
+        const hdrPin = typeof h.get === 'function' ? h.get('x-admin-pin') : (h['x-admin-pin'] || h['X-Admin-Pin']);
+        if (hdrPin && !memPin) memPin = String(hdrPin);
+      }
+    } catch (_) {}
     const res = await origFetch(input, init);
     if (u.includes('/api/admin/login') && res.ok) {
       try {
         const j = await res.clone().json();
         if (j?.ok && init?.body) {
           const p = JSON.parse(String(init.body));
-          if (p.pin) { memPin = String(p.pin); setTimeout(() => { mountNativeAdminV50(); loadV50Admin(); }, 150); }
+          if (p.pin) {
+            memPin = String(p.pin);
+            setTimeout(() => { mountNativeAdminV50(); loadV50Admin(); }, 120);
+          }
         }
       } catch (_) {}
     }
     return res;
   };
+
+  document.addEventListener('submit', (e) => {
+    const pinInp = e.target?.querySelector?.('#admPinInput, #adminPinInput, input[type="password"]');
+    if (pinInp && pinInp.value) memPin = String(pinInp.value).trim();
+  }, true);
+
   document.addEventListener('click', (e) => {
     if (e.target.closest('#admLockTopBtn, #admLockSideBtn')) { memPin = ''; data = null; }
   });
@@ -25,7 +45,22 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const hdr = () => ({ 'Content-Type': 'application/json', 'x-admin-pin': memPin });
   const COUNTRIES = ['MM', 'TH', 'CN', 'US', 'SG', 'MY', 'VN', 'ID', 'JP', 'KR', 'IN', 'GB', 'RU'];
-  const admToast = (msg, ok = true) => { document.querySelector('.v50-toast')?.remove(); const d = document.createElement('div'); d.className = 'v50-toast'; d.style.borderColor = ok ? '#10B981' : '#EF4444'; d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); };
+  const admToast = (msg, ok = true) => {
+    document.querySelector('.v50-toast')?.remove();
+    const d = document.createElement('div'); d.className = 'v50-toast';
+    d.style.borderColor = ok ? '#10B981' : '#EF4444'; d.textContent = String(msg || '');
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3600);
+  };
+
+  const ICONS = {
+    'v50-perms':    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    'v50-alerts':   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    'v50-bluemark': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    'v50-finance':  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    'v50-reports':  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+    'v50-geo':      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    'v50-theme':    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>',
+  };
 
   const V50_TABS = [
     ['v50-perms',    'Master ခွင့်ပြုချက်များ',          'global'],
@@ -37,100 +72,154 @@
     ['v50-theme',    '၁၂ ရာသီ/ပွဲတော် UI',               'global'],
   ];
 
-  function activatePanel(panelId) {
-    document.querySelectorAll('.adm-nav-btn, .v50-qbar-btn').forEach((b) => {
-      const match = b.dataset.panel === panelId;
-      b.classList.toggle('active', match);
-      if (b.classList.contains('v50-qbar-btn')) b.classList.toggle('v50-btn-primary', match);
+  function getPanelParent() {
+    const ov = document.getElementById('panel-overview');
+    if (ov && ov.parentElement) return ov.parentElement;
+    return document.querySelector('.admin-content, .adm-content, .admin-main, .adm-main, main') || document.body;
+  }
+
+  function getAllPanels() {
+    const set = new Set();
+    const parent = getPanelParent();
+    if (parent) {
+      Array.from(parent.children).forEach((el) => {
+        if (el.id && el.id.startsWith('panel-')) set.add(el);
+        else if (el.matches('section, .adm-panel, .admin-panel, .panel-section, .tab-panel')) set.add(el);
+      });
+    }
+    document.querySelectorAll('[id^="panel-"], .adm-panel, .admin-panel').forEach((el) => set.add(el));
+    return Array.from(set);
+  }
+
+  function closeMobileDrawer() {
+    document.querySelectorAll('.admin-sidebar, #admSidebar, aside').forEach((s) => s.classList.remove('open', 'show', 'active'));
+    document.querySelectorAll('#admBackdrop, .adm-backdrop, .sidebar-backdrop, .mobile-backdrop').forEach((b) => {
+      b.classList.remove('open', 'show', 'active');
+      if (getComputedStyle(b).position === 'fixed') b.style.display = 'none';
     });
-    document.querySelectorAll('.adm-panel').forEach((p) => p.classList.toggle('active', p.id === `panel-${panelId}`));
-    document.querySelector('.admin-sidebar, #admSidebar')?.classList.remove('open');
-    document.getElementById('admBackdrop')?.classList.remove('open');
-    if (panelId.startsWith('v50-') || panelId === 'ads') loadV50Admin();
+    document.body.classList.remove('sidebar-open', 'drawer-open');
+  }
+
+  function activatePanel(panelId) {
+    activePanelId = panelId;
+    const targetId = `panel-${panelId}`;
+    const targetEl = document.getElementById(targetId);
+
+    document.querySelectorAll('.adm-nav-btn, .v50-side-btn, .v50-qbar-btn, [data-panel]').forEach((b) => {
+      const pid = b.dataset.panel || b.getAttribute('data-target') || '';
+      const isMatch = pid === panelId || pid === targetId;
+      b.classList.toggle('active', isMatch);
+      if (b.classList.contains('v50-qbar-btn')) b.classList.toggle('v50-btn-primary', isMatch);
+    });
+
+    getAllPanels().forEach((p) => {
+      if (p === targetEl) {
+        p.classList.add('active');
+        p.classList.remove('hidden');
+        p.style.setProperty('display', 'block', 'important');
+        p.style.setProperty('visibility', 'visible', 'important');
+        p.style.setProperty('opacity', '1', 'important');
+      } else {
+        p.classList.remove('active');
+        p.style.setProperty('display', 'none', 'important');
+      }
+    });
+
+    closeMobileDrawer();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const parent = getPanelParent();
+    if (parent) parent.scrollTop = 0;
+
+    if (panelId.startsWith('v50-') || panelId === 'ads') {
+      if (data) renderAll();
+      loadV50Admin();
+    }
   }
 
   function mountNativeAdminV50() {
     document.querySelectorAll('#v46AdmLauncher, #v46AdmOv, #v47AdmLauncher, #v47AdmOv, #v48NativeSidebarGroup').forEach((el) => el.remove());
     const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside');
-    const main = document.querySelector('.admin-main, .adm-main, main');
-    if (!sidebar || !main) return;
+    const panelParent = getPanelParent();
+    if (!sidebar || !panelParent) return;
 
-    // 1. DEDUPLICATE & CLEAN EXISTING SIDEBAR: remove obsolete Auto-Update button & any duplicate panel buttons!
-    const seenPanels = new Set();
-    sidebar.querySelectorAll('.adm-nav-btn[data-panel]').forEach((b) => {
+    const seen = new Set();
+    sidebar.querySelectorAll('button[data-panel], .adm-nav-btn').forEach((b) => {
       const pid = String(b.dataset.panel || '');
+      if (!pid || b.classList.contains('v50-side-btn')) return;
+      if (seen.has(pid) || pid.startsWith('v48-')) { b.remove(); return; }
+      seen.add(pid);
       const tx = (b.textContent || '').trim();
-      // Remove duplicate buttons with same data-panel OR old auto-update / duplicate v48 panels
-      if (seenPanels.has(pid) || pid.startsWith('v48-') || /အပ်ဒိတ်|App Update/i.test(tx) && pid === 'updates') {
-        b.remove();
-        return;
+      if (/အပ်ဒိတ်နှင့် Backup/i.test(tx)) b.innerHTML = b.innerHTML.replace(/အပ်ဒိတ်နှင့် Backup/gi, 'ဒေတာ Backup');
+      if (/ကြော်ငြာများနှင့် App/i.test(tx)) b.innerHTML = b.innerHTML.replace(/ကြော်ငြာများနှင့် App[^<]*/gi, 'Google Ads ကြော်ငြာစနစ်');
+      if (!b.dataset.v50OrigBound) {
+        b.dataset.v50OrigBound = '1';
+        b.addEventListener('click', () => {
+          setTimeout(() => { activatePanel(pid); if (pid === 'ads') renderAdsPanel(); }, 20);
+        });
       }
-      seenPanels.add(pid);
-      b.style.display = 'flex'; // Ensure EVERY valid existing button is 100% visible!
     });
 
-    // 2. Inject crisp, non-duplicated v50 Master Control buttons directly into Sidebar
     if (!document.getElementById('v50SidebarGrp')) {
       const grp = document.createElement('div');
       grp.id = 'v50SidebarGrp';
-      grp.style.cssText = 'margin-top:8px;padding-top:8px;border-top:1px solid rgba(56,189,248,0.28);display:flex;flex-direction:column;gap:4px;';
-      grp.innerHTML = `<div style="font-size:10.5px;font-weight:900;letter-spacing:0.06em;color:#38BDF8;padding:4px 8px;">PRO MASTER CONTROLS v50</div>` +
-        V50_TABS.map(([id, lbl, ws]) => `<button type="button" class="adm-nav-btn" data-panel="${id}" data-ws="${ws}"><span>${lbl}</span><span id="bd-${id}" class="v50-pill v50-pill-red" style="display:none;">0</span></button>`).join('');
-      const lockFooter = sidebar.querySelector('#admLockSideBtn')?.parentElement;
-      if (lockFooter && lockFooter.parentElement === sidebar) sidebar.insertBefore(grp, lockFooter);
+      grp.className = 'v50-side-grp';
+      grp.innerHTML = `<div class="v50-side-hdr">PRO MASTER CONTROLS v50.1</div>` +
+        V50_TABS.map(([id, lbl, ws]) => `<button type="button" class="v50-side-btn" data-panel="${id}" data-ws="${ws}"><span class="v50-side-left">${ICONS[id] || ''}<span>${lbl}</span></span><span id="bd-${id}" class="v50-pill v50-pill-red" style="display:none;">0</span></button>`).join('');
+      const lockBtn = sidebar.querySelector('#admLockSideBtn, [id*="lock" i]');
+      const lockHost = lockBtn?.parentElement && lockBtn.parentElement !== sidebar ? lockBtn.parentElement : lockBtn;
+      if (lockHost && lockHost.parentElement === sidebar) sidebar.insertBefore(grp, lockHost);
       else sidebar.appendChild(grp);
+      grp.querySelectorAll('.v50-side-btn').forEach((btn) => {
+        btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); activatePanel(btn.dataset.panel); };
+      });
     }
 
-    // 3. Inject 1-Tap Horizontal Quick-Access Bar at the top of Admin Main so ALL key buttons are ALWAYS visible without hunting!
+    for (const [id, lbl] of V50_TABS) {
+      let sec = document.getElementById(`panel-${id}`);
+      if (!sec) {
+        sec = document.createElement('section');
+        sec.id = `panel-${id}`;
+        sec.className = 'v50-adm-panel';
+        sec.style.setProperty('display', 'none', 'important');
+        sec.innerHTML = `<div class="v50-card"><strong>${esc(lbl)}</strong><div style="color:#94A3B8;font-size:12.5px;margin-top:6px;">ဒေတာ ဖတ်ယူနေသည်...</div></div>`;
+        panelParent.appendChild(sec);
+      } else if (sec.parentElement !== panelParent) {
+        panelParent.appendChild(sec);
+      }
+    }
+
     if (!document.getElementById('v50AdmQuickbar')) {
       const qb = document.createElement('div');
       qb.id = 'v50AdmQuickbar';
       qb.className = 'v50-adm-quickbar';
       const quickItems = [
-        ['overview', 'ခြုံငုံ'],
-        ['v50-perms', 'Master ခွင့်ပြုချက်'],
-        ['v50-alerts', 'သတိပေး & စလစ်'],
+        ['overview',     'ခြုံငုံ'],
+        ['v50-perms',    'Master ခွင့်ပြုချက်'],
+        ['v50-alerts',   'သတိပေး & စလစ်'],
         ['v50-bluemark', 'Blue Mark (Face Scan)'],
-        ['v50-finance', 'Gift လဲ & ဘဏ်ထုတ်'],
-        ['v50-reports', 'တိုင်ကြား & အယူခံ'],
-        ['ads', 'Google Ads'],
-        ['v50-geo', 'နိုင်ငံ/ဒေသ ဘန်း'],
-        ['v50-theme', '၁၂ ရာသီ UI'],
+        ['v50-finance',  'Gift လဲ & ဘဏ်ထုတ်'],
+        ['v50-reports',  'တိုင်ကြား & အယူခံ'],
+        ['ads',          'Google Ads'],
+        ['v50-geo',      'နိုင်ငံ/ဒေသ ဘန်း'],
+        ['v50-theme',    '၁၂ ရာသီ UI'],
       ];
-      qb.innerHTML = quickItems.map(([pid, lbl]) => `<button type="button" class="v50-btn v50-btn-sm v50-qbar-btn" data-panel="${pid}">${lbl}</button>`).join('');
-      main.prepend(qb);
+      qb.innerHTML = quickItems.map(([pid, lbl]) => `<button type="button" class="v50-btn v50-btn-sm v50-qbar-btn ${pid === 'overview' ? 'active v50-btn-primary' : ''}" data-panel="${pid}">${lbl}</button>`).join('');
+      panelParent.prepend(qb);
       qb.querySelectorAll('.v50-qbar-btn').forEach((b) => {
-        b.onclick = () => {
-          if (b.dataset.panel === 'overview' || b.dataset.panel === 'ads') {
-            sidebar.querySelector(`.adm-nav-btn[data-panel="${b.dataset.panel}"]`)?.click();
-            if (b.dataset.panel === 'ads') setTimeout(renderAdsPanel, 80);
-          } else activatePanel(b.dataset.panel);
+        b.onclick = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          const pid = b.dataset.panel;
+          if (!pid.startsWith('v50-')) {
+            const origNav = sidebar.querySelector(`button[data-panel="${pid}"]:not(.v50-side-btn)`);
+            if (origNav) origNav.click();
+          }
+          activatePanel(pid);
         };
       });
     }
 
-    // 4. Create native <section class="adm-panel"> elements right inside Admin main
-    for (const [id] of V50_TABS) {
-      if (!document.getElementById(`panel-${id}`)) {
-        const sec = document.createElement('section'); sec.id = `panel-${id}`; sec.className = 'adm-panel';
-        sec.innerHTML = '<div class="v50-card">Loading...</div>';
-        main.appendChild(sec);
-      }
-    }
-
-    // Wire sidebar clicks cleanly
-    sidebar.querySelectorAll('.adm-nav-btn[data-panel]').forEach((btn) => {
-      if (btn.dataset.panel.startsWith('v50-')) {
-        btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); activatePanel(btn.dataset.panel); };
-      } else {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.adm-panel[id^="panel-v50-"]').forEach((p) => p.classList.remove('active'));
-          if (btn.dataset.panel === 'ads') setTimeout(renderAdsPanel, 80);
-        });
-      }
-    });
-
-    if (typeof io === 'function') {
+    if (typeof io === 'function' && !window._v50AdminSockBound) {
+      window._v50AdminSockBound = true;
       try {
         const s = io();
         s.on('admin:v50-alert', (al) => { if (!memPin) return; admToast(`ALERT: ${al.title}`, al.severity !== 'danger'); loadV50Admin(); });
@@ -141,8 +230,15 @@
   async function loadV50Admin() {
     if (!memPin) return;
     try {
-      const d = await (await origFetch('/api/v50/admin/state', { headers: hdr(), cache: 'no-store' })).json();
-      if (!d.ok) return;
+      const resp = await origFetch('/api/v50/admin/state', { headers: hdr(), cache: 'no-store' });
+      const d = await resp.json();
+      if (!resp.ok || !d.ok) {
+        for (const [id, lbl] of V50_TABS) {
+          const el = document.getElementById(`panel-${id}`);
+          if (el) el.innerHTML = `<div class="v50-card"><strong>${esc(lbl)}</strong><div style="color:#FCA5A5;font-size:12.5px;margin:8px 0;">${esc(d.error || 'Admin Session စစ်ဆေးမရပါ')}</div><button type="button" class="v50-btn v50-btn-primary v50-btn-sm" onclick="location.reload()">PIN ပြန်ဝင်မည်</button></div>`;
+        }
+        return;
+      }
       data = d;
       const c = d.counts || {};
       const setBd = (id, n) => { const el = document.getElementById(`bd-${id}`); if (el) { el.textContent = String(n || 0); el.style.display = n > 0 ? 'inline-flex' : 'none'; } };
@@ -151,7 +247,9 @@
       setBd('v50-finance', (c.pendingExchanges || 0) + (c.pendingWithdrawals || 0) + (c.pendingGiftSlips || 0));
       setBd('v50-reports', (c.openReports || 0) + (c.pendingAppeals || 0));
       renderAll();
-    } catch (_) {}
+    } catch (e) {
+      admToast('Admin API ချိတ်ဆက်မရပါ: ' + e.message, false);
+    }
   }
 
   function renderAdsPanel() {
@@ -191,7 +289,7 @@
     <div class="v50-card"><strong>ကြော်ငြာစာရင်း (${ads.length})</strong>
       ${ads.map((a) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid rgba(148,163,184,0.16);font-size:12.5px;"><div><strong>${esc(a.title)}</strong> <span class="v50-pill">${esc(a.platform)}/${esc(a.surface)}</span><div style="font-size:11px;color:#94A3B8;">${a.skipSeconds}s • Views ${a.impressions || 0} • Clicks ${a.clicks || 0}</div></div><button type="button" class="v50-btn v50-btn-sm v50-btn-danger v50-adel" data-id="${esc(a.id)}">ဖျက်</button></div>`).join('')}
     </div>`;
-    host.querySelector('#v50AdSv').onclick = async () => { await origFetch('/api/v50/admin/ads/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: host.querySelector('#v50AdEn').checked, autoShowInstallCardOnEnd: host.querySelector('#v50AdEnd').checked, dailyLimit: Number(host.querySelector('#v50AdCap').value || 2) }) }); admToast('Saved'); loadV50Admin(); };
+    host.querySelector('#v50AdSv').onclick = async () => { await origFetch('/api/v50/admin/ads/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: host.querySelector('#v50AdEn').checked, autoShowInstallCardOnEnd: host.querySelector('#v50AdEnd').checked, dailyLimit: Number(host.querySelector('#v50AdCap').value || 2) }) }); admToast('Ad Settings သိမ်းပြီး'); loadV50Admin(); };
     const up = (f, sel, pf) => { if (!f) return; const r = new FileReader(); r.onload = async () => { const d = await (await origFetch('/api/v50/admin/upload', { method: 'POST', headers: hdr(), body: JSON.stringify({ dataUrl: r.result, prefix: pf }) })).json(); if (d.ok) { host.querySelector(sel).value = d.url; admToast('Upload OK'); } }; r.readAsDataURL(f); };
     host.querySelector('#v50AUpM').onchange = (e) => up(e.target.files?.[0], '#v50AMu', 'ad-m');
     host.querySelector('#v50AUpF').onchange = (e) => up(e.target.files?.[0], '#v50AFu', 'ad-f');
@@ -204,7 +302,6 @@
     const st = data.state, p = st.adminPermissions || {};
     renderAdsPanel();
 
-    // 1. MASTER ADMIN PERMISSIONS & SYSTEM CONTROLS
     const pPm = document.getElementById('panel-v50-perms');
     if (pPm) {
       const checks = [
@@ -227,9 +324,7 @@
       ];
       pPm.innerHTML = `<div class="v50-card">
         <strong style="font-size:15.5px;display:block;margin-bottom:10px;">Admin Master ခွင့်ပြုချက်များနှင့် စနစ်ကန့်သတ်ချက်များ</strong>
-        <div class="v50-perm-grid">
-          ${checks.map(([k, lbl]) => `<label class="v50-perm-item"><span>${lbl}</span><input type="checkbox" data-pk="${k}" ${p[k] ? 'checked' : ''} style="width:18px;height:18px;"/></label>`).join('')}
-        </div>
+        <div class="v50-perm-grid">${checks.map(([k, lbl]) => `<label class="v50-perm-item"><span>${lbl}</span><input type="checkbox" data-pk="${k}" ${p[k] ? 'checked' : ''} style="width:18px;height:18px;"/></label>`).join('')}</div>
         <div class="v50-grid-2" style="margin-top:12px;">
           <div><label class="v50-lbl">Blue Mark အနည်းဆုံးအသက် (Age)</label><input id="pmAge" type="number" class="v50-input" value="${Number(p.blueMarkMinAge || 16)}"/></div>
           <div><label class="v50-lbl">Blue Mark အစမ်းသုံးရက် (Days)</label><input id="pmTDay" type="number" class="v50-input" value="${Number(p.blueMarkTrialDays || 30)}"/></div>
@@ -245,23 +340,18 @@
       </div>`;
       pPm.querySelector('#pmSaveBtn').onclick = async () => {
         const body = {
-          blueMarkMinAge: Number(pPm.querySelector('#pmAge').value || 16),
-          blueMarkTrialDays: Number(pPm.querySelector('#pmTDay').value || 30),
-          blueMarkPaidPriceMmk: Number(pPm.querySelector('#pmBPr').value || 15000),
-          blueMarkPaidDays: Number(pPm.querySelector('#pmPDay').value || 30),
-          giftExchangeRatePercent: Number(pPm.querySelector('#pmGRate').value || 90),
-          giftExchangeMinMmk: Number(pPm.querySelector('#pmGMin').value || 1000),
-          withdrawMinMmk: Number(pPm.querySelector('#pmWMin').value || 10000),
-          withdrawMaxDailyMmk: Number(pPm.querySelector('#pmWMax').value || 500000),
+          blueMarkMinAge: Number(pPm.querySelector('#pmAge').value || 16), blueMarkTrialDays: Number(pPm.querySelector('#pmTDay').value || 30),
+          blueMarkPaidPriceMmk: Number(pPm.querySelector('#pmBPr').value || 15000), blueMarkPaidDays: Number(pPm.querySelector('#pmPDay').value || 30),
+          giftExchangeRatePercent: Number(pPm.querySelector('#pmGRate').value || 90), giftExchangeMinMmk: Number(pPm.querySelector('#pmGMin').value || 1000),
+          withdrawMinMmk: Number(pPm.querySelector('#pmWMin').value || 10000), withdrawMaxDailyMmk: Number(pPm.querySelector('#pmWMax').value || 500000),
           withdrawFeePercent: Number(pPm.querySelector('#pmWFee').value || 5),
         };
         pPm.querySelectorAll('[data-pk]').forEach((c) => { body[c.dataset.pk] = c.checked; });
         const d = await (await origFetch('/api/v50/admin/permissions', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
-        if (d.ok) { admToast('Admin ခွင့်ပြုချက်များ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ'); loadV50Admin(); }
+        if (d.ok) { admToast('Master ခွင့်ပြုချက်အားလုံး သိမ်းဆည်းပြီးပါပြီ'); loadV50Admin(); }
       };
     }
 
-    // 2. ALERTS & SUSPICIOUS SLIPS
     const pAl = document.getElementById('panel-v50-alerts');
     if (pAl) {
       const sus = data.suspiciousSlips || [], al = st.adminAlerts || [];
@@ -274,14 +364,13 @@
       pAl.querySelector('#v50RdAll').onclick = async () => { await origFetch('/api/v50/admin/alerts/read-all', { method: 'POST', headers: hdr() }); loadV50Admin(); };
     }
 
-    // 3. BLUE MARK 3-STEP QUEUE (WITH FACE SCAN PREVIEW + AGE + DIRECT GRANT / REVOKE)
     const pBm = document.getElementById('panel-v50-bluemark');
     if (pBm) {
       const q = st.blueMarkQueue || [];
       pBm.innerHTML = `<div class="v50-card"><strong>Admin တိုက်ရိုက် Free Blue Mark ပေးမည် / ပြန်ဖြုတ်မည်</strong>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <input id="bmDid" class="v50-input" style="flex:1;min-width:160px;" placeholder="TV-XXXXXX သို့ ST-XXXXXX"/>
-          <input id="bmDdays" type="number" class="v50-input" style="width:110px;" value="30" placeholder="ရက်"/>
+          <input id="bmDdays" type="number" class="v50-input" style="width:100px;" value="30" placeholder="ရက်"/>
           <button type="button" id="bmGr" class="v50-btn v50-btn-success v50-btn-sm">Free Blue Mark ပေး</button>
           <button type="button" id="bmRv" class="v50-btn v50-btn-danger v50-btn-sm">ပြန်ဖြုတ်မည်</button>
         </div>
@@ -307,7 +396,6 @@
       pBm.querySelectorAll('.bmd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v50/admin/bluemark/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ decision: b.dataset.d, days: Number(b.dataset.days || 30) }) }); admToast('Updated'); loadV50Admin(); }; });
     }
 
-    // 4. STAGE 1 GIFT EXCHANGES + STAGE 2 BANK WITHDRAWALS + LIVE GIFT SLIPS & DURATIONS
     const pFin = document.getElementById('panel-v50-finance');
     if (pFin) {
       const exs = st.giftExchanges || [], wds = st.shopWithdrawals || [], gords = st.giftOrders || [], cat = st.giftCatalog || [];
@@ -330,7 +418,6 @@
       pFin.querySelector('#v50GCfgSv').onclick = async () => { const nc = cat.map((g, i) => ({ ...g, priceMmk: Number(pFin.querySelector(`.gp[data-i="${i}"]`)?.value || g.priceMmk), durationSec: Number(pFin.querySelector(`.gd[data-i="${i}"]`)?.value || g.durationSec) })); await origFetch('/api/v50/admin/gifts/config', { method: 'POST', headers: hdr(), body: JSON.stringify({ giftCatalog: nc }) }); admToast('Gift Catalog သိမ်းပြီး'); loadV50Admin(); };
     }
 
-    // 5. REPORTS (TEMP BAN 24H/3D/7D/30D + PERM BAN) & APPEALS
     const pRep = document.getElementById('panel-v50-reports');
     if (pRep) {
       const reps = st.reports || [], apls = st.appeals || [];
@@ -344,7 +431,6 @@
       pRep.querySelectorAll('.apl-d').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v50/admin/appeals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('Updated'); loadV50Admin(); }; });
     }
 
-    // 6. GEO BLOCKING
     const pGeo = document.getElementById('panel-v50-geo');
     if (pGeo) {
       const g = st.geoRules || {}, sel = new Set((g.countries || []).map((x) => x.toUpperCase()));
@@ -362,7 +448,6 @@
       pGeo.querySelector('#geTB').onclick = async () => { const d = await (await origFetch(`/api/v50/admin/geo/test?country=${encodeURIComponent(pGeo.querySelector('#geTC').value.trim())}`, { headers: hdr() })).json(); if (d.ok) pGeo.querySelector('#geTO').innerHTML = `Your IP: <strong>${esc(d.liveGeo.ip)} (${esc(d.liveGeo.country || 'N/A')})</strong> • <strong style="color:${d.verdict.blocked ? '#FCA5A5' : '#6EE7B7'};">${d.verdict.blocked ? 'BLOCKED (451)' : 'ALLOWED'}</strong> (${esc(d.verdict.reason)})`; };
     }
 
-    // 7. 12-SEASON UI THEME
     const pTh = document.getElementById('panel-v50-theme');
     if (pTh) {
       const tc = st.themeConfig || {}, cat = data.themeCatalog || [], act = data.activeTheme || {};
