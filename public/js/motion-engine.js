@@ -107,14 +107,14 @@
   // CAPCUT-STYLE SEASONAL LOGO BADGE + BOTTOM NAV EMBLEM + FLOATING STICKER
   function renderCapCutSeasonalDecor(season) {
     if (!season || !season.name) return;
-    if (document.body.classList.contains('auth-body-pro') || location.pathname.includes('admin') || location.pathname.includes('studio')) return;
+    if (document.body.classList.contains('auth-body-pro') || location.pathname.includes('admin')) return;
     const svgIcon = getFestivalSvg(season.id);
-    const badgeTxt = season.badge || FESTIVAL_BADGES[season.id] || '2027';
+    const badgeTxt = season.badge || FESTIVAL_BADGES[season.id] || String(new Date().getFullYear());
     const accent = season.accent || '#38BDF8';
     const accent2 = season.accent2 || '#FACC15';
 
     // 1. CapCut-style Seasonal App Logo Ribbon overlaid directly on bottom of Topbar Logo Icon!
-    const shieldImg = document.querySelector('.topbar .brand-shield');
+    const shieldImg = document.querySelector('.topbar .brand-shield, .st-topbar .st-brand-logo');
     if (shieldImg) {
       let frame = shieldImg.closest('.capcut-logo-frame');
       if (!frame) {

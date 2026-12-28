@@ -22,6 +22,7 @@
         if (s.accent) document.documentElement.style.setProperty('--fest-accent', s.accent);
         if (s.btnGrad) document.documentElement.style.setProperty('--fest-btn-grad', s.btnGrad);
         if (s.btnGlow) document.documentElement.style.setProperty('--fest-btn-glow', s.btnGlow);
+        if (window.TIVO_MOTION?.applyFestivalTheme) window.TIVO_MOTION.applyFestivalTheme(s);
       }
     } catch (_) {}
   }
@@ -72,7 +73,7 @@
     e.preventDefault();
     const inp = document.getElementById('stAiInp'), text = inp.value.trim();
     if (!text && !stAiImgB64) return;
-    if (!userToken) return showBanner('TIVO AI သုံးရန် အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်', false);
+    if (!userToken && !streamerKey) return showBanner('TIVO AI သုံးရန် Studio အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်', false);
     const feed = document.getElementById('stAiFeed');
     const imgToSend = stAiImgB64;
     inp.value = ''; stAiImgB64 = ''; document.getElementById('stAiImgBar').style.display = 'none';
@@ -98,7 +99,7 @@
   });
 
   // Admin-Gated Manual Studio Update Checker (0% -> 100%, ZERO Silent Auto-Update!)
-  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '40.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '41.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
   function openStudioUpdateModal(info, hasNew) {
@@ -126,7 +127,7 @@
       const tmr = setInterval(() => {
         pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
         if (pct >= 100) {
-          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '40.0.0'));
+          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '41.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
@@ -290,6 +291,76 @@
     });
   }
 
+
+  // ---- v41.0 GITHUB-STYLE OAUTH: "CONTINUE WITH TIVO SHOP" -> DISTINCT ST-ID CREATOR PROFILE ----
+  async function startTivoOauthConsent() {
+    const tivoTok = localStorage.getItem('tcg_auth_token') || '';
+    if (!tivoTok) {
+      location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
+      return;
+    }
+    try {
+      const d = await (await fetch(api('/api/studio/auth/tivo-oauth-preview'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tivoToken: tivoTok }),
+      })).json();
+      if (!d.ok) {
+        location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
+        return;
+      }
+      document.getElementById('stOauthUserAv').src = d.tivoUser?.avatar || '/assets/images/tivo-logo.png?v=410';
+      document.getElementById('stOauthUserName').textContent = d.tivoUser?.name || 'TIVO User';
+      document.getElementById('stOauthUserEmail').textContent = d.tivoUser?.email || '';
+      document.getElementById('stOauthUserIdPill').textContent = d.tivoUser?.userId || 'TV-ID';
+      const newWrap = document.getElementById('stOauthNewFields');
+      if (d.linkedStudio) {
+        newWrap.style.display = 'none';
+        document.getElementById('stOauthDescTxt').textContent = `ချိတ်ဆက်ထားပြီးသော သီးသန့် Studio အကောင့်: ${d.linkedStudio.channelName} (${d.linkedStudio.studioId}) ဖြင့် တန်းဝင်ပါမည်။`;
+      } else {
+        newWrap.style.display = 'flex';
+        document.getElementById('stOauthChNameInp').value = d.suggestedChannelName || '';
+        document.getElementById('stOauthHandleInp').value = d.suggestedHandle || '';
+      }
+      openModal('stTivoOauthModal');
+    } catch (_) {
+      showBanner('TIVO SHOP ချိတ်ဆက်မှု မအောင်မြင်ပါ', false, 'stGateAlert');
+    }
+  }
+  document.getElementById('stOauthTivoBtn')?.addEventListener('click', startTivoOauthConsent);
+  document.getElementById('stOauthConfirmBtn')?.addEventListener('click', async () => {
+    const tivoTok = localStorage.getItem('tcg_auth_token') || '';
+    if (!tivoTok) return;
+    const btn = document.getElementById('stOauthConfirmBtn'); btn.disabled = true;
+    try {
+      const d = await (await fetch(api('/api/studio/auth/tivo-oauth-authorize'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tivoToken: tivoTok,
+          channelName: document.getElementById('stOauthChNameInp')?.value.trim() || '',
+          handle: document.getElementById('stOauthHandleInp')?.value.trim() || '',
+        }),
+      })).json();
+      if (d.ok && d.token) {
+        userToken = d.token;
+        localStorage.setItem('tivo_studio_token', userToken);
+        closeModal('stTivoOauthModal');
+        history.replaceState({}, '', '/studio.html');
+        await tryEnterStudio();
+      } else showBanner(d.error || 'OAuth ဝင်ရောက်မရပါ', false, 'stGateAlert');
+    } finally { btn.disabled = false; }
+  });
+  if (qs.get('oauth') === 'tivo' && !userToken) {
+    setTimeout(startTivoOauthConsent, 200);
+  }
+
+  // Quick Prompt Chips inside TIVO AI Studio Modal
+  document.querySelectorAll('.st-ai-chip').forEach((b) => {
+    b.addEventListener('click', () => {
+      const inp = document.getElementById('stAiInp');
+      if (inp) { inp.value = b.dataset.q || ''; document.getElementById('stAiForm')?.dispatchEvent(new Event('submit', { cancelable: true })); }
+    });
+  });
+
 })();
   }
 })();
@@ -357,10 +428,21 @@
     const ps = document.getElementById('stThemeSubLbl'); if (ps) ps.textContent = THEME_LABELS[studioTheme];
   }
   applyStudioTheme(studioTheme);
-  const cycleTheme = () => applyStudioTheme(THEMES[(THEMES.indexOf(studioTheme) + 1) % THEMES.length]);
-  document.getElementById('stGateThemeBtn')?.addEventListener('click', cycleTheme);
-  document.getElementById('stThemeCycleBtn')?.addEventListener('click', cycleTheme);
-  document.getElementById('stOpenThemeBtn')?.addEventListener('click', cycleTheme);
+  function openThemeScreen() {
+    document.querySelectorAll('[data-st-theme]').forEach((b) => b.classList.toggle('active', b.dataset.stTheme === studioTheme));
+    openModal('stThemeModal');
+  }
+  document.querySelectorAll('[data-st-theme]').forEach((b) => {
+    b.addEventListener('click', () => {
+      applyStudioTheme(b.dataset.stTheme);
+      document.querySelectorAll('[data-st-theme]').forEach((x) => x.classList.toggle('active', x === b));
+      closeModal('stThemeModal');
+      showBanner(`Theme: ${THEME_LABELS[studioTheme]}`);
+    });
+  });
+  document.getElementById('stGateThemeBtn')?.addEventListener('click', openThemeScreen);
+  document.getElementById('stThemeCycleBtn')?.addEventListener('click', openThemeScreen);
+  document.getElementById('stOpenThemeBtn')?.addEventListener('click', openThemeScreen);
 
   const ST_DICT = {
     my: { lang_lbl: 'မြန်မာ (Myanmar)', lang_short: 'မြန်မာ', back_live: 'Live', gate_sub: 'TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် Creator Live Studio သို့ ဝင်ရောက်ပါ', btn_tivo_login: 'TIVO SHOP အကောင့်ဖြင့် ဝင်မည်', btn_google_login: 'Google (Gmail) ဖြင့် ဆက်လုပ်ရန်', or_email: 'သို့မဟုတ် Email နှင့် Password', auth_tab_in: 'အကောင့်ဝင်မည်', auth_tab_up: 'အကောင့်သစ်ဖွင့်မည်', lbl_ch_name: 'Channel / Creator အမည် *', lbl_phone: 'ဖုန်းနံပါတ်', lbl_email: 'Gmail / Email လိပ်စာ *', lbl_pass: 'Password *', lbl_pass2: 'Password အတည်ပြုပါ *', btn_email_in: 'Email ဖြင့် Studio ဝင်မည်', btn_email_up: 'အကောင့်သစ်ဖွင့်ပြီး Studio ဝင်မည်', caster_opt_lbl: 'Caster Key သို့မဟုတ် Phone 2 ချိတ်ဆက်ရန်', btn_key_go: 'ဝင်မည်', btn_p2_go: 'ချိတ်မည်', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'အကူအညီ', nav_profile: 'ပရိုဖိုင်', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'အကူအညီနှင့် Support စင်တာ', stage_hint: 'ကင်မရာအကွက် / ပုံကို လက်ဖြင့်ဆွဲရွှေ့ပြီး ညာအောက်ထောင့်မှ ချဲ့/ကျုံ့နိုင်သည်', btn_go_live: 'HD Live စမည်', btn_stop_live: 'ရပ်မည်', btn_swap: 'ဖုန်း ၁ နှင့် ၂ လဲမည်', btn_flip_cam: 'ရှေ့/နောက်', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Mixer ညှိမည်', quick_links_lbl: 'အမြန်ဖွင့်ရန်', stat_lives: 'ပြီးစီးသော Live', stat_followers: 'Followers', stat_status: 'အဆင့်', stat_ver: 'Studio Version', m_edit_prof: 'ပရိုဖိုင်နှင့် Bio ပြင်ဆင်ရန်', m_theme: 'မျက်နှာပြင် အလင်း/အမှောင် (Theme)', m_lang: 'ဘာသာစကား (Language)', m_bluemark: 'Official Blue Mark လျှောက်ထားရန်', m_update: 'Studio အပ်ဒိတ် စစ်ဆေးရန်', m_pw: 'Password ပြောင်းရန် / သတ်မှတ်ရန်', m_help: 'အကူအညီနှင့် Support', m_logout: 'အကောင့်မှ ထွက်မည်' },
@@ -391,12 +473,39 @@
     document.querySelectorAll('[data-st-i18n]').forEach((el) => { const k = el.getAttribute('data-st-i18n'); if (d[k]) el.textContent = d[k]; });
   }
   applyStudioLang(studioLang);
-  const cycleLang = () => {
-    applyStudioLang(ST_LANG_LIST[(ST_LANG_LIST.indexOf(studioLang) + 1) % ST_LANG_LIST.length]);
-    if (userToken) fetch(api('/api/studio/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ lang: studioLang }) }).catch(() => {});
+  const ST_FLAGS = {
+    my: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="6.67" fill="#FECB00"/><rect y="6.67" width="28" height="6.67" fill="#34B233"/><rect y="13.33" width="28" height="6.67" fill="#EA2839"/><polygon points="14,3.8 15.5,8.3 20.2,8.3 16.4,11.1 17.8,15.6 14,12.8 10.2,15.6 11.6,11.1 7.8,8.3 12.5,8.3" fill="#FFF"/></svg>',
+    en: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#012169"/><path d="M0 0L28 20M28 0L0 20" stroke="#FFF" stroke-width="3.4"/><path d="M0 0L28 20M28 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M14 0V20M0 10H28" stroke="#FFF" stroke-width="5.6"/><path d="M14 0V20M0 10H28" stroke="#C8102E" stroke-width="3.2"/></svg>',
+    th: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#A51931"/><rect y="3.33" width="28" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="28" height="6.66" fill="#2D2A4A"/></svg>',
+    zh: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#DE2910"/><polygon points="5.5,3.2 6.2,5.4 8.5,5.4 6.6,6.8 7.3,9 5.5,7.6 3.7,9 4.4,6.8 2.5,5.4 4.8,5.4" fill="#FFDE00"/></svg>',
+    ja: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#FFF"/><circle cx="14" cy="10" r="5.5" fill="#BC002D"/></svg>',
+    ko: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#FFF"/><circle cx="14" cy="10" r="5" fill="#CD2E3A"/><path d="M9 10a5 5 0 0 0 10 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 0-5 0z" fill="#0047A0"/></svg>',
+    vi: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#DA251D"/><polygon points="14,4.2 15.4,8.6 20,8.6 16.3,11.3 17.7,15.7 14,13 10.3,15.7 11.7,11.3 8,8.6 12.6,8.6" fill="#FFFF00"/></svg>',
+    id: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="10" fill="#CE1126"/><rect y="10" width="28" height="10" fill="#FFF"/></svg>',
+    ms: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="20" fill="#CC0001"/><rect y="3" width="28" height="3" fill="#FFF"/><rect y="9" width="28" height="3" fill="#FFF"/><rect y="15" width="28" height="3" fill="#FFF"/><rect width="13" height="11" fill="#010066"/></svg>',
+    hi: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="6.67" fill="#FF9933"/><rect y="6.67" width="28" height="6.67" fill="#FFF"/><rect y="13.33" width="28" height="6.67" fill="#138808"/></svg>',
+    es: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="28" height="5" fill="#AA151B"/><rect y="5" width="28" height="10" fill="#F1BF00"/><rect y="15" width="28" height="5" fill="#AA151B"/></svg>',
+    fr: '<svg class="st-flag-svg" viewBox="0 0 28 20"><rect width="9.33" height="20" fill="#002395"/><rect x="9.33" width="9.34" height="20" fill="#FFF"/><rect x="18.67" width="9.33" height="20" fill="#ED2939"/></svg>',
   };
-  document.getElementById('stGateLangBtn')?.addEventListener('click', cycleLang);
-  document.getElementById('stOpenLangBtn')?.addEventListener('click', cycleLang);
+  function openLangScreen() {
+    const grid = document.getElementById('stLangGrid'); if (!grid) return;
+    const isAuto = !localStorage.getItem('tivo_studio_lang_manual');
+    grid.innerHTML = `<button type="button" class="st-lang-tile full ${isAuto ? 'active' : ''}" data-pick-lang="auto"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg><span>ဖုန်းစတင်ဘာသာစကားအတိုင်း (Auto)</span></button>`
+      + ST_LANG_LIST.map((code) => `<button type="button" class="st-lang-tile ${!isAuto && studioLang === code ? 'active' : ''}" data-pick-lang="${code}">${ST_FLAGS[code] || ''}<span>${ST_LANG_META[code]?.short || code.toUpperCase()}</span></button>`).join('');
+    grid.querySelectorAll('[data-pick-lang]').forEach((btn) => {
+      btn.onclick = () => {
+        const pick = btn.dataset.pickLang;
+        if (pick === 'auto') { localStorage.removeItem('tivo_studio_lang_manual'); applyStudioLang(detectPhoneLang()); }
+        else { localStorage.setItem('tivo_studio_lang_manual', pick); applyStudioLang(pick); }
+        if (userToken) fetch(api('/api/studio/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ lang: studioLang }) }).catch(() => {});
+        closeModal('stLangModal');
+        showBanner(`Language: ${ST_LANG_META[studioLang]?.lbl || studioLang}`);
+      };
+    });
+    openModal('stLangModal');
+  }
+  document.getElementById('stGateLangBtn')?.addEventListener('click', openLangScreen);
+  document.getElementById('stOpenLangBtn')?.addEventListener('click', openLangScreen);
 
   document.querySelectorAll('[data-st-pw]').forEach((btn) => { btn.addEventListener('click', () => { const inp = document.getElementById(btn.dataset.stPw); if (inp) inp.type = inp.type === 'password' ? 'text' : 'password'; }); });
   const openModal = (id) => document.getElementById(id)?.classList.add('open');
@@ -585,7 +694,7 @@
       document.getElementById('stRoleLabel').textContent = res.role === 'guest' ? 'OFFICIAL CASTER' : 'CREATOR STUDIO';
       document.getElementById('stHeaderBlueTick').innerHTML = (res.studioVerified || res.verified) ? CREATOR_TICK_SVG : (res.userVerified ? BLUE_TICK_SVG : '');
       document.getElementById('stTopUserName').textContent = res.channelName || 'Creator';
-      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=400';
+      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=410';
       document.getElementById('stCasterInp').value = res.channelName || 'Creator Channel';
       hydrateStudioProfile(res); renderTextsEditor(); renderRoomsList(res.rooms || []);
       if (!canvasLoopStarted) { canvasLoopStarted = true; startCanvasLoop(); createPairCode(); }
@@ -647,7 +756,8 @@
     streamerKey = k; sessionStorage.setItem('tivo_streamer_key', streamerKey);
     if (!(await tryEnterStudio())) { streamerKey = ''; sessionStorage.removeItem('tivo_streamer_key'); showBanner('Caster Key မမှန်ကန်ပါ', false, 'stGateAlert'); }
   });
-  document.getElementById('stSignOutBtn')?.addEventListener('click', () => { localStorage.removeItem('tivo_studio_token'); sessionStorage.removeItem('tivo_streamer_key'); location.reload(); });
+  document.getElementById('stSignOutBtn')?.addEventListener('click', () => openModal('stLogoutModal'));
+  document.getElementById('stConfirmLogoutBtn')?.addEventListener('click', () => { localStorage.removeItem('tivo_studio_token'); sessionStorage.removeItem('tivo_streamer_key'); location.reload(); });
 
   const syncOrientBtns = () => {
     document.getElementById('stCamRotLbl').textContent = `${camRot}°`;
@@ -1040,7 +1150,7 @@
 
   function renderStudioCmFeed() {
     const box = document.getElementById('stLiveCmFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=400')}" onerror="this.src='/assets/images/studio-logo.png?v=400'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
+    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=410')}" onerror="this.src='/assets/images/studio-logo.png?v=410'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
     box.scrollTop = box.scrollHeight;
     box.querySelectorAll('.st-cm-pin').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
     box.querySelectorAll('.st-cm-del').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
@@ -1093,7 +1203,7 @@
 
   function hydrateStudioProfile(res) {
     const p = res.profile || {};
-    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=400';
+    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=410';
     const _stName = p.channelName || p.name || res.channelName || 'Creator';
     const _stId = p.studioId || p.userId || res.userId || 'ST-000000';
     document.getElementById('stProfNameLbl').textContent = _stName;
@@ -1219,7 +1329,7 @@
   };
   const renderFsChat = () => {
     const box = document.getElementById('stFsChatFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=400')}" onerror="this.src='/assets/images/studio-logo.png?v=400'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
+    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=410')}" onerror="this.src='/assets/images/studio-logo.png?v=410'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
     box.scrollTop = box.scrollHeight;
   };
   const setFullScreenLive = (open) => {

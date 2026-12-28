@@ -4,7 +4,7 @@
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#070B14" />
-<link rel="manifest" href="/manifest-studio.json?v=400" />
+<link rel="manifest" href="/manifest-studio.json?v=410" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://tcg-game-shop.onrender.com/studio.html" />
 <meta name="application-name" content="TIVO STUDIO" />
@@ -13,17 +13,17 @@
 <meta name="apple-mobile-web-app-title" content="TIVO STUDIO" />
 <meta name="description" content="TIVO STUDIO — Official Live Broadcast Studio & Android APK for Esports, MLBB, PUBG, Free Fire, Dual-Phone HD Camera, Outer Game Screen Live & Blue Mark Creators." />
 <meta name="keywords" content="TIVO STUDIO, TIVO SHOP Live Studio, Live Studio APK Myanmar, MLBB Esports Live, PUBG Live Broadcast, Dual Phone Live" />
-<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=400" sizes="192x192" />
-<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=400" />
+<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=410" sizes="192x192" />
+<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=410" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TIVO STUDIO" />
 <meta property="og:title" content="TIVO STUDIO — Official Esports & Creator Live Broadcast App" />
 <meta property="og:description" content="WebRTC HD Live, Dual-Phone Wireless Camera, Outer Game Screen Capture, Floating In-Game CM & Official Blue Mark Creator Studio." />
-<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=400" />
+<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=410" />
 <meta property="og:url" content="https://tcg-game-shop.onrender.com/studio.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TIVO STUDIO — Official Live Broadcast" />
-<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=400" />
+<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=410" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -38,7 +38,7 @@
   "publisher": { "@type": "Organization", "name": "TIVO SHOP", "url": "https://tcg-game-shop.onrender.com/" }
 }
 </script>
-<script>try{var _t=localStorage.getItem('tivo_studio_theme')||localStorage.getItem('tivo_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(_){}</script><link rel="stylesheet" href="/css/studio.css?v=400" />
+<script>try{var _t=localStorage.getItem('tivo_studio_theme')||localStorage.getItem('tivo_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(_){}</script><link rel="stylesheet" href="/css/studio.css?v=410" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>TIVO STUDIO — Official Live Broadcast</title>
 </head>
@@ -64,7 +64,7 @@
       </div>
 
       <div style="text-align:center;margin-bottom:16px;">
-        <img src="/assets/images/studio-logo.png?v=400" class="st-auth-logo" alt="TIVO STUDIO" />
+        <img src="/assets/images/studio-logo.png?v=410" class="st-auth-logo" alt="TIVO STUDIO" />
         <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO STUDIO</h1>
         <p style="font-size:12.5px;color:var(--st-sub);margin:0;line-height:1.5;" data-st-i18n="gate_sub">TIVO STUDIO Creator သီးသန့်အကောင့် (English ID: ST-XXXXXX) ဖွင့်၍ ဝင်ရောက်လွှင့်နိုင်ပါသည်</p>
       </div>
@@ -72,6 +72,11 @@
       <div id="stGateAlert" class="st-toast-bar err"></div>
 
       <div style="display:flex;flex-direction:column;gap:9px;">
+                <button type="button" id="stOauthTivoBtn" class="st-btn st-btn-primary st-btn-pill" style="width:100%;min-height:44px;font-size:13.5px;">
+          <img src="/assets/images/tivo-logo.png?v=410" style="width:20px;height:20px;border-radius:6px;object-fit:cover;" alt="TIVO SHOP" />
+          <span>TIVO SHOP ဖြင့် ချိတ်ဆက်ဝင်မည် (OAuth)</span>
+        </button>
+
         <button type="button" id="stLoginGoogleBtn" class="st-btn st-btn-pill" style="width:100%;min-height:44px;font-size:13.5px;background:#FFFFFF;color:#0F172A;border-color:rgba(148,163,184,0.35);">
           <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
           <span data-st-i18n="btn_google_login">Google (Gmail) ဖြင့် ဆက်လုပ်ရန်</span>
@@ -204,7 +209,7 @@
     <div class="st-card accent">
       <div class="st-card-head">
         <div style="display:flex;align-items:center;gap:9px;">
-          <img src="/assets/images/studio-logo.png?v=400" style="width:36px;height:36px;border-radius:10px;" alt="" />
+          <img src="/assets/images/studio-logo.png?v=410" style="width:36px;height:36px;border-radius:10px;" alt="" />
           <div>
             <strong style="font-size:15px;display:block;">Phone 2 Wireless Link</strong>
             <span style="font-size:11.5px;color:var(--st-sub);">Camera / Game Screen Sender</span>
@@ -251,7 +256,7 @@
     <header class="st-topbar">
       <div class="st-topbar-inner">
         <a href="#broadcast" class="st-brand" data-st-nav="broadcast">
-          <img src="/assets/images/studio-logo.png?v=400" class="st-brand-logo" alt="TIVO STUDIO" />
+          <img src="/assets/images/studio-logo.png?v=410" class="st-brand-logo" alt="TIVO STUDIO" />
           <div style="min-width:0;">
             <div class="st-brand-name"><span>TIVO STUDIO</span><span id="stHeaderBlueTick"></span></div>
             <div class="st-brand-sub" id="stRoleLabel">CREATOR STUDIO</div>
@@ -271,7 +276,7 @@
           <button type="button" id="stOpenAiBtn" class="st-btn st-btn-sm st-btn-pill st-btn-primary" style="padding:6px 11px;" aria-label="TIVO AI"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.3 5.2L19.5 10l-5.2 2.3L12 17.5l-2.3-5.2L4.5 10l5.2-2.3L12 2.5z"/></svg><span>TIVO AI</span></button>
           <button type="button" id="stInboxBtn" class="st-icon-btn" title="Notifications" aria-label="Notifications"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="stInboxBadge" class="st-nav-badge">0</span></button>
           <button type="button" id="stThemeCycleBtn" class="st-icon-btn" title="Theme" aria-label="Theme"><svg class="st-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
-          <button type="button" id="stChipProfileBtn" class="st-chip-user" data-st-nav="profile"><img id="stTopAvatar" src="/assets/images/studio-logo.png?v=400" alt="Creator" /><span id="stTopUserName">Creator</span></button>
+          <button type="button" id="stChipProfileBtn" class="st-chip-user" data-st-nav="profile"><img id="stTopAvatar" src="/assets/images/studio-logo.png?v=410" alt="Creator" /><span id="stTopUserName">Creator</span></button>
         </div>
       </div>
     </header>
@@ -594,7 +599,7 @@
         <div class="st-card accent">
           <div class="st-prof-hero">
             <label class="st-av-wrap" title="ပရိုဖိုင်ပုံ ပြောင်းရန်">
-              <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=400" alt="Avatar" />
+              <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=410" alt="Avatar" />
               <span class="st-av-badge" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
               <input id="stProfAvatarFile" type="file" accept="image/*" />
             </label>
@@ -758,6 +763,11 @@
         <button type="button" class="st-icon-btn" data-st-close="stAiModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
     </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+      <button type="button" class="st-btn st-btn-sm st-ai-chip" data-q="ဖုန်း ၂ လုံး ချိတ်ပြီး Live လွှင့်နည်း အဆင့်ဆင့်ပြောပြပါ">Dual-Phone Live</button>
+      <button type="button" class="st-btn st-btn-sm st-ai-chip" data-q="ကင်မရာ နောက်ခံဖျက် (Chroma Key) နဲ့ Blur ဘယ်လိုသုံးရမလဲ?">Chroma Key &amp; BG</button>
+      <button type="button" class="st-btn st-btn-sm st-ai-chip" data-q="MLBB ပြိုင်ပွဲ Live အတွက် စိတ်ဝင်စားဖို့ကောင်းတဲ့ ခေါင်းစဉ် ၃ ခု ရေးပေးပါ">Live ခေါင်းစဉ်ရေး</button>
+    </div>
     <div id="stAiFeed" class="st-chat-feed" style="height:280px;">
       <div class="st-sup-msg other"><strong>TIVO AI</strong><div>မင်္ဂလာပါ! Live Studio ပြင်ဆင်မှု၊ Esports Casting၊ ဓာတ်ပုံစစ်ဆေးခြင်း သို့မဟုတ် မည်သည့် Website Link မဆို ပို့မေးနိုင်ပါသည်။</div></div>
     </div>
@@ -778,7 +788,7 @@
 
   <!-- MODAL 6: ADMIN-GATED MANUAL STUDIO UPDATE (0% -> 100%, ZERO AUTO-UPDATE!) -->
   <div id="stUpdateModal" class="st-modal-ov"><div class="st-modal-box" style="max-width:420px;text-align:center;">
-    <img src="/assets/images/studio-logo.png?v=400" style="width:64px;height:64px;border-radius:16px;margin:0 auto 10px;display:block;" alt="TIVO STUDIO" />
+    <img src="/assets/images/studio-logo.png?v=410" style="width:64px;height:64px;border-radius:16px;margin:0 auto 10px;display:block;" alt="TIVO STUDIO" />
     <span id="stUpdVerPill" class="st-pill ok" style="margin-bottom:6px;">TIVO STUDIO</span>
     <h3 id="stUpdModalTitle" style="font-size:17px;font-weight:900;margin:4px 0;">TIVO STUDIO Update</h3>
     <div id="stUpdModalSub" style="font-size:12px;color:var(--st-sub);margin-bottom:10px;"></div>
@@ -803,7 +813,7 @@
       <button type="button" class="st-icon-btn" data-st-close="stAboutModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-      <img src="/assets/images/studio-logo.png?v=400" style="width:52px;height:52px;border-radius:14px;" alt="TIVO STUDIO" />
+      <img src="/assets/images/studio-logo.png?v=410" style="width:52px;height:52px;border-radius:14px;" alt="TIVO STUDIO" />
       <div style="min-width:0;">
         <strong style="font-size:16px;display:block;">TIVO STUDIO</strong>
         <span style="font-size:12px;color:var(--st-sub);">Official Creator Broadcast Platform</span>
@@ -817,6 +827,83 @@
     </div>
   </div></div>
 
+  <!-- MODAL 9: GITHUB-STYLE OAUTH AUTHORIZATION SCREEN (TIVO SHOP -> DISTINCT STUDIO ACCOUNT ST-ID) -->
+  <div id="stTivoOauthModal" class="st-modal-ov"><div class="st-modal-box" style="max-width:440px;">
+    <div class="st-card-head">
+      <strong class="st-card-title">Authorize TIVO STUDIO</strong>
+      <button type="button" class="st-icon-btn" data-st-close="stTivoOauthModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 14px;">
+      <img src="/assets/images/tivo-logo.png?v=410" style="width:46px;height:46px;border-radius:12px;border:1.5px solid var(--st-border-strong);" alt="TIVO SHOP" />
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      <img src="/assets/images/studio-logo.png?v=410" style="width:46px;height:46px;border-radius:12px;border:1.5px solid rgba(244,63,94,0.55);" alt="TIVO STUDIO" />
+    </div>
+    <div id="stOauthUserCard" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--st-card);border:1px solid var(--st-border);margin-bottom:12px;">
+      <img id="stOauthUserAv" src="/assets/images/tivo-logo.png?v=410" style="width:38px;height:38px;border-radius:50%;object-fit:cover;" alt="" />
+      <div style="min-width:0;flex:1;">
+        <strong id="stOauthUserName" style="font-size:13.5px;display:block;">TIVO User</strong>
+        <span id="stOauthUserEmail" style="font-size:11.5px;color:var(--st-sub);display:block;overflow:hidden;text-overflow:ellipsis;">-</span>
+      </div>
+      <span id="stOauthUserIdPill" class="st-pill blue">TV-ID</span>
+    </div>
+    <p id="stOauthDescTxt" style="font-size:12px;color:var(--st-sub);line-height:1.55;margin:0 0 12px;">TIVO SHOP ဖြင့် ချိတ်ဆက်ဝင်သော်လည်း သီးသန့် Creator Profile (English ID: ST-XXXXXX) နှင့် မတူညီသော Channel အမည်ဖြင့် ခွဲခြားသတ်မှတ်ပေးပါမည်။</p>
+    <div id="stOauthNewFields" style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px;">
+      <div><label class="st-lbl">သီးသန့် Studio Channel အမည် (User အမည်နှင့် မတူရ) *</label><input id="stOauthChNameInp" class="st-input" placeholder="e.g. Pro Gaming Live" /></div>
+      <div><label class="st-lbl">English Studio Handle (@username)</label><input id="stOauthHandleInp" class="st-input" placeholder="e.g. progaming_live" /></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="st-btn" style="flex:1;" data-st-close="stTivoOauthModal">မလုပ်တော့ပါ</button>
+      <button type="button" id="stOauthConfirmBtn" class="st-btn st-btn-success" style="flex:1.6;">ခွင့်ပြုပြီး Studio ဝင်မည်</button>
+    </div>
+  </div></div>
+
+  <!-- MODAL 10: DEDICATED LANGUAGE SCREEN (AUTO + ALL 12 GLOBAL LANGUAGES WITH OFFICIAL FLAGS) -->
+  <div id="stLangModal" class="st-modal-ov"><div class="st-modal-box" style="max-width:460px;">
+    <div class="st-card-head">
+      <strong class="st-card-title">ဘာသာစကား ရွေးချယ်ရန် (Language)</strong>
+      <button type="button" class="st-icon-btn" data-st-close="stLangModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p style="font-size:12px;color:var(--st-sub);margin:0 0 10px;">ဖုန်းစတင်ဘာသာစကား (Auto) သို့မဟုတ် ကမ္ဘာသုံး ဘာသာစကား ၁၂ မျိုးထဲမှ စိတ်ကြိုက်ရွေးချယ်ပါ</p>
+    <div id="stLangGrid" class="st-lang-grid"></div>
+  </div></div>
+
+  <!-- MODAL 11: DEDICATED APPEARANCE / THEME SCREEN (BLUE DARK / ESPORTS GOLD / CRISP LIGHT) -->
+  <div id="stThemeModal" class="st-modal-ov"><div class="st-modal-box" style="max-width:440px;">
+    <div class="st-card-head">
+      <strong class="st-card-title">မျက်နှာပြင် အလင်း/အမှောင် (Appearance)</strong>
+      <button type="button" class="st-icon-btn" data-st-close="stThemeModal" aria-label="Close"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p style="font-size:12px;color:var(--st-sub);margin:0 0 12px;">Live Studio အတွက် နှစ်သက်ရာ အရောင် Theme ကို ရွေးချယ်ပါ</p>
+    <div class="st-theme-cards">
+      <button type="button" class="st-theme-card" data-st-theme="blue">
+        <span class="st-theme-swatch" style="background:linear-gradient(135deg,#0B1224,#2563EB);"></span>
+        <div style="text-align:left;flex:1;"><strong>Blue Dark</strong><small>Official Esports Night Mode</small></div>
+      </button>
+      <button type="button" class="st-theme-card" data-st-theme="gold">
+        <span class="st-theme-swatch" style="background:linear-gradient(135deg,#121318,#EAB308);"></span>
+        <div style="text-align:left;flex:1;"><strong>Esports Gold</strong><small>Championship Gold Dark</small></div>
+      </button>
+      <button type="button" class="st-theme-card" data-st-theme="light">
+        <span class="st-theme-swatch" style="background:linear-gradient(135deg,#F8FAFC,#3B82F6);border-color:rgba(15,23,42,0.2);"></span>
+        <div style="text-align:left;flex:1;"><strong>Crisp Light</strong><small>Clean Daylight Studio Mode</small></div>
+      </button>
+    </div>
+  </div></div>
+
+  <!-- MODAL 12: DEDICATED LOGOUT CONFIRMATION DIALOG (PREVENTS ACCIDENTAL LOGOUT!) -->
+  <div id="stLogoutModal" class="st-modal-ov"><div class="st-modal-box" style="max-width:390px;text-align:center;">
+    <div style="width:48px;height:48px;border-radius:14px;background:rgba(239,68,68,0.14);color:#F87171;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </div>
+    <h3 style="font-size:17px;font-weight:900;margin:0 0 6px;">Studio အကောင့်မှ ထွက်မည်လား?</h3>
+    <p style="font-size:12.5px;color:var(--st-sub);line-height:1.5;margin:0 0 16px;">လက်ရှိ TIVO STUDIO Session ကို ပိတ်သိမ်းပြီး Login မျက်နှာပြင်သို့ ပြန်သွားပါမည်။</p>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="st-btn" style="flex:1;" data-st-close="stLogoutModal">မထွက်ပါ</button>
+      <button type="button" id="stConfirmLogoutBtn" class="st-btn st-btn-danger" style="flex:1;">ထွက်မည်</button>
+    </div>
+  </div></div>
+
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=400"></script>
+  <script src="/js/motion-engine.js?v=410"></script>
+  <script src="/js/studio.js?v=410"></script>
 </body></html>

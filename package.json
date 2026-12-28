@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "40.0.0",
-  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v40.0 — Complete Verified Admin <-> Live Studio Sync (All 37 Dashboard Fields), Fixed Mobile Live Bar & Wallet/Store Phone UI, Zero Overlapping Stickers, Zero Theme Flash, Active Store 16:9 Sponsored Ad & Strict Zero Auto-Update",
+  "version": "41.0.0",
+  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v41.0 — GitHub-Style TIVO SHOP OAuth Account Linking, Dedicated Studio Language/Theme/Logout Screens, Overhauled Star-Free Multilingual Web-Reading TIVO AI, Play Store/YouTube-Style Ads with Custom Links & Downloadable Files, Visible 12-Month Holiday UI Engine & Zero Auto-Update",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
