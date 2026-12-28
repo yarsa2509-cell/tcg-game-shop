@@ -493,7 +493,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=410')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=411')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -550,7 +550,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=410')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=411')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -582,7 +582,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=410';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=411';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -1189,7 +1189,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=410')}" onerror="this.src='/assets/images/tivo-logo.png?v=410'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=411')}" onerror="this.src='/assets/images/tivo-logo.png?v=411'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1629,7 +1629,7 @@
       const ov = overrides[u.userId] ? ` • ${esc(overrides[u.userId])}` : '';
       return `<label class="user-pick-item">
         <input type="checkbox" class="fest-u-chk" value="${esc(u.userId)}" ${festSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=410')}" onerror="this.src='/assets/images/tivo-logo.png?v=410'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=411')}" onerror="this.src='/assets/images/tivo-logo.png?v=411'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)}${ov})</small></span>
       </label>`;
     }).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
@@ -1838,7 +1838,7 @@
     const box = document.getElementById('sUpdUserChecklist'); if (!box) return;
     const q = String(document.getElementById('sUpdUserSearch')?.value || '').trim().toLowerCase();
     const list = (dash?.studioAccounts || []).filter((a) => !q || String(a.channelName || '').toLowerCase().includes(q) || String(a.studioId || '').toLowerCase().includes(q) || String(a.email || '').toLowerCase().includes(q));
-    box.innerHTML = list.map((a) => `<label class="user-pick-item"><input type="checkbox" class="supd-u-chk" value="${esc(a.studioId)}" ${sUpdSelectedIds.has(a.studioId) ? 'checked' : ''} /><img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=410')}" onerror="this.src='/assets/images/studio-logo.png?v=410'" alt="" /><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.channelName)} <small style="color:var(--a-sub);">(${esc(a.studioId)})</small></span></label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">Studio Creator အကောင့် မရှိသေးပါ</div>';
+    box.innerHTML = list.map((a) => `<label class="user-pick-item"><input type="checkbox" class="supd-u-chk" value="${esc(a.studioId)}" ${sUpdSelectedIds.has(a.studioId) ? 'checked' : ''} /><img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=411')}" onerror="this.src='/assets/images/studio-logo.png?v=411'" alt="" /><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.channelName)} <small style="color:var(--a-sub);">(${esc(a.studioId)})</small></span></label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">Studio Creator အကောင့် မရှိသေးပါ</div>';
     box.querySelectorAll('.supd-u-chk').forEach((chk) => { chk.onchange = () => { if (chk.checked) sUpdSelectedIds.add(chk.value); else sUpdSelectedIds.delete(chk.value); }; });
   }
   function setStudioUpdTargetMode(mode) {
@@ -1854,7 +1854,7 @@
   document.getElementById('sUpdUserSearch')?.addEventListener('input', renderStudioUpdUserChecklist);
   document.getElementById('sUpdBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('sUpdVersion'), tEl = document.getElementById('sUpdTitle');
-    const parts = String(vEl?.value || '41.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '41.1.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0); parts[2] += 1;
     const nextV = parts.join('.'); if (vEl) vEl.value = nextV; if (tEl) tEl.value = `TIVO STUDIO v${nextV}`;
   });
@@ -1874,7 +1874,7 @@
   });
   document.getElementById('sUpdDisableBtn')?.addEventListener('click', async () => {
     if (!(await admConfirm('Live Studio အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'Studio အပ်ဒိတ် ပိတ်မည်', true))) return;
-    const d = await (await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '41.0.0', notifyAll: false }) })).json();
+    const d = await (await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '41.1.0', notifyAll: false }) })).json();
     notifyBanner(d.ok ? 'Live Studio အပ်ဒိတ် ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
@@ -1949,7 +1949,7 @@
       wrap.innerHTML = filtered.map((a) => `
         <div class="adm-st-acct-row" data-sid="${esc(a.studioId)}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--a-card);border:1px solid ${a.ban ? 'rgba(239,68,68,0.5)' : 'var(--a-border)'};cursor:pointer;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-            <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=410')}" onerror="this.src='/assets/images/studio-logo.png?v=410'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="" />
+            <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=411')}" onerror="this.src='/assets/images/studio-logo.png?v=411'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong style="font-size:13.5px;">${esc(a.channelName)}</strong>
@@ -1977,7 +1977,7 @@
     const a = inspectedStudio;
     document.getElementById('siHeaderInfo').innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=410')}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;" alt="" />
+        <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=411')}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;" alt="" />
         <div style="flex:1;min-width:180px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong style="font-size:16px;">${esc(a.channelName)}</strong>
@@ -2018,7 +2018,7 @@
   });
   document.getElementById('siSendUpdBtn')?.addEventListener('click', async () => {
     if (!inspectedStudio) return;
-    const ver = document.getElementById('sUpdVersion')?.value.trim() || '41.0.0';
+    const ver = document.getElementById('sUpdVersion')?.value.trim() || '41.1.0';
     if (!(await admConfirm(`${inspectedStudio.channelName} (${inspectedStudio.studioId}) တစ်ဦးတည်းထံ TIVO STUDIO v${ver} အပ်ဒိတ် ပို့မည်လား?`, 'တစ်ဦးချင်း Studio အပ်ဒိတ်', false))) return;
     await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: true, latestVersion: ver, title: `TIVO STUDIO v${ver}`, changelog: document.getElementById('sUpdChangelog')?.value.trim() || 'Studio Update', targetMode: 'selected', targetUserIds: [inspectedStudio.studioId], notifyAll: true }) });
     notifyBanner(`${inspectedStudio.studioId} ထံ Studio v${ver} အပ်ဒိတ် ဖွင့်ပေးပြီးပါပြီ`);
@@ -2116,7 +2116,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=410')}" onerror="this.src='/assets/images/tivo-logo.png?v=410'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=411')}" onerror="this.src='/assets/images/tivo-logo.png?v=411'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -2193,10 +2193,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '41.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '41.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '41.1.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '41.1.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '41.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '41.1.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -2205,7 +2205,7 @@
     }
     const su = dash.studioUpdate || {};
     const sBadge = document.getElementById('admCurrentStudioUpdBadge');
-    if (sBadge) { sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '41.0.0'})` : 'ပိတ်ထားသည်'; sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`; }
+    if (sBadge) { sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '41.1.0'})` : 'ပိတ်ထားသည်'; sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`; }
     if (document.getElementById('sUpdVersion') && su.latestVersion) document.getElementById('sUpdVersion').value = su.latestVersion;
     if (document.getElementById('sUpdTitle') && su.title) document.getElementById('sUpdTitle').value = su.title;
     if (document.getElementById('sUpdChangelog') && su.changelog !== undefined) document.getElementById('sUpdChangelog').value = su.changelog || '';
@@ -2236,7 +2236,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '41.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '41.1.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -2283,14 +2283,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '41.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '41.1.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '41.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '41.1.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -2504,7 +2504,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=410')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=411')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {

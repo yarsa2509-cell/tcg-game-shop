@@ -1,6 +1,6 @@
 {
   "name": "tivo-studio-android-apk",
-  "version": "41.0.0",
+  "version": "41.1.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.1.2",

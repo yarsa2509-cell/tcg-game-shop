@@ -1,6 +1,6 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "41.0.0",
+  "version": "41.1.0",
   "description": "TIVO SHOP, TIVO STUDIO & ADMIN v41.0 — GitHub-Style TIVO SHOP OAuth Account Linking, Dedicated Studio Language/Theme/Logout Screens, Overhauled Star-Free Multilingual Web-Reading TIVO AI, Play Store/YouTube-Style Ads with Custom Links & Downloadable Files, Visible 12-Month Holiday UI Engine & Zero Auto-Update",
   "main": "server.js",
   "scripts": {

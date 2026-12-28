@@ -7,361 +7,7 @@
       } catch (_) {}
       const u = new URL(location.href); u.searchParams.delete('reset_cache'); u.searchParams.set('_supd', String(Date.now()));
       location.replace(u.toString());
-    
-  // ---- v37.0 DEDICATED STUDIO TOOLS MODAL, TIVO AI STUDIO ASSISTANT, MANUAL STUDIO UPDATE & HOLIDAY THEME ----
-  document.getElementById('stOpenToolsModalBtn')?.addEventListener('click', () => openModal('stToolsModal'));
-  document.getElementById('stOpenAiBtn')?.addEventListener('click', () => openModal('stAiModal'));
-  document.getElementById('stProfAiRowBtn')?.addEventListener('click', () => openModal('stAiModal'));
-
-  async function syncStudioSeasonTheme() {
-    try {
-      const d = await (await fetch(api('/api/season'), { headers: hdr(), cache: 'no-store' })).json();
-      const s = d?.season;
-      if (s && s.id) {
-        document.documentElement.setAttribute('data-festival', s.id);
-        if (s.accent) document.documentElement.style.setProperty('--fest-accent', s.accent);
-        if (s.btnGrad) document.documentElement.style.setProperty('--fest-btn-grad', s.btnGrad);
-        if (s.btnGlow) document.documentElement.style.setProperty('--fest-btn-glow', s.btnGlow);
-        if (window.TIVO_MOTION?.applyFestivalTheme) window.TIVO_MOTION.applyFestivalTheme(s);
-      }
-    } catch (_) {}
-  }
-
-  // Built-In TIVO AI Assistant inside Live Studio (Text + Image Vision + Multilingual Human Voice + External Links!)
-  let stAiImgB64 = '', stAiVoiceOn = true, stAiHistory = [];
-  document.getElementById('stAiVoiceToggleBtn')?.addEventListener('click', () => {
-    stAiVoiceOn = !stAiVoiceOn;
-    const b = document.getElementById('stAiVoiceToggleBtn');
-    if (b) { b.textContent = stAiVoiceOn ? 'Voice On' : 'Voice Off'; b.classList.toggle('is-on', stAiVoiceOn); }
-    if (!stAiVoiceOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
-  });
-  document.getElementById('stAiImgInput')?.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
-    stAiImgB64 = await compressLogoToDataUrl(f, 800);
-    document.getElementById('stAiImgThumb').src = stAiImgB64;
-    document.getElementById('stAiImgBar').style.display = 'flex';
-  });
-  document.getElementById('stAiClearImgBtn')?.addEventListener('click', () => {
-    stAiImgB64 = ''; document.getElementById('stAiImgInput').value = '';
-    document.getElementById('stAiImgBar').style.display = 'none';
-  });
-  async function speakStudioAi(text) {
-    if (!stAiVoiceOn || !text) return;
-    const clean = String(text).replace(/[*#_`~]/g, '').replace(/\s+/g, ' ').trim().slice(0, 600);
-    if (!clean) return;
-    try {
-      const r = await fetch(api('/api/studio/tts'), { method: 'POST', headers: hdr(), body: JSON.stringify({ text: clean, lang: studioLang }) });
-      if (r.ok && (r.headers.get('content-type') || '').includes('audio')) {
-        const blob = await r.blob();
-        const url = URL.createObjectURL(blob);
-        const a = new Audio(url);
-        a.onended = () => URL.revokeObjectURL(url);
-        a.play().catch(() => {});
-        return;
-      }
-    } catch (_) {}
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(clean);
-        u.rate = 0.98; u.pitch = 1.02;
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
-    }
-  }
-  document.getElementById('stAiForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const inp = document.getElementById('stAiInp'), text = inp.value.trim();
-    if (!text && !stAiImgB64) return;
-    if (!userToken && !streamerKey) return showBanner('TIVO AI သုံးရန် Studio အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်', false);
-    const feed = document.getElementById('stAiFeed');
-    const imgToSend = stAiImgB64;
-    inp.value = ''; stAiImgB64 = ''; document.getElementById('stAiImgBar').style.display = 'none';
-    feed.insertAdjacentHTML('beforeend', `<div class="st-sup-msg user">${imgToSend ? `<img src="${imgToSend}" style="width:120px;border-radius:8px;margin-bottom:4px;display:block;" />` : ''}<div>${esc(text || 'ပုံစစ်ဆေးပေးပါ')}</div></div>`);
-    const loadId = `ai-l-${Date.now()}`;
-    feed.insertAdjacentHTML('beforeend', `<div id="${loadId}" class="st-sup-msg other"><strong>TIVO AI</strong><div>စဉ်းစားနေသည်...</div></div>`);
-    feed.scrollTop = feed.scrollHeight;
-    try {
-      const d = await (await fetch(api('/api/studio/ai'), {
-        method: 'POST', headers: hdr(),
-        body: JSON.stringify({ text, imageBase64: imgToSend, page: 'studio', lang: studioLang, history: stAiHistory.slice(-8) }),
-      })).json();
-      const reply = String(d.reply || d.error || 'အဖြေမရရှိပါ').replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*/g, '');
-      const lEl = document.getElementById(loadId);
-      if (lEl) lEl.innerHTML = `<strong>TIVO AI</strong><div style="white-space:pre-line;">${esc(reply)}</div>`;
-      stAiHistory.push({ role: 'user', content: text || 'Image' }, { role: 'assistant', content: reply });
-      feed.scrollTop = feed.scrollHeight;
-      speakStudioAi(reply);
-    } catch (_) {
-      const lEl = document.getElementById(loadId);
-      if (lEl) lEl.innerHTML = '<strong>TIVO AI</strong><div>ချိတ်ဆက်မှု အမှားဖြစ်နေသည် — ထပ်မံကြိုးစားပါ</div>';
-    }
-  });
-
-  // Admin-Gated Manual Studio Update Checker (0% -> 100%, ZERO Silent Auto-Update!)
-  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '41.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
-  function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
-  function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
-  function openStudioUpdateModal(info, hasNew) {
-    const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
-    document.getElementById('stUpdVerPill').textContent = hasNew ? `v${info.latestVersion}` : `v${curVer}`;
-    document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
-    document.getElementById('stUpdModalSub').textContent = hasNew ? `လက်ရှိ v${curVer} → v${info.latestVersion}` : 'Admin မှ Studio အပ်ဒိတ်အသစ် မဖွင့်ရသေးပါ။';
-    const notes = document.getElementById('stUpdNotesBox'); notes.style.display = hasNew && info?.changelog ? 'block' : 'none'; notes.textContent = info?.changelog || '';
-    document.getElementById('stUpdProgWrap').style.display = 'none'; document.getElementById('stUpdBtnRow').style.display = 'flex';
-    document.getElementById('stUpdStartBtn').style.display = hasNew ? 'inline-flex' : 'none';
-    const apkL = document.getElementById('stUpdApkLink'); apkL.style.display = hasNew && info?.apkAvailable ? 'inline-flex' : 'none';
-    if (info?.apkSizeMb) apkL.textContent = `TIVO-STUDIO.apk (${info.apkSizeMb} MB)`;
-    const closeBtn = document.getElementById('stUpdCloseBtn'); closeBtn.style.display = isForce ? 'none' : 'inline-flex'; closeBtn.textContent = hasNew ? 'နောက်မှ' : 'ပိတ်မည်';
-    openModal('stUpdateModal');
-    const skipKey = `tivo_studio_skip_${info?.releaseId || info?.latestVersion || ''}`;
-    closeBtn.onclick = () => { if (hasNew) sessionStorage.setItem(skipKey, '1'); closeModal('stUpdateModal'); };
-    document.getElementById('stUpdStartBtn').onclick = async () => {
-      document.getElementById('stUpdBtnRow').style.display = 'none'; document.getElementById('stUpdProgWrap').style.display = 'block';
-      try {
-        if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration('/sw.js'); reg?.active?.postMessage({ type: 'APPLY_STUDIO_UPDATE' }); await reg?.update?.().catch(() => {}); reg?.waiting?.postMessage({ type: 'SKIP_WAITING' }); }
-        if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.filter((k) => k.includes('studio')).map((k) => caches.delete(k))); }
-      } catch (_) {}
-      let pct = 0; const bar = document.getElementById('stUpdProgBar'), pEl = document.getElementById('stUpdProgPct'), lbl = document.getElementById('stUpdProgLbl');
-      const steps = ['ချိတ်ဆက်နေသည်...', 'ဖိုင်များ ဒေါင်းလုဒ်ဆွဲနေသည်...', 'ထည့်သွင်းနေသည်...', 'ပြန်ဖွင့်နေသည်...'];
-      const tmr = setInterval(() => {
-        pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
-        if (pct >= 100) {
-          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '41.0.0'));
-          if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
-          sessionStorage.removeItem(skipKey);
-          setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
-        }
-      }, 150);
-    };
-  }
-  async function checkStudioUpdate(manual = false) {
-    try {
-      const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d.ok || !d.update) return;
-      const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
-      const curVer = getStudioVer(), curRel = getStudioRel();
-      const hasNew = Boolean(d.eligible) && (cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel));
-      document.getElementById('stStatVer').textContent = `v${curVer}`;
-      document.getElementById('stProfUpdStatusLbl').textContent = hasNew ? `အပ်ဒိတ်အသစ် v${info.latestVersion}` : `v${curVer} — Admin-Controlled`;
-      const dot = document.getElementById('stProfUpdDot'); if (dot) dot.style.display = hasNew ? 'inline-flex' : 'none';
-      const skipKey = `tivo_studio_skip_${info.releaseId || info.latestVersion}`;
-      if (manual) openStudioUpdateModal(info, hasNew);
-      else if (hasNew && (info.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(info, true);
-    } catch (_) {}
-  }
-  document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));
-  socket.on('studio:update-available', () => checkStudioUpdate(false));
-  socket.on('studio:config-updated', (cfg) => {
-    if (cfg?.accessMode === 'closed') {
-      if (currentRoomId) document.getElementById('stStopLiveBtn')?.click();
-      showBanner('TIVO Live Studio ကို ခဏထိန်းသိမ်းပိတ်ထားပါသည်', false);
-    } else if (cfg?.accessMode === 'approval') {
-      showBanner('Live လွှင့်မှုအတွက် Admin စိစစ်အတည်ပြုချက် လိုအပ်ပါသည်');
-    }
-  });
-
-
-  // =========================================================================
-  // v39.0 STUDIO BLOCK / TEMP-BLOCK COUNTDOWN, APPEALS, INBOX & ABOUT MODAL
-  // =========================================================================
-  let stBlockTimer = null, stInboxItems = [], stBoundSid = '', stAppealProofB64 = '';
-
-  function showStudioBlockedScreen(acc, ban, pendingAppeal) {
-    document.getElementById('stAuthGate').style.display = 'none';
-    document.getElementById('stAppShell').style.display = 'none';
-    document.getElementById('stBlockedScreen').style.display = 'flex';
-    document.getElementById('stBlockIdLine').textContent = `${acc.channelName || 'Creator'} • ${acc.studioId}`;
-    document.getElementById('stBlockTypePill').textContent = ban.permanent ? 'PERMANENT BLOCK' : `TEMP BLOCK (${ban.hours || 24}H)`;
-    document.getElementById('stBlockTitle').textContent = ban.permanent ? 'Studio အကောင့် အမြဲတမ်းပိတ်ထားပါသည်' : 'Studio အကောင့် ယာယီပိတ်ထားပါသည်';
-    document.getElementById('stBlockReasonTxt').textContent = ban.reason || 'Studio စည်းကမ်းချိုးဖောက်မှု';
-
-    clearInterval(stBlockTimer);
-    const cdBox = document.getElementById('stBlockCountdownBox');
-    const cdVal = document.getElementById('stBlockCountdownVal');
-    if (ban.permanent || !ban.expiresAt) {
-      cdBox.style.display = 'none';
-    } else {
-      cdBox.style.display = 'block';
-      const tick = () => {
-        const diff = new Date(ban.expiresAt).getTime() - Date.now();
-        if (diff <= 0) { clearInterval(stBlockTimer); location.reload(); return; }
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        cdVal.textContent = `${d > 0 ? d + 'd ' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      };
-      tick();
-      stBlockTimer = setInterval(tick, 1000);
-    }
-
-    const apStat = document.getElementById('stBlockAppealStatus');
-    const apForm = document.getElementById('stAppealForm');
-    if (pendingAppeal) {
-      apStat.style.display = 'block';
-      apStat.innerHTML = `<strong style="color:#FBBF24;">အယူခံတင်သွင်းပြီးပါပြီ (Pending Review)</strong><div style="margin-top:3px;color:var(--st-sub);">${esc(pendingAppeal.message)}</div>`;
-      apForm.style.display = 'none';
-    } else {
-      apStat.style.display = 'none';
-      apForm.style.display = 'flex';
-      document.getElementById('stAppealContactInp').value = acc.phone || acc.email || '';
-    }
-  }
-
-  document.getElementById('stAppealProofFile')?.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0]; if (!f) return;
-    stAppealProofB64 = await compressLogoToDataUrl(f, 900);
-  });
-  document.getElementById('stAppealForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const message = document.getElementById('stAppealMsgInp').value.trim();
-    if (!message) return;
-    const btn = document.getElementById('stAppealSubmitBtn'); btn.disabled = true;
-    try {
-      const d = await (await fetch(api('/api/studio/appeal'), {
-        method: 'POST', headers: hdr(),
-        body: JSON.stringify({ message, contact: document.getElementById('stAppealContactInp').value.trim(), proofBase64: stAppealProofB64 }),
-      })).json();
-      if (d.ok) {
-        document.getElementById('stAppealForm').style.display = 'none';
-        const apStat = document.getElementById('stBlockAppealStatus');
-        apStat.style.display = 'block';
-        apStat.innerHTML = `<strong style="color:#34D399;">Admin ထံ အယူခံတင်သွင်းပြီးပါပြီ</strong><div style="margin-top:3px;">စစ်ဆေးပြီးသည်နှင့် အသိပေးချက် ဝင်လာပါမည်။</div>`;
-      } else showBanner(d.error || 'Error', false);
-    } finally { btn.disabled = false; }
-  });
-  document.getElementById('stBlockedLogoutBtn')?.addEventListener('click', () => {
-    localStorage.removeItem('tivo_studio_token');
-    sessionStorage.removeItem('tivo_streamer_key');
-    location.reload();
-  });
-
-  function getLocalizedStudioNotif(n) {
-    const tr = n?.translations?.[studioLang] || n?.translations?.en || null;
-    return { title: String(tr?.title || n?.title || 'TIVO STUDIO'), body: String(tr?.body || n?.body || '') };
-  }
-  function showStudioOsBanner(entry) {
-    const loc = getLocalizedStudioNotif(entry);
-    showBanner(`${loc.title} — ${loc.body}`, entry?.type !== 'security');
-  }
-  function renderStudioInbox(items) {
-    stInboxItems = Array.isArray(items) ? items : [];
-    const unread = stInboxItems.filter((n) => !n.read).length;
-    const b = document.getElementById('stInboxBadge');
-    if (b) { b.textContent = unread > 99 ? '99+' : String(unread); b.style.display = unread > 0 ? 'inline-flex' : 'none'; }
-    const list = document.getElementById('stInboxList');
-    if (!list) return;
-    list.innerHTML = stInboxItems.map((n) => {
-      const loc = getLocalizedStudioNotif(n);
-      const dt = n.createdAt ? new Date(n.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-      return `<div style="padding:10px 12px;border-radius:11px;background:var(--st-card);border:1px solid ${n.read ? 'var(--st-border)' : 'var(--st-border-strong)'};">
-        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:13px;">${esc(loc.title)}</strong><span style="font-size:10.5px;color:var(--st-sub);white-space:nowrap;">${esc(dt)}</span></div>
-        <div style="font-size:12px;color:var(--st-sub);line-height:1.45;">${esc(loc.body)}</div>
-      </div>`;
-    }).join('') || '<div style="text-align:center;color:var(--st-muted);padding:24px;font-size:12.5px;">အသိပေးချက်အသစ် မရှိသေးပါ</div>';
-  }
-  document.getElementById('stInboxBtn')?.addEventListener('click', () => {
-    openModal('stInboxModal');
-    renderStudioInbox(stInboxItems);
-    if (userToken) {
-      fetch(api('/api/studio/inbox/read'), { method: 'POST', headers: hdr() }).catch(() => {});
-      stInboxItems.forEach((n) => { n.read = true; });
-      const b = document.getElementById('stInboxBadge'); if (b) b.style.display = 'none';
-    }
-  });
-  document.getElementById('stOpenAboutBtn')?.addEventListener('click', () => {
-    const abVer = document.getElementById('stAboutVerVal'); if (abVer) abVer.textContent = 'v' + getStudioVer();
-    openModal('stAboutModal');
-  });
-
-  function bindStudioRealtimeEvents(sid) {
-    if (!sid || stBoundSid === sid) return;
-    stBoundSid = sid;
-    socket.on(`studio-inbox:${sid}`, (entry) => {
-      stInboxItems.unshift(entry);
-      renderStudioInbox(stInboxItems);
-      showStudioOsBanner(entry);
-    });
-    socket.on(`studio:account-banned:${sid}`, (ban) => {
-      if (currentRoomId) document.getElementById('stStopLiveBtn')?.click();
-      if (window._stCurrentAccount) showStudioBlockedScreen(window._stCurrentAccount, ban, null);
-    });
-    socket.on(`studio:account-unbanned:${sid}`, () => {
-      location.reload();
-    });
-  }
-
-
-  // ---- v41.0 GITHUB-STYLE OAUTH: "CONTINUE WITH TIVO SHOP" -> DISTINCT ST-ID CREATOR PROFILE ----
-  async function startTivoOauthConsent() {
-    const tivoTok = localStorage.getItem('tcg_auth_token') || '';
-    if (!tivoTok) {
-      location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
-      return;
-    }
-    try {
-      const d = await (await fetch(api('/api/studio/auth/tivo-oauth-preview'), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tivoToken: tivoTok }),
-      })).json();
-      if (!d.ok) {
-        location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
-        return;
-      }
-      document.getElementById('stOauthUserAv').src = d.tivoUser?.avatar || '/assets/images/tivo-logo.png?v=410';
-      document.getElementById('stOauthUserName').textContent = d.tivoUser?.name || 'TIVO User';
-      document.getElementById('stOauthUserEmail').textContent = d.tivoUser?.email || '';
-      document.getElementById('stOauthUserIdPill').textContent = d.tivoUser?.userId || 'TV-ID';
-      const newWrap = document.getElementById('stOauthNewFields');
-      if (d.linkedStudio) {
-        newWrap.style.display = 'none';
-        document.getElementById('stOauthDescTxt').textContent = `ချိတ်ဆက်ထားပြီးသော သီးသန့် Studio အကောင့်: ${d.linkedStudio.channelName} (${d.linkedStudio.studioId}) ဖြင့် တန်းဝင်ပါမည်။`;
-      } else {
-        newWrap.style.display = 'flex';
-        document.getElementById('stOauthChNameInp').value = d.suggestedChannelName || '';
-        document.getElementById('stOauthHandleInp').value = d.suggestedHandle || '';
-      }
-      openModal('stTivoOauthModal');
-    } catch (_) {
-      showBanner('TIVO SHOP ချိတ်ဆက်မှု မအောင်မြင်ပါ', false, 'stGateAlert');
-    }
-  }
-  document.getElementById('stOauthTivoBtn')?.addEventListener('click', startTivoOauthConsent);
-  document.getElementById('stOauthConfirmBtn')?.addEventListener('click', async () => {
-    const tivoTok = localStorage.getItem('tcg_auth_token') || '';
-    if (!tivoTok) return;
-    const btn = document.getElementById('stOauthConfirmBtn'); btn.disabled = true;
-    try {
-      const d = await (await fetch(api('/api/studio/auth/tivo-oauth-authorize'), {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tivoToken: tivoTok,
-          channelName: document.getElementById('stOauthChNameInp')?.value.trim() || '',
-          handle: document.getElementById('stOauthHandleInp')?.value.trim() || '',
-        }),
-      })).json();
-      if (d.ok && d.token) {
-        userToken = d.token;
-        localStorage.setItem('tivo_studio_token', userToken);
-        closeModal('stTivoOauthModal');
-        history.replaceState({}, '', '/studio.html');
-        await tryEnterStudio();
-      } else showBanner(d.error || 'OAuth ဝင်ရောက်မရပါ', false, 'stGateAlert');
-    } finally { btn.disabled = false; }
-  });
-  if (qs.get('oauth') === 'tivo' && !userToken) {
-    setTimeout(startTivoOauthConsent, 200);
-  }
-
-  // Quick Prompt Chips inside TIVO AI Studio Modal
-  document.querySelectorAll('.st-ai-chip').forEach((b) => {
-    b.addEventListener('click', () => {
-      const inp = document.getElementById('stAiInp');
-      if (inp) { inp.value = b.dataset.q || ''; document.getElementById('stAiForm')?.dispatchEvent(new Event('submit', { cancelable: true })); }
-    });
-  });
-
-})();
+    })();
   }
 })();
 (function () {
@@ -694,7 +340,7 @@
       document.getElementById('stRoleLabel').textContent = res.role === 'guest' ? 'OFFICIAL CASTER' : 'CREATOR STUDIO';
       document.getElementById('stHeaderBlueTick').innerHTML = (res.studioVerified || res.verified) ? CREATOR_TICK_SVG : (res.userVerified ? BLUE_TICK_SVG : '');
       document.getElementById('stTopUserName').textContent = res.channelName || 'Creator';
-      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=410';
+      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=411';
       document.getElementById('stCasterInp').value = res.channelName || 'Creator Channel';
       hydrateStudioProfile(res); renderTextsEditor(); renderRoomsList(res.rooms || []);
       if (!canvasLoopStarted) { canvasLoopStarted = true; startCanvasLoop(); createPairCode(); }
@@ -703,7 +349,6 @@
       return true;
     } catch (_) { return false; }
   }
-  tryEnterStudio();
 
   let stAuthMode = 'login';
   document.getElementById('stTabEmailLogin')?.addEventListener('click', () => {
@@ -1150,7 +795,7 @@
 
   function renderStudioCmFeed() {
     const box = document.getElementById('stLiveCmFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=410')}" onerror="this.src='/assets/images/studio-logo.png?v=410'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
+    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=411')}" onerror="this.src='/assets/images/studio-logo.png?v=411'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
     box.scrollTop = box.scrollHeight;
     box.querySelectorAll('.st-cm-pin').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
     box.querySelectorAll('.st-cm-del').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
@@ -1203,7 +848,7 @@
 
   function hydrateStudioProfile(res) {
     const p = res.profile || {};
-    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=410';
+    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=411';
     const _stName = p.channelName || p.name || res.channelName || 'Creator';
     const _stId = p.studioId || p.userId || res.userId || 'ST-000000';
     document.getElementById('stProfNameLbl').textContent = _stName;
@@ -1329,7 +974,7 @@
   };
   const renderFsChat = () => {
     const box = document.getElementById('stFsChatFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=410')}" onerror="this.src='/assets/images/studio-logo.png?v=410'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
+    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=411')}" onerror="this.src='/assets/images/studio-logo.png?v=411'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
     box.scrollTop = box.scrollHeight;
   };
   const setFullScreenLive = (open) => {
@@ -1460,4 +1105,360 @@
     });
   });
 
+
+  // ---- v37.0 DEDICATED STUDIO TOOLS MODAL, TIVO AI STUDIO ASSISTANT, MANUAL STUDIO UPDATE & HOLIDAY THEME ----
+  document.getElementById('stOpenToolsModalBtn')?.addEventListener('click', () => openModal('stToolsModal'));
+  document.getElementById('stOpenAiBtn')?.addEventListener('click', () => openModal('stAiModal'));
+  document.getElementById('stProfAiRowBtn')?.addEventListener('click', () => openModal('stAiModal'));
+
+  async function syncStudioSeasonTheme() {
+    try {
+      const d = await (await fetch(api('/api/season'), { headers: hdr(), cache: 'no-store' })).json();
+      const s = d?.season;
+      if (s && s.id) {
+        document.documentElement.setAttribute('data-festival', s.id);
+        if (s.accent) document.documentElement.style.setProperty('--fest-accent', s.accent);
+        if (s.btnGrad) document.documentElement.style.setProperty('--fest-btn-grad', s.btnGrad);
+        if (s.btnGlow) document.documentElement.style.setProperty('--fest-btn-glow', s.btnGlow);
+        if (window.TIVO_MOTION?.applyFestivalTheme) window.TIVO_MOTION.applyFestivalTheme(s);
+      }
+    } catch (_) {}
+  }
+
+  // Built-In TIVO AI Assistant inside Live Studio (Text + Image Vision + Multilingual Human Voice + External Links!)
+  let stAiImgB64 = '', stAiVoiceOn = true, stAiHistory = [];
+  document.getElementById('stAiVoiceToggleBtn')?.addEventListener('click', () => {
+    stAiVoiceOn = !stAiVoiceOn;
+    const b = document.getElementById('stAiVoiceToggleBtn');
+    if (b) { b.textContent = stAiVoiceOn ? 'Voice On' : 'Voice Off'; b.classList.toggle('is-on', stAiVoiceOn); }
+    if (!stAiVoiceOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+  });
+  document.getElementById('stAiImgInput')?.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    stAiImgB64 = await compressLogoToDataUrl(f, 800);
+    document.getElementById('stAiImgThumb').src = stAiImgB64;
+    document.getElementById('stAiImgBar').style.display = 'flex';
+  });
+  document.getElementById('stAiClearImgBtn')?.addEventListener('click', () => {
+    stAiImgB64 = ''; document.getElementById('stAiImgInput').value = '';
+    document.getElementById('stAiImgBar').style.display = 'none';
+  });
+  async function speakStudioAi(text) {
+    if (!stAiVoiceOn || !text) return;
+    const clean = String(text).replace(/[*#_`~]/g, '').replace(/\s+/g, ' ').trim().slice(0, 600);
+    if (!clean) return;
+    try {
+      const r = await fetch(api('/api/studio/tts'), { method: 'POST', headers: hdr(), body: JSON.stringify({ text: clean, lang: studioLang }) });
+      if (r.ok && (r.headers.get('content-type') || '').includes('audio')) {
+        const blob = await r.blob();
+        const url = URL.createObjectURL(blob);
+        const a = new Audio(url);
+        a.onended = () => URL.revokeObjectURL(url);
+        a.play().catch(() => {});
+        return;
+      }
+    } catch (_) {}
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(clean);
+        u.rate = 0.98; u.pitch = 1.02;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  }
+  document.getElementById('stAiForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('stAiInp'), text = inp.value.trim();
+    if (!text && !stAiImgB64) return;
+    if (!userToken && !streamerKey) return showBanner('TIVO AI သုံးရန် Studio အကောင့်ဝင်ထားရန် လိုအပ်ပါသည်', false);
+    const feed = document.getElementById('stAiFeed');
+    const imgToSend = stAiImgB64;
+    inp.value = ''; stAiImgB64 = ''; document.getElementById('stAiImgBar').style.display = 'none';
+    feed.insertAdjacentHTML('beforeend', `<div class="st-sup-msg user">${imgToSend ? `<img src="${imgToSend}" style="width:120px;border-radius:8px;margin-bottom:4px;display:block;" />` : ''}<div>${esc(text || 'ပုံစစ်ဆေးပေးပါ')}</div></div>`);
+    const loadId = `ai-l-${Date.now()}`;
+    feed.insertAdjacentHTML('beforeend', `<div id="${loadId}" class="st-sup-msg other"><strong>TIVO AI</strong><div>စဉ်းစားနေသည်...</div></div>`);
+    feed.scrollTop = feed.scrollHeight;
+    try {
+      const d = await (await fetch(api('/api/studio/ai'), {
+        method: 'POST', headers: hdr(),
+        body: JSON.stringify({ text, imageBase64: imgToSend, page: 'studio', lang: studioLang, history: stAiHistory.slice(-8) }),
+      })).json();
+      const reply = String(d.reply || d.error || 'အဖြေမရရှိပါ').replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*/g, '');
+      const lEl = document.getElementById(loadId);
+      if (lEl) lEl.innerHTML = `<strong>TIVO AI</strong><div style="white-space:pre-line;">${esc(reply)}</div>`;
+      stAiHistory.push({ role: 'user', content: text || 'Image' }, { role: 'assistant', content: reply });
+      feed.scrollTop = feed.scrollHeight;
+      speakStudioAi(reply);
+    } catch (_) {
+      const lEl = document.getElementById(loadId);
+      if (lEl) lEl.innerHTML = '<strong>TIVO AI</strong><div>ချိတ်ဆက်မှု အမှားဖြစ်နေသည် — ထပ်မံကြိုးစားပါ</div>';
+    }
+  });
+
+  // Admin-Gated Manual Studio Update Checker (0% -> 100%, ZERO Silent Auto-Update!)
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '41.1.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
+  function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
+  function openStudioUpdateModal(info, hasNew) {
+    const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
+    document.getElementById('stUpdVerPill').textContent = hasNew ? `v${info.latestVersion}` : `v${curVer}`;
+    document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
+    document.getElementById('stUpdModalSub').textContent = hasNew ? `လက်ရှိ v${curVer} → v${info.latestVersion}` : 'Admin မှ Studio အပ်ဒိတ်အသစ် မဖွင့်ရသေးပါ။';
+    const notes = document.getElementById('stUpdNotesBox'); notes.style.display = hasNew && info?.changelog ? 'block' : 'none'; notes.textContent = info?.changelog || '';
+    document.getElementById('stUpdProgWrap').style.display = 'none'; document.getElementById('stUpdBtnRow').style.display = 'flex';
+    document.getElementById('stUpdStartBtn').style.display = hasNew ? 'inline-flex' : 'none';
+    const apkL = document.getElementById('stUpdApkLink'); apkL.style.display = hasNew && info?.apkAvailable ? 'inline-flex' : 'none';
+    if (info?.apkSizeMb) apkL.textContent = `TIVO-STUDIO.apk (${info.apkSizeMb} MB)`;
+    const closeBtn = document.getElementById('stUpdCloseBtn'); closeBtn.style.display = isForce ? 'none' : 'inline-flex'; closeBtn.textContent = hasNew ? 'နောက်မှ' : 'ပိတ်မည်';
+    openModal('stUpdateModal');
+    const skipKey = `tivo_studio_skip_${info?.releaseId || info?.latestVersion || ''}`;
+    closeBtn.onclick = () => { if (hasNew) sessionStorage.setItem(skipKey, '1'); closeModal('stUpdateModal'); };
+    document.getElementById('stUpdStartBtn').onclick = async () => {
+      document.getElementById('stUpdBtnRow').style.display = 'none'; document.getElementById('stUpdProgWrap').style.display = 'block';
+      try {
+        if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration('/sw.js'); reg?.active?.postMessage({ type: 'APPLY_STUDIO_UPDATE' }); await reg?.update?.().catch(() => {}); reg?.waiting?.postMessage({ type: 'SKIP_WAITING' }); }
+        if ('caches' in window) { const ks = await caches.keys(); await Promise.all(ks.filter((k) => k.includes('studio')).map((k) => caches.delete(k))); }
+      } catch (_) {}
+      let pct = 0; const bar = document.getElementById('stUpdProgBar'), pEl = document.getElementById('stUpdProgPct'), lbl = document.getElementById('stUpdProgLbl');
+      const steps = ['ချိတ်ဆက်နေသည်...', 'ဖိုင်များ ဒေါင်းလုဒ်ဆွဲနေသည်...', 'ထည့်သွင်းနေသည်...', 'ပြန်ဖွင့်နေသည်...'];
+      const tmr = setInterval(() => {
+        pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
+        if (pct >= 100) {
+          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '41.1.0'));
+          if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
+          sessionStorage.removeItem(skipKey);
+          setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
+        }
+      }, 150);
+    };
+  }
+  async function checkStudioUpdate(manual = false) {
+    try {
+      const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d.ok || !d.update) return;
+      const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
+      const curVer = getStudioVer(), curRel = getStudioRel();
+      const hasNew = Boolean(d.eligible) && (cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel));
+      document.getElementById('stStatVer').textContent = `v${curVer}`;
+      document.getElementById('stProfUpdStatusLbl').textContent = hasNew ? `အပ်ဒိတ်အသစ် v${info.latestVersion}` : `v${curVer} — Admin-Controlled`;
+      const dot = document.getElementById('stProfUpdDot'); if (dot) dot.style.display = hasNew ? 'inline-flex' : 'none';
+      const skipKey = `tivo_studio_skip_${info.releaseId || info.latestVersion}`;
+      if (manual) openStudioUpdateModal(info, hasNew);
+      else if (hasNew && (info.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(info, true);
+    } catch (_) {}
+  }
+  document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));
+  socket.on('studio:update-available', () => checkStudioUpdate(false));
+  socket.on('studio:config-updated', (cfg) => {
+    if (cfg?.accessMode === 'closed') {
+      if (currentRoomId) document.getElementById('stStopLiveBtn')?.click();
+      showBanner('TIVO Live Studio ကို ခဏထိန်းသိမ်းပိတ်ထားပါသည်', false);
+    } else if (cfg?.accessMode === 'approval') {
+      showBanner('Live လွှင့်မှုအတွက် Admin စိစစ်အတည်ပြုချက် လိုအပ်ပါသည်');
+    }
+  });
+
+
+  // =========================================================================
+  // v39.0 STUDIO BLOCK / TEMP-BLOCK COUNTDOWN, APPEALS, INBOX & ABOUT MODAL
+  // =========================================================================
+  let stBlockTimer = null, stInboxItems = [], stBoundSid = '', stAppealProofB64 = '';
+
+  function showStudioBlockedScreen(acc, ban, pendingAppeal) {
+    document.getElementById('stAuthGate').style.display = 'none';
+    document.getElementById('stAppShell').style.display = 'none';
+    document.getElementById('stBlockedScreen').style.display = 'flex';
+    document.getElementById('stBlockIdLine').textContent = `${acc.channelName || 'Creator'} • ${acc.studioId}`;
+    document.getElementById('stBlockTypePill').textContent = ban.permanent ? 'PERMANENT BLOCK' : `TEMP BLOCK (${ban.hours || 24}H)`;
+    document.getElementById('stBlockTitle').textContent = ban.permanent ? 'Studio အကောင့် အမြဲတမ်းပိတ်ထားပါသည်' : 'Studio အကောင့် ယာယီပိတ်ထားပါသည်';
+    document.getElementById('stBlockReasonTxt').textContent = ban.reason || 'Studio စည်းကမ်းချိုးဖောက်မှု';
+
+    clearInterval(stBlockTimer);
+    const cdBox = document.getElementById('stBlockCountdownBox');
+    const cdVal = document.getElementById('stBlockCountdownVal');
+    if (ban.permanent || !ban.expiresAt) {
+      cdBox.style.display = 'none';
+    } else {
+      cdBox.style.display = 'block';
+      const tick = () => {
+        const diff = new Date(ban.expiresAt).getTime() - Date.now();
+        if (diff <= 0) { clearInterval(stBlockTimer); location.reload(); return; }
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        cdVal.textContent = `${d > 0 ? d + 'd ' : ''}${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+      tick();
+      stBlockTimer = setInterval(tick, 1000);
+    }
+
+    const apStat = document.getElementById('stBlockAppealStatus');
+    const apForm = document.getElementById('stAppealForm');
+    if (pendingAppeal) {
+      apStat.style.display = 'block';
+      apStat.innerHTML = `<strong style="color:#FBBF24;">အယူခံတင်သွင်းပြီးပါပြီ (Pending Review)</strong><div style="margin-top:3px;color:var(--st-sub);">${esc(pendingAppeal.message)}</div>`;
+      apForm.style.display = 'none';
+    } else {
+      apStat.style.display = 'none';
+      apForm.style.display = 'flex';
+      document.getElementById('stAppealContactInp').value = acc.phone || acc.email || '';
+    }
+  }
+
+  document.getElementById('stAppealProofFile')?.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    stAppealProofB64 = await compressLogoToDataUrl(f, 900);
+  });
+  document.getElementById('stAppealForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = document.getElementById('stAppealMsgInp').value.trim();
+    if (!message) return;
+    const btn = document.getElementById('stAppealSubmitBtn'); btn.disabled = true;
+    try {
+      const d = await (await fetch(api('/api/studio/appeal'), {
+        method: 'POST', headers: hdr(),
+        body: JSON.stringify({ message, contact: document.getElementById('stAppealContactInp').value.trim(), proofBase64: stAppealProofB64 }),
+      })).json();
+      if (d.ok) {
+        document.getElementById('stAppealForm').style.display = 'none';
+        const apStat = document.getElementById('stBlockAppealStatus');
+        apStat.style.display = 'block';
+        apStat.innerHTML = `<strong style="color:#34D399;">Admin ထံ အယူခံတင်သွင်းပြီးပါပြီ</strong><div style="margin-top:3px;">စစ်ဆေးပြီးသည်နှင့် အသိပေးချက် ဝင်လာပါမည်။</div>`;
+      } else showBanner(d.error || 'Error', false);
+    } finally { btn.disabled = false; }
+  });
+  document.getElementById('stBlockedLogoutBtn')?.addEventListener('click', () => {
+    localStorage.removeItem('tivo_studio_token');
+    sessionStorage.removeItem('tivo_streamer_key');
+    location.reload();
+  });
+
+  function getLocalizedStudioNotif(n) {
+    const tr = n?.translations?.[studioLang] || n?.translations?.en || null;
+    return { title: String(tr?.title || n?.title || 'TIVO STUDIO'), body: String(tr?.body || n?.body || '') };
+  }
+  function showStudioOsBanner(entry) {
+    const loc = getLocalizedStudioNotif(entry);
+    showBanner(`${loc.title} — ${loc.body}`, entry?.type !== 'security');
+  }
+  function renderStudioInbox(items) {
+    stInboxItems = Array.isArray(items) ? items : [];
+    const unread = stInboxItems.filter((n) => !n.read).length;
+    const b = document.getElementById('stInboxBadge');
+    if (b) { b.textContent = unread > 99 ? '99+' : String(unread); b.style.display = unread > 0 ? 'inline-flex' : 'none'; }
+    const list = document.getElementById('stInboxList');
+    if (!list) return;
+    list.innerHTML = stInboxItems.map((n) => {
+      const loc = getLocalizedStudioNotif(n);
+      const dt = n.createdAt ? new Date(n.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      return `<div style="padding:10px 12px;border-radius:11px;background:var(--st-card);border:1px solid ${n.read ? 'var(--st-border)' : 'var(--st-border-strong)'};">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:3px;"><strong style="font-size:13px;">${esc(loc.title)}</strong><span style="font-size:10.5px;color:var(--st-sub);white-space:nowrap;">${esc(dt)}</span></div>
+        <div style="font-size:12px;color:var(--st-sub);line-height:1.45;">${esc(loc.body)}</div>
+      </div>`;
+    }).join('') || '<div style="text-align:center;color:var(--st-muted);padding:24px;font-size:12.5px;">အသိပေးချက်အသစ် မရှိသေးပါ</div>';
+  }
+  document.getElementById('stInboxBtn')?.addEventListener('click', () => {
+    openModal('stInboxModal');
+    renderStudioInbox(stInboxItems);
+    if (userToken) {
+      fetch(api('/api/studio/inbox/read'), { method: 'POST', headers: hdr() }).catch(() => {});
+      stInboxItems.forEach((n) => { n.read = true; });
+      const b = document.getElementById('stInboxBadge'); if (b) b.style.display = 'none';
+    }
+  });
+  document.getElementById('stOpenAboutBtn')?.addEventListener('click', () => {
+    const abVer = document.getElementById('stAboutVerVal'); if (abVer) abVer.textContent = 'v' + getStudioVer();
+    openModal('stAboutModal');
+  });
+
+  function bindStudioRealtimeEvents(sid) {
+    if (!sid || stBoundSid === sid) return;
+    stBoundSid = sid;
+    socket.on(`studio-inbox:${sid}`, (entry) => {
+      stInboxItems.unshift(entry);
+      renderStudioInbox(stInboxItems);
+      showStudioOsBanner(entry);
+    });
+    socket.on(`studio:account-banned:${sid}`, (ban) => {
+      if (currentRoomId) document.getElementById('stStopLiveBtn')?.click();
+      if (window._stCurrentAccount) showStudioBlockedScreen(window._stCurrentAccount, ban, null);
+    });
+    socket.on(`studio:account-unbanned:${sid}`, () => {
+      location.reload();
+    });
+  }
+
+
+  // ---- v41.0 GITHUB-STYLE OAUTH: "CONTINUE WITH TIVO SHOP" -> DISTINCT ST-ID CREATOR PROFILE ----
+  async function startTivoOauthConsent() {
+    const tivoTok = localStorage.getItem('tcg_auth_token') || '';
+    if (!tivoTok) {
+      location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
+      return;
+    }
+    try {
+      const d = await (await fetch(api('/api/studio/auth/tivo-oauth-preview'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tivoToken: tivoTok }),
+      })).json();
+      if (!d.ok) {
+        location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
+        return;
+      }
+      document.getElementById('stOauthUserAv').src = d.tivoUser?.avatar || '/assets/images/tivo-logo.png?v=411';
+      document.getElementById('stOauthUserName').textContent = d.tivoUser?.name || 'TIVO User';
+      document.getElementById('stOauthUserEmail').textContent = d.tivoUser?.email || '';
+      document.getElementById('stOauthUserIdPill').textContent = d.tivoUser?.userId || 'TV-ID';
+      const newWrap = document.getElementById('stOauthNewFields');
+      if (d.linkedStudio) {
+        newWrap.style.display = 'none';
+        document.getElementById('stOauthDescTxt').textContent = `ချိတ်ဆက်ထားပြီးသော သီးသန့် Studio အကောင့်: ${d.linkedStudio.channelName} (${d.linkedStudio.studioId}) ဖြင့် တန်းဝင်ပါမည်။`;
+      } else {
+        newWrap.style.display = 'flex';
+        document.getElementById('stOauthChNameInp').value = d.suggestedChannelName || '';
+        document.getElementById('stOauthHandleInp').value = d.suggestedHandle || '';
+      }
+      openModal('stTivoOauthModal');
+    } catch (_) {
+      showBanner('TIVO SHOP ချိတ်ဆက်မှု မအောင်မြင်ပါ', false, 'stGateAlert');
+    }
+  }
+  document.getElementById('stOauthTivoBtn')?.addEventListener('click', startTivoOauthConsent);
+  document.getElementById('stOauthConfirmBtn')?.addEventListener('click', async () => {
+    const tivoTok = localStorage.getItem('tcg_auth_token') || '';
+    if (!tivoTok) return;
+    const btn = document.getElementById('stOauthConfirmBtn'); btn.disabled = true;
+    try {
+      const d = await (await fetch(api('/api/studio/auth/tivo-oauth-authorize'), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tivoToken: tivoTok,
+          channelName: document.getElementById('stOauthChNameInp')?.value.trim() || '',
+          handle: document.getElementById('stOauthHandleInp')?.value.trim() || '',
+        }),
+      })).json();
+      if (d.ok && d.token) {
+        userToken = d.token;
+        localStorage.setItem('tivo_studio_token', userToken);
+        closeModal('stTivoOauthModal');
+        history.replaceState({}, '', '/studio.html');
+        await tryEnterStudio();
+      } else showBanner(d.error || 'OAuth ဝင်ရောက်မရပါ', false, 'stGateAlert');
+    } finally { btn.disabled = false; }
+  });
+  if (qs.get('oauth') === 'tivo' && !userToken) {
+    setTimeout(startTivoOauthConsent, 200);
+  }
+
+  // Quick Prompt Chips inside TIVO AI Studio Modal
+  document.querySelectorAll('.st-ai-chip').forEach((b) => {
+    b.addEventListener('click', () => {
+      const inp = document.getElementById('stAiInp');
+      if (inp) { inp.value = b.dataset.q || ''; document.getElementById('stAiForm')?.dispatchEvent(new Event('submit', { cancelable: true })); }
+    });
+  });
+
+  // Boot Studio after ALL variables, modals, and handlers are initialized
+  tryEnterStudio();
 })();
