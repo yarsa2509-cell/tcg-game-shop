@@ -1,3 +1,4 @@
+const v46Engine = require('./services/v46Engine');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
@@ -23,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '45.1.0';
+const APP_VERSION = '46.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -31,6 +32,7 @@ const SESSION_DAYS = 90;
 
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
+app.use(v46Engine.geoBlockMiddleware());
 // Built-in Zero-Dependency Gzip Compression for Blazing Fast Mobile Loading
 app.use((req, res, next) => {
   const ae = String(req.headers['accept-encoding'] || '');
@@ -5438,6 +5440,7 @@ app.post('/api/admin/unban', requireAdmin, (req, res) => { db.bans = db.bans.fil
 const liveViewerSockets = new Set();
 let activeRecordLiveStream = null;
 
+io.use(async (socket, next) => { try { const v = await v46Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
 io.on('connection', (socket) => {
   socket.on('live:join', () => {
     liveViewerSockets.add(socket.id);
@@ -5888,6 +5891,15 @@ app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'public', 'p
 app.get('/support', (req, res) => res.sendFile(path.join(__dirname, 'public', 'support.html')));
 app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+
+
+v46Engine.mountV46Routes(app, io, {
+  requireAdmin: typeof requireAdmin === 'function' ? requireAdmin : undefined,
+  getDb: () => (typeof db !== 'undefined' ? db : {}),
+  saveDB: () => (typeof saveDB === 'function' ? saveDB() : null),
+  getAuthUser: (req) => (typeof getAuthUser === 'function' ? getAuthUser(req) : null),
+  getAuthStudioAccount: (req) => (typeof getAuthStudioAccount === 'function' ? getAuthStudioAccount(req) : null),
+});
 
 server.listen(PORT, () => {
   console.log(`TIVO SHOP v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);
