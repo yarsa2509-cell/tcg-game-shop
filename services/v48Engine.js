@@ -62,7 +62,7 @@ function detectActiveTheme(overrideId) {
 }
 
 const DEFAULT_STATE = () => ({
-  version: '48.2.0',
+  version: '49.0.0',
   themeConfig: { override: 'auto', enableSeasonalButtons: true },
   adSettings: {
     enabled: true,
@@ -134,7 +134,7 @@ function loadState() {
       const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw, version: '48.2.0',
+        ...def, ...raw, version: '49.0.0',
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
         geoRules: { ...def.geoRules, ...(raw.geoRules || {}) },

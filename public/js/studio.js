@@ -476,7 +476,7 @@
   };
   const dragEnd = () => { activeDrag = null; canvasWrap.classList.remove('dragging'); };
   canvasWrap.addEventListener('mousedown', dragStart); window.addEventListener('mousemove', dragMove); window.addEventListener('mouseup', dragEnd);
-  canvasWrap.addEventListener('touchstart', dragStart, { passive: false }); window.addEventListener('touchmove', dragMove, { passive: false }); window.addEventListener('touchend', dragEnd);
+  canvasWrap.addEventListener('touchstart', (function(__fn){ return function(__ev){ if (!document.body.classList.contains('v49-drag-on')) return; return __fn.call(this, __ev); }; })(dragStart), { passive: false }); window.addEventListener('touchmove', (function(__fn){ return function(__ev){ if (!document.body.classList.contains('v49-drag-on')) return; return __fn.call(this, __ev); }; })(dragMove), { passive: false }); window.addEventListener('touchend', dragEnd);
 
   document.getElementById('stGfxImgFile').onchange = async (e) => {
     const f = e.target.files?.[0]; if (!f) return; const im = new Image();
@@ -1360,7 +1360,7 @@
     const rSub = document.getElementById('stProfUpdStatusLbl');
     if (rSub && !_latestStudioHasNew) rSub.textContent = `လက်ရှိဗားရှင်း v${v} — Admin-Controlled`;
   }
-  async function checkStudioUpdate(manual = false) {
+  async function checkStudioUpdate(manual = false) { return; 
   
   // =========================================================================
   // v44.0 MOBILE-FIRST FULL-SCREEN PORTRAIT + ON-AIR PRO DRAWER + MODERATION
@@ -1524,7 +1524,7 @@
     };
     const onUp = () => { ovDrag = null; };
     wrap?.addEventListener('mousedown', onDown); window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
-    wrap?.addEventListener('touchstart', onDown, { passive: false }); window.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', onUp);
+    wrap?.addEventListener('touchstart', (function(__fn){ return function(__ev){ if (!document.body.classList.contains('v49-drag-on')) return; return __fn.call(this, __ev); }; })(onDown), { passive: false }); window.addEventListener('touchmove', (function(__fn){ return function(__ev){ if (!document.body.classList.contains('v49-drag-on')) return; return __fn.call(this, __ev); }; })(onMove), { passive: false }); window.addEventListener('touchend', onUp);
 
     // Universal Size Slider for ALL 5 Layers!
     document.getElementById('stUniversalScaleSlider')?.addEventListener('input', (e) => {

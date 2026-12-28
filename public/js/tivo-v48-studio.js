@@ -161,6 +161,7 @@
     }
   }
 
+  window._v48OpenStreamSettings = openStreamSettingsModal;
   function mountStudioProConsole() {
     mountStudioHeaderApkButton();
     document.body.classList.add('v48-studio-page');
@@ -302,7 +303,7 @@
     });
   }
   window.addEventListener('error', (e) => { console.warn('[Studio Guard]', e.message); });
-  setInterval(unlockStudioScrollAndClicks, 1500);
+  // removed in v49 for zero lag
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(() => { mountStudioProConsole(); unlockStudioScrollAndClicks(); }, 450));
   else setTimeout(mountStudioProConsole, 500);

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '48.2.0';
+  const VERSION = '49.0.0';
   const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
   const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
   const pathLow = location.pathname.toLowerCase();
@@ -426,7 +426,7 @@
     // 1. Cleanly upgrade existing Profile menu rows (consistent language, v48.0.0 version, NO Studio APK inside Shop!)
     document.querySelectorAll('button, a, .profile-menu-item, .menu-row, .list-item').forEach((el) => {
       const txt = (el.textContent || '').trim();
-      if (/TIVO STUDIO|Live Studio APK/i.test(txt) && (/APK|ဒေါင်းလုဒ်|လမ်းညွှန်|download|guide/i.test(txt))) { el.remove(); return; }
+      if (/TIVO STUDIO|Live Studio APK/i.test(txt) && (/APK|ဒေါင်းလုဒ်|လမ်းညွှန်|download|guide/i.test(txt)) && el.matches('button, a, .profile-menu-item, .menu-row, .list-item') && txt.length < 180) { el.remove(); return; }
       // Upgrade TIVO SHOP Install row to open Google Play Install Sheet directly (hide if inside native APK!)
       if (/TIVO SHOP ထည့်သွင်းရန်|Install TIVO SHOP/i.test(txt)) {
         if (isNativeApp) { el.style.display = 'none'; }
@@ -510,7 +510,7 @@
   // ---------------- EXACT 4-MOCKUP LIVE WATCH UI (YouTube Pro + TikTok Full-Screen) ----------------
   function upgradeLiveWatchUI() {
     if (!isLivePage) return;
-    document.body.classList.add('v48-live-page');
+    document.body.classList.add('v48-live-page', 'v49-live-page');
     // Remove duplicate old buttons
     document.querySelectorAll('#regReportBtn, #v47ThumbBtn, #v47RepOpenBtn').forEach((el) => el.remove());
 
@@ -705,7 +705,14 @@
   };
 
   try { window.showOfficialAd = () => {}; document.getElementById('tivoOfficialAdOverlay')?.remove(); } catch (_) {}
+  // V49_NO_AUTO_UPDATE
+  try { window.checkAppUpdate = () => {}; window.checkStudioUpdate = () => {}; } catch (_) {}
   function boot() {
+    document.querySelectorAll('#appUpdateModal, #studioUpdateModal, #forceUpdateOverlay, #userAppUpdateBtn, #stCheckUpdateBtn').forEach((el) => el.remove());
+    document.querySelectorAll('button, a').forEach((el) => {
+      const tx = (el.textContent || '').trim();
+      if (/^(?:အက်ပ် အပ်ဒိတ်|App Update|Check Studio Update|Studio APK နှင့် လမ်းညွှန်)/i.test(tx)) el.remove();
+    });
     watchBannedLoginErrors();
     loadSeasonalTheme();
     initAdsAndPlatformPolicy();
@@ -714,4 +721,110 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  // === V491_SHOP_VIDEO_BUGFIXES ===
+  function applyV49ShopFixes() {
+    try { window.checkAppUpdate = () => {}; window.checkStudioUpdate = () => {}; } catch (_) {}
+    document.querySelectorAll('#appUpdateModal, #studioUpdateModal, #forceUpdateOverlay, #userAppUpdateBtn, #stCheckUpdateBtn, #userStudioGuideBtn, #userStudioApkBtn, #userStudioGuideModal').forEach((el) => el.remove());
+
+    document.querySelectorAll('button, a, .profile-menu-item, .menu-row, .list-item').forEach((el) => {
+      const tx = (el.textContent || '').trim();
+      if (!tx || tx.length > 180) return;
+      if (/Studio APK နှင့် လမ်းညွှန်|Live Studio APK|TIVO STUDIO ဒေါင်းလုဒ်/i.test(tx)) { el.remove(); return; }
+      if (/အက်ပ် အပ်ဒိတ်|App Update|Check Studio Update/i.test(tx)) { el.remove(); return; }
+    });
+
+    if (isProfilePage) {
+      document.querySelectorAll('main, .page-wrap, .profile-wrap, .container').forEach((el) => {
+        if (getComputedStyle(el).display === 'none') el.style.display = 'block';
+        el.style.visibility = 'visible';
+        el.style.opacity = '1';
+      });
+    }
+
+    if (pathLow.includes('arena.html') || pathLow.includes('tournaments.html')) {
+      setTimeout(() => {
+        const list = document.querySelector('#tournamentsGrid, #tournamentsList, #arenaTournaments, .tournaments-grid');
+        if (list && list.children.length === 0) {
+          list.innerHTML = '<div class="v48-card" style="text-align:center;padding:24px;"><strong style="font-size:15px;display:block;margin-bottom:6px;">လက်ရှိ ဖွင့်လှစ်ထားသော Official ပြိုင်ပွဲ မရှိသေးပါ</strong><p style="font-size:12.5px;color:#94A3B8;margin-bottom:12px;">ပြိုင်ပွဲအသစ်များ ဖွင့်လှစ်သည်နှင့် ဤနေရာတွင် ချက်ချင်းပေါ်လာပါမည်။</p><a href="/live.html" class="v48-btn v48-btn-primary v48-btn-sm">Live ကြည့်ရှုမည်</a></div>';
+        }
+      }, 1200);
+    }
+
+    const lang = getLang();
+    if (lang !== 'my') {
+      const MAP = {
+        th: [
+          ['TIVO Card ထဲ ငွေဖြည့်သွင်းမည်', 'เติมเงินเข้า TIVO Card'],
+          ['မြန်မာကျပ် (MMK)', 'จ๊าดเมียนมา (MMK)'],
+          ['ထိုင်းဘတ် (THB)', 'บาทไทย (THB)'],
+          ['ငွေလွှဲပြေစာ တင်မည်', 'ส่งสลิปโอนเงิน'],
+          ['ငွေလွှဲသူအမည်', 'ชื่อผู้โอน'],
+          ['ငွေလွှဲပြေစာပုံ နှိပ်ပါ', 'แนบสลิปการโอนเงิน'],
+          ['စေတနာရှင် နှင့် ဝယ်ယူမှုမှတ်တမ်းများ', 'ประวัติการเติมเงินและคำสั่งซื้อ'],
+          ['မှတ်တမ်း မရှိသေးပါ။', 'ยังไม่มีประวัติ'],
+          ['တရားဝင် ဆက်သွယ်ရန်', 'ช่องทางติดต่อทางการ'],
+          ['တိုက်ရိုက် Live များ', 'ไลฟ์สดทั้งหมด'],
+          ['လက်ရှိ တိုက်ရိုက် Live မရှိသေးပါ', 'ยังไม่มีไลฟ์สดในขณะนี้'],
+          ['Live လွှင့်မည်', 'เริ่มไลฟ์สด'],
+          ['ပြိုင်ပွဲများ', 'ทัวร์นาเมนต์'],
+          ['ကြေးပွဲများ', 'แมตช์เดิมพัน'],
+          ['ဖုန်းထဲ တိုက်ရိုက်သွင်းယူရန်', 'ติดตั้งลงมือถือโดยตรง'],
+        ],
+        en: [
+          ['TIVO Card ထဲ ငွေဖြည့်သွင်းမည်', 'Top Up TIVO Card'],
+          ['မြန်မာကျပ် (MMK)', 'Myanmar Kyat (MMK)'],
+          ['ထိုင်းဘတ် (THB)', 'Thai Baht (THB)'],
+          ['ငွေလွှဲပြေစာ တင်မည်', 'Submit Deposit Slip'],
+          ['ငွေလွှဲသူအမည်', 'Sender Name'],
+          ['ငွေလွှဲပြေစာပုံ နှိပ်ပါ', 'Upload Slip Screenshot'],
+          ['စေတနာရှင် နှင့် ဝယ်ယူမှုမှတ်တမ်းများ', 'Deposit & Order History'],
+          ['မှတ်တမ်း မရှိသေးပါ။', 'No history yet.'],
+          ['တရားဝင် ဆက်သွယ်ရန်', 'Official Channels'],
+          ['တိုက်ရိုက် Live များ', 'Live Streams'],
+          ['လက်ရှိ တိုက်ရိုက် Live မရှိသေးပါ', 'No active live streams right now'],
+          ['Live လွှင့်မည်', 'Go Live'],
+          ['ပြိုင်ပွဲများ', 'Tournaments'],
+          ['ကြေးပွဲများ', 'Wagers'],
+          ['ဖုန်းထဲ တိုက်ရိုက်သွင်းယူရန်', 'Direct Mobile Install'],
+        ],
+        zh: [
+          ['TIVO Card ထဲ ငွေဖြည့်သွင်းမည်', 'TIVO 钱包充值'],
+          ['မြန်မာကျပ် (MMK)', '缅币 (MMK)'],
+          ['ထိုင်းဘတ် (THB)', '泰铢 (THB)'],
+          ['ငွေလွှဲပြေစာ တင်မည်', '提交充值凭证'],
+          ['ငွေလွှဲသူအမည်', '转账人姓名'],
+          ['တရားဝင် ဆက်သွယ်ရန်', '官方联系渠道'],
+          ['တိုက်ရိုက် Live များ', '全部直播'],
+          ['Live လွှင့်မည်', '开始直播'],
+          ['ပြိုင်ပွဲများ', '官方赛事'],
+          ['ကြေးပွဲများ', '对战房间'],
+        ],
+      };
+      const dict = MAP[lang] || [];
+      if (dict.length) {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          let val = node.nodeValue;
+          if (!val || !/[\u1000-\u109F]/.test(val)) continue;
+          let changed = false;
+          for (const [src, dst] of dict) {
+            if (val.includes(src)) { val = val.split(src).join(dst); changed = true; }
+          }
+          if (changed) node.nodeValue = val;
+        }
+      }
+    }
+    if (isStudio) {
+      document.querySelectorAll('small, span, div').forEach((el) => {
+        if (el.childNodes.length === 1 && el.textContent.trim() === 'Bahasa Indonesia' && lang !== 'id') {
+          el.textContent = lang === 'th' ? 'ภาษาไทย (Thai)' : lang === 'en' ? 'English' : lang === 'zh' ? '中文' : 'မြန်မာ (Myanmar)';
+        }
+      });
+    }
+    if (isLivePage) document.body.classList.add('v49-live-page');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(applyV49ShopFixes, 300));
+  else setTimeout(applyV49ShopFixes, 300);
 })();
