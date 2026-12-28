@@ -1501,7 +1501,7 @@ window.TCG = {
     } catch (_) {}
 
     const hasApk = Boolean(apkStatus.available);
-    const sizeLabel = hasApk && apkStatus.sizeMb ? `${apkStatus.sizeMb} MB` : 'v41.0';
+    const sizeLabel = hasApk && apkStatus.sizeMb ? `${apkStatus.sizeMb} MB` : 'v42.0';
 
     let ov = document.getElementById('tivoInstallModal');
     if (!ov) {
