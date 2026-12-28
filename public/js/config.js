@@ -455,6 +455,65 @@ window.TCG = {
       if (tEl && d?.available && d.sizeMb) tEl.textContent = `TIVO-STUDIO.apk (${d.sizeMb} MB)`;
     }).catch(() => {});
   },
+  async _downloadAdFileWithProgress(url, fileName, btnEl, progBarEl, pctEl) {
+    if (!url || !btnEl) return;
+    if (btnEl.dataset.busy === '1') return;
+    btnEl.dataset.busy = '1';
+    const origHtml = btnEl.innerHTML;
+    try {
+      if (progBarEl) progBarEl.parentElement.style.display = 'block';
+      btnEl.innerHTML = '<span>Downloading 0%</span>';
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = Number(res.headers.get('content-length') || 0);
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.length;
+          const pct = total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : Math.min(95, Math.round((loaded / (1024 * 512)) * 15));
+          if (progBarEl) progBarEl.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          btnEl.innerHTML = `<span>Downloading ${pct}%</span>`;
+        }
+        const blob = new Blob(chunks, { type: res.headers.get('content-type') || 'application/octet-stream' });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName || url.split('/').pop().split('?')[0] || 'download';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+      } else {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName || '';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      if (progBarEl) progBarEl.style.width = '100%';
+      if (pctEl) pctEl.textContent = '100%';
+      btnEl.innerHTML = '<span>ဖုန်းထဲ ဒေါင်းလုဒ်ပြီး ✓</span>';
+      this.showToast?.('ဖိုင်ကို ဖုန်း Download ဖိုဒါထဲ သိမ်းဆည်းပြီးပါပြီ');
+      setTimeout(() => { btnEl.innerHTML = origHtml; btnEl.dataset.busy = '0'; }, 3200);
+    } catch (_) {
+      // Fallback direct browser download
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || '';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      btnEl.innerHTML = origHtml;
+      btnEl.dataset.busy = '0';
+    }
+  },
   async mountPromoAds(containerId, placement = 'store') {
     const slot = document.getElementById(containerId);
     if (!slot || sessionStorage.getItem(`tivo_ad_closed_${placement}`) === '1') return;
@@ -463,7 +522,9 @@ window.TCG = {
       if (!list.length || cfg?.enabled === false) { slot.style.display = 'none'; slot.innerHTML = ''; return; }
       slot.style.display = 'block';
       let idx = 0;
+      let skipTmr = null;
       const drawOne = () => {
+        clearInterval(skipTmr);
         const ad = list[idx] || list[0];
         const isVid = ad.mediaType !== 'image';
         const autoMute = cfg?.autoPlayMuted !== false;
@@ -473,6 +534,7 @@ window.TCG = {
         const webLbl = ad.ctaLabel || 'Open Website';
         const fileLbl = ad.fileLabel || 'Download File';
         const extWeb = /^https?:\/\//i.test(ad.ctaUrl || '');
+        const skipSecs = isVid ? Math.max(0, Math.min(15, Number(ad.skipSeconds ?? 5))) : 0;
 
         const webBtnHtml = hasWeb
           ? `<a href="${this.escapeHtml(ad.ctaUrl)}" ${extWeb ? 'target="_blank" rel="noopener"' : ''} class="btn ${hasFile ? 'btn-ghost' : 'btn-primary'} btn-sm tivo-ad-cta-btn">
@@ -481,10 +543,10 @@ window.TCG = {
             </a>`
           : '';
         const fileBtnHtml = hasFile
-          ? `<a href="${this.escapeHtml(ad.fileUrl)}" download="${this.escapeHtml(ad.fileName || '')}" class="btn btn-primary btn-sm tivo-ad-cta-btn">
+          ? `<button type="button" class="btn btn-primary btn-sm tivo-ad-cta-btn tivo-ad-dl-trigger" data-furl="${this.escapeHtml(ad.fileUrl)}" data-fname="${this.escapeHtml(ad.fileName || '')}">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>${this.escapeHtml(fileLbl)}</span>
-            </a>`
+            </button>`
           : '';
 
         slot.innerHTML = `
@@ -495,15 +557,14 @@ window.TCG = {
                    <div class="tivo-ad-prog-track"><div id="tivoAdProg_${containerId}" class="tivo-ad-prog-fill"></div></div>`
                 : `<img src="${this.escapeHtml(ad.mediaUrl)}" alt="${this.escapeHtml(ad.title)}" />`}
               <span class="tivo-ad-badge">${this.escapeHtml(ad.badge || 'SPONSORED')}</span>
-              <button type="button" class="tivo-ad-close-btn" id="tivoAdClose_${containerId}" aria-label="Close Ad" title="ကြော်ငြာ ပိတ်မည်">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              <button type="button" class="tivo-ad-skip-pill ${skipSecs > 0 ? 'is-counting' : ''}" id="tivoAdClose_${containerId}" ${skipSecs > 0 ? 'disabled' : ''} aria-label="Close Ad">
+                ${skipSecs > 0 ? `<span id="tivoAdSkipTxt_${containerId}">${skipSecs}s</span>` : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>`}
               </button>
               ${isVid ? `<button type="button" class="tivo-ad-mute-btn" id="tivoAdMute_${containerId}" aria-label="Toggle Sound">
                 <svg class="ad-snd-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
                 <svg class="ad-snd-on" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
               </button>` : ''}
 
-              <!-- PLAY STORE STYLE END-CARD OVERLAY (APPEARS WHEN AD VIDEO FINISHES) -->
               ${isVid && ad.showPlayStoreEndCard !== false ? `
               <div class="tivo-ad-endcard" id="tivoAdEnd_${containerId}">
                 <img src="${this.escapeHtml(iconUrl)}" class="tivo-ad-end-ico" alt="" />
@@ -522,7 +583,12 @@ window.TCG = {
                 <div class="tivo-ad-text">
                   <strong>${this.escapeHtml(ad.title || 'Sponsored')}</strong>
                   ${ad.subtitle ? `<p>${this.escapeHtml(ad.subtitle)}</p>` : ''}
+                  ${ad.fileName || ad.fileSizeLabel ? `<div class="tivo-ad-file-meta"><span>${this.escapeHtml(ad.fileName || 'Official File')}</span>${ad.fileSizeLabel ? ` • <strong>${this.escapeHtml(ad.fileSizeLabel)}</strong>` : ''}</div>` : ''}
                 </div>
+              </div>
+              <div class="tivo-ad-dl-prog" style="display:none;">
+                <div class="tivo-ad-dl-bar" id="tivoAdDlBar_${containerId}"></div>
+                <span class="tivo-ad-dl-pct" id="tivoAdDlPct_${containerId}">0%</span>
               </div>
               <div class="tivo-ad-actions">
                 ${fileBtnHtml}
@@ -536,6 +602,25 @@ window.TCG = {
         const mb = slot.querySelector(`#tivoAdMute_${containerId}`);
         const pFill = slot.querySelector(`#tivoAdProg_${containerId}`);
         const endCard = slot.querySelector(`#tivoAdEnd_${containerId}`);
+        const closeBtn = slot.querySelector(`#tivoAdClose_${containerId}`);
+
+        // TikTok / Play Store countdown timer (5..4..3..2..1 -> X Close!)
+        if (skipSecs > 0 && closeBtn) {
+          let rem = skipSecs;
+          skipTmr = setInterval(() => {
+            rem -= 1;
+            if (rem <= 0) {
+              clearInterval(skipTmr);
+              closeBtn.disabled = false;
+              closeBtn.classList.remove('is-counting');
+              closeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+            } else {
+              const st = slot.querySelector(`#tivoAdSkipTxt_${containerId}`);
+              if (st) st.textContent = `${rem}s`;
+            }
+          }, 1000);
+        }
+
         if (v) {
           v.play?.().catch(() => {});
           v.ontimeupdate = () => {
@@ -543,6 +628,12 @@ window.TCG = {
           };
           v.onended = () => {
             if (endCard) endCard.classList.add('open');
+            if (closeBtn && closeBtn.disabled) {
+              clearInterval(skipTmr);
+              closeBtn.disabled = false;
+              closeBtn.classList.remove('is-counting');
+              closeBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+            }
           };
         }
         if (v && mb) {
@@ -553,11 +644,22 @@ window.TCG = {
             mb.querySelector('.ad-snd-on').style.display = v.muted ? 'none' : 'block';
           };
         }
+        slot.querySelectorAll('.tivo-ad-dl-trigger').forEach((btn) => {
+          btn.onclick = () => this._downloadAdFileWithProgress(
+            btn.dataset.furl,
+            btn.dataset.fname,
+            btn,
+            slot.querySelector(`#tivoAdDlBar_${containerId}`),
+            slot.querySelector(`#tivoAdDlPct_${containerId}`)
+          );
+        });
         slot.querySelector(`#tivoAdReplay_${containerId}`)?.addEventListener('click', () => {
           if (endCard) endCard.classList.remove('open');
           if (v) { v.currentTime = 0; v.play?.().catch(() => {}); }
         });
-        slot.querySelector(`#tivoAdClose_${containerId}`)?.addEventListener('click', () => {
+        closeBtn?.addEventListener('click', () => {
+          if (closeBtn.disabled) return;
+          clearInterval(skipTmr);
           if (v) { try { v.pause(); } catch (_) {} }
           slot.style.display = 'none';
           sessionStorage.setItem(`tivo_ad_closed_${placement}`, '1');
@@ -1242,8 +1344,24 @@ window.TCG = {
     if (!main) return;
     let ban = document.getElementById('tivoUserUpdateBanner');
     if (!hasNew || !info) { if (ban) ban.remove(); return; }
-    if (!ban) { ban = document.createElement('section'); ban.id = 'tivoUserUpdateBanner'; ban.className = 'tivo-user-upd-banner'; main.prepend(ban); }
-    ban.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;"><img src="/assets/images/tivo-logo.png?v=420" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;" alt="TIVO" /><div style="min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:13px;color:#34D399;">${this.escapeHtml(info.title || `TIVO SHOP v${info.latestVersion}`)}</strong><span class="status-pill pill-green" style="font-size:10px;padding:1px 7px;">v${this.escapeHtml(curVer)} → v${this.escapeHtml(info.latestVersion)}</span></div><div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">ဗားရှင်းအသစ် ရရှိနေပါပြီ — နှိပ်၍ အပ်ဒိတ်တင်ပါ</div></div></div><button type="button" id="tivoUserUpdBanBtn" class="btn btn-primary btn-sm" style="border-radius:999px;flex-shrink:0;">အပ်ဒိတ်ယူမည်</button>`;
+    if (!ban) {
+      ban = document.createElement('section');
+      ban.id = 'tivoUserUpdateBanner';
+      ban.className = 'tivo-user-upd-banner';
+      main.prepend(ban);
+    }
+    ban.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+        <img src="/assets/images/tivo-logo.png?v=420" style="width:36px;height:36px;border-radius:10px;flex-shrink:0;" alt="TIVO" />
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:13px;color:#34D399;">${this.escapeHtml(info.title || `TIVO SHOP v${info.latestVersion}`)}</strong>
+            <span class="status-pill pill-green" style="font-size:10px;padding:1px 7px;">v${this.escapeHtml(curVer)} → v${this.escapeHtml(info.latestVersion)}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">ဗားရှင်းအသစ် ရရှိနေပါပြီ — နှိပ်၍ အပ်ဒိတ်တင်ပါ</div>
+        </div>
+      </div>
+      <button type="button" id="tivoUserUpdBanBtn" class="btn btn-primary btn-sm" style="border-radius:999px;flex-shrink:0;">အပ်ဒိတ်ယူမည်</button>`;
     ban.querySelector('#tivoUserUpdBanBtn')?.addEventListener('click', () => this.openUpdateModal(info, true));
   },
   openUpdateModal(upd, hasNew = false) {

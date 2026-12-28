@@ -324,6 +324,8 @@
     const pendTotal = (s.pendingDeposits || 0) + (s.pendingOrders || 0);
     ordB.style.display = pendTotal > 0 ? 'inline-block' : 'none';
     ordB.textContent = pendTotal;
+    const uCntB = document.getElementById('navUsersCntBadge'); if (uCntB) uCntB.textContent = String(s.users || 0);
+    const stCntB = document.getElementById('navStudioCntBadge'); if (stCntB) stCntB.textContent = String(s.studioAccounts || (dash.studioAccounts || []).length || 0);
     const wgrB = document.getElementById('navWgrBadge'); if (wgrB) { const wt = (s.openWagers || 0) + (s.openWagerRequests || 0); wgrB.style.display = wt > 0 ? 'inline-block' : 'none'; wgrB.textContent = wt; }
 
     // KPIs
@@ -877,6 +879,7 @@
     const ac = dash.adConfig || { enabled: true, showInStore: true, showInLive: true, showInArena: false, autoPlayMuted: true };
     if (document.getElementById('adCfgEnabled')) document.getElementById('adCfgEnabled').checked = ac.enabled !== false;
     if (document.getElementById('adCfgStore')) document.getElementById('adCfgStore').checked = ac.showInStore !== false;
+    if (document.getElementById('adCfgStudio')) document.getElementById('adCfgStudio').checked = ac.showInStudio !== false;
     if (document.getElementById('adCfgAutoPlay')) document.getElementById('adCfgAutoPlay').checked = ac.autoPlayMuted !== false;
 
     const adsWrap = document.getElementById('admPromoAdsWrap');
@@ -987,6 +990,7 @@
       body: JSON.stringify({
         enabled: Boolean(document.getElementById('adCfgEnabled')?.checked),
         showInStore: Boolean(document.getElementById('adCfgStore')?.checked),
+        showInStudio: Boolean(document.getElementById('adCfgStudio')?.checked),
         showInLive: false,
         showInArena: false,
         autoPlayMuted: Boolean(document.getElementById('adCfgAutoPlay')?.checked),
@@ -1005,7 +1009,8 @@
         title,
         subtitle: document.getElementById('adNewSub')?.value.trim() || '',
         mediaType: mType,
-        placement: 'store',
+        placement: document.getElementById('adNewPlace')?.value || 'both',
+        skipSeconds: Number(document.getElementById('adNewSkipSecs')?.value ?? 5),
         badge: document.getElementById('adNewBadge')?.value.trim() || 'SPONSORED',
         ctaLabel: document.getElementById('adNewCtaLbl')?.value.trim() || '',
         ctaUrl: document.getElementById('adNewCtaUrl')?.value.trim() || '',
@@ -1974,18 +1979,53 @@
     const d = await (await fetch(`/api/admin/studio-accounts/${encodeURIComponent(studioId)}/detail`, { headers: hdr() })).json();
     if (!d.ok || !d.studioAccount) return notifyBanner('Studio Account မတွေ့ပါ', false);
     inspectedStudio = { ...d.studioAccount, ban: d.ban };
-    const a = inspectedStudio, perms = a.permissions || { canGoLive: true, canUploadHighlights: true, canUseAi: true, requireLiveApproval: false };
+    const a = inspectedStudio;
+    const perms = a.permissions || { canGoLive: true, canUploadHighlights: true, canUseAi: true, requireLiveApproval: false };
     const activeRooms = d.activeRooms || [], highlights = d.highlights || [], appeals = d.appeals || [], verifs = d.verifications || [];
-    document.getElementById('siHeaderInfo').innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=420')}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(56,189,248,0.45);" alt="" /><div style="flex:1;min-width:190px;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><strong style="font-size:16px;">${esc(a.channelName)}</strong><span class="adm-reg-code-pill">${esc(a.studioId)}</span>${a.linkedTivoUserId ? `<span class="slip-pill" style="font-size:10px;">TIVO: ${esc(a.linkedTivoUserId)}</span>` : ''}${a.studioVerified ? `<span class="slip-pill yellow" style="color:#FACC15;">Creator Mark</span>` : ''}${a.ban ? `<span class="slip-pill red">${a.ban.permanent ? 'PERM BLOCK' : `TEMP ${a.ban.hours}H`}</span>` : '<span class="slip-pill green">ACTIVE</span>'}</div><div style="font-size:12px;color:var(--a-sub);margin-top:3px;">@${esc(a.handle || '')} • ${esc(a.email || '-')} • ${esc(a.phone || '-')}</div><div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">Device: <strong>${esc(a.lastDevice || 'Web Studio')}</strong> • Last Seen: ${a.lastSeenAt ? new Date(a.lastSeenAt).toLocaleString() : '-'}</div>${a.ban ? `<div style="margin-top:5px;font-size:12px;color:#FCA5A5;">Block Reason: ${esc(a.ban.reason || '')}</div>` : ''}</div></div>`;
-    document.getElementById('siStatsGrid').innerHTML = [['Installed Version', `v${a.clientVersion || '42.0.0'}`, '#38BDF8'], ['Live Status', activeRooms.length ? `LIVE (${activeRooms.length})` : 'Offline', activeRooms.length ? '#FB7185' : 'var(--a-sub)'], ['Completed Lives', String(a.completedLives || 0), '#10B981'], ['Followers', String(a.followersCount || 0), '#FACC15'], ['Highlights', String(highlights.length), '#A78BFA'], ['Badge', a.studioVerified ? 'Creator Mark' : 'Standard', a.studioVerified ? '#FACC15' : 'var(--a-sub)']].map(([k, v, c]) => `<div style="padding:9px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);text-align:center;"><div style="font-size:10.5px;color:var(--a-sub);font-weight:800;">${k}</div><strong style="font-size:14px;color:${c};display:block;margin-top:2px;">${esc(v)}</strong></div>`).join('');
+
+    document.getElementById('siHeaderInfo').innerHTML = `
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=420')}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(56,189,248,0.45);" alt="" />
+        <div style="flex:1;min-width:190px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:16px;">${esc(a.channelName)}</strong>
+            <span class="adm-reg-code-pill">${esc(a.studioId)}</span>
+            ${a.linkedTivoUserId ? `<span class="slip-pill" style="font-size:10px;">TIVO: ${esc(a.linkedTivoUserId)}</span>` : ''}
+            ${a.studioVerified ? `<span class="slip-pill yellow" style="color:#FACC15;">Creator Mark (${esc(a.studioVerifiedCode || 'OK')})</span>` : ''}
+            ${a.ban ? `<span class="slip-pill red">${a.ban.permanent ? 'PERM BLOCK' : `TEMP ${a.ban.hours}H`}</span>` : '<span class="slip-pill green">ACTIVE</span>'}
+          </div>
+          <div style="font-size:12px;color:var(--a-sub);margin-top:3px;">@${esc(a.handle || '')} • ${esc(a.email || '-')} • ${esc(a.phone || '-')}</div>
+          <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">Device: <strong style="color:var(--a-text);">${esc(a.lastDevice || 'Web Studio')}</strong> • Last Seen: ${a.lastSeenAt ? new Date(a.lastSeenAt).toLocaleString() : '-'}</div>
+          ${a.ban ? `<div style="margin-top:5px;font-size:12px;color:#FCA5A5;">Block Reason: ${esc(a.ban.reason || '')}</div>` : ''}
+        </div>
+      </div>`;
+
+    document.getElementById('siStatsGrid').innerHTML = [
+      ['Installed Version', `v${a.clientVersion || '42.0.0'}`, '#38BDF8'],
+      ['Live Status', activeRooms.length ? `LIVE (${activeRooms.length})` : 'Offline', activeRooms.length ? '#FB7185' : 'var(--a-sub)'],
+      ['Completed Lives', String(a.completedLives || 0), '#10B981'],
+      ['Followers', String(a.followersCount || 0), '#FACC15'],
+      ['Highlights', String(highlights.length), '#A78BFA'],
+      ['Badge', a.studioVerified ? 'Creator Mark' : 'Standard', a.studioVerified ? '#FACC15' : 'var(--a-sub)'],
+    ].map(([k, v, c]) => `<div style="padding:9px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);text-align:center;"><div style="font-size:10.5px;color:var(--a-sub);font-weight:800;">${k}</div><strong style="font-size:14px;color:${c};display:block;margin-top:2px;">${esc(v)}</strong></div>`).join('');
+
     const liveCard = document.getElementById('siActiveLiveCard'), liveWrap = document.getElementById('siActiveLiveWrap');
     if (activeRooms.length) {
       liveCard.style.display = 'block';
-      liveWrap.innerHTML = activeRooms.map((r) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);"><div style="min-width:0;flex:1;"><strong style="font-size:13px;display:block;">${esc(r.title)}</strong><span style="font-size:11.5px;color:var(--a-sub);">${esc(r.game || '')} • ${r.viewers || 0} Viewers</span></div><div style="display:flex;gap:6px;"><button type="button" class="adm-btn adm-btn-primary si-live-watch" data-rid="${esc(r.id)}" data-kind="${esc(r.kind || 'regular')}" style="padding:4px 9px;font-size:11px;">Watch</button><button type="button" class="adm-btn adm-btn-amber si-live-warn" data-rid="${esc(r.id)}" style="padding:4px 9px;font-size:11px;">သတိပေး</button><button type="button" class="adm-btn adm-btn-red si-live-stop" data-rid="${esc(r.id)}" style="padding:4px 9px;font-size:11px;">Force Stop</button></div></div>`).join('');
+      liveWrap.innerHTML = activeRooms.map((r) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px;border-radius:10px;background:var(--a-card);border:1px solid var(--a-border);">
+          <div style="min-width:0;flex:1;"><strong style="font-size:13px;display:block;">${esc(r.title)}</strong><span style="font-size:11.5px;color:var(--a-sub);">${esc(r.game || '')} • ${r.viewers || 0} Viewers</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="adm-btn adm-btn-primary si-live-watch" data-rid="${esc(r.id)}" data-kind="${esc(r.kind || 'regular')}" style="padding:4px 9px;font-size:11px;">Watch</button>
+            <button type="button" class="adm-btn adm-btn-amber si-live-warn" data-rid="${esc(r.id)}" style="padding:4px 9px;font-size:11px;">သတိပေး</button>
+            <button type="button" class="adm-btn adm-btn-red si-live-stop" data-rid="${esc(r.id)}" style="padding:4px 9px;font-size:11px;">Force Stop</button>
+          </div>
+        </div>`).join('');
       liveWrap.querySelectorAll('.si-live-watch').forEach((b) => { b.onclick = () => window.open(b.dataset.kind === 'tournament' ? `/arena.html?room=${b.dataset.rid}` : `/live.html?room=${b.dataset.rid}`, '_blank', 'noopener'); });
       liveWrap.querySelectorAll('.si-live-warn').forEach((b) => { b.onclick = async () => { const msg = await admPrompt('Live သတိပေးချက် ပို့မည်', 'သတိပေးစာ:', 'Live စည်းကမ်းချက်များကို လိုက်နာပါ'); if (!msg) return; await fetch(`/api/admin/live/rooms/${encodeURIComponent(b.dataset.rid)}/warn`, { method: 'POST', headers: hdr(), body: JSON.stringify({ message: msg }) }); notifyBanner('သတိပေးချက် ပို့ပြီးပါပြီ'); }; });
-      liveWrap.querySelectorAll('.si-live-stop').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Live ကို ချက်ချင်း ပိတ်သိမ်းမည်လား?', 'Force Stop', true))) return; await fetch(`/api/admin/live/rooms/${encodeURIComponent(b.dataset.rid)}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Live ကို ပိတ်သိမ်းပြီးပါပြီ'); openStudioInspector(studioId); loadDashboard(); }; });
+      liveWrap.querySelectorAll('.si-live-stop').forEach((b) => { b.onclick = async () => { if (!(await admConfirm('ဤ Live ကို ချက်ချင်း ပိတ်သိမ်းမည်လား?', 'Force-Stop Live', true))) return; await fetch(`/api/admin/live/rooms/${encodeURIComponent(b.dataset.rid)}`, { method: 'DELETE', headers: hdr() }); notifyBanner('Live ကို ပိတ်သိမ်းပြီးပါပြီ'); openStudioInspector(studioId); loadDashboard(); }; });
     } else liveCard.style.display = 'none';
+
     document.getElementById('siPermLiveChk').checked = perms.canGoLive !== false;
     document.getElementById('siPermHlChk').checked = perms.canUploadHighlights !== false;
     document.getElementById('siPermAiChk').checked = perms.canUseAi !== false;
@@ -1999,7 +2039,11 @@
     const curV = String(a.clientVersion || '42.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); while (curV.length < 3) curV.push(0); curV[2] += 1;
     document.getElementById('siIndivUpdVer').value = curV.join('.');
     document.getElementById('siToggleMarkBtn').textContent = a.studioVerified ? 'Creator Mark ဖြုတ်မည်' : 'Creator Mark ပေးမည်';
-    const hRows = [...appeals.map((ap) => `<div style="padding:7px 9px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);"><strong>[APPEAL • ${esc(ap.status)}]</strong> ${esc(ap.message)}</div>`), ...verifs.map((vr) => `<div style="padding:7px 9px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);"><strong>[KYC • ${esc(vr.status.toUpperCase())}]</strong> ${esc(vr.fullName || '')}</div>`), ...highlights.map((hl) => `<div style="padding:7px 9px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);"><strong>[HIGHLIGHT]</strong> ${esc(hl.title)}</div>`)];
+    const hRows = [
+      ...appeals.map((ap) => `<div style="padding:7px 9px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);"><strong>[APPEAL • ${esc(ap.status)}]</strong> ${esc(ap.message)}</div>`),
+      ...verifs.map((vr) => `<div style="padding:7px 9px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);"><strong>[KYC • ${esc(vr.status.toUpperCase())}]</strong> ${esc(vr.fullName || '')}</div>`),
+      ...highlights.map((hl) => `<div style="padding:7px 9px;border-radius:8px;background:var(--a-input);border:1px solid var(--a-border);"><strong>[HIGHLIGHT]</strong> ${esc(hl.title)}</div>`),
+    ];
     document.getElementById('siHistoryWrap').innerHTML = hRows.join('') || '<div style="color:var(--a-sub);">မှတ်တမ်း မရှိသေးပါ</div>';
     document.getElementById('studioInspectorModal').classList.add('open');
   }

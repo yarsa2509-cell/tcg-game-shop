@@ -4278,4 +4278,66 @@ html[data-festival] .tivo-ai-fab.tivo-ai-living-fab {
   .tivo-ad-actions { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 7px; }
 }
 
-.tivo-user-upd-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;margin-bottom:12px;border-radius:14px;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(37,99,235,0.14));border:1.5px solid rgba(52,211,153,0.52);box-shadow:var(--shadow-card);}
+/* =========================================================================
+   v42.0 TIKTOK COUNTDOWN SKIP PILL, REAL FILE DOWNLOAD PROGRESS, UPGRADE BANNER & CLEAN KYC CARDS
+========================================================================= */
+.tivo-ad-skip-pill {
+  position: absolute; top: 10px; right: 10px; z-index: 7;
+  min-width: 30px; height: 30px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.32);
+  background: rgba(7,11,20,0.82); backdrop-filter: blur(8px);
+  color: #FFF; font-size: 11.5px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.14s ease;
+}
+.tivo-ad-skip-pill.is-counting { opacity: 0.85; cursor: default; color: #FDE047; }
+.tivo-ad-skip-pill:not(.is-counting):hover { background: rgba(225,29,72,0.92); transform: scale(1.06); }
+
+.tivo-ad-file-meta { font-size: 11px; color: var(--accent-light, #38BDF8); margin-top: 3px; }
+.tivo-ad-dl-prog {
+  position: relative; width: 100%; height: 18px; border-radius: 999px;
+  background: rgba(148,163,184,0.16); overflow: hidden;
+  border: 1px solid rgba(56,189,248,0.35);
+}
+.tivo-ad-dl-bar {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #10B981, #38BDF8);
+  transition: width 0.16s linear;
+}
+.tivo-ad-dl-pct {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 900; color: #FFF; text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+}
+
+.tivo-user-upd-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 11px 14px; margin-bottom: 12px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16,185,129,0.14), rgba(37,99,235,0.14));
+  border: 1.5px solid rgba(52,211,153,0.52); box-shadow: var(--shadow-card);
+}
+
+/* Clean Clickable KYC Upload Card (No raw ugly native file input bars!) */
+.bm-upload-card {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  padding: 11px 13px; border-radius: 12px; cursor: pointer;
+  background: var(--bg-card); border: 1.5px dashed var(--border-strong);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.bm-upload-card:hover { border-color: var(--accent-light); background: rgba(56,189,248,0.06); }
+.bm-upload-card input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.bm-upload-ico {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: rgba(56,189,248,0.14); color: var(--accent-light);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Enhanced 12-Month & Special Holiday UI Button & Nav Styling */
+[data-festival] .btn-primary {
+  background: var(--fest-btn-grad, var(--accent-grad)) !important;
+  box-shadow: 0 6px 18px var(--fest-btn-glow, rgba(37,99,235,0.34));
+  border: 1px solid rgba(255,255,255,0.16);
+}
+[data-festival] .mobile-nav-item.active,
+[data-festival] .nav-link.active {
+  color: var(--fest-accent, var(--accent-light)) !important;
+}

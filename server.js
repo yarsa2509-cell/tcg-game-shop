@@ -687,7 +687,7 @@ const DEFAULT_DB = {
       createdAt: new Date().toISOString(),
     },
   ],
-  adConfig: { enabled: true, showInStore: true, showInLive: false, showInArena: false, autoPlayMuted: true },
+  adConfig: { enabled: true, showInStore: true, showInStudio: true, showInLive: false, showInArena: false, autoPlayMuted: true },
   countryPolicy: { enabled: false, mode: 'allow_all_except_banned', scope: 'both', bannedCountries: [], blockMessage: 'TIVO Service is currently unavailable in your country/region.' },
   highlights: [], liveRooms: [], streamerKeys: [], verificationRequests: [], studioAccounts: [], studioSessions: [], studioBans: [], studioAppeals: [], channelFollowers: {}, studioConfig: { accessMode: 'open', allowUserHighlights: true, maxConcurrentLives: 20, bannedStreamerIds: [] }, systemLogs: [],
 };
@@ -3094,7 +3094,7 @@ app.post('/api/studio/support/message', requireStudioAccount, (req, res) => {
 app.post('/api/studio/ai', requireStudioActor, async (req, res) => {
   const aiCfg = db.aiConfig || { enabled: true, visionEnabled: true };
   if (aiCfg.enabled === false) return res.status(503).json({ ok: false, error: 'TIVO AI ကို ယာယီပိတ်ထားပါသည်' });
-  if (req.studioAccount?.permissions?.canUseAi === false) return res.status(403).json({ ok: false, error: 'သင့် Studio အကောင့်အတွက် TIVO AI သုံးခွင့်ကို ပိတ်ထားပါသည်' });
+  if (req.studioAccount?.permissions?.canUseAi === false) return res.status(403).json({ ok: false, error: 'သင့် Studio အကောင့်အတွက် TIVO AI သုံးခွင့်ကို ယာယီပိတ်ထားပါသည်' });
   const { text = '', imageBase64 = '', lang = 'my', history = [] } = req.body || {};
   const hasImg = String(imageBase64 || '').startsWith('data:image/');
   if (!String(text).trim() && !hasImg) return res.status(400).json({ ok: false, error: 'မေးခွန်း သို့မဟုတ် ပုံ ထည့်ပါ' });
@@ -3194,18 +3194,25 @@ app.post('/api/admin/studio-accounts/:studioId/permissions', requireAdmin, (req,
   const sa = (db.studioAccounts || []).find((x) => x.studioId === sid);
   if (!sa) return res.status(404).json({ ok: false, error: 'Studio Account not found' });
   const b = req.body || {};
-  sa.permissions = { canGoLive: b.canGoLive !== false, canUploadHighlights: b.canUploadHighlights !== false, canUseAi: b.canUseAi !== false, requireLiveApproval: Boolean(b.requireLiveApproval) };
+  sa.permissions = {
+    canGoLive: b.canGoLive !== false,
+    canUploadHighlights: b.canUploadHighlights !== false,
+    canUseAi: b.canUseAi !== false,
+    requireLiveApproval: Boolean(b.requireLiveApproval),
+  };
   if (sa.permissions.canGoLive === false) {
     (db.liveRooms || []).filter((r) => r.ownerUserId === sid).forEach((r) => {
       const h = activeBroadcastHosts.get(r.id);
       if (h?.hostSocketId) io.to(h.hostSocketId).emit('studio:force-stop', { roomId: r.id, reason: 'Live လွှင့်ခွင့်ကို ယာယီပိတ်လိုက်ပါပြီ' });
-      activeBroadcastHosts.delete(r.id); io.emit('live:room-ended', { roomId: r.id });
+      activeBroadcastHosts.delete(r.id);
+      io.emit('live:room-ended', { roomId: r.id });
     });
     db.liveRooms = (db.liveRooms || []).filter((r) => r.ownerUserId !== sid);
     broadcastLiveRooms();
   }
   saveDB();
   io.emit(`studio:permissions-updated:${sid}`, sa.permissions);
+  addLog('INFO', `Admin updated Studio permissions for ${sid}`);
   res.json({ ok: true, studioAccount: sanitizeStudioAccount(sa) });
 });
 
@@ -3222,6 +3229,7 @@ app.post('/api/admin/studio-accounts/:studioId/edit', requireAdmin, async (req, 
   if (b.newPassword && String(b.newPassword).length >= 6) sa.passwordHash = await bcrypt.hash(String(b.newPassword), 10);
   saveDB();
   pushToStudioInbox(sid, { title: 'Studio Account Updated', body: 'Your TIVO STUDIO account settings were updated.', type: 'system' });
+  addLog('INFO', `Admin edited Studio account ${sid}`);
   res.json({ ok: true, studioAccount: sanitizeStudioAccount(sa) });
 });
 
@@ -4077,18 +4085,21 @@ function getPromoAdsList() {
     db.promoAds = JSON.parse(JSON.stringify(DEFAULT_DB.promoAds));
   }
   db.promoAds.forEach((a) => {
-    if (a && a.id === 'ad-official-tivo-v33' && !a.fileUrl) {
-      a.badge = 'SPONSORED';
-      a.title = 'Official Platform Spotlight';
-      a.subtitle = 'Official Digital Store & Live Broadcast Experience';
-      a.appIconUrl = '/assets/images/studio-logo.png?v=420';
-      a.ctaLabel = 'Open Website';
-      a.ctaUrl = '/studio.html';
-      a.fileUrl = '/api/studio-apk';
-      a.fileName = 'TIVO-STUDIO.apk';
-      a.fileLabel = 'Download App (APK)';
-      a.showPlayStoreEndCard = true;
-      a.placement = 'store';
+    if (a && a.id === 'ad-official-tivo-v33') {
+      if (!a.fileUrl) {
+        a.badge = 'SPONSORED';
+        a.title = 'Official Platform Spotlight';
+        a.subtitle = 'Official Digital Store & Live Broadcast Experience';
+        a.appIconUrl = '/assets/images/studio-logo.png?v=420';
+        a.ctaLabel = 'Open Website';
+        a.ctaUrl = '/studio.html';
+        a.fileUrl = '/api/studio-apk';
+        a.fileName = 'TIVO-STUDIO.apk';
+        a.fileLabel = 'Download App (APK)';
+        a.showPlayStoreEndCard = true;
+      }
+      if (a.skipSeconds === undefined) a.skipSeconds = 5;
+      if (!a.placement || a.placement === 'all') a.placement = 'both';
     }
   });
   return db.promoAds;
@@ -4098,13 +4109,21 @@ app.get('/api/ads', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const cfg = getAdConfig();
   const placement = String(req.query?.placement || 'store').toLowerCase();
-  // STRICT: NEVER show advertisements on Live or Arena screens! Store-only.
+  // STRICT: NEVER show advertisements on Live Viewer or Arena screens! Only Store and/or Live Studio Home.
   if (placement === 'live' || placement === 'arena') {
     return res.json({ ok: true, adConfig: { ...cfg, showInLive: false, showInArena: false }, ads: [] });
   }
-  const allowed = cfg.enabled !== false && cfg.showInStore !== false;
+  const allowed = cfg.enabled !== false && (
+    (placement === 'studio' && cfg.showInStudio !== false) ||
+    (placement !== 'studio' && cfg.showInStore !== false)
+  );
   const ads = allowed
-    ? getPromoAdsList().filter((a) => a && a.active !== false && (a.placement === 'store' || a.placement === 'all'))
+    ? getPromoAdsList().filter((a) => {
+        if (!a || a.active === false) return false;
+        const pl = String(a.placement || 'both').toLowerCase();
+        if (pl === 'both' || pl === 'all') return true;
+        return pl === placement;
+      })
     : [];
   res.json({ ok: true, adConfig: { ...cfg, showInLive: false, showInArena: false }, ads });
 });
@@ -4209,7 +4228,9 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     fileName: String(b.fileName || '').trim().slice(0, 80),
     fileLabel: String(b.fileLabel || 'Download File').trim().slice(0, 40),
     showPlayStoreEndCard: b.showPlayStoreEndCard !== false,
-    placement: 'store',
+    skipSeconds: Math.max(0, Math.min(15, Number(b.skipSeconds ?? 5))),
+    fileSizeLabel: String(b.fileSizeLabel || '').trim().slice(0, 24),
+    placement: ['store', 'studio', 'both'].includes(b.placement) ? b.placement : 'both',
     active: b.active !== false,
     createdAt: new Date().toISOString(),
   };
@@ -5409,7 +5430,7 @@ io.on('connection', (socket) => {
       const sa = getAuthStudioAccount({ headers: { authorization: `Bearer ${userToken}` } });
       if (sa) {
         if (getActiveStudioBan(sa.studioId)) return ack && ack({ ok: false, error: 'သင့် Studio အကောင့်ကို ပိတ်ထားပါသည်' });
-        if (sa.permissions?.canGoLive === false) return ack && ack({ ok: false, error: 'သင့် Studio အကောင့်၏ Live လွှင့်ခွင့်ကို ပိတ်ထားပါသည်' });
+        if (sa.permissions?.canGoLive === false) return ack && ack({ ok: false, error: 'သင့် Studio အကောင့်၏ Live လွှင့်ခွင့်ကို ယာယီပိတ်ထားပါသည်' });
         if (cfg.accessMode === 'closed' || cfg.accessMode === 'key_only') return ack && ack({ ok: false, error: 'လက်ရှိတွင် Official Caster Key ရှိသူများသာ လွှင့်နိုင်ပါသည်' });
         actorRole = 'creator'; actorUid = sa.studioId;
       } else {

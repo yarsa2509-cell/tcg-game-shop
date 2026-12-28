@@ -753,7 +753,7 @@
       socket.emit('studio:broadcast-start', { roomId: rm.id, streamerKey, userToken }, (ack) => {
         if (!ack?.ok) return showBanner(ack?.error || 'Live စတင်မရပါ', false);
         const b = document.getElementById('stLiveBadge'); b.innerHTML = `<span class="st-live-dot"></span><span>${ack.pending ? 'PENDING REVIEW' : 'ON AIR HD'}</span>`; b.className = `st-pill ${ack.pending ? 'warn' : 'live'}`;
-        document.getElementById('stGoLiveBtn').style.display = 'none'; document.getElementById('stStopLiveBtn').style.display = 'inline-flex';
+        document.getElementById('stGoLiveBtn').style.display = 'none'; document.getElementById('stStopLiveBtn').style.display = 'inline-flex'; const _saSlot = document.getElementById('studioPromoAdSlot'); if (_saSlot) _saSlot.style.display = 'none';
         showBanner(ack.pending ? 'Live တောင်းဆိုမှု ပို့ပြီးပါပြီ — စိစစ်အတည်ပြုပြီးသည်နှင့် User ဘက်တန်းပေါ်ပါမည်' : 'WebRTC HD Live စတင်ထုတ်လွှင့်နေပါပြီ');
       });
     } catch (e) { showBanner(`Live Error: ${e.message}`, false); }
@@ -1237,7 +1237,9 @@
   let _latestStudioUpdInfo = null, _latestStudioHasNew = false;
   function paintAllStudioVersions() {
     const v = getStudioVer();
-    ['stGateVerBadge', 'stTopVerPill', 'stStatVer', 'stAboutVerVal'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = `v${v}`; });
+    ['stGateVerBadge', 'stTopVerPill', 'stStatVer', 'stAboutVerVal'].forEach((id) => {
+      const el = document.getElementById(id); if (el) el.textContent = `v${v}`;
+    });
     const rSub = document.getElementById('stProfUpdStatusLbl');
     if (rSub && !_latestStudioHasNew) rSub.textContent = `လက်ရှိဗားရှင်း v${v} — Admin-Controlled`;
   }
@@ -1249,21 +1251,26 @@
       const curVer = getStudioVer(), curRel = getStudioRel();
       const hasNew = Boolean(d.eligible) && (cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel));
       _latestStudioUpdInfo = info; _latestStudioHasNew = hasNew;
+
       paintAllStudioVersions();
       const rSub = document.getElementById('stProfUpdStatusLbl');
       if (rSub) rSub.textContent = hasNew ? `အပ်ဒိတ်အသစ် v${info.latestVersion} ယူရန် အသင့်ရှိသည်` : `လက်ရှိဗားရှင်း v${curVer} — Admin-Controlled`;
       const dot = document.getElementById('stProfUpdDot'); if (dot) dot.style.display = hasNew ? 'inline-flex' : 'none';
-      const topBtn = document.getElementById('stTopUpdBtn'), topLbl = document.getElementById('stTopUpdLbl'), ban = document.getElementById('stUpdateBanner');
+
+      const topBtn = document.getElementById('stTopUpdBtn');
+      const topLbl = document.getElementById('stTopUpdLbl');
+      const ban = document.getElementById('stUpdateBanner');
       if (topBtn) topBtn.style.display = hasNew ? 'inline-flex' : 'none';
       if (topLbl && hasNew) topLbl.textContent = `v${info.latestVersion} ယူမည်`;
       if (ban) {
         ban.style.display = hasNew ? 'flex' : 'none';
         if (hasNew) {
-          document.getElementById('stUpdBanTitle').textContent = info.title || `TIVO STUDIO v${info.latestVersion}`;
+          document.getElementById('stUpdBanTitle').textContent = info.title || `TIVO STUDIO v${info.latestVersion} အပ်ဒိတ်အသစ်`;
           document.getElementById('stUpdBanVerPill').textContent = `v${curVer} → v${info.latestVersion}`;
-          document.getElementById('stUpdBanSub').textContent = info.changelog ? String(info.changelog).split('\n')[0] : 'Admin မှ ဗားရှင်းအသစ် ဖွင့်ပေးလိုက်ပါပြီ';
+          document.getElementById('stUpdBanSub').textContent = info.changelog ? String(info.changelog).split('\n')[0] : 'Admin မှ ဗားရှင်းအသစ် ဖွင့်ပေးလိုက်ပါပြီ — နှိပ်၍ မြှင့်တင်ပါ';
         }
       }
+
       const skipKey = `tivo_studio_skip_${info.releaseId || info.latestVersion}`;
       if (manual) openStudioUpdateModal(info, hasNew);
       else if (hasNew && (info.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(info, true);
@@ -1412,7 +1419,7 @@
     socket.on(`studio:permissions-updated:${sid}`, (perms) => {
       if (perms?.canGoLive === false) showBanner('သင့် Studio အကောင့်၏ Live လွှင့်ခွင့်ကို ယာယီပိတ်ထားပါသည်', false);
       else if (perms?.canUseAi === false) showBanner('သင့် Studio အကောင့်အတွက် TIVO AI သုံးခွင့်ကို ယာယီပိတ်ထားပါသည်', false);
-      else showBanner('Studio အကောင့် ခွင့်ပြုချက်များကို ပြင်ဆင်ပြီးပါပြီ');
+      else showBanner('Studio အကောင့် ခွင့်ပြုချက်များကို Admin မှ ပြင်ဆင်ပြီးပါပြီ');
     });
   }
 
@@ -1486,7 +1493,97 @@
     });
   });
 
+
+  // ---- v42.0 STREAM QUALITY & BROADCAST SETTINGS SCREEN ----
+  function loadStreamSettings() {
+    try { return { res: '720p', fps: '30', autoRec: true, noise: true, ...JSON.parse(localStorage.getItem('tivo_studio_stream_cfg') || '{}') }; }
+    catch (_) { return { res: '720p', fps: '30', autoRec: true, noise: true }; }
+  }
+  function paintStreamSettingsSub() {
+    const c = loadStreamSettings();
+    const el = document.getElementById('stStreamCfgSubLbl');
+    if (el) el.textContent = `${c.res} • ${c.fps} FPS • Auto-Record ${c.autoRec ? 'On' : 'Off'}`;
+  }
+  paintStreamSettingsSub();
+  document.getElementById('stOpenStreamCfgBtn')?.addEventListener('click', () => {
+    const c = loadStreamSettings();
+    if (document.getElementById('stCfgResSel')) document.getElementById('stCfgResSel').value = c.res;
+    if (document.getElementById('stCfgFpsSel')) document.getElementById('stCfgFpsSel').value = c.fps;
+    if (document.getElementById('stCfgAutoRecChk')) document.getElementById('stCfgAutoRecChk').checked = c.autoRec !== false;
+    if (document.getElementById('stCfgNoiseChk')) document.getElementById('stCfgNoiseChk').checked = c.noise !== false;
+    openModal('stStreamSettingsModal');
+  });
+  document.getElementById('stSaveStreamCfgBtn')?.addEventListener('click', () => {
+    const cfg = {
+      res: document.getElementById('stCfgResSel')?.value || '720p',
+      fps: document.getElementById('stCfgFpsSel')?.value || '30',
+      autoRec: Boolean(document.getElementById('stCfgAutoRecChk')?.checked),
+      noise: Boolean(document.getElementById('stCfgNoiseChk')?.checked),
+    };
+    localStorage.setItem('tivo_studio_stream_cfg', JSON.stringify(cfg));
+    paintStreamSettingsSub();
+    closeModal('stStreamSettingsModal');
+    showBanner(`Live Setting (${cfg.res} • ${cfg.fps} FPS) သိမ်းဆည်းပြီးပါပြီ`);
+  });
+
+  // ---- v42.0 TIKTOK / PLAY STORE SPONSORED AD PLAYER FOR STUDIO HOME (NEVER WHILE LIVE!) ----
+  async function mountStudioPromoAds() {
+    const slot = document.getElementById('studioPromoAdSlot');
+    if (!slot || currentRoomId || sessionStorage.getItem('tivo_ad_closed_studio') === '1') return;
+    try {
+      const d = await (await fetch(api('/api/ads?placement=studio'), { cache: 'no-store' })).json();
+      const list = (d?.ok && Array.isArray(d.ads)) ? d.ads.filter((a) => a && a.active !== false) : [];
+      if (!list.length || d?.adConfig?.enabled === false) { slot.style.display = 'none'; return; }
+      slot.style.display = 'block';
+      const ad = list[0];
+      const isVid = ad.mediaType !== 'image';
+      const skipSecs = isVid ? Math.max(0, Math.min(15, Number(ad.skipSeconds ?? 5))) : 0;
+      const ico = ad.appIconUrl || '/assets/images/studio-logo.png?v=420';
+      const hasFile = Boolean(ad.fileUrl), hasWeb = Boolean(ad.ctaUrl);
+      const fileBtn = hasFile ? `<button type="button" class="st-btn st-btn-primary st-btn-sm st-ad-dl-btn" data-furl="${esc(ad.fileUrl)}" data-fname="${esc(ad.fileName || '')}">${esc(ad.fileLabel || 'Download File')}</button>` : '';
+      const webBtn = hasWeb ? `<a href="${esc(ad.ctaUrl)}" ${/^https?:\/\//i.test(ad.ctaUrl) ? 'target="_blank" rel="noopener"' : ''} class="st-btn st-btn-sm" style="text-decoration:none;">${esc(ad.ctaLabel || 'Open Website')}</a>` : '';
+      slot.innerHTML = `<div class="st-ad-card">
+        <div class="st-ad-media">
+          ${isVid ? `<video id="stAdVid" src="${esc(ad.mediaUrl)}" poster="${esc(ad.posterUrl || '/assets/images/studio-og.png?v=420')}" autoplay muted playsinline preload="metadata"></video><div class="st-ad-prog"><div id="stAdProgFill" class="st-ad-prog-fill"></div></div>` : `<img src="${esc(ad.mediaUrl)}" alt="" />`}
+          <span class="st-ad-badge">${esc(ad.badge || 'SPONSORED')}</span>
+          <button type="button" id="stAdCloseBtn" class="st-ad-skip ${skipSecs > 0 ? 'is-counting' : ''}" ${skipSecs > 0 ? 'disabled' : ''}>${skipSecs > 0 ? `${skipSecs}s` : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>'}</button>
+          ${isVid ? `<button type="button" id="stAdMuteBtn" class="st-ad-mute" aria-label="Sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg></button>` : ''}
+          ${isVid && ad.showPlayStoreEndCard !== false ? `<div id="stAdEndCard" class="st-ad-endcard"><img src="${esc(ico)}" style="width:46px;height:46px;border-radius:12px;" alt="" /><strong style="font-size:14px;">${esc(ad.title)}</strong><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">${fileBtn || webBtn}<button type="button" id="stAdReplayBtn" class="st-btn st-btn-sm">ပြန်ကြည့်မည်</button></div></div>` : ''}
+        </div>
+        <div class="st-ad-body">
+          <div style="display:flex;align-items:flex-start;gap:10px;"><img src="${esc(ico)}" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex-shrink:0;" alt="" /><div style="min-width:0;"><strong style="font-size:13.5px;display:block;">${esc(ad.title)}</strong>${ad.subtitle ? `<div style="font-size:11.5px;color:var(--st-sub);margin-top:2px;">${esc(ad.subtitle)}</div>` : ''}</div></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">${fileBtn}${webBtn}</div>
+        </div>
+      </div>`;
+      const v = document.getElementById('stAdVid'), closeB = document.getElementById('stAdCloseBtn'), pf = document.getElementById('stAdProgFill'), endC = document.getElementById('stAdEndCard');
+      let tmr = null;
+      if (skipSecs > 0 && closeB) {
+        let rem = skipSecs;
+        tmr = setInterval(() => {
+          rem -= 1;
+          if (rem <= 0) { clearInterval(tmr); closeB.disabled = false; closeB.classList.remove('is-counting'); closeB.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>'; }
+          else closeB.textContent = `${rem}s`;
+        }, 1000);
+      }
+      if (v) {
+        v.play?.().catch(() => {});
+        v.ontimeupdate = () => { if (pf && v.duration) pf.style.width = `${Math.min(100, (v.currentTime / v.duration) * 100)}%`; };
+        v.onended = () => { if (endC) endC.classList.add('open'); if (closeB && closeB.disabled) { clearInterval(tmr); closeB.disabled = false; closeB.classList.remove('is-counting'); closeB.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>'; } };
+      }
+      const mb = document.getElementById('stAdMuteBtn');
+      if (mb && v) { mb.onclick = () => { v.muted = !v.muted; v.play?.().catch(() => {}); mb.style.borderColor = v.muted ? 'rgba(255,255,255,0.28)' : '#38BDF8'; }; }
+      document.getElementById('stAdReplayBtn')?.addEventListener('click', () => { endC?.classList.remove('open'); if (v) { v.currentTime = 0; v.play?.().catch(() => {}); } });
+      closeB?.addEventListener('click', () => { if (closeB.disabled) return; clearInterval(tmr); if (v) v.pause(); slot.style.display = 'none'; sessionStorage.setItem('tivo_ad_closed_studio', '1'); });
+      slot.querySelectorAll('.st-ad-dl-btn').forEach((b) => {
+        b.onclick = () => {
+          const a = document.createElement('a'); a.href = b.dataset.furl; a.download = b.dataset.fname || ''; document.body.appendChild(a); a.click(); a.remove();
+          showBanner('ဖိုင်ကို ဖုန်း Download ဖိုဒါထဲ ဒေါင်းလုဒ်စတင်လိုက်ပါပြီ');
+        };
+      });
+    } catch (_) {}
+  }
+
   // Boot Studio after ALL variables, modals, and handlers are initialized
   paintAllStudioVersions();
-  tryEnterStudio();
+  tryEnterStudio().then((ok) => { if (ok) setTimeout(mountStudioPromoAds, 450); });
 })();

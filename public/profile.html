@@ -18,6 +18,7 @@
         <div class="prof-hero-meta">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <h1 id="authStatusText" style="font-size:18px;font-weight:900;line-height:1.2;">Member</h1>
+            <span class="status-pill pill-blue" id="profHeroVerPill" style="font-size:10.5px;padding:2px 8px;">v42.0.0</span>
             <span class="status-pill pill-blue" style="font-size:10.5px;">ID: <strong id="memberIdBadge">-</strong></span>
           </div>
           <div id="profSubContact" style="font-size:12px;color:var(--text-secondary);margin-top:4px;"></div>
@@ -272,11 +273,32 @@
         <button type="button" id="bmNext1Btn" class="btn btn-primary" style="width:100%;">နောက်တစ်ဆင့် (ဓာတ်ပုံတင်မည်)</button>
       </div>
 
-      <!-- STEP 2: 3 MANDATORY KYC PROOF PHOTOS -->
+      <!-- STEP 2: CLEAN KYC UPLOAD CARDS -->
       <div id="bmStep2" style="display:none;flex-direction:column;gap:9px;">
-        <div><label class="field-label">၁။ မှတ်ပုံတင် / Passport အရှေ့ဘက်ပုံ *</label><input id="bmIdFrontFile" type="file" accept="image/*" class="field-input" /><img id="bmIdFrontPrev" style="display:none;width:100%;max-height:125px;object-fit:contain;border-radius:9px;margin-top:5px;background:#000;" alt="" /></div>
-        <div><label class="field-label">၂။ အနောက်ဘက်ပုံ (Optional — မတင်လည်းရ)</label><input id="bmIdBackFile" type="file" accept="image/*" class="field-input" /><img id="bmIdBackPrev" style="display:none;width:100%;max-height:115px;object-fit:contain;border-radius:9px;margin-top:5px;background:#000;" alt="" /></div>
-        <div><label class="field-label">၃။ Selfie ပုံ (Optional — မတင်လည်းရ)</label><input id="bmSelfieFile" type="file" accept="image/*" class="field-input" /><img id="bmSelfiePrev" style="display:none;width:100%;max-height:115px;object-fit:contain;border-radius:9px;margin-top:5px;background:#000;" alt="" /></div>
+        <div>
+          <label class="bm-upload-card">
+            <span class="bm-upload-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/></svg></span>
+            <div style="flex:1;min-width:0;"><strong style="font-size:12.5px;display:block;">၁။ မှတ်ပုံတင် / Passport အရှေ့ဘက်ပုံ *</strong><span style="font-size:11px;color:var(--text-secondary);">နှိပ်၍ ပုံရွေးချယ်တင်ပါ (မဖြစ်မနေ)</span></div>
+            <input id="bmIdFrontFile" type="file" accept="image/*" />
+          </label>
+          <img id="bmIdFrontPrev" style="display:none;width:100%;max-height:125px;object-fit:contain;border-radius:9px;margin-top:6px;background:#000;" alt="" />
+        </div>
+        <div>
+          <label class="bm-upload-card">
+            <span class="bm-upload-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+            <div style="flex:1;min-width:0;"><strong style="font-size:12.5px;display:block;">၂။ အနောက်ဘက်ပုံ (Optional)</strong><span style="font-size:11px;color:var(--text-secondary);">မတင်လည်း လျှောက်ထားနိုင်သည်</span></div>
+            <input id="bmIdBackFile" type="file" accept="image/*" />
+          </label>
+          <img id="bmIdBackPrev" style="display:none;width:100%;max-height:115px;object-fit:contain;border-radius:9px;margin-top:6px;background:#000;" alt="" />
+        </div>
+        <div>
+          <label class="bm-upload-card">
+            <span class="bm-upload-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+            <div style="flex:1;min-width:0;"><strong style="font-size:12.5px;display:block;">၃။ Selfie ပုံ (Optional)</strong><span style="font-size:11px;color:var(--text-secondary);">မတင်လည်း လျှောက်ထားနိုင်သည်</span></div>
+            <input id="bmSelfieFile" type="file" accept="image/*" />
+          </label>
+          <img id="bmSelfiePrev" style="display:none;width:100%;max-height:115px;object-fit:contain;border-radius:9px;margin-top:6px;background:#000;" alt="" />
+        </div>
         <div style="display:flex;gap:8px;">
           <button type="button" id="bmPrev2Btn" class="btn btn-ghost" style="flex:1;">နောက်သို့</button>
           <button type="button" id="bmNext2Btn" class="btn btn-primary" style="flex:2;">နောက်တစ်ဆင့် (အတည်ပြုမည်)</button>
@@ -530,6 +552,7 @@
       // It NEVER changes on server deploy — ONLY when Admin approves an update and the user installs it!
       const installedVer = window.TCG.getClientVersion();
       document.getElementById('aboutVersionVal').textContent = 'v' + installedVer;
+      const hv = document.getElementById('profHeroVerPill'); if (hv) hv.textContent = 'v' + installedVer;
       const su = document.getElementById('subUpdateVal'); if (su) su.textContent = `လက်ရှိဗားရှင်း v${installedVer} • ဗားရှင်းအသစ် စစ်ဆေးရန်`;
       document.getElementById('subAboutVal').textContent = `TIVO SHOP • v${installedVer} • Official Verified`;
       try {

@@ -47,8 +47,8 @@
         <button type="button" class="adm-nav-btn active" data-panel="overview"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg><span data-ai18n="nav_overview">ခြုံငုံအခြေအနေ</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="suspicious"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg><span data-ai18n="nav_suspicious">မသင်္ကာစလစ်များ</span></span><span id="navSusBadge" class="adm-badge" style="display:none;">0</span></button>
         <button type="button" class="adm-nav-btn" data-panel="orders"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span data-ai18n="nav_orders">ငွေဖြည့်နှင့် အော်ဒါ</span></span><span id="navOrdBadge" class="adm-badge" style="display:none;">0</span></button>
-        <button type="button" class="adm-nav-btn" data-panel="users"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-ai18n="nav_users">အသုံးပြုသူများနှင့် ငွေထည့်/နှုတ်</span></span></button>
-                <button type="button" class="adm-nav-btn" data-panel="studio-accounts"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-ai18n="nav_studio_accts">Studio အကောင့်များ (ST-ID)</span></span><span id="navStAppealBadge" class="adm-badge" style="display:none;background:#F59E0B;color:#0B0D12;">0</span></button>
+        <button type="button" class="adm-nav-btn" data-panel="users"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-ai18n="nav_users">အသုံးပြုသူများ (TV-ID)</span></span><span id="navUsersCntBadge" class="adm-badge" style="background:rgba(56,189,248,0.22);color:#38BDF8;">0</span></button>
+                <button type="button" class="adm-nav-btn" data-panel="studio-accounts"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span data-ai18n="nav_studio_accts">Studio အကောင့်များ (ST-ID)</span></span><span id="navStudioCntBadge" class="adm-badge" style="background:rgba(244,63,94,0.22);color:#FB7185;">0</span><span id="navStAppealBadge" class="adm-badge" style="display:none;background:#F59E0B;color:#0B0D12;">0</span></button>
         <button type="button" class="adm-nav-btn" data-panel="live"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span data-ai18n="nav_live">တိုက်ရိုက်ထုတ်လွှင့်မှု</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="tournaments"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-ai18n="nav_tournaments">ပြိုင်ပွဲများနှင့် လင့်ခ်</span></span></button>
         <button type="button" class="adm-nav-btn" data-panel="wagers"><span class="adm-nav-lbl"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/></svg><span data-ai18n="nav_wagers">ကြေးပွဲ စီမံခန့်ခွဲမှု</span></span><span id="navWgrBadge" class="adm-badge" style="display:none;background:#F59E0B;color:#0B0D12;">0</span></button>
@@ -308,6 +308,7 @@
               <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding:10px;border-radius:10px;background:var(--a-input);border:1px solid var(--a-border);font-size:12.5px;">
                 <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="adCfgEnabled" checked /><span>ကြော်ငြာစနစ် ဖွင့်မည်</span></label>
                 <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="adCfgStore" checked /><span>Store တွင်ပြမည်</span></label>
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="adCfgStudio" checked /><span>Live Studio တွင်ပြမည်</span></label>
                 <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="adCfgAutoPlay" checked /><span>Video Auto-Play (Muted)</span></label>
               </div>
 
@@ -316,8 +317,9 @@
                 <input id="adNewTitle" class="adm-input" placeholder="ကြော်ငြာ ခေါင်းစဉ် *" />
                 <input id="adNewSub" class="adm-input" placeholder="အကြောင်းအရာအကျဉ်း" />
                 <select id="adNewType" class="adm-select"><option value="video">Video ကြော်ငြာ (MP4 / WebM)</option><option value="image">Image Banner ကြော်ငြာ</option></select>
-                <select id="adNewPlace" class="adm-select"><option value="store">Store ပင်မစခရင် (TIVO SHOP)</option></select>
+                <select id="adNewPlace" class="adm-select"><option value="both">User Store + Live Studio (၂ ခုလုံး)</option><option value="store">User Store သီးသန့်</option><option value="studio">Live Studio သီးသန့်</option></select>
                 <input id="adNewBadge" class="adm-input" placeholder="Badge label" value="SPONSORED" />
+                <input id="adNewSkipSecs" type="number" min="0" max="15" value="5" class="adm-input" placeholder="Skip Countdown (စက္ကန့်)" />
                 <input id="adNewUrl" class="adm-input" placeholder="Video / Image URL (Optional)" />
                 <input id="adNewCtaLbl" class="adm-input" placeholder="Website ခလုတ်စာသား" value="Open Website" />
                 <input id="adNewCtaUrl" class="adm-input" placeholder="Website Link (https://... သို့ /...)" value="" />
@@ -1055,7 +1057,7 @@
     </div>
   </div>
 
-  <!-- FULL GRANULAR STUDIO ACCOUNT INSPECTOR MODAL (v42.0) -->
+  <!-- FULL GRANULAR STUDIO ACCOUNT INSPECTOR MODAL (v42.0 — ST-XXXXXX COMMAND CENTER) -->
   <div id="studioInspectorModal" class="adm-modal-overlay" style="z-index:255;">
     <div class="adm-modal-box" style="max-width:650px;max-height:92vh;overflow-y:auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--a-border);margin-bottom:12px;">
@@ -1064,10 +1066,12 @@
       </div>
       <div id="siHeaderInfo" class="adm-card" style="padding:12px;margin-bottom:10px;"></div>
       <div id="siStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px;"></div>
+
       <div id="siActiveLiveCard" class="adm-card" style="display:none;padding:12px;margin-bottom:10px;border-color:rgba(244,63,94,0.55);background:rgba(244,63,94,0.08);">
         <strong style="font-size:13px;color:#FB7185;display:block;margin-bottom:8px;">လက်ရှိ လွှင့်နေသော Live Room (တိုက်ရိုက်ထိန်းချုပ်မှု)</strong>
         <div id="siActiveLiveWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
+
       <div class="adm-card" style="padding:12px;margin-bottom:10px;border-color:rgba(56,189,248,0.45);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <strong style="font-size:13px;color:#38BDF8;">Creator တစ်ဦးချင်း လုပ်ဆောင်ခွင့် (Permissions)</strong>
@@ -1080,6 +1084,7 @@
           <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;"><input type="checkbox" id="siPermAppChk" /><span>Live မလွှင့်မီ Admin ခွင့်ပြုချက် လိုမည်</span></label>
         </div>
       </div>
+
       <div class="adm-card" style="padding:12px;margin-bottom:10px;border-color:rgba(239,68,68,0.42);">
         <strong style="font-size:13px;display:block;margin-bottom:8px;">ယာယီ/အမြဲတမ်း Block၊ တစ်ဦးချင်း Studio Upgrade နှင့် Creator Mark</strong>
         <div class="adm-form-grid" style="margin-bottom:8px;">
@@ -1099,6 +1104,7 @@
           <button type="button" id="siSendUpdBtn" class="adm-btn adm-btn-green">ဤ Creator ထံ Upgrade ပို့မည်</button>
         </div>
       </div>
+
       <details class="adm-card" style="padding:12px;margin-bottom:10px;">
         <summary style="cursor:pointer;font-size:13px;font-weight:900;color:var(--a-text);">Studio Profile ပြင်ဆင်ရန် / Password အသစ်သတ်မှတ်ရန်</summary>
         <div class="adm-form-grid" style="margin-top:10px;margin-bottom:8px;">
@@ -1111,6 +1117,7 @@
         </div>
         <button type="button" id="siSaveEditBtn" class="adm-btn adm-btn-primary">Profile &amp; Password သိမ်းမည်</button>
       </details>
+
       <div class="adm-card" style="padding:12px;margin-bottom:10px;">
         <strong style="font-size:13px;display:block;margin-bottom:8px;">Studio Creator ထံ တိုက်ရိုက်အသိပေးစာ ပို့ရန်</strong>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -1119,6 +1126,7 @@
           <button type="button" id="siSendNotifBtn" class="adm-btn adm-btn-primary">အသိပေးစာ ပို့မည်</button>
         </div>
       </div>
+
       <div class="adm-card" style="padding:12px;margin-bottom:0;">
         <strong style="font-size:13px;display:block;margin-bottom:8px;">Creator မှတ်တမ်းအသေးစိတ် (Appeals • KYC • Highlights)</strong>
         <div id="siHistoryWrap" style="display:flex;flex-direction:column;gap:7px;font-size:12px;max-height:220px;overflow-y:auto;"></div>
