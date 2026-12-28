@@ -308,3 +308,65 @@ body.v48-studio-page { background: #070D1A !important; color: #F8FAFC !important
 /* Native Admin Sidebar & Panel Fit */
 .admin-sidebar > *, .adm-nav-btn { flex-shrink: 0 !important; }
 .adm-nav-btn { min-height: 40px !important; }
+
+/* === V482_STUDIO_TOUCH_CLICK_SCROLL_FIX === */
+html.v48-studio-html,
+body.v48-studio-page {
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  position: static !important;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.v48-studio-page .st-app,
+body.v48-studio-page #stApp,
+body.v48-studio-page #stMainApp,
+body.v48-studio-page .st-main,
+body.v48-studio-page .st-shell,
+body.v48-studio-page .st-screen,
+body.v48-studio-page .st-screen.active,
+body.v48-studio-page #stScreen-live,
+body.v48-studio-page #stScreen-sources,
+body.v48-studio-page #stScreen-match,
+body.v48-studio-page #stScreen-profile,
+body.v48-studio-page #stAuthGate {
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+  touch-action: pan-y !important;
+  pointer-events: auto !important;
+}
+.v48-gad-ov:not(.open),
+.v48-gp-drawer-bg:not(.open),
+.v48-modal-ov:not(.open),
+.v48-tt-ov:not(.open) {
+  display: none !important;
+  pointer-events: none !important;
+}
+body.v48-studio-page .st-monitor-hud,
+body.v48-studio-page .st-hud-top,
+body.v48-studio-page .st-hud-bar,
+body.v48-studio-page .stage-hud-top {
+  pointer-events: none !important;
+}
+body.v48-studio-page button,
+body.v48-studio-page a,
+body.v48-studio-page select,
+body.v48-studio-page input {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+}
+body.v48-studio-page #studioCanvas,
+body.v48-studio-page .st-monitor-shell,
+body.v48-studio-page #stMonitorShell {
+  touch-action: pan-y !important;
+}
+body.v48-studio-page.v48-drag-mode #studioCanvas {
+  touch-action: none !important;
+  outline: 2px dashed #38BDF8 !important;
+}

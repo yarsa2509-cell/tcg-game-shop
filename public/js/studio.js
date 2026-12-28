@@ -1368,7 +1368,7 @@
   window._stWmVisible = false;
   window._stWinnerSide = '';
   window._stLiveTicker = '';
-  window._stWmImg = null;
+  window._stWmImg = new Image(); window._stWmVisible = false;
   window._stActiveGiftAlert = null;
   window._stGiftTotalMmk = 0;
 

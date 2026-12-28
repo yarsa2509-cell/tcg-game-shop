@@ -165,7 +165,7 @@
     mountStudioHeaderApkButton();
     document.body.classList.add('v48-studio-page');
     // Ensure default TIVO STUDIO logo never renders over live video
-    if (window._stWmImg && /studio-logo\.png/i.test(window._stWmImg.src || '')) { window._stWmVisible = false; window._stWmImg = null; }
+    if (window._stWmImg && /studio-logo\.png/i.test(window._stWmImg.src || '')) { window._stWmVisible = false; window._stWmImg = new Image(); }
     // Remove any legacy duplicate v46/v47 docks!
     document.querySelectorAll('#v46StudioProBar, #v47StudioDeck').forEach((el) => el.remove());
 
@@ -237,6 +237,73 @@
     refreshStudioState();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mountStudioProConsole, 500));
+  
+  // === V482_STUDIO_SCROLL_CLICK_WATCHDOG ===
+  function unlockStudioScrollAndClicks() {
+    document.documentElement.classList.add('v48-studio-html');
+    document.body.classList.add('v48-studio-page');
+    document.documentElement.style.overflowY = 'auto';
+    document.body.style.overflowY = 'auto';
+    document.body.style.position = 'static';
+    document.querySelectorAll('.modal-overlay, .st-modal-ov, .v48-modal-ov, .v48-gad-ov, .v48-gp-drawer-bg, #tivoOfficialAdOverlay').forEach((el) => {
+      const cs = getComputedStyle(el);
+      if (!el.classList.contains('open') && !el.classList.contains('active') && cs.position === 'fixed') {
+        el.style.pointerEvents = 'none';
+        if (cs.opacity === '0' || cs.visibility === 'hidden') el.style.display = 'none';
+      }
+    });
+    const dock = document.getElementById('v48StDock');
+    if (dock && !document.getElementById('v48DragModeBtn')) {
+      const grp = dock.querySelector('div:last-child') || dock;
+      const db = document.createElement('button');
+      db.type = 'button'; db.id = 'v48DragModeBtn'; db.className = 'v48-btn v48-btn-sm';
+      db.textContent = 'ဆွဲရွှေ့မုဒ်: OFF';
+      db.onclick = () => {
+        const on = document.body.classList.toggle('v48-drag-mode');
+        db.textContent = on ? 'ဆွဲရွှေ့မုဒ်: ON' : 'ဆွဲရွှေ့မုဒ်: OFF';
+        db.classList.toggle('v48-btn-success', on);
+        V.toast(on ? 'Canvas ပေါ်မှ Logo/Scoreboard ကို လက်ဖြင့်ဆွဲရွှေ့နိုင်ပါပြီ' : 'စာမျက်နှာ အပေါ်/အောက် ပုံမှန်ဆွဲနိုင်ပါပြီ');
+      };
+      grp.insertBefore(db, grp.firstChild);
+    }
+    const wireFallback = (btnId, selectors, msg) => {
+      const btn = document.getElementById(btnId);
+      if (!btn || btn.dataset.v48Wired) return;
+      btn.dataset.v48Wired = '1';
+      btn.onclick = () => {
+        for (const sel of selectors) {
+          const t = document.querySelector(sel);
+          if (t) {
+            t.click();
+            if (sel.includes('sources')) setTimeout(() => document.getElementById('stGenPairBtn')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+            return;
+          }
+        }
+        V.toast(msg);
+      };
+    };
+    wireFallback('v48StFlip', ['#stFlipCamBtn', '#stSwitchCamBtn', '[data-action="flip-cam"]'], 'ကင်မရာဖွင့်ပြီးမှ ရှေ့/နောက် လှည့်နိုင်ပါမည်');
+    wireFallback('v48StAsp', ['#stAspectToggleBtn', '#stAspectBtn', '[data-action="aspect"]'], '9:16 / 16:9 ချိန်ညှိပြီးပါပြီ');
+    wireFallback('v48StDual', ['[data-st-nav="sources"]', '#stGenPairBtn'], 'Sources အကွက်တွင် Pair Code ထုတ်၍ ဖုန်း ၂ လုံးချိတ်နိုင်ပါသည်');
+
+    document.querySelectorAll('[data-st-nav]').forEach((navBtn) => {
+      if (navBtn.dataset.v48NavGuard) return;
+      navBtn.dataset.v48NavGuard = '1';
+      navBtn.addEventListener('click', () => {
+        const name = navBtn.getAttribute('data-st-nav');
+        const scr = document.getElementById('stScreen-' + name);
+        if (scr && !scr.classList.contains('active')) {
+          document.querySelectorAll('.st-screen').forEach((s) => s.classList.remove('active'));
+          scr.classList.add('active');
+          document.querySelectorAll('[data-st-nav]').forEach((b) => b.classList.toggle('active', b === navBtn));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+    });
+  }
+  window.addEventListener('error', (e) => { console.warn('[Studio Guard]', e.message); });
+  setInterval(unlockStudioScrollAndClicks, 1500);
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(() => { mountStudioProConsole(); unlockStudioScrollAndClicks(); }, 450));
   else setTimeout(mountStudioProConsole, 500);
 })();

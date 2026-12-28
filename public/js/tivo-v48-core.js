@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '48.1.0';
+  const VERSION = '48.2.0';
   const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
   const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
   const pathLow = location.pathname.toLowerCase();
