@@ -1,13 +1,23 @@
 {
-  "appId": "com.tivoshop.official",
+  "appId": "com.tivogamingshop.app",
   "appName": "TIVO SHOP",
   "webDir": "www",
   "server": {
     "url": "https://tcg-game-shop.onrender.com",
-    "cleartext": false
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "tcg-game-shop.onrender.com",
+      "accounts.google.com",
+      "*.google.com",
+      "*.googleapis.com"
+    ]
   },
   "android": {
-    "appendUserAgent": "TIVOApp/46.0",
-    "allowMixedContent": false
+    "backgroundColor": "#0A131C",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "overrideUserAgent": "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 TIVOApp/43.0"
   }
 }

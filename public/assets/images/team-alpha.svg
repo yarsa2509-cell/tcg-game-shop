@@ -1,1 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#0F172A"/><path d="M60 16L100 34V62C100 84 82 100 60 108C38 100 20 84 20 62V34L60 16Z" fill="#2563EB" stroke="#38BDF8" stroke-width="4"/><text x="60" y="72" text-anchor="middle" fill="#FFF" font-family="system-ui,sans-serif" font-weight="900" font-size="42">A</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2563EB"/><stop offset="100%" stop-color="#0F172A"/></linearGradient></defs>
+  <circle cx="64" cy="64" r="58" fill="url(#a)" stroke="#60A5FA" stroke-width="6"/>
+  <polygon points="64,22 98,94 82,94 64,54 46,94 30,94" fill="#FFFFFF"/>
+  <rect x="48" y="72" width="32" height="10" rx="5" fill="#38BDF8"/>
+</svg>

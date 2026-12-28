@@ -1,9 +1,6 @@
 node_modules/
+.env
 data/db.json
-data/v46-state.json
 public/uploads/*
 !public/uploads/.gitkeep
-.env
-*.log
-android-apk/android/
-studio-apk/android/
+.DS_Store

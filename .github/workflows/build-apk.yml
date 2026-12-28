@@ -1,4 +1,4 @@
-name: Build Official TIVO SHOP & TIVO STUDIO APKs (v46.0)
+name: Build Official TIVO SHOP & TIVO STUDIO Android APKs
 
 on:
   push:
@@ -17,15 +17,33 @@ jobs:
   build-android-release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - uses: actions/setup-java@v5
+
+      - name: Setup Java 17 (Capacitor 6 & Android Gradle 8)
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Prepare Keystore
+
+      - name: Configure Preinstalled Android SDK (API 34)
+        run: |
+          set +o pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+          SDKMGR=$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Prepare Signing Keystore (Play Store & Direct APK Ready)
         working-directory: android-apk
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -39,19 +57,20 @@ jobs:
             echo "ALIAS_NAME=${KEY_ALIAS}" >> $GITHUB_ENV
             echo "ALIAS_PASS=${KEY_PASS}" >> $GITHUB_ENV
           else
-            keytool -genkeypair -v -keystore tivo-release.jks -alias tivo-release -keyalg RSA -keysize 2048 -validity 10000 -storepass tivoStore2026 -keypass tivoStore2026 -dname "CN=TIVO Official, OU=Mobile, O=TIVO, L=Yangon, ST=Yangon, C=MM"
+            keytool -genkeypair -v -keystore tivo-release.jks -alias tivo-release -keyalg RSA -keysize 2048 -validity 10000 -storepass tivoStore2026 -keypass tivoStore2026 -dname "CN=TIVO SHOP Official, OU=Mobile, O=TIVO SHOP, L=Yangon, ST=Yangon, C=MM"
             echo "STORE_PASS=tivoStore2026" >> $GITHUB_ENV
             echo "ALIAS_NAME=tivo-release" >> $GITHUB_ENV
             echo "ALIAS_PASS=tivoStore2026" >> $GITHUB_ENV
           fi
           echo "TIVO_KEYSTORE_PATH=$(pwd)/tivo-release.jks" >> $GITHUB_ENV
-      - name: Build TIVO SHOP APK & AAB
+
+      - name: Build TIVO SHOP User App (APK + Play Store AAB)
         working-directory: android-apk
         run: |
           npm install
           rm -rf android
           npx cap add android
-          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#0A1324' --splashBackgroundColor '#070B14' || true
+          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#0A131C' --iconBackgroundColorDark '#0A131C' --splashBackgroundColor '#060B16' --splashBackgroundColorDark '#060B16'
           npx cap sync android
           node scripts/configure-android.js
           cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
@@ -59,13 +78,14 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-SHOP.apk
           cp app/build/outputs/apk/release/app-release.apk ../../TIVO-SHOP.apk
           cp app/build/outputs/bundle/release/app-release.aab ../../TIVO-SHOP-PlayStore.aab
-      - name: Build TIVO STUDIO APK & AAB
+
+      - name: Build TIVO STUDIO Official Live Broadcaster App (TIVO-STUDIO.apk)
         working-directory: studio-apk
         run: |
           npm install
           rm -rf android
           npx cap add android
-          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#0C0A1C' --splashBackgroundColor '#070B14' || true
+          npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor '#070B14' --iconBackgroundColorDark '#070B14' --splashBackgroundColor '#060A14' --splashBackgroundColorDark '#060A14'
           npx cap sync android
           node scripts/configure-studio-android.js
           cd android && chmod +x gradlew && ./gradlew assembleRelease bundleRelease --no-daemon
@@ -73,11 +93,40 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../../public/downloads/TIVO-STUDIO.apk
           cp app/build/outputs/apk/release/app-release.apk ../../TIVO-STUDIO.apk
           cp app/build/outputs/bundle/release/app-release.aab ../../TIVO-STUDIO-PlayStore.aab
-      - name: Publish Release APKs
+          ls -lh ../../public/downloads/TIVO-SHOP.apk ../../public/downloads/TIVO-STUDIO.apk
+
+      - name: Publish Signed APKs to Render Server Downloads
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f public/downloads/TIVO-Gaming-Shop.apk
+          git add -A public/downloads/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: deploy signed TIVO-SHOP.apk and TIVO-STUDIO.apk"
+            git pull --rebase origin main || true
+            git push origin main
+          fi
+
+      - name: Upload APK & Play Store AAB Artifacts
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: TIVO-SHOP-and-TIVO-STUDIO-APKs
+          retention-days: 7
+          path: |
+            TIVO-SHOP.apk
+            TIVO-STUDIO.apk
+            TIVO-SHOP-PlayStore.aab
+            TIVO-STUDIO-PlayStore.aab
+
+      - name: Publish Release APKs to GitHub Releases
+        continue-on-error: true
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: TIVO SHOP & TIVO STUDIO v46.0 Official Android Release
+          name: TIVO SHOP & TIVO STUDIO Official Android Release
+          body: |
+            Official Signed Android APKs: TIVO-SHOP.apk (User Store) & TIVO-STUDIO.apk (Live Studio Broadcaster) + TIVO-SHOP-PlayStore.aab.
           files: |
             TIVO-SHOP.apk
             TIVO-STUDIO.apk

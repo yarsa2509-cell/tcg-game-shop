@@ -1,55 +1,667 @@
 <!DOCTYPE html>
-<html lang="my" data-theme="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Profile — TIVO SHOP v46.0</title>
-  <link rel="manifest" href="/manifest.json?v=460" />
-  <link rel="icon" href="/assets/images/icon-192.png?v=460" />
-  <link rel="stylesheet" href="/css/tivo.css?v=460" />
-  
-  <link rel="stylesheet" href="/css/tivo-v46.css?v=460" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="/" class="brand-link">
-        <img src="/assets/images/tivo-logo.png?v=460" class="brand-logo" alt="TIVO SHOP" />
-        <div>
-          <div class="brand-title">TIVO SHOP</div>
-          <div class="brand-sub">OFFICIAL DIGITAL STORE</div>
+<html lang="my" data-theme="blue" translate="no"><head><meta charset="UTF-8" /><meta name="google" content="notranslate" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" /><meta name="theme-color" content="#0A131C" /><link rel="manifest" href="/manifest.json?v=450" /><meta name="description" content="TIVO SHOP — Official Mobile Legends (MLBB) Diamonds, PUBG Mobile UC, Free Fire Top-Up, Esports Tournaments, Live Arena & Wagers." /><meta name="keywords" content="TIVO, TIVO SHOP, MLBB Diamond Top Up, PUBG UC Myanmar, Free Fire, Esports Tournament, TIVO App, Gaming Shop" /><meta name="robots" content="index, follow" /><meta name="application-name" content="TIVO SHOP" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" /><meta name="apple-mobile-web-app-title" content="TIVO" /><link rel="icon" href="/favicon.ico?v=450" sizes="any" /><link rel="icon" type="image/png" href="/assets/images/favicon-64.png?v=450" sizes="64x64" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=450" /><meta property="og:type" content="website" /><meta property="og:site_name" content="TIVO SHOP" /><meta property="og:title" content="TIVO SHOP — Official Top-Up Store & Esports Arena" /><meta property="og:description" content="MLBB Diamonds, PUBG Mobile UC, Official Esports Tournaments, Live Arena & Instant TIVO Wallet." /><meta property="og:image" content="/assets/images/og-banner.png?v=450" /><meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="TIVO SHOP" /><meta name="twitter:image" content="/assets/images/og-banner.png?v=450" /><script>try{var _t=localStorage.getItem('tivo_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(_){}</script><link rel="stylesheet" href="/css/user.css?v=450" /><title>TIVO Profile &amp; Settings</title>  <link rel="stylesheet" href="/css/tivo-v46.css?v=460" />
+</head><body>
+  <header class="topbar"><div class="topbar-inner"><a href="/" class="brand-wrap"><img class="brand-shield" src="/assets/images/tivo-logo.png?v=450" alt="TIVO" /><div><div class="brand-text-main">TIVO SHOP</div><div class="brand-text-sub">MEMBER PROFILE</div></div></a><nav class="nav-desktop"><a href="/" class="nav-link"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span data-i18n="nav_store">စတိုး</span></a><a href="/wallet.html" class="nav-link"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span data-i18n="nav_wallet">ငွေဖြည့်</span></a><a href="/live.html" class="nav-link"><span class="live-pulse-dot"></span><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/arena.html" class="nav-link"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_arena">ပြိုင်ပွဲ &amp; ကြေးပွဲ</span></a><a href="/profile.html" class="nav-link active"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a></nav><div class="topbar-right"><button type="button" id="headerInboxBtn" class="notif-bell-btn" aria-label="Notifications"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="headerInboxBadge" class="notif-badge-cnt">0</span></button><a id="headerUserChip" href="/profile.html" class="user-chip"><img id="headerUserAvatar" src="/assets/images/tivo-logo.png?v=450" alt="User" /><span id="headerUserName">Member</span></a></div></div></header>
+
+  <main class="page-container" style="max-width:740px;">
+    <div id="profileAlert"></div>
+
+    <!-- 1. CLEAN PROFILE HERO CARD (CAMERA ICON ONLY — ZERO BROKEN BOX UNDERNEATH) -->
+    <section class="section-block prof-hero-card">
+      <div class="prof-hero-top">
+        <label class="avatar-camera-wrap" title="ပရိုဖိုင်ပုံ ပြောင်းရန်">
+          <img id="avatarPreview" src="/assets/images/tivo-logo.png?v=450" alt="Avatar" />
+          <span class="avatar-camera-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+          <input type="file" id="avatarInput" accept="image/*" data-no-dropzone="1" class="tivo-native-file-overlay" />
+        </label>
+        <div class="prof-hero-meta">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h1 id="authStatusText" style="font-size:18px;font-weight:900;line-height:1.2;">Member</h1>
+            <span class="status-pill pill-blue" id="profHeroVerPill" style="font-size:10.5px;padding:2px 8px;">v43.0.0</span>
+            <span class="status-pill pill-blue" style="font-size:10.5px;">ID: <strong id="memberIdBadge">-</strong></span>
+          </div>
+          <div id="profSubContact" style="font-size:12px;color:var(--text-secondary);margin-top:4px;"></div>
+          <div class="prof-quick-pills" id="profQuickPills"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- 2. ACCOUNT & GAME SETTINGS (DEDICATED SUB-SCREENS WITH MATCHING OUTLINE ICONS) -->
+    <section class="section-block prof-menu-card">
+      <div class="prof-group-label">အကောင့်နှင့် စက်တင်များ (Account &amp; Settings)</div>
+
+      <button type="button" class="prof-menu-row" id="openEditProfileBtn">
+        <span class="prof-row-ico blue"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title">ပရိုဖိုင်နှင့် ဂိမ်း ID များ ပြင်ဆင်ရန်</div>
+          <div class="prof-row-sub" id="subEditProfile">အမည်၊ ဖုန်း၊ MLBB / PUBG / Free Fire ID</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openAppearanceBtn">
+        <span class="prof-row-ico amber"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title" data-i18n="appearance_title">မျက်နှာပြင် အလင်း / အမှောင်</div>
+          <div class="prof-row-sub" id="subAppearanceVal">အမှောင် (Dark Blue)</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openLanguageBtn">
+        <span class="prof-row-ico cyan"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title">ဘာသာစကား (Language)</div>
+          <div class="prof-row-sub" id="subLanguageVal">မြန်မာ</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openNotifBtn">
+        <span class="prof-row-ico green"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title" data-i18n="notif_title">နိုတီနှင့် သတိပေးချက်များ</div>
+          <div class="prof-row-sub" id="subNotifVal">Background Push • အော်ဒါ • Live • ပြိုင်ပွဲ</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openPasswordBtn">
+        <span class="prof-row-ico purple"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title" data-i18n="pass_title">စကားဝှက် (Password) ပြောင်းရန်</div>
+          <div class="prof-row-sub">အကောင့်လုံခြုံရေး စကားဝှက်အသစ် သတ်မှတ်ရန်</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openAppUpdateBtn">
+        <span class="prof-row-ico green"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        <div class="prof-row-body">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="prof-row-title">အက်ပ် အပ်ဒိတ် (App Update)</span>
+            <span id="profUpdateBadge" class="status-pill pill-green" style="display:none;font-size:10px;">အပ်ဒိတ်အသစ်</span>
+          </div>
+          <div class="prof-row-sub" id="subUpdateVal">ဗားရှင်းအသစ် စစ်ဆေးရန်</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openInstallAppBtn">
+        <span class="prof-row-ico blue"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title">TIVO SHOP ထည့်သွင်းရန်</div>
+          <div class="prof-row-sub" id="subInstallVal">ဖုန်းထဲ ထည့်သွင်းခြင်းနှင့် APK ဒေါင်းလုဒ်</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+                  <button type="button" class="prof-menu-row" id="openStudioGuideRowBtn">
+        <span class="prof-row-ico red" style="background:rgba(225,29,72,0.15);color:#FB7185;"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title">TIVO STUDIO ဒေါင်းလုဒ်နှင့် လမ်းညွှန်</div>
+          <div class="prof-row-sub">Live Studio APK ထည့်သွင်းနည်းနှင့် တိုက်ရိုက်လွှင့်နည်း အဆင့်ဆင့်</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openBlueMarkBtn">
+        <span class="prof-row-ico blue" style="background:rgba(14,165,233,0.16);color:#38BDF8;"><svg class="ui-ico" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title">တရားဝင် Blue Mark လျှောက်ထားရန်</div>
+          <div class="prof-row-sub" id="subBlueMarkVal">TikTok စတိုင် တရားဝင် Creator / Esports အတည်ပြုချက်</div>
+        </div>
+        <span id="profBlueMarkPill" class="status-pill pill-blue" style="display:none;font-size:10px;padding:2px 8px;">Verified ✓</span>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <button type="button" class="prof-menu-row" id="openAppAboutBtn">
+        <span class="prof-row-ico slate"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8h.01M11 12h1v4h1"/></svg></span>
+        <div class="prof-row-body">
+          <div class="prof-row-title" data-i18n="about_title">အက်ပ်အကြောင်း (About TIVO)</div>
+          <div class="prof-row-sub" id="subAboutVal">TIVO SHOP • Official Verified</div>
+        </div>
+        <svg class="ui-ico prof-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </section>
+
+    <!-- 3. OFFICIAL SOCIAL CONTACT CHANNELS -->
+    <section class="section-block" id="socialContactSection" style="display:none;padding:13px 15px;">
+      <div class="section-head" style="margin-bottom:9px;">
+        <h2 class="section-label sec-title-ico" style="font-size:13.5px;">
+          <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-i18n="social_contact">တရားဝင် ဆက်သွယ်ရန်</span>
+        </h2>
+      </div>
+      <div id="profileSocialWrap"></div>
+    </section>
+
+    <!-- 4. BOTTOM SUPPORT & LOGOUT ACTIONS (NEATLY PLACED AT BOTTOM!) -->
+    <section class="section-block prof-bottom-actions">
+      <a href="/support.html" class="prof-action-btn primary">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span data-i18n="help_btn">အကူအညီတောင်းရန်</span>
       </a>
-      <nav class="nav-desktop"><a href="/" class="nav-link "><svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>စတိုး</span></a><a href="/wallet.html" class="nav-link "><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>ငွေဖြည့်</span></a><a href="/live.html" class="nav-link "><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span>တိုက်ရိုက်</span></a><a href="/arena.html" class="nav-link "><svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>ပြိုင်ပွဲ</span></a><a href="/profile.html" class="nav-link active"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>ပရိုဖိုင်</span></a></nav>
-      <div class="topbar-right">
-        <button type="button" id="themeToggleBtn" class="btn btn-sm" aria-label="Theme">
-          <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
-        </button>
-        <a id="headerUserChip" href="/auth.html" class="user-pill"><span>အကောင့်ဝင်မည်</span></a>
+      <button type="button" id="logoutBtn" class="prof-action-btn danger">
+        <svg class="ui-ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span data-i18n="logout_btn">အကောင့်ထွက်မည်</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- DEDICATED SUB-SCREEN 1: EDIT PROFILE & GAME IDs MODAL -->
+  <div id="editProfileModal" class="sheet-overlay"><div class="sheet-box" style="max-width:540px;">
+    <div class="section-head sheet-sticky-head">
+      <div class="sec-title-ico"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><strong class="section-label">ပရိုဖိုင်နှင့် ဂိမ်း ID များ ပြင်ဆင်ရန်</strong></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="editProfileModal"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="editProfAlert"></div>
+    <div class="form-grid-2" style="margin-bottom:14px;">
+      <div><label class="field-label" data-i18n="prof_name">အမည်</label><input id="pName" class="field-input" /></div>
+      <div><label class="field-label" data-i18n="prof_phone">ဖုန်းနံပါတ်</label><input id="pPhone" class="field-input" /></div>
+      <div><label class="field-label">MLBB Game ID</label><input id="pMlbbId" class="field-input" placeholder="ဥပမာ 123456789" /></div>
+      <div><label class="field-label">MLBB Server</label><input id="pMlbbServer" class="field-input" placeholder="ဥပမာ 2045" /></div>
+      <div><label class="field-label">PUBG Mobile ID</label><input id="pPubgId" class="field-input" placeholder="Character ID" /></div>
+      <div><label class="field-label">Free Fire ID</label><input id="pFfId" class="field-input" placeholder="Player UID" /></div>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;" id="saveProfileBtn" data-i18n="save_btn">သိမ်းဆည်းမည်</button>
+  </div></div>
+
+  <!-- DEDICATED SUB-SCREEN 2: APPEARANCE MODAL -->
+  <div id="appearanceModal" class="sheet-overlay"><div class="sheet-box" style="max-width:460px;">
+    <div class="section-head sheet-sticky-head">
+      <div class="sec-title-ico"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><strong class="section-label" data-i18n="appearance_title">မျက်နှာပြင် အလင်း / အမှောင်</strong></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="appearanceModal"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;" data-i18n="appearance_desc">သင်နှစ်သက်ရာ အလင်း (Light)၊ အမှောင် (Dark Blue) သို့မဟုတ် ရွှေရောင် (Gold) ကို ရွေးချယ်နိုင်သည်</p>
+    <div class="theme-choice-grid">
+      <button type="button" class="theme-choice-card" data-theme-btn="light">
+        <span class="tcc-swatch light"></span>
+        <strong data-i18n="theme_light">အလင်း</strong>
+        <small>Clean Light</small>
+      </button>
+      <button type="button" class="theme-choice-card" data-theme-btn="blue">
+        <span class="tcc-swatch blue"></span>
+        <strong data-i18n="theme_blue">အမှောင်</strong>
+        <small>Esports Dark Blue</small>
+      </button>
+      <button type="button" class="theme-choice-card" data-theme-btn="gold">
+        <span class="tcc-swatch gold"></span>
+        <strong data-i18n="theme_gold">ရွှေရောင်</strong>
+        <small>Royal Gold</small>
+      </button>
+    </div>
+  </div></div>
+
+  <!-- DEDICATED SUB-SCREEN 3: LANGUAGE MODAL -->
+  <div id="languageModal" class="sheet-overlay"><div class="sheet-box" style="max-width:460px;">
+    <div class="section-head sheet-sticky-head">
+      <div class="sec-title-ico"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><strong class="section-label">ဘာသာစကား (Language)</strong></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="languageModal"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:6px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--text-secondary);" data-i18n="lang_label">ဘာသာစကား ရွေးချယ်ရန်</span>
+      <span id="langModeHint" style="font-size:11.5px;color:var(--accent-light);font-weight:800;"></span>
+    </div>
+    <div id="profileFlagLangGrid" class="flag-lang-grid"></div>
+  </div></div>
+
+  <!-- DEDICATED SUB-SCREEN 4: NOTIFICATIONS MODAL -->
+  <div id="notifModal" class="sheet-overlay"><div class="sheet-box" style="max-width:480px;">
+    <div class="section-head sheet-sticky-head">
+      <div class="sec-title-ico"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><strong class="section-label" data-i18n="notif_title">နိုတီနှင့် သတိပေးချက်များ</strong></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="notifModal"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="notifModalAlert"></div>
+    <div class="setting-row"><div style="font-size:13px;font-weight:800;" data-i18n="notif_master">အသိပေးချက် (Push Notifications)</div><label class="switch-toggle"><input type="checkbox" id="notifMaster" /><span class="switch-slider"></span></label></div>
+    <div class="setting-row"><div style="font-size:13px;font-weight:700;" data-i18n="notif_orders">ငွေစစ်ဆေးမှု &amp; ဝယ်ယူမှု နိုတီ</div><label class="switch-toggle"><input type="checkbox" id="notifOrders" checked /><span class="switch-slider"></span></label></div>
+    <div class="setting-row"><div style="font-size:13px;font-weight:700;" data-i18n="notif_live">Live စတင်မှုနှင့် Highlight သတိပေးချက်</div><label class="switch-toggle"><input type="checkbox" id="notifLive" checked /><span class="switch-slider"></span></label></div>
+    <div class="setting-row"><div style="font-size:13px;font-weight:700;" data-i18n="notif_trn">ပြိုင်ပွဲလင့်ခ်နှင့် ကြေးပွဲ သတိပေးချက်</div><label class="switch-toggle"><input type="checkbox" id="notifTournaments" checked /><span class="switch-slider"></span></label></div>
+  </div></div>
+
+  <!-- DEDICATED SUB-SCREEN 5: CHANGE PASSWORD MODAL (OPENS ONLY ON CLICK!) -->
+  <div id="passwordModal" class="sheet-overlay"><div class="sheet-box" style="max-width:440px;">
+    <div class="section-head sheet-sticky-head">
+      <div class="sec-title-ico"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><strong class="section-label" data-i18n="pass_title">စကားဝှက် ပြောင်းရန်</strong></div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="passwordModal"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="passModalAlert"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+      <div><label class="field-label">လက်ရှိ စကားဝှက် (Current Password)</label><input id="curPass" type="password" class="field-input" placeholder="လက်ရှိ Password ထည့်ပါ" /></div>
+      <div><label class="field-label">စကားဝှက်အသစ် (New Password)</label><input id="newPass" type="password" class="field-input" placeholder="အနည်းဆုံး ၆ လုံး ထည့်ပါ" /></div>
+      <div><label class="field-label">စကားဝှက်အသစ် ထပ်မံအတည်ပြုပါ</label><input id="confirmPass" type="password" class="field-input" placeholder="New Password ပြန်ရိုက်ပါ" /></div>
+    </div>
+    <button type="button" class="btn btn-primary" style="width:100%;" id="changePassBtn" data-i18n="pass_btn">စကားဝှက် ပြောင်းလဲမည်</button>
+  </div></div>
+
+    <!-- DEDICATED MODAL: 18+ STRICT KYC USER BLUE MARK VERIFICATION -->
+  <div id="blueMarkModal" class="sheet-overlay"><div class="sheet-box" style="max-width:510px;max-height:92dvh;overflow-y:auto;">
+    <div class="section-head sheet-sticky-head">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <span class="tivo-blue-tick" style="width:20px;height:20px;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span>
+        <strong class="section-label">User Blue Mark လျှောက်ထားခြင်း (18+ KYC)</strong>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="blueMarkModal" aria-label="Close"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <div style="padding:9px 11px;border-radius:10px;background:rgba(32,213,236,0.10);border:1px solid rgba(32,213,236,0.35);font-size:11.5px;color:var(--text-secondary);margin-bottom:10px;line-height:1.55;">
+      <strong style="color:#20D5EC;">User Blue Mark နှင့် Studio Creator Mark မတူပါ:</strong> ဤဖောင်သည် TIVO SHOP အသုံးပြုသူအစစ်အမှန် <strong>User Blue Mark</strong> အတွက်ဖြစ်သည် (Live Studio Creator Mark အတွက် TIVO STUDIO ပရိုဖိုင်မှ သီးခြားလျှောက်ထားရမည်)။
+    </div>
+
+    <div id="bmStatusBanner" style="padding:12px 14px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border);margin-bottom:12px;font-size:12.5px;line-height:1.55;"></div>
+
+    <form id="bmApplyForm" style="display:none;flex-direction:column;gap:11px;">
+      <!-- 3-Step Progress Indicator -->
+      <div class="bm-step-bar">
+        <span class="bm-step-pill active" id="bmInd1">၁။ အချက်အလက်</span>
+        <span class="bm-step-pill" id="bmInd2">၂။ အထောက်အထားပုံ</span>
+        <span class="bm-step-pill" id="bmInd3">၃။ အတည်ပြုတင်မည်</span>
+      </div>
+
+      <!-- STEP 1: PERSONAL 18+ INFO -->
+      <div id="bmStep1" style="display:flex;flex-direction:column;gap:9px;">
+        <div><label class="field-label">တရားဝင် အမည်အရင်း (မှတ်ပုံတင်အတိုင်း) *</label><input id="bmFullName" class="field-input" placeholder="Real Full Name" required /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div><label class="field-label">မွေးသက္ကရာဇ် (18+) *</label><input id="bmDob" type="date" class="field-input" required /></div>
+          <div><label class="field-label">အထောက်အထား *</label><select id="bmIdType" class="field-select"><option value="NRC">မှတ်ပုံတင် (NRC)</option><option value="Passport">Passport</option><option value="Driver License">ယာဉ်မောင်းလိုင်စင်</option></select></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+          <div><label class="field-label">မှတ်ပုံတင် / Passport နံပါတ် *</label><input id="bmIdNumber" class="field-input" placeholder="12/YaKaNa(N)123456" required /></div>
+          <div><label class="field-label">မြို့ / တိုင်းဒေသကြီး *</label><input id="bmRegion" class="field-input" placeholder="ရန်ကုန် / မန္တလေး" required /></div>
+        </div>
+        <button type="button" id="bmNext1Btn" class="btn btn-primary" style="width:100%;">နောက်တစ်ဆင့် (ဓာတ်ပုံတင်မည်)</button>
+      </div>
+
+      <!-- STEP 2: CLEAN KYC UPLOAD CARDS -->
+      <div id="bmStep2" style="display:none;flex-direction:column;gap:9px;">
+        <div>
+          <label class="bm-upload-card">
+            <span class="bm-upload-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 15l-5-5L5 20"/></svg></span>
+            <div style="flex:1;min-width:0;"><strong style="font-size:12.5px;display:block;">၁။ မှတ်ပုံတင် / Passport အရှေ့ဘက်ပုံ *</strong><span style="font-size:11px;color:var(--text-secondary);">နှိပ်၍ ပုံရွေးချယ်တင်ပါ (မဖြစ်မနေ)</span></div>
+            <input id="bmIdFrontFile" type="file" accept="image/*" />
+          </label>
+          <img id="bmIdFrontPrev" style="display:none;width:100%;max-height:125px;object-fit:contain;border-radius:9px;margin-top:6px;background:#000;" alt="" />
+        </div>
+        <div>
+          <label class="bm-upload-card">
+            <span class="bm-upload-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/></svg></span>
+            <div style="flex:1;min-width:0;"><strong style="font-size:12.5px;display:block;">၂။ အနောက်ဘက်ပုံ (Optional)</strong><span style="font-size:11px;color:var(--text-secondary);">မတင်လည်း လျှောက်ထားနိုင်သည်</span></div>
+            <input id="bmIdBackFile" type="file" accept="image/*" />
+          </label>
+          <img id="bmIdBackPrev" style="display:none;width:100%;max-height:115px;object-fit:contain;border-radius:9px;margin-top:6px;background:#000;" alt="" />
+        </div>
+        <div>
+          <label class="bm-upload-card">
+            <span class="bm-upload-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+            <div style="flex:1;min-width:0;"><strong style="font-size:12.5px;display:block;">၃။ Selfie ပုံ (Optional)</strong><span style="font-size:11px;color:var(--text-secondary);">မတင်လည်း လျှောက်ထားနိုင်သည်</span></div>
+            <input id="bmSelfieFile" type="file" accept="image/*" />
+          </label>
+          <img id="bmSelfiePrev" style="display:none;width:100%;max-height:115px;object-fit:contain;border-radius:9px;margin-top:6px;background:#000;" alt="" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="bmPrev2Btn" class="btn btn-ghost" style="flex:1;">နောက်သို့</button>
+          <button type="button" id="bmNext2Btn" class="btn btn-primary" style="flex:2;">နောက်တစ်ဆင့် (အတည်ပြုမည်)</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: REASON + DECLARATION & SUBMIT -->
+      <div id="bmStep3" style="display:none;flex-direction:column;gap:9px;">
+        <div><label class="field-label">Social Profile Link (Optional)</label><input id="bmSocialUrl" type="url" class="field-input" placeholder="https://facebook.com/..." /></div>
+        <div><label class="field-label">လျှောက်ထားလိုသည့် အကြောင်းအရာ (အနည်းဆုံး စာလုံး ၁၂ လုံး) *</label><textarea id="bmReason" class="field-input" rows="2" placeholder="တရားဝင်အသုံးပြုသူအဖြစ် အတည်ပြုလိုသည့် အကြောင်းရင်း..." required></textarea></div>
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.5;cursor:pointer;">
+          <input type="checkbox" id="bmDeclareChk" required style="margin-top:3px;" />
+          <span>အသက် ၁၈ နှစ်ပြည့်ပြီးကြောင်း၊ အမည်အရင်းနှင့် မှတ်ပုံတင်ဓာတ်ပုံများ ၁၀၀% အစစ်အမှန်ဖြစ်ကြောင်း ဝန်ခံပါသည်။</span>
+        </label>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="bmPrev3Btn" class="btn btn-ghost" style="flex:1;">နောက်သို့</button>
+          <button type="submit" id="bmSubmitBtn" class="btn btn-primary" style="flex:2;">Blue Mark လျှောက်လွှာ တင်မည်</button>
+        </div>
+      </div>
+    </form>  </div></div>
+
+  <!-- DEDICATED SUB-SCREEN 6: ABOUT TIVO MODAL -->
+  <div id="appAboutModal" class="sheet-overlay"><div class="sheet-box" style="max-width:480px;">
+    <div class="section-head sheet-sticky-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong class="section-label" data-i18n="about_title">အက်ပ်အကြောင်း</strong>
+        <span class="status-pill pill-green" data-i18n="about_official_badge"></span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="appAboutModal"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="about-official-box">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;"><img src="/assets/images/tivo-logo.png?v=450" style="width:48px;height:48px;" alt="TIVO" /><div><div style="font-size:16.5px;font-weight:900;">TIVO SHOP</div><div id="aboutDomainText" style="font-size:12px;color:var(--text-secondary);"></div></div></div>
+      <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.6;" data-i18n="about_desc"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_version_lbl"></div><div id="aboutVersionVal" style="font-size:14.5px;font-weight:900;color:var(--accent-light);">v43.0.0</div></div>
+        <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_channel_lbl"></div><div id="aboutChannelVal" style="font-size:12.5px;font-weight:800;color:var(--success);">Official Verified</div></div>
+        <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_storage_lbl"></div><div id="aboutStorageVal" style="font-size:12.5px;font-weight:800;">Zero-Loss</div></div>
+        <div style="padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border);"><div style="font-size:10.5px;color:var(--text-muted);font-weight:800;" data-i18n="about_security_lbl"></div><div style="font-size:11.5px;font-weight:800;" data-i18n="about_security_val"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <a id="apkOpenStudioBtn" href="/studio.html" class="btn btn-primary btn-sm" style="flex:1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+          <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg>
+          <span>TIVO Live Studio</span>
+        </a>
+        <a id="apkDownloadStudioBtn" href="/api/studio-apk" class="btn btn-ghost btn-sm" style="flex:1;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+          <svg class="ui-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Studio APK</span>
+        </a>
       </div>
     </div>
-  </header>
-  <main class="page-wrap">
-  <div class="card" id="profCard" style="max-width:560px;margin:0 auto;">
-    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
-      <img id="profAv" src="/assets/images/tivo-logo.png?v=460" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid var(--cyan);" alt="" />
-      <div>
-        <div style="display:flex;align-items:center;gap:6px;"><strong id="profName" style="font-size:18px;">Guest</strong><span id="profBadge"></span></div>
-        <div id="profMeta" style="font-size:12.5px;color:var(--sub);">အကောင့်မဝင်ရသေးပါ</div>
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button type="button" id="profBlueMarkBtn" class="btn btn-primary btn-block">Blue Mark အတည်ပြုချက် လျှောက်မည် (မှတ်ပုံတင် မလိုပါ)</button>
-      <a href="/studio.html" class="btn btn-block">TIVO STUDIO Live လွှင့်မည်</a>
-      <a href="/auth.html" id="profLoginLink" class="btn btn-success btn-block">အကောင့်ဝင်မည် / ဖွင့်မည်</a>
-      <button type="button" id="profLogoutBtn" class="btn btn-danger btn-block" style="display:none;">အကောင့်မှ ထွက်မည်</button>
-    </div>
-  </div>
-</main>
-  <nav class="bottom-nav"><a href="/" class="bnav-item "><svg class="ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span>စတိုး</span></a><a href="/wallet.html" class="bnav-item "><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>ငွေဖြည့်</span></a><a href="/live.html" class="bnav-item "><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49"/></svg><span>တိုက်ရိုက်</span></a><a href="/arena.html" class="bnav-item "><svg class="ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>ပြိုင်ပွဲ</span></a><a href="/profile.html" class="bnav-item active"><svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>ပရိုဖိုင်</span></a></nav>
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/core.js?v=460"></script>
-  <script src="/js/profile.js?v=460"></script>
+  </div></div>
+
+  <nav class="mobile-bottom-nav"><div class="mobile-bottom-nav-inner"><a href="/" class="mbn-item"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg><span data-i18n="nav_store">စတိုး</span></a><a href="/wallet.html" class="mbn-item"><svg class="ui-ico" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span data-i18n="nav_wallet">ငွေဖြည့်</span></a><a href="/live.html" class="mbn-item"><svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg><span data-i18n="nav_live">တိုက်ရိုက်</span></a><a href="/arena.html" class="mbn-item"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span data-i18n="nav_arena_short">ပွဲစဉ်</span></a><a href="/profile.html" class="mbn-item active"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span data-i18n="nav_profile">ပရိုဖိုင်</span></a></div></nav>
+  <script src="/socket.io/socket.io.js"></script><script src="/js/i18n.js?v=450"></script><script src="/js/motion-engine.js?v=450"></script><script src="/js/config.js?v=450"></script>
+  <script>
+    (async function () {
+      const u = await window.TCG.initShell({ requireAuth: true });
+      if (!u) return;
+      const esc = (s) => window.TCG.escapeHtml(s);
+      let currentUser = u;
+
+      function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+      function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+      document.querySelectorAll('[data-close-modal]').forEach((b) => { b.onclick = () => closeModal(b.dataset.closeModal); });
+      document.querySelectorAll('.sheet-overlay').forEach((ov) => { ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.remove('open'); }); });
+
+      document.getElementById('openEditProfileBtn').onclick = () => { document.getElementById('editProfAlert').innerHTML = ''; openModal('editProfileModal'); };
+      document.getElementById('openAppearanceBtn').onclick = () => openModal('appearanceModal');
+      document.getElementById('openLanguageBtn').onclick = () => openModal('languageModal');
+      document.getElementById('openNotifBtn').onclick = () => { document.getElementById('notifModalAlert').innerHTML = ''; openModal('notifModal'); };
+      document.getElementById('openPasswordBtn').onclick = () => {
+        document.getElementById('passModalAlert').innerHTML = '';
+        ['curPass', 'newPass', 'confirmPass'].forEach((id) => { document.getElementById(id).value = ''; });
+        openModal('passwordModal');
+      };
+      document.getElementById('openAppAboutBtn').onclick = () => openModal('appAboutModal');
+
+      document.getElementById('openStudioGuideRowBtn')?.addEventListener('click', () => window.TCG.openStudioDownloadGuideModal());
+      let bmFrontB64 = '', bmBackB64 = '', bmSelfieB64 = '';
+      const bindKycPhoto = (inputId, prevId, setter) => {
+        document.getElementById(inputId)?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            const im = new Image();
+            im.onload = () => {
+              const cv = document.createElement('canvas');
+              const sc = Math.min(1, 900 / Math.max(im.width || 1, im.height || 1));
+              cv.width = Math.round((im.width || 800) * sc); cv.height = Math.round((im.height || 600) * sc);
+              cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+              const out = cv.toDataURL('image/jpeg', 0.82);
+              setter(out);
+              const pv = document.getElementById(prevId);
+              if (pv) { pv.src = out; pv.style.display = 'block'; }
+            };
+            im.src = r.result;
+          };
+          r.readAsDataURL(f);
+        });
+      };
+      bindKycPhoto('bmIdFrontFile', 'bmIdFrontPrev', (v) => { bmFrontB64 = v; });
+      bindKycPhoto('bmIdBackFile', 'bmIdBackPrev', (v) => { bmBackB64 = v; });
+      bindKycPhoto('bmSelfieFile', 'bmSelfiePrev', (v) => { bmSelfieB64 = v; });
+
+      function setBmStep(n) {
+        [1, 2, 3].forEach((i) => {
+          const el = document.getElementById(`bmStep${i}`);
+          const ind = document.getElementById(`bmInd${i}`);
+          if (el) el.style.display = i === n ? 'flex' : 'none';
+          if (ind) ind.classList.toggle('active', i <= n);
+        });
+      }
+      document.getElementById('bmNext1Btn')?.addEventListener('click', () => {
+        if (!document.getElementById('bmFullName').value.trim() || !document.getElementById('bmDob').value || !document.getElementById('bmIdNumber').value.trim()) {
+          return window.TCG.showToast('အမည်အရင်း၊ မွေးသက္ကရာဇ်နှင့် မှတ်ပုံတင်နံပါတ် ဖြည့်ပါ', 'error');
+        }
+        setBmStep(2);
+      });
+      document.getElementById('bmPrev2Btn')?.addEventListener('click', () => setBmStep(1));
+      document.getElementById('bmNext2Btn')?.addEventListener('click', () => {
+        if (!bmFrontB64) return window.TCG.showToast('မှတ်ပုံတင် / Passport ဓာတ်ပုံ ၁ ပုံ တင်ပေးပါ', 'error');
+        setBmStep(3);
+      });
+      document.getElementById('bmPrev3Btn')?.addEventListener('click', () => setBmStep(2));
+
+      async function loadBlueMarkStatus() {
+        try {
+          const d = await (await fetch(window.TCG.api('/api/verification/status?type=user'), { headers: window.TCG.authHeaders(), cache: 'no-store' })).json();
+          if (!d.ok) return;
+          const sub = document.getElementById('subBlueMarkVal');
+          const pill = document.getElementById('profBlueMarkPill');
+          const ban = document.getElementById('bmStatusBanner');
+          const frm = document.getElementById('bmApplyForm');
+          if (d.verified) {
+            if (sub) sub.textContent = `User Blue Mark Verified (${d.verifiedCode || 'Official'})`;
+            if (pill) { pill.style.display = 'inline-flex'; pill.textContent = 'Verified'; }
+            if (ban) ban.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span class="tivo-blue-tick" style="width:28px;height:28px;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-.9 3.1.9 3.1-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6.9-3.1-.9-3.1 2.8-1.6.9-3.1 3.2.3L12 2zm-1.2 13.4l5.2-5.2-1.4-1.4-3.8 3.8-1.8-1.8-1.4 1.4 3.2 3.2z"/></svg></span><div><strong style="color:#20D5EC;">User Blue Mark + Enhanced Security Shield Active</strong><div style="font-size:11.5px;color:var(--text-secondary);">Verified ID: ${esc(d.verifiedCode || 'OFFICIAL')}</div></div></div><div style="font-size:11.5px;color:var(--text-secondary);line-height:1.55;padding:8px 10px;border-radius:9px;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.35);">• အကောင့်အတုကာကွယ်မှု (Anti-Impersonation Shield) ဖွင့်ထားသည်<br/>• အကောင့်အသစ်ဝင်တိုင်း Real-Time Security Login Alert အလိုအလျောက်ပို့ပေးမည်</div>`;
+            if (frm) frm.style.display = 'none';
+          } else if (d.pendingRequest) {
+            if (sub) sub.textContent = 'လျှောက်ထားနေသည် — Admin စိစစ်နေဆဲ';
+            if (pill) pill.style.display = 'none';
+            if (ban) ban.innerHTML = `<div style="display:flex;align-items:center;gap:12px;"><span class="bm-spin-ring"></span><div><strong style="color:#FACC15;">Blue Mark လျှောက်ထားနေသည် (Pending Review)</strong><div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">အမည်အရင်း: ${esc(d.pendingRequest.fullName || '')} • Admin စိစစ်အတည်ပြုပြီးမှသာ တရားဝင် Blue Mark အမှန်ခြစ် ပေါ်လာပါမည်။</div></div></div>`;
+            if (frm) frm.style.display = 'none';
+          } else if (d.cooldownDaysLeft > 0) {
+            if (sub) sub.textContent = `ပယ်ချခံထားရသည် — ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်`;
+            if (pill) pill.style.display = 'none';
+            if (ban) ban.innerHTML = `<strong style="color:#F87171;">အရင်လျှောက်လွှာ ပယ်ချခံထားရပါသည်</strong><div style="margin-top:4px;color:var(--text-secondary);">အကြောင်းရင်း: ${esc(d.lastRejectionReason || 'အထောက်အထား မပြည့်စုံပါ')} • ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်ပါမည်။</div>`;
+            if (frm) frm.style.display = 'none';
+          } else {
+            if (pill) pill.style.display = 'none';
+            if (ban) ban.innerHTML = `<strong>User Blue Mark (အသက် ၁၈+ KYC):</strong><div style="margin-top:3px;color:var(--text-secondary);">အောက်ပါ အဆင့် ၃ ဆင့်အတိုင်း တစ်ဆင့်ချင်း ဖြည့်သွင်းတင်သွင်းပါ။ Admin စိစစ်အတည်ပြုမှသာ Blue Mark ပေါ်ပါမည်။</div>`;
+            if (frm) { frm.style.display = 'flex'; setBmStep(1); }
+          }
+        } catch (_) {}
+      }
+      document.getElementById('openBlueMarkBtn').onclick = () => { openModal('blueMarkModal'); loadBlueMarkStatus(); };
+      document.getElementById('bmApplyForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!bmFrontB64) return window.TCG.showToast('မှတ်ပုံတင် / Passport ဓာတ်ပုံ ၁ ပုံ တင်ပေးပါ', 'error');
+        const btn = document.getElementById('bmSubmitBtn');
+        btn.disabled = true; btn.textContent = 'တင်သွင်းနေသည်...';
+        try {
+          const d = await (await fetch(window.TCG.api('/api/verification/apply'), {
+            method: 'POST', headers: window.TCG.authHeaders(),
+            body: JSON.stringify({
+              badgeType: 'user',
+              fullName: document.getElementById('bmFullName').value.trim(),
+              dob: document.getElementById('bmDob').value,
+              idType: document.getElementById('bmIdType').value,
+              idNumber: document.getElementById('bmIdNumber').value.trim(),
+              region: document.getElementById('bmRegion').value.trim(),
+              socialUrl: document.getElementById('bmSocialUrl').value.trim(),
+              reason: document.getElementById('bmReason').value.trim(),
+              agreeDeclaration: Boolean(document.getElementById('bmDeclareChk').checked),
+              idFrontBase64: bmFrontB64,
+              idBackBase64: bmBackB64,
+              selfieWithIdBase64: bmSelfieB64,
+            }),
+          })).json();
+          if (d.ok) { window.TCG.showToast('User Blue Mark (18+ KYC) လျှောက်လွှာ တင်သွင်းပြီးပါပြီ'); loadBlueMarkStatus(); }
+          else window.TCG.showToast(d.error || 'လျှောက်ထားမရပါ', 'error');
+        } finally { btn.disabled = false; btn.textContent = 'User Blue Mark လျှောက်လွှာ တင်သွင်းမည်'; }
+      });
+      loadBlueMarkStatus();
+
+      document.getElementById('openAppUpdateBtn').onclick = () => window.TCG.checkAppUpdate({ manual: true });
+      const instRowBtn = document.getElementById('openInstallAppBtn');
+      if (window.TCG.isStandaloneApp()) {
+        if (instRowBtn) instRowBtn.style.display = 'none';
+      } else if (instRowBtn) {
+        instRowBtn.onclick = () => window.TCG.openAppInstallModal();
+      }
+      const applyProfUpdateBadge = (detail) => {
+        if (!detail) return;
+        const b = document.getElementById('profUpdateBadge');
+        const sub = document.getElementById('subUpdateVal');
+        if (b) b.style.display = detail.hasNew ? 'inline-flex' : 'none';
+        if (sub) sub.textContent = detail.hasNew
+          ? `အပ်ဒိတ်အသစ် v${detail.update.latestVersion} ရှိနေသည်! (လက်ရှိ v${detail.curVer})`
+          : `နောက်ဆုံး Version ဖြစ်နေပါပြီ (v${detail.curVer}) • ပြန်စစ်ရန် နှိပ်ပါ`;
+      };
+      window.addEventListener('tivo:updateinfo', (e) => applyProfUpdateBadge(e.detail));
+      window.TCG.checkAppUpdate({ manual: false }).then((info) => { if (info) applyProfUpdateBadge(info); });
+
+      function renderProfileHeader(prof) {
+        currentUser = prof;
+        document.getElementById('memberIdBadge').textContent = prof.userId || '-';
+        document.getElementById('avatarPreview').src = prof.avatar || '/assets/images/tivo-logo.png?v=450';
+        document.getElementById('authStatusText').textContent = prof.name || 'Member';
+        document.getElementById('profSubContact').textContent = [prof.email, prof.phone].filter(Boolean).join(' • ') || 'TIVO Verified Member';
+        const pills = [`TIVO Card: ${Number(prof.walletBalanceMmk || 0).toLocaleString()} MMK`];
+        if (prof.mlbbId) pills.push(`MLBB: ${prof.mlbbId}${prof.mlbbServer ? ` (${prof.mlbbServer})` : ''}`);
+        if (prof.pubgId) pills.push(`PUBG: ${prof.pubgId}`);
+        document.getElementById('profQuickPills').innerHTML = pills.map((p) => `<span class="prof-mini-pill">${esc(p)}</span>`).join('');
+        ['pName:name', 'pPhone:phone', 'pMlbbId:mlbbId', 'pMlbbServer:mlbbServer', 'pPubgId:pubgId', 'pFfId:ffId'].forEach((s) => {
+          const [id, k] = s.split(':');
+          document.getElementById(id).value = prof[k] || '';
+        });
+        const idParts = [prof.mlbbId ? `MLBB: ${prof.mlbbId}` : '', prof.pubgId ? `PUBG: ${prof.pubgId}` : ''].filter(Boolean);
+        document.getElementById('subEditProfile').textContent = idParts.length ? idParts.join(' • ') : 'အမည်၊ ဖုန်း၊ MLBB / PUBG / Free Fire ID';
+      }
+      renderProfileHeader(u);
+
+      function updateThemeSubtitle() {
+        const th = window.TCG.getTheme();
+        const map = { light: 'အလင်း (Light)', blue: 'အမှောင် (Dark Blue)', gold: 'ရွှေရောင် (Gold)' };
+        document.getElementById('subAppearanceVal').textContent = map[th] || map.blue;
+      }
+      updateThemeSubtitle();
+      window.addEventListener('tivo:themechange', updateThemeSubtitle);
+
+      function renderLangs() {
+        const cur = window.TCG_I18N.detectLang(), isAuto = window.TCG_I18N.isAutoMode();
+        document.getElementById('langModeHint').textContent = window.TCG_I18N.t(isAuto ? 'lang_mode_auto' : 'lang_mode_manual');
+        document.getElementById('subLanguageVal').textContent = `${window.TCG_I18N.meta[cur]?.name || 'မြန်မာ'}${isAuto ? ' (Auto)' : ''}`;
+        const g = document.getElementById('profileFlagLangGrid');
+        g.innerHTML = `<button type="button" class="flag-lang-card ${isAuto ? 'active' : ''}" data-fl="auto"><span>${esc(window.TCG_I18N.t('lang_auto_btn'))}</span></button>` + Object.keys(window.TCG_I18N.meta).map((c) => `<button type="button" class="flag-lang-card ${!isAuto && cur === c ? 'active' : ''}" data-fl="${c}">${window.TCG_I18N.flagHtml(c)}<span>${window.TCG_I18N.meta[c].name}</span></button>`).join('');
+        g.querySelectorAll('.flag-lang-card').forEach((b) => {
+          b.onclick = () => {
+            window.TCG_I18N.setLang(b.dataset.fl === 'auto' ? '' : b.dataset.fl, b.dataset.fl === 'auto');
+            renderLangs();
+            window.TCG.showToast('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ');
+          };
+        });
+      }
+      renderLangs();
+      window.addEventListener('tivo:langchange', renderLangs);
+
+      document.getElementById('aboutDomainText').textContent = location.origin;
+      // STRICT CLIENT-FROZEN VERSION: About App ONLY displays this device's installed version!
+      // It NEVER changes on server deploy — ONLY when Admin approves an update and the user installs it!
+      const installedVer = window.TCG.getClientVersion();
+      document.getElementById('aboutVersionVal').textContent = 'v' + installedVer;
+      const hv = document.getElementById('profHeroVerPill'); if (hv) hv.textContent = 'v' + installedVer;
+      const su = document.getElementById('subUpdateVal'); if (su) su.textContent = `လက်ရှိဗားရှင်း v${installedVer} • ဗားရှင်းအသစ် စစ်ဆေးရန်`;
+      document.getElementById('subAboutVal').textContent = `TIVO SHOP • v${installedVer} • Official Verified`;
+      try {
+        const ab = await (await fetch(window.TCG.api('/api/about'))).json();
+        if (ab.ok) {
+          document.getElementById('aboutChannelVal').textContent = ab.releaseChannel;
+          document.getElementById('aboutStorageVal').textContent = ab.storageMode;
+          document.getElementById('subAboutVal').textContent = `TIVO SHOP • v${installedVer} • ${ab.releaseChannel}`;
+        }
+      } catch (_) {}
+
+      try {
+        const boot = await (await fetch(window.TCG.api('/api/bootstrap'))).json();
+        if (boot.socialUrls && window.TCG.renderSocialLogos(document.getElementById('profileSocialWrap'), boot.socialUrls, boot.socialLogos || {})) {
+          document.getElementById('socialContactSection').style.display = 'block';
+        }
+        if (typeof io !== 'undefined') {
+          io(window.TCG_API_BASE || undefined).on('social:updated', (p) => {
+            const sc = document.getElementById('socialContactSection');
+            if (sc && p?.socialUrls) sc.style.display = window.TCG.renderSocialLogos(document.getElementById('profileSocialWrap'), p.socialUrls, p.socialLogos || {}) ? 'block' : 'none';
+          });
+        }
+      } catch (_) {}
+
+      document.getElementById('avatarInput').onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const b64 = await window.TCG.compressImageFile(f, 512);
+        if (!b64) return;
+        document.getElementById('avatarPreview').src = b64;
+        const d = await (await fetch(window.TCG.api('/api/profile'), {
+          method: 'POST', headers: window.TCG.authHeaders(),
+          body: JSON.stringify({
+            name: currentUser.name, phone: currentUser.phone, avatarBase64: b64,
+            mlbbId: currentUser.mlbbId, mlbbServer: currentUser.mlbbServer, pubgId: currentUser.pubgId, ffId: currentUser.ffId,
+            lang: window.TCG_I18N.detectLang(),
+          }),
+        })).json();
+        if (d.ok && d.profile) {
+          window.TCG.saveUser(d.profile);
+          renderProfileHeader(d.profile);
+          window.TCG.showToast('ပရိုဖိုင်ပုံ ပြောင်းလဲသိမ်းဆည်းပြီးပါပြီ!');
+        }
+      };
+
+      document.getElementById('saveProfileBtn').onclick = async () => {
+        const d = await (await fetch(window.TCG.api('/api/profile'), {
+          method: 'POST', headers: window.TCG.authHeaders(),
+          body: JSON.stringify({
+            name: document.getElementById('pName').value,
+            phone: document.getElementById('pPhone').value,
+            mlbbId: document.getElementById('pMlbbId').value,
+            mlbbServer: document.getElementById('pMlbbServer').value,
+            pubgId: document.getElementById('pPubgId').value,
+            ffId: document.getElementById('pFfId').value,
+            lang: window.TCG_I18N.detectLang(),
+          }),
+        })).json();
+        if (!d.ok) { document.getElementById('editProfAlert').innerHTML = `<div class="alert alert-danger">${esc(d.error)}</div>`; return; }
+        window.TCG.saveUser(d.profile);
+        renderProfileHeader(d.profile);
+        closeModal('editProfileModal');
+        window.TCG.showToast('ပရိုဖိုင်အချက်အလက် သိမ်းဆည်းပြီးပါပြီ!');
+      };
+
+      const updateNotifSub = (on) => { document.getElementById('subNotifVal').textContent = on ? 'Background Push ဖွင့်ထားသည် ✓' : 'Background Push ပိတ်ထားသည်'; };
+      if ('serviceWorker' in navigator && 'PushManager' in window) {
+        const reg = await navigator.serviceWorker.getRegistration('/sw.js');
+        const active = Boolean(await reg?.pushManager?.getSubscription());
+        document.getElementById('notifMaster').checked = active;
+        updateNotifSub(active);
+      }
+      document.getElementById('notifMaster').onchange = async (e) => {
+        const al = document.getElementById('notifModalAlert');
+        if (e.target.checked) {
+          const r = await window.TCG.enableWebPush({ role: 'user', prefs: { enabled: true, orders: document.getElementById('notifOrders').checked, live: document.getElementById('notifLive').checked, tournaments: document.getElementById('notifTournaments').checked } });
+          if (!r.ok) { e.target.checked = false; al.innerHTML = `<div class="alert alert-danger">${esc(r.error)}</div>`; updateNotifSub(false); }
+          else { al.innerHTML = '<div class="alert alert-success">Background Push နိုတီ ဖွင့်ပြီးပါပြီ!</div>'; updateNotifSub(true); }
+        } else {
+          await window.TCG.disableWebPush();
+          al.innerHTML = '<div class="alert alert-warning">Background Push ပိတ်လိုက်ပါပြီ။</div>';
+          updateNotifSub(false);
+        }
+      };
+
+      document.getElementById('changePassBtn').onclick = async () => {
+        const al = document.getElementById('passModalAlert');
+        const cur = document.getElementById('curPass').value;
+        const nw = document.getElementById('newPass').value;
+        const cf = document.getElementById('confirmPass').value;
+        if (!nw || nw.length < 6) { al.innerHTML = '<div class="alert alert-danger">စကားဝှက်အသစ် အနည်းဆုံး ၆ လုံး ထည့်ပါ။</div>'; return; }
+        if (nw !== cf) { al.innerHTML = '<div class="alert alert-danger">စကားဝှက်အသစ် ၂ ခု မတူညီပါ။</div>'; return; }
+        const d = await (await fetch(window.TCG.api('/api/auth/change-password'), {
+          method: 'POST', headers: window.TCG.authHeaders(),
+          body: JSON.stringify({ currentPassword: cur, newPassword: nw }),
+        })).json();
+        if (!d.ok) { al.innerHTML = `<div class="alert alert-danger">${esc(d.error)}</div>`; return; }
+        closeModal('passwordModal');
+        window.TCG.showToast('စကားဝှက် ပြောင်းလဲပြီးပါပြီ!');
+      };
+
+      document.getElementById('logoutBtn').onclick = async () => {
+        if (await window.TCG.confirmDialog({ title: window.TCG_I18N.t('logout_btn', 'အကောင့်ထွက်မည်'), message: 'TIVO SHOP အကောင့်မှ ထွက်မည်လား?', confirmText: 'ထွက်မည်', cancelText: 'မလုပ်တော့', danger: true })) {
+          await window.TCG.clearSession();
+          location.replace('/auth.html');
+        }
+      };
+    })();
+  </script>
   <script src="/js/tivo-v46-app.js?v=460"></script>
-</body>
-</html>
+</body></html>
