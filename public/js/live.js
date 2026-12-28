@@ -147,7 +147,8 @@
   function getRegularChannels() {
     const list = [];
     (allRooms || []).filter((r) => {
-      if (!r.isLive || r.kind !== 'regular') return false;
+      if (!r.isLive) return false;
+      if (liveCatFilter === 'tournament') return r.kind === 'tournament';
       if (liveCatFilter === 'all') return true;
       const hay = `${r.category || ''} ${r.game || ''} ${r.title || ''}`.toLowerCase();
       return hay.includes(liveCatFilter);
@@ -486,4 +487,25 @@
     if (rm) { rm.comments = (rm.comments || []).filter((c) => c.id !== commentId); rm.pinnedComment = pinnedComment || null; if (selRegId === roomId) { renderChatList(rm.comments); renderPinned(pinnedComment); } }
   });
   socket.on('highlights:updated', (item) => { if (item) { allHighlights.unshift(item); renderHighlights(); } });
+})();
+
+// v44.0 Official Live Moderation Kick/Ban Listener & Viewer Report Button
+(function(){
+  const sk = typeof io === 'function' ? io() : null;
+  sk?.on('live:viewer-kicked', (p) => {
+    const me = window.TCG?.getUser?.();
+    if (me && p?.targetUserId === me.userId) {
+      window.TCG?.showToast?.(p.reason || 'Host မှ Live ခန်းမှ ထုတ်လိုက်ပါသည်', false);
+      setTimeout(() => { location.href = '/'; }, 1600);
+    }
+  });
+  document.getElementById('regReportBtn')?.addEventListener('click', async () => {
+    const title = document.getElementById('regLiveTitle')?.textContent || 'Live Room';
+    const reason = prompt('တိုင်ကြားရသည့် အကြောင်းအရင်း ရေးပါ (ဥပမာ- စည်းကမ်းချိုးဖောက်မှု / မသင့်တော်သောအကြောင်းအရာ):', 'စည်းကမ်းချိုးဖောက်မှု');
+    if (!reason || !reason.trim()) return;
+    try {
+      const d = await (await fetch(window.TCG.api('/api/live/report'), { method: 'POST', headers: { 'Content-Type': 'application/json', ...window.TCG.authHeaders() }, body: JSON.stringify({ roomTitle: title, reason: reason.trim() }) })).json();
+      window.TCG?.showToast?.(d.ok ? 'တိုင်ကြားမှုကို Admin ထံ ပေးပို့ပြီးပါပြီ' : (d.error || 'Error'), d.ok);
+    } catch (_) {}
+  });
 })();

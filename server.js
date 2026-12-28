@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '43.1.0';
+const APP_VERSION = '44.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -671,11 +671,11 @@ const DEFAULT_DB = {
       id: 'ad-official-tivo-v33',
       mediaType: 'video',
       mediaUrl: '/assets/videos/tivo-official-ad.mp4',
-      posterUrl: '/assets/images/og-banner.png?v=431',
+      posterUrl: '/assets/images/og-banner.png?v=440',
       badge: 'SPONSORED',
       title: 'Official Platform Spotlight',
       subtitle: 'Official Digital Store & Live Broadcast Experience',
-      appIconUrl: '/assets/images/studio-logo.png?v=431',
+      appIconUrl: '/assets/images/studio-logo.png?v=440',
       ctaLabel: 'Open Website',
       ctaUrl: '/studio.html',
       fileUrl: '/api/studio-apk',
@@ -2775,7 +2775,7 @@ function sanitizeStudioAccount(sa) {
     category: sa.category || 'Gaming Creator',
     email: sa.email || '',
     phone: sa.phone || '',
-    avatar: sa.avatar || '/assets/images/studio-logo.png?v=431',
+    avatar: sa.avatar || '/assets/images/studio-logo.png?v=440',
     studioBio: sa.studioBio || '',
     mlbbId: sa.mlbbId || '',
     lang: sa.lang || 'my',
@@ -2873,7 +2873,7 @@ app.post('/api/studio/auth/register', async (req, res) => {
     email: cleanEmail,
     phone,
     passwordHash: await bcrypt.hash(password, 10),
-    avatar: '/assets/images/studio-logo.png?v=431',
+    avatar: '/assets/images/studio-logo.png?v=440',
     studioBio: '',
     mlbbId: '',
     lang: ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'].includes(b.lang) ? b.lang : 'my',
@@ -2937,7 +2937,7 @@ app.post('/api/studio/auth/google', async (req, res) => {
         email: cleanEmail,
         phone: '',
         passwordHash: '',
-        avatar: payload.picture || '/assets/images/studio-logo.png?v=431',
+        avatar: payload.picture || '/assets/images/studio-logo.png?v=440',
         studioBio: '',
         mlbbId: '',
         lang: ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'].includes(lang) ? lang : 'my',
@@ -2973,7 +2973,7 @@ app.post('/api/studio/auth/tivo-oauth-preview', (req, res) => {
   const existing = db.studioAccounts.find((a) => a.linkedTivoUserId === u.userId || (u.email && a.email === u.email));
   res.json({
     ok: true,
-    tivoUser: { userId: u.userId, name: u.name, email: u.email, avatar: u.avatar || '/assets/images/tivo-logo.png?v=431' },
+    tivoUser: { userId: u.userId, name: u.name, email: u.email, avatar: u.avatar || '/assets/images/tivo-logo.png?v=440' },
     linkedStudio: existing ? sanitizeStudioAccount(existing) : null,
     suggestedChannelName: existing ? existing.channelName : `${String(u.name || 'Creator').trim()} Studio`,
     suggestedHandle: existing ? existing.handle : `${String(u.name || 'creator').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 14) || 'creator'}_live`,
@@ -3006,7 +3006,7 @@ app.post('/api/studio/auth/tivo-oauth-authorize', (req, res) => {
       email: u.email || '',
       phone: u.phone || '',
       passwordHash: '',
-      avatar: u.avatar || '/assets/images/studio-logo.png?v=431',
+      avatar: u.avatar || '/assets/images/studio-logo.png?v=440',
       studioBio: '',
       mlbbId: u.mlbbId || '',
       lang: u.lang || 'my',
@@ -3412,7 +3412,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = sa;
     req.streamerUserId = sa.studioId;
     req.streamerLabel = sa.channelName || sa.studioId;
-    req.streamerAvatar = sa.avatar || '/assets/images/studio-logo.png?v=431';
+    req.streamerAvatar = sa.avatar || '/assets/images/studio-logo.png?v=440';
     return next();
   }
   const key = String(req.headers['x-streamer-key'] || req.body?.streamerKey || req.query?.key || '').trim().toUpperCase();
@@ -3424,7 +3424,7 @@ function requireStudioActor(req, res, next) {
       req.streamerKeyObj = sk;
       req.streamerUserId = `KEY:${sk.id}`;
       req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
-      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=431';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=440';
       return next();
     }
   }
@@ -3445,7 +3445,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = authU;
     req.streamerUserId = authU.userId;
     req.streamerLabel = authU.name || 'TIVO Member';
-    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=431';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=440';
     return next();
   }
   return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
@@ -3562,7 +3562,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=431',
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=440',
       isOfficial: req.streamRole === 'admin',
       isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified || req.streamerUser?.userVerified || req.streamerUser?.studioVerified),
       isStudioVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.studioVerified),
@@ -3658,7 +3658,7 @@ app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=431') : '/assets/images/tivo-logo.png?v=431';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=440') : '/assets/images/tivo-logo.png?v=440';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -3726,7 +3726,7 @@ app.post('/api/admin/live/rooms', requireAdmin, (req, res) => {
     category: String(b.category || b.game || 'Gaming').trim(),
     aspectMode: 'landscape', pinnedComment: null,
     channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
-    channelAvatar: '/assets/images/tivo-logo.png?v=431',
+    channelAvatar: '/assets/images/tivo-logo.png?v=440',
     isOfficial: true, isVerified: true, activePlatform: detPlat,
     streamUrl: rawUrl,
     youtubeUrl: detPlat === 'youtube' ? rawUrl : '',
@@ -3883,7 +3883,7 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     verified: Boolean(req.streamerUser?.studioVerified),
     studioVerified: Boolean(req.streamerUser?.studioVerified),
     userVerified: Boolean(req.streamerUser?.userVerified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=431',
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=440',
     studioAccount: req.studioAccount ? sanitizeStudioAccount(req.studioAccount) : null,
     profile: req.studioAccount ? sanitizeStudioAccount(req.studioAccount) : (req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' }),
     followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
@@ -4012,7 +4012,7 @@ app.post('/api/verification/apply', (req, res) => {
     userId: u.userId,
     userName: u.name,
     userEmail: u.email,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=431',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=440',
     fullName,
     dob,
     age,
@@ -4141,7 +4141,7 @@ app.post('/api/admin/users/:userId/blue-mark', requireAdmin, (req, res) => {
 function getAdConfig() {
   const raw = db.adConfig || {};
   const mode = raw.userPickedMode && ['both', 'fullscreen', 'inline'].includes(raw.displayMode) ? raw.displayMode : 'fullscreen';
-  return { enabled: true, showInStore: true, showInStudio: true, showInLive: false, showInArena: false, autoPlayMuted: true, adsPerSequence: 2, ...raw, displayMode: mode, showInLive: false, showInArena: false };
+  return { enabled: true, showInStore: true, showInStudio: true, showInLive: false, showInArena: true, autoPlayMuted: true, adsPerSequence: 2, dailyLimit: 2, ...raw, displayMode: mode, showInLive: false };
 }
 function getPromoAdsList() {
   if (!Array.isArray(db.promoAds) || !db.promoAds.length) {
@@ -4153,7 +4153,7 @@ function getPromoAdsList() {
         a.badge = 'SPONSORED';
         a.title = 'Official Platform Spotlight';
         a.subtitle = 'Official Digital Store & Live Broadcast Experience';
-        a.appIconUrl = '/assets/images/studio-logo.png?v=431';
+        a.appIconUrl = '/assets/images/studio-logo.png?v=440';
         a.ctaLabel = 'Open Website';
         a.ctaUrl = '/studio.html';
         a.fileUrl = '/api/studio-apk';
@@ -4162,6 +4162,9 @@ function getPromoAdsList() {
         a.showPlayStoreEndCard = true;
       }
       if (a.skipSeconds === undefined) a.skipSeconds = 5;
+      if (!a.appCategory) a.appCategory = 'Games';
+      if (!a.appDeveloper) a.appDeveloper = 'TIVO Official';
+      if (!a.promoHeadline) a.promoHeadline = 'TIVO STUDIO တရားဝင် HD Live လွှင့်စက်ကို ဖုန်းထဲ တိုက်ရိုက်သွင်းယူပါ';
       if (!a.placement || a.placement === 'all') a.placement = 'both';
     }
   });
@@ -4173,7 +4176,7 @@ app.get('/api/ads', (req, res) => {
   const cfg = getAdConfig();
   const placement = String(req.query?.placement || 'store').toLowerCase();
   // STRICT: NEVER show advertisements on Live Viewer or Arena screens! Only Store and/or Live Studio Home.
-  if (placement === 'live' || placement === 'arena') {
+  if (placement === 'live') {
     return res.json({ ok: true, adConfig: { ...cfg, showInLive: false, showInArena: false }, ads: [] });
   }
   const allowed = cfg.enabled !== false && (
@@ -4272,10 +4275,10 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     const si = saveBase64Image(b.imageBase64, 'ad-img');
     if (si) mediaUrl = si;
   }
-  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=431';
-  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=431') : (String(b.posterUrl || '/assets/images/og-banner.png?v=431').trim());
+  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=440';
+  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=440') : (String(b.posterUrl || '/assets/images/og-banner.png?v=440').trim());
 
-  const appIconUrl = b.appIconBase64 ? (saveBase64Image(b.appIconBase64, 'ad-ico') || '/assets/images/icon-192.png?v=431') : String(b.appIconUrl || '/assets/images/icon-192.png?v=431').trim();
+  const appIconUrl = b.appIconBase64 ? (saveBase64Image(b.appIconBase64, 'ad-ico') || '/assets/images/icon-192.png?v=440') : String(b.appIconUrl || '/assets/images/icon-192.png?v=440').trim();
   const item = {
     id: `ad-${Date.now().toString().slice(-6)}`,
     mediaType,
@@ -4294,6 +4297,9 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     skipSeconds: Math.max(0, Math.min(15, Number(b.skipSeconds ?? 5))),
     fileSizeLabel: String(b.fileSizeLabel || '').trim().slice(0, 24),
     appRating: String(b.appRating || '4.9').trim().slice(0, 8),
+    appCategory: String(b.appCategory || 'Games').trim().slice(0, 32),
+    appDeveloper: String(b.appDeveloper || 'TIVO Official').trim().slice(0, 48),
+    promoHeadline: String(b.promoHeadline || b.subtitle || '').trim().slice(0, 140),
     placement: ['store', 'studio', 'both'].includes(b.placement) ? b.placement : 'both',
     active: b.active !== false,
     createdAt: new Date().toISOString(),
@@ -5601,12 +5607,17 @@ io.on('connection', (socket) => {
     const u = _saCm ? { userId: _saCm.studioId, name: _saCm.channelName, avatar: _saCm.avatar, studioVerified: _saCm.studioVerified, verified: _saCm.studioVerified } : (token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null);
     const sk = streamerKey ? (db.streamerKeys || []).find((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()) : null;
     const isHost = isAdmin || (u && rm.ownerUserId === u.userId) || (sk && rm.ownerUserId === `KEY:${sk.id}`);
+    const senderUid = u?.userId || '';
+    if (!isHost && senderUid) {
+      if ((rm.bannedUserIds || []).includes(senderUid)) return ack && ack({ ok: false, error: 'ဤ Live ခန်းမှ ထုတ်ပယ် (Ban) ခံထားရပါသည်' });
+      if ((rm.mutedUserIds || []).includes(senderUid)) return ack && ack({ ok: false, error: 'Host မှ သင့်အား မှတ်ချက်ပိတ် (Mute) ထားပါသည်' });
+    }
     const c = {
       id: `rc-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       roomId,
       userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
       name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
-      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=431' : (u?.avatar || '/assets/images/tivo-logo.png?v=431'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=440' : (u?.avatar || '/assets/images/tivo-logo.png?v=440'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
       isVerified: isAdmin || Boolean(u?.verified || u?.userVerified || u?.studioVerified),
@@ -5636,6 +5647,32 @@ io.on('connection', (socket) => {
     saveDB();
     io.to(`room:${roomId}`).emit('live:room-pinned', { roomId, pinnedComment: rm.pinnedComment });
     ack && ack({ ok: true, pinnedComment: rm.pinnedComment });
+  });
+
+  
+  socket.on('live:room-mod', ({ roomId, targetUserId, targetName, action, token, pin, streamerKey } = {}, ack) => {
+    const rm = (db.liveRooms || []).find((r) => r.id === roomId);
+    const tid = String(targetUserId || '').trim();
+    if (!rm || !tid) return ack && ack({ ok: false, error: 'Invalid target' });
+    const isAdmin = Boolean(pin && String(pin) === String(ADMIN_PIN));
+    const sa = token ? getAuthStudioAccount({ headers: { authorization: `Bearer ${token}` } }) : null;
+    const u = sa ? { userId: sa.studioId } : (token ? getAuthUser({ headers: { authorization: `Bearer ${token}` } }) : null);
+    const sk = streamerKey ? (db.streamerKeys || []).find((k) => k.active !== false && String(k.key).toUpperCase() === String(streamerKey).toUpperCase()) : null;
+    const isHost = isAdmin || (u && rm.ownerUserId === u.userId) || (sk && rm.ownerUserId === `KEY:${sk.id}`);
+    if (!isHost) return ack && ack({ ok: false, error: 'Host ခွင့်ပြုချက် လိုအပ်ပါသည်' });
+    rm.mutedUserIds = Array.isArray(rm.mutedUserIds) ? rm.mutedUserIds : [];
+    rm.bannedUserIds = Array.isArray(rm.bannedUserIds) ? rm.bannedUserIds : [];
+    if (action === 'mute' && !rm.mutedUserIds.includes(tid)) rm.mutedUserIds.push(tid);
+    if (action === 'unmute') rm.mutedUserIds = rm.mutedUserIds.filter((x) => x !== tid);
+    if (action === 'ban' || action === 'kick') {
+      if (!rm.bannedUserIds.includes(tid)) rm.bannedUserIds.push(tid);
+      io.to(`room:${roomId}`).emit('live:viewer-kicked', { roomId, targetUserId: tid, reason: action === 'ban' ? 'Host မှ ဤ Live ခန်းမှ Ban လိုက်ပါသည်' : 'Host မှ ဤ Live ခန်းမှ ထုတ်လိုက်ပါသည်' });
+    }
+    if (action === 'unban') rm.bannedUserIds = rm.bannedUserIds.filter((x) => x !== tid);
+    saveDB();
+    io.to(`room:${roomId}`).emit('live:room-mod-updated', { roomId, mutedUserIds: rm.mutedUserIds, bannedUserIds: rm.bannedUserIds });
+    addLog('INFO', `Live Mod [${action}] target=${tid} (${targetName || ''}) in room=${roomId}`);
+    if (ack) ack({ ok: true, mutedUserIds: rm.mutedUserIds, bannedUserIds: rm.bannedUserIds });
   });
 
   socket.on('live:room-delete-comment', ({ roomId, commentId, pin, token, streamerKey } = {}, ack) => {
