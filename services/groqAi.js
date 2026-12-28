@@ -77,10 +77,10 @@ async function discoverGroqModels(apiKey) {
   if (!r.ok) return { text: '', vision: '' };
   const ids = (d.data || []).map((m) => String(m.id || '')).filter((id) => id && !/(whisper|tts|guard|orpheus|playai|embed|rerank)/i.test(id));
   const textPrefs = [
+    'openai/gpt-oss-120b',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
     'llama-3.3-70b-versatile',
     'meta-llama/llama-4-scout-17b-16e-instruct',
-    'meta-llama/llama-4-maverick-17b-128e-instruct',
-    'openai/gpt-oss-120b',
     'openai/gpt-oss-20b',
     'qwen/qwen3-32b',
     'llama-3.1-8b-instant',
@@ -350,7 +350,7 @@ LIVE PLATFORM CONTEXT:
 - Banks: ${banksStr} | Socials: ${socialStr}
 - Tournaments: ${trnStr} | Open Wagers: ${wgrStr}
 - Active Lives: ${ctx.activeLives ?? (Boolean(ctx.liveStatus?.regLive) || Boolean(ctx.liveStatus?.trnLive))}
-${customNote ? `\nCUSTOM KNOWLEDGE:\n${customNote}` : ''}
+${customNote ? `\nCUSTOM KNOWLEDGE:\n${customNote}` : ''}${ctx.adaptiveMemory ? `\nADAPTIVE LEARNED EXPERIENCE (Tier ${ctx.maturityLevel || 1}):\n${ctx.adaptiveMemory}` : ''}
 ${extWebSummary ? `\n${extWebSummary}` : ''}`;
 
   const hasImage = Boolean(imageBase64 && String(imageBase64).startsWith('data:image/'));
@@ -383,7 +383,7 @@ ${extWebSummary ? `\n${extWebSummary}` : ''}`;
     msgs.push({ role: 'user', content: String(userText || '').slice(0, 1200) });
     try {
       const reply = await callEngine(msgs, env, voiceMode ? 420 : 1200);
-      if (reply) return { ok: true, provider: 'tivo-core', text: cleanAiOutputText(sanitizeTivoIdentity(reply)) };
+      if (reply) return { ok: true, provider: 'tivo-core', modelUsed: _cachedWorkingModel || env.groqModel || 'tivo-adaptive-core', text: cleanAiOutputText(sanitizeTivoIdentity(reply)) };
     } catch (_) {}
   }
 

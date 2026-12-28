@@ -10,7 +10,9 @@
   }
 })();
 (function () {
-  let adminPin = localStorage.getItem('tivo_admin_pin') || sessionStorage.getItem('tivo_admin_pin') || '';
+  try { localStorage.removeItem('tivo_admin_pin'); sessionStorage.removeItem('tivo_admin_pin'); } catch (_) {}
+  let adminPin = '';
+  let admIdleTimer = null;
   let dash = null;
   let activeSlipColor = 'all';
   let activeSlipKind = 'all';
@@ -203,7 +205,8 @@
     const d = await (await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) })).json();
     if (!d.ok) { document.getElementById('pinErr').textContent = d.error || 'Wrong PIN'; return false; }
     adminPin = pin;
-    localStorage.setItem('tivo_admin_pin', pin); sessionStorage.setItem('tivo_admin_pin', pin);
+    try { localStorage.removeItem('tivo_admin_pin'); sessionStorage.removeItem('tivo_admin_pin'); } catch (_) {}
+    resetAdminIdleLock();
     document.getElementById('adminPinGate').style.display = 'none';
     document.getElementById('adminApp').style.display = 'block'; const af = document.getElementById('admAiFab'); if (af) af.style.display = 'inline-flex';
     loadDashboard();
@@ -228,9 +231,41 @@
     });
   });
 
+
+  function lockAdminSession(reasonMsg = '') {
+    clearTimeout(admIdleTimer); adminPin = ''; dash = null;
+    try { localStorage.removeItem('tivo_admin_pin'); sessionStorage.removeItem('tivo_admin_pin'); } catch (_) {}
+    const pinInp = document.getElementById('adminPinInput'); if (pinInp) pinInp.value = '';
+    const errEl = document.getElementById('pinErr'); if (errEl) errEl.textContent = reasonMsg || '';
+    document.getElementById('adminApp').style.display = 'none';
+    const af = document.getElementById('admAiFab'); if (af) af.style.display = 'none';
+    document.getElementById('admAiModal')?.classList.remove('open');
+    document.getElementById('adminPinGate').style.display = 'flex';
+  }
+  function resetAdminIdleLock() {
+    clearTimeout(admIdleTimer); if (!adminPin) return;
+    const mins = Math.max(1, Number(localStorage.getItem('tivo_adm_idle_mins') || document.getElementById('admIdleLockSel')?.value || 10));
+    admIdleTimer = setTimeout(() => lockAdminSession(`လုံခြုံရေးအတွက် ${mins} မိနစ် အသုံးမပြုသဖြင့် Auto-Lock ချလိုက်ပါသည် — PIN ပြန်ဝင်ပါ`), mins * 60 * 1000);
+  }
+  ['click','keydown','touchstart','mousemove'].forEach((ev) => window.addEventListener(ev, () => { if (adminPin) resetAdminIdleLock(); }, { passive: true }));
+  const idleSel = document.getElementById('admIdleLockSel');
+  if (idleSel) { idleSel.value = localStorage.getItem('tivo_adm_idle_mins') || '10'; idleSel.onchange = () => { localStorage.setItem('tivo_adm_idle_mins', idleSel.value); resetAdminIdleLock(); notifyBanner(`Admin Auto-Lock: ${idleSel.value} မိနစ်`); }; }
+  document.getElementById('admLockTopBtn')?.addEventListener('click', () => lockAdminSession('Admin Panel ကို လုံခြုံစွာ Lock ချပြီးပါပြီ'));
+  document.getElementById('admLockSideBtn')?.addEventListener('click', () => lockAdminSession('Admin Panel ကို လုံခြုံစွာ Lock ချပြီးပါပြီ'));
+  document.querySelectorAll('[data-ws-filter]').forEach((tab) => { tab.addEventListener('click', () => { const f = tab.dataset.wsFilter || 'all'; document.querySelectorAll('[data-ws-filter]').forEach((x) => x.classList.toggle('active', x === tab)); document.querySelectorAll('.adm-nav-btn[data-ws]').forEach((b) => { b.style.display = (f === 'all' || b.dataset.ws === f) ? 'flex' : 'none'; }); document.querySelectorAll('.adm-nav-group-lbl[data-ws-grp]').forEach((g) => { g.style.display = (f === 'all' || g.dataset.wsGrp === f) ? 'block' : 'none'; }); const firstVis = document.querySelector(`.adm-nav-btn[data-ws="${f}"]`); if (f !== 'all' && firstVis) firstVis.click(); }); });
+  function renderAiIntelligenceCard() {
+    const ai = dash?.aiIntelligence; if (!ai) return;
+    const tierEl = document.getElementById('admAiTierPill'), stEl = document.getElementById('admAiIntelStats'), listEl = document.getElementById('admAiFactsList');
+    if (tierEl) tierEl.textContent = ai.maturity?.label || 'Tier 1';
+    if (stEl) stEl.innerHTML = `Active Model: <strong style="color:var(--a-accent);">${esc(ai.activeModel || 'tivo-adaptive-core')}</strong> • Total Learned Chats: <strong>${ai.totalChats || 0}</strong>`;
+    if (listEl) listEl.innerHTML = (ai.learnedFacts || []).length ? ai.learnedFacts.map((f) => `<div style="padding:5px 8px;border-radius:7px;background:var(--a-input);border:1px solid var(--a-border);">• ${esc(f.text)}</div>`).join('') : '<div style="color:var(--a-sub);">မှတ်ဉာဏ်အသစ် မထည့်ရသေးပါ</div>';
+  }
+  document.getElementById('admAiLearnAddBtn')?.addEventListener('click', async () => { const inp = document.getElementById('admAiLearnInp'); const txt = inp?.value.trim(); if (!txt) return notifyBanner('စာထည့်ပါ', false); const d = await (await fetch('/api/admin/ai/intelligence', { method: 'POST', headers: hdr(), body: JSON.stringify({ action: 'add', text: txt }) })).json(); if (d.ok) { inp.value = ''; notifyBanner('AI မှတ်ဉာဏ်ထည့်ပြီး'); loadDashboard(); } });
+  document.getElementById('admAiLearnClrBtn')?.addEventListener('click', async () => { if (!(await admConfirm('AI မှတ်ဉာဏ် ရှင်းမည်လား?', 'Clear AI Memory', true))) return; const d = await (await fetch('/api/admin/ai/intelligence', { method: 'POST', headers: hdr(), body: JSON.stringify({ action: 'clear' }) })).json(); if (d.ok) { notifyBanner('ရှင်းလင်းပြီး'); loadDashboard(); } });
+
   document.getElementById('adminLoginBtn').onclick = () => tryLogin(document.getElementById('adminPinInput').value.trim());
   document.getElementById('adminPinInput').onkeydown = (e) => { if (e.key === 'Enter') tryLogin(e.target.value.trim()); };
-  if (adminPin) tryLogin(adminPin);
+  // STRICT SECURITY: Never auto-login Admin!
 
   // Navigation & Theme
   document.querySelectorAll('.adm-nav-btn').forEach((btn) => {
@@ -356,7 +391,7 @@
     renderDepositsAndOrders();
     renderAppeals();
     renderUsers();
-    renderLiveForms(); renderCountryPolicyPanel(); renderStudioAccountsPanel();
+    renderLiveForms(); renderCountryPolicyPanel(); renderStudioAccountsPanel(); renderAiIntelligenceCard();
     renderTournaments();
     renderWagers();
     renderGamesAndEvents();
@@ -495,7 +530,7 @@
       <div class="slip-card slip-${col}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="display:flex;align-items:center;gap:8px;">
-            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=420')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
+            <img src="${esc(a.userAvatar || '/assets/images/tivo-logo.png?v=430')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="" />
             <div><strong>${esc(a.userName)}</strong> <span style="font-size:11px;color:var(--a-sub);">(${esc(a.userId)} • ${esc(a.contact || '-')})</span></div>
           </div>
           <span class="slip-pill ${col}">${esc(a.id)} • ${esc(a.status)}</span>
@@ -552,7 +587,7 @@
       return `
       <div class="user-row-card ${b ? 'is-blocked' : ''}" data-uid="${esc(u.userId)}">
         <div style="display:flex;align-items:center;gap:11px;min-width:0;">
-          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=420')}" alt="" />
+          <img class="user-row-avatar" src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=430')}" alt="" />
           <div style="min-width:0;">
             <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
               <strong style="font-size:14px;">${esc(u.name)}</strong>
@@ -584,7 +619,7 @@
     inspectedUser = d.user;
     const u = d.user;
     const b = d.ban;
-    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=420';
+    document.getElementById('uiAvatar').src = u.avatar || '/assets/images/tivo-logo.png?v=430';
     document.getElementById('uiName').textContent = u.name;
     document.getElementById('uiMeta').textContent = `ID: ${u.userId} • ${u.email || '-'} • Phone: ${u.phone || '-'}`;
     const badge = document.getElementById('uiBanBadge');
@@ -682,6 +717,7 @@
     if (document.getElementById('stPolModeSel')) document.getElementById('stPolModeSel').value = sc.accessMode || 'open';
     if (document.getElementById('stPolMaxLives')) document.getElementById('stPolMaxLives').value = sc.maxConcurrentLives || 20;
     if (document.getElementById('stPolAllowHl')) document.getElementById('stPolAllowHl').checked = sc.allowUserHighlights !== false;
+    if (document.getElementById('stPolReqShopChk')) document.getElementById('stPolReqShopChk').checked = sc.requireTivoShopAccount !== false;
 
     // 4B. Pending Approval Queue
     const allRooms = dash.liveRooms || [];
@@ -880,6 +916,8 @@
     if (document.getElementById('adCfgEnabled')) document.getElementById('adCfgEnabled').checked = ac.enabled !== false;
     if (document.getElementById('adCfgStore')) document.getElementById('adCfgStore').checked = ac.showInStore !== false;
     if (document.getElementById('adCfgStudio')) document.getElementById('adCfgStudio').checked = ac.showInStudio !== false;
+    if (document.getElementById('adCfgDisplayMode') && ac.displayMode) document.getElementById('adCfgDisplayMode').value = ac.displayMode;
+    if (document.getElementById('adCfgSeqCount') && ac.adsPerSequence) document.getElementById('adCfgSeqCount').value = String(ac.adsPerSequence);
     if (document.getElementById('adCfgAutoPlay')) document.getElementById('adCfgAutoPlay').checked = ac.autoPlayMuted !== false;
 
     const adsWrap = document.getElementById('admPromoAdsWrap');
@@ -991,6 +1029,8 @@
         enabled: Boolean(document.getElementById('adCfgEnabled')?.checked),
         showInStore: Boolean(document.getElementById('adCfgStore')?.checked),
         showInStudio: Boolean(document.getElementById('adCfgStudio')?.checked),
+        displayMode: document.getElementById('adCfgDisplayMode')?.value || 'both',
+        adsPerSequence: Number(document.getElementById('adCfgSeqCount')?.value || 2),
         showInLive: false,
         showInArena: false,
         autoPlayMuted: Boolean(document.getElementById('adCfgAutoPlay')?.checked),
@@ -1011,6 +1051,8 @@
         mediaType: mType,
         placement: document.getElementById('adNewPlace')?.value || 'both',
         skipSeconds: Number(document.getElementById('adNewSkipSecs')?.value ?? 5),
+        appRating: document.getElementById('adNewRating')?.value.trim() || '4.9',
+        fileSizeLabel: document.getElementById('adNewSizeLbl')?.value.trim() || '',
         badge: document.getElementById('adNewBadge')?.value.trim() || 'SPONSORED',
         ctaLabel: document.getElementById('adNewCtaLbl')?.value.trim() || '',
         ctaUrl: document.getElementById('adNewCtaUrl')?.value.trim() || '',
@@ -1058,6 +1100,7 @@
         accessMode: document.getElementById('stPolModeSel').value,
         maxConcurrentLives: Number(document.getElementById('stPolMaxLives').value) || 20,
         allowUserHighlights: document.getElementById('stPolAllowHl').checked,
+        requireTivoShopAccount: Boolean(document.getElementById('stPolReqShopChk')?.checked),
       }),
     })).json();
     notifyBanner(d.ok ? 'Official Live Studio မူဝါဒ သိမ်းဆည်းပြီးပါပြီ' : (d.error || 'Error'), d.ok);
@@ -1194,7 +1237,7 @@
         <div class="slip-card slip-${stCol}" style="padding:14px;" data-reg-card="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=420')}" onerror="this.src='/assets/images/tivo-logo.png?v=420'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
+              <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=430')}" onerror="this.src='/assets/images/tivo-logo.png?v=430'" style="width:46px;height:46px;border-radius:11px;object-fit:cover;border:1.5px solid var(--a-border);cursor:zoom-in;flex-shrink:0;" onclick="window.open(this.src,'_blank')" alt="" />
               <div style="min-width:0;">
                 <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
                   <span class="adm-reg-code-pill">ID #${code}</span>
@@ -1634,7 +1677,7 @@
       const ov = overrides[u.userId] ? ` • ${esc(overrides[u.userId])}` : '';
       return `<label class="user-pick-item">
         <input type="checkbox" class="fest-u-chk" value="${esc(u.userId)}" ${festSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=420')}" onerror="this.src='/assets/images/tivo-logo.png?v=420'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=430')}" onerror="this.src='/assets/images/tivo-logo.png?v=430'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)}${ov})</small></span>
       </label>`;
     }).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
@@ -1677,6 +1720,7 @@
     } else {
       payload.targetMode = 'all';
     }
+    payload.targetScope = document.getElementById('seasonScopeSel')?.value || 'both';
     const d = await (await fetch('/api/admin/season', { method: 'POST', headers: hdr(), body: JSON.stringify(payload) })).json();
     notifyBanner(d.ok ? successMsg : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
@@ -1843,7 +1887,7 @@
     const box = document.getElementById('sUpdUserChecklist'); if (!box) return;
     const q = String(document.getElementById('sUpdUserSearch')?.value || '').trim().toLowerCase();
     const list = (dash?.studioAccounts || []).filter((a) => !q || String(a.channelName || '').toLowerCase().includes(q) || String(a.studioId || '').toLowerCase().includes(q) || String(a.email || '').toLowerCase().includes(q));
-    box.innerHTML = list.map((a) => `<label class="user-pick-item"><input type="checkbox" class="supd-u-chk" value="${esc(a.studioId)}" ${sUpdSelectedIds.has(a.studioId) ? 'checked' : ''} /><img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=420')}" onerror="this.src='/assets/images/studio-logo.png?v=420'" alt="" /><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.channelName)} <small style="color:var(--a-sub);">(${esc(a.studioId)})</small></span></label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">Studio Creator အကောင့် မရှိသေးပါ</div>';
+    box.innerHTML = list.map((a) => `<label class="user-pick-item"><input type="checkbox" class="supd-u-chk" value="${esc(a.studioId)}" ${sUpdSelectedIds.has(a.studioId) ? 'checked' : ''} /><img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=430')}" onerror="this.src='/assets/images/studio-logo.png?v=430'" alt="" /><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(a.channelName)} <small style="color:var(--a-sub);">(${esc(a.studioId)})</small></span></label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">Studio Creator အကောင့် မရှိသေးပါ</div>';
     box.querySelectorAll('.supd-u-chk').forEach((chk) => { chk.onchange = () => { if (chk.checked) sUpdSelectedIds.add(chk.value); else sUpdSelectedIds.delete(chk.value); }; });
   }
   function setStudioUpdTargetMode(mode) {
@@ -1859,7 +1903,7 @@
   document.getElementById('sUpdUserSearch')?.addEventListener('input', renderStudioUpdUserChecklist);
   document.getElementById('sUpdBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('sUpdVersion'), tEl = document.getElementById('sUpdTitle');
-    const parts = String(vEl?.value || '42.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '43.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0); parts[2] += 1;
     const nextV = parts.join('.'); if (vEl) vEl.value = nextV; if (tEl) tEl.value = `TIVO STUDIO v${nextV}`;
   });
@@ -1872,14 +1916,14 @@
     if (!(await admConfirm(`TIVO STUDIO v${ver} အပ်ဒိတ်ကို ${tgtDesc} ထံ ဖွင့်ပေးမည်လား?`, 'Studio အပ်ဒိတ် ဖွင့်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/studio-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: true, latestVersion: ver, title: document.getElementById('sUpdTitle')?.value.trim() || `TIVO STUDIO v${ver}`, apkUrl: '/api/studio-apk', changelog: document.getElementById('sUpdChangelog')?.value.trim() || '', forceUpdate: Boolean(document.getElementById('sUpdForceChk')?.checked), targetMode: sUpdTargetMode, targetUserIds: targetIds, notifyAll: Boolean(document.getElementById('sUpdNotifyAllChk')?.checked) }),
+      body: JSON.stringify({ enabled: true, latestVersion: ver, title: document.getElementById('sUpdTitle')?.value.trim() || `TIVO STUDIO v${ver}`, apkUrl: '/api/studio-apk', changelog: document.getElementById('sUpdChangelog')?.value.trim() || '', forceUpdate: Boolean(document.getElementById('sUpdForceChk')?.checked), minSupportedVersion: document.getElementById('sUpdMinVer')?.value.trim() || '', blockLegacyVersions: Boolean(document.getElementById('sUpdBlockLegacyChk')?.checked), targetMode: sUpdTargetMode, targetUserIds: targetIds, notifyAll: Boolean(document.getElementById('sUpdNotifyAllChk')?.checked) }),
     })).json();
     notifyBanner(d.ok ? `TIVO STUDIO v${ver} အပ်ဒိတ် ဖွင့်ပေးပြီးပါပြီ` : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('sUpdDisableBtn')?.addEventListener('click', async () => {
     if (!(await admConfirm('Live Studio အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'Studio အပ်ဒိတ် ပိတ်မည်', true))) return;
-    const d = await (await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '42.0.0', notifyAll: false }) })).json();
+    const d = await (await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '43.0.0', notifyAll: false }) })).json();
     notifyBanner(d.ok ? 'Live Studio အပ်ဒိတ် ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
@@ -1954,7 +1998,7 @@
       wrap.innerHTML = filtered.map((a) => `
         <div class="adm-st-acct-row" data-sid="${esc(a.studioId)}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--a-card);border:1px solid ${a.ban ? 'rgba(239,68,68,0.5)' : 'var(--a-border)'};cursor:pointer;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-            <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=420')}" onerror="this.src='/assets/images/studio-logo.png?v=420'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="" />
+            <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=430')}" onerror="this.src='/assets/images/studio-logo.png?v=430'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong style="font-size:13.5px;">${esc(a.channelName)}</strong>
@@ -1962,7 +2006,7 @@
                 ${a.studioVerified ? '<span class="slip-pill yellow" style="color:#FACC15;">Creator Mark</span>' : ''}
                 ${a.isCurrentlyLive ? '<span class="slip-pill red">LIVE NOW</span>' : ''}${a.linkedTivoUserId ? `<span class="slip-pill" style="font-size:10px;">TIVO: ${esc(a.linkedTivoUserId)}</span>` : ''}${a.ban ? `<span class="slip-pill red">${a.ban.permanent ? 'PERM BLOCK' : `TEMP ${a.ban.hours || 24}H`}</span>` : '<span class="slip-pill green">Active</span>'}
               </div>
-              <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">@${esc(a.handle || '')} • <strong>v${esc(a.clientVersion || '42.0.0')}</strong> (${esc(a.lastDevice || 'Web')}) • ${a.completedLives || 0} Lives • ${a.followersCount || 0} Followers</div>
+              <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">@${esc(a.handle || '')} • <strong>v${esc(a.clientVersion || '43.0.0')}</strong> (${esc(a.lastDevice || 'Web')}) • ${a.completedLives || 0} Lives • ${a.followersCount || 0} Followers</div>
             </div>
           </div>
           <button type="button" class="adm-btn adm-btn-primary" style="padding:5px 11px;font-size:11.5px;">အသေးစိတ်ကြည့်</button>
@@ -1985,7 +2029,7 @@
 
     document.getElementById('siHeaderInfo').innerHTML = `
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=420')}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(56,189,248,0.45);" alt="" />
+        <img src="${esc(a.avatar || '/assets/images/studio-logo.png?v=430')}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(56,189,248,0.45);" alt="" />
         <div style="flex:1;min-width:190px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong style="font-size:16px;">${esc(a.channelName)}</strong>
@@ -2001,7 +2045,7 @@
       </div>`;
 
     document.getElementById('siStatsGrid').innerHTML = [
-      ['Installed Version', `v${a.clientVersion || '42.0.0'}`, '#38BDF8'],
+      ['Installed Version', `v${a.clientVersion || '43.0.0'}`, '#38BDF8'],
       ['Live Status', activeRooms.length ? `LIVE (${activeRooms.length})` : 'Offline', activeRooms.length ? '#FB7185' : 'var(--a-sub)'],
       ['Completed Lives', String(a.completedLives || 0), '#10B981'],
       ['Followers', String(a.followersCount || 0), '#FACC15'],
@@ -2036,7 +2080,7 @@
     document.getElementById('siEditPhone').value = a.phone || '';
     document.getElementById('siEditBio').value = a.studioBio || '';
     document.getElementById('siEditNewPw').value = '';
-    const curV = String(a.clientVersion || '42.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); while (curV.length < 3) curV.push(0); curV[2] += 1;
+    const curV = String(a.clientVersion || '43.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); while (curV.length < 3) curV.push(0); curV[2] += 1;
     document.getElementById('siIndivUpdVer').value = curV.join('.');
     document.getElementById('siToggleMarkBtn').textContent = a.studioVerified ? 'Creator Mark ဖြုတ်မည်' : 'Creator Mark ပေးမည်';
     const hRows = [
@@ -2126,7 +2170,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="upd-u-chk" value="${esc(u.userId)}" ${updSelectedIds.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=420')}" onerror="this.src='/assets/images/tivo-logo.png?v=420'" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=430')}" onerror="this.src='/assets/images/tivo-logo.png?v=430'" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(u.name)} <small style="color:var(--a-sub);">(${esc(u.userId)})</small></span>
       </label>`).join('') || '<div style="font-size:12px;color:var(--a-sub);padding:6px;">အသုံးပြုသူ မတွေ့ပါ</div>';
     box.querySelectorAll('.upd-u-chk').forEach((chk) => {
@@ -2203,10 +2247,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '42.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '42.0.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '43.0.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '43.0.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '42.0.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '43.0.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -2215,7 +2259,7 @@
     }
     const su = dash.studioUpdate || {};
     const sBadge = document.getElementById('admCurrentStudioUpdBadge');
-    if (sBadge) { sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '42.0.0'})` : 'ပိတ်ထားသည်'; sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`; }
+    if (sBadge) { sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '43.0.0'})` : 'ပိတ်ထားသည်'; sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`; }
     if (document.getElementById('sUpdVersion') && su.latestVersion) document.getElementById('sUpdVersion').value = su.latestVersion;
     if (document.getElementById('sUpdTitle') && su.title) document.getElementById('sUpdTitle').value = su.title;
     if (document.getElementById('sUpdChangelog') && su.changelog !== undefined) document.getElementById('sUpdChangelog').value = su.changelog || '';
@@ -2246,7 +2290,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '42.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '43.0.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -2278,6 +2322,8 @@
           apkUrl: '/api/app-apk',
           changelog: document.getElementById('updChangelog')?.value.trim() || '',
           forceUpdate: Boolean(document.getElementById('updForceChk')?.checked),
+          minSupportedVersion: document.getElementById('updMinVer')?.value.trim() || '',
+          blockLegacyVersions: Boolean(document.getElementById('updBlockLegacyChk')?.checked),
           targetMode: updTargetMode,
           targetUserIds: targetIds,
           notifyAll: Boolean(document.getElementById('updNotifyAllChk')?.checked),
@@ -2293,14 +2339,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '42.0.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '43.0.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '42.0.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '43.0.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
@@ -2514,7 +2560,7 @@
     box.innerHTML = list.map((u) => `
       <label class="user-pick-item">
         <input type="checkbox" class="nt-u-chk" value="${esc(u.userId)}" ${selectedNotifyUids.has(u.userId) ? 'checked' : ''} />
-        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=420')}" alt="" />
+        <img src="${esc(u.avatar || '/assets/images/tivo-logo.png?v=430')}" alt="" />
         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>${esc(u.name)}</strong> (${esc(u.userId)})</span>
       </label>`).join('') || '<div style="color:var(--a-sub);font-size:12px;">No users</div>';
     box.querySelectorAll('.nt-u-chk').forEach((chk) => {
@@ -2577,7 +2623,7 @@
     const blob = await res.blob();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `tivo-backup-v42.0-${Date.now()}.json`;
+    a.download = `tivo-backup-v43.0-${Date.now()}.json`;
     a.click();
   };
   document.getElementById('restoreBackupFile').onchange = async (e) => {

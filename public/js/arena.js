@@ -60,7 +60,7 @@
       if (!box) return;
       box.innerHTML = list.slice(-80).map((c) => `
         <div class="yt-cm-row ${c.isOfficial ? 'is-official' : c.isHost ? 'is-host' : ''}">
-          <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=420')}" class="yt-cm-av" onerror="this.src='/assets/images/tivo-logo.png?v=420'" alt="" />
+          <img src="${esc(c.avatar || '/assets/images/tivo-logo.png?v=430')}" class="yt-cm-av" onerror="this.src='/assets/images/tivo-logo.png?v=430'" alt="" />
           <div class="yt-cm-content"><span class="yt-cm-name">${esc(c.name)}</span>${window.TCG.getBadgeHtml({ isOfficial: c.isOfficial, studioVerified: c.isStudioVerified, userVerified: c.isUserVerified || c.isVerified })}${c.isOfficial ? '<span class="yt-cm-badge official">Official</span>' : c.isHost ? '<span class="yt-cm-badge host">Host</span>' : ''}<span class="yt-cm-text">${esc(c.text)}</span></div>
         </div>`).join('') || '<div class="yt-cm-empty">ပြိုင်ပွဲအားပေးစကား ရေးလိုက်ပါ...</div>';
       box.scrollTop = box.scrollHeight;
@@ -283,7 +283,7 @@
       <div class="${isApproved ? 'official-pass-card' : 'section-block'}" style="margin:0;padding:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=420')}" onerror="this.src='/assets/images/tivo-logo.png?v=420'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
+            <img src="${esc(r.squadLogoUrl || '/assets/images/tivo-logo.png?v=430')}" onerror="this.src='/assets/images/tivo-logo.png?v=430'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--border);flex-shrink:0;" alt="" />
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(r.squadName)}</strong>
@@ -909,7 +909,7 @@
     const el = document.getElementById('mrChatList');
     el.innerHTML = (list || []).map((m) => `
       <div class="chat-row ${m.isAdmin ? 'is-admin-row' : ''}">
-        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=420')}" alt="" />
+        <img class="chat-avatar" src="${esc(m.avatar || '/assets/images/tivo-logo.png?v=430')}" alt="" />
         <div class="chat-bubble">
           <div class="chat-author">${esc(m.senderName)} ${m.isAdmin ? '<span class="chat-official-badge">OFFICIAL REFEREE</span>' : ''}</div>
           ${m.text ? `<div class="chat-text">${linkify(m.text)}</div>` : ''}

@@ -1,25 +1,25 @@
-const SW_VERSION = 'tivo-sw-strict-lock-v420';
+const SW_VERSION = 'tivo-sw-strict-lock-v430';
 const USER_LOCK_CACHE = 'tivo-user-locked-cache';
 const STUDIO_LOCK_CACHE = 'tivo-studio-locked-cache';
 
 const USER_PRECACHE = [
   '/',
-  '/manifest.json?v=420',
-  '/assets/images/tivo-logo.png?v=420',
-  '/assets/images/icon-192.png?v=420',
-  '/css/user.css?v=420',
-  '/js/i18n.js?v=420',
-  '/js/config.js?v=420',
-  '/js/motion-engine.js?v=420',
+  '/manifest.json?v=430',
+  '/assets/images/tivo-logo.png?v=430',
+  '/assets/images/icon-192.png?v=430',
+  '/css/user.css?v=430',
+  '/js/i18n.js?v=430',
+  '/js/config.js?v=430',
+  '/js/motion-engine.js?v=430',
 ];
 
 const STUDIO_PRECACHE = [
   '/studio.html',
-  '/manifest-studio.json?v=420',
-  '/assets/images/studio-logo.png?v=420',
-  '/assets/images/studio-icon-192.png?v=420',
-  '/css/studio.css?v=420',
-  '/js/studio.js?v=420',
+  '/manifest-studio.json?v=430',
+  '/assets/images/studio-logo.png?v=430',
+  '/assets/images/studio-icon-192.png?v=430',
+  '/css/studio.css?v=430',
+  '/js/studio.js?v=430',
 ];
 
 function isStudioPath(pathname) {
@@ -141,8 +141,8 @@ self.addEventListener('push', (event) => {
     body: 'New notification received',
     url: '/',
     tag: 'tivo-general',
-    icon: '/assets/images/icon-192.png?v=420',
-    badge: '/assets/images/icon-192.png?v=420',
+    icon: '/assets/images/icon-192.png?v=430',
+    badge: '/assets/images/icon-192.png?v=430',
     requireInteraction: true,
     actions: [{ action: 'open', title: 'Open' }],
   };
@@ -150,8 +150,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=420',
-      badge: data.badge || '/assets/images/icon-192.png?v=420',
+      icon: data.icon || '/assets/images/icon-192.png?v=430',
+      badge: data.badge || '/assets/images/icon-192.png?v=430',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: data.requireInteraction !== false,

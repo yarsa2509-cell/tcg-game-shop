@@ -341,7 +341,7 @@
       document.getElementById('stRoleLabel').textContent = res.role === 'guest' ? 'OFFICIAL CASTER' : 'CREATOR STUDIO';
       document.getElementById('stHeaderBlueTick').innerHTML = (res.studioVerified || res.verified) ? CREATOR_TICK_SVG : (res.userVerified ? BLUE_TICK_SVG : '');
       document.getElementById('stTopUserName').textContent = res.channelName || 'Creator';
-      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=420';
+      document.getElementById('stTopAvatar').src = res.avatar || '/assets/images/studio-logo.png?v=430';
       document.getElementById('stCasterInp').value = res.channelName || 'Creator Channel';
       hydrateStudioProfile(res); renderTextsEditor(); renderRoomsList(res.rooms || []);
       if (!canvasLoopStarted) { canvasLoopStarted = true; startCanvasLoop(); createPairCode(); }
@@ -796,7 +796,7 @@
 
   function renderStudioCmFeed() {
     const box = document.getElementById('stLiveCmFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=420')}" onerror="this.src='/assets/images/studio-logo.png?v=420'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
+    box.innerHTML = stRoomComments.slice(-100).map((c) => `<div class="st-cm-item ${c.isHost ? 'host' : ''}"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=430')}" onerror="this.src='/assets/images/studio-logo.png?v=430'" alt="" /><div class="st-cm-body"><strong>${esc(c.name)}</strong>${(c.isOfficial || c.isStudioVerified) ? ' ' + CREATOR_TICK_SVG : (c.isUserVerified || c.isVerified ? ' ' + BLUE_TICK_SVG : '')}${c.isOfficial ? ' <span class="st-pill blue" style="padding:0 5px;font-size:9px;">Official</span>' : (c.isHost ? ' <span class="st-pill warn" style="padding:0 5px;font-size:9px;">Host</span>' : '')}<span style="margin-left:5px;">${esc(c.text)}</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="st-btn st-btn-sm st-cm-pin" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Pin">${ICO_PIN}</button><button type="button" class="st-btn st-btn-sm st-btn-danger st-cm-del" data-cid="${esc(c.id)}" style="padding:4px 6px;" title="Delete">${ICO_DEL}</button></div></div>`).join('') || '<div style="text-align:center;color:var(--st-muted);font-size:12px;padding:24px;">Live မှတ်ချက် မရှိသေးပါ</div>';
     box.scrollTop = box.scrollHeight;
     box.querySelectorAll('.st-cm-pin').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-pin-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
     box.querySelectorAll('.st-cm-del').forEach((b) => { b.onclick = () => { if (currentRoomId) socket.emit('live:room-delete-comment', { roomId: currentRoomId, commentId: b.dataset.cid, token: userToken, streamerKey }); }; });
@@ -849,7 +849,7 @@
 
   function hydrateStudioProfile(res) {
     const p = res.profile || {};
-    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=420';
+    document.getElementById('stProfAvatar').src = p.avatar || res.avatar || '/assets/images/studio-logo.png?v=430';
     const _stName = p.channelName || p.name || res.channelName || 'Creator';
     const _stId = p.studioId || p.userId || res.userId || 'ST-000000';
     document.getElementById('stProfNameLbl').textContent = _stName;
@@ -975,7 +975,7 @@
   };
   const renderFsChat = () => {
     const box = document.getElementById('stFsChatFeed'); if (!box) return;
-    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=420')}" onerror="this.src='/assets/images/studio-logo.png?v=420'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
+    box.innerHTML = stRoomComments.slice(-12).map((c) => `<div class="st-fs-cm"><img src="${esc(c.avatar || '/assets/images/studio-logo.png?v=430')}" onerror="this.src='/assets/images/studio-logo.png?v=430'" alt="" /><span><strong>${esc(c.name)}</strong>: ${esc(c.text)}</span></div>`).join('');
     box.scrollTop = box.scrollHeight;
   };
   const setFullScreenLive = (open) => {
@@ -1114,7 +1114,7 @@
 
   async function syncStudioSeasonTheme() {
     try {
-      const d = await (await fetch(api('/api/season'), { headers: hdr(), cache: 'no-store' })).json();
+      const d = await (await fetch(api('/api/season?app=studio'), { headers: hdr(), cache: 'no-store' })).json();
       const s = d?.season;
       if (s && s.id) {
         document.documentElement.setAttribute('data-festival', s.id);
@@ -1198,7 +1198,7 @@
   });
 
   // Admin-Gated Manual Studio Update Checker (0% -> 100%, ZERO Silent Auto-Update!)
-  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '42.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '43.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
   function openStudioUpdateModal(info, hasNew) {
@@ -1226,7 +1226,7 @@
       const tmr = setInterval(() => {
         pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
         if (pct >= 100) {
-          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '42.0.0'));
+          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '43.0.0'));
           if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);
@@ -1416,6 +1416,7 @@
       if (window._stCurrentAccount) showStudioBlockedScreen(window._stCurrentAccount, ban, null);
     });
     socket.on(`studio:account-unbanned:${sid}`, () => { location.reload(); });
+    socket.on(`studio:followers-updated:${sid}`, (p) => { const fEl = document.getElementById('stStatFollowers'); if (fEl && p && typeof p.count === 'number') fEl.textContent = String(p.count); });
     socket.on(`studio:permissions-updated:${sid}`, (perms) => {
       if (perms?.canGoLive === false) showBanner('သင့် Studio အကောင့်၏ Live လွှင့်ခွင့်ကို ယာယီပိတ်ထားပါသည်', false);
       else if (perms?.canUseAi === false) showBanner('သင့် Studio အကောင့်အတွက် TIVO AI သုံးခွင့်ကို ယာယီပိတ်ထားပါသည်', false);
@@ -1440,7 +1441,7 @@
         location.href = '/auth.html?next=' + encodeURIComponent('/studio.html?oauth=tivo');
         return;
       }
-      document.getElementById('stOauthUserAv').src = d.tivoUser?.avatar || '/assets/images/tivo-logo.png?v=420';
+      document.getElementById('stOauthUserAv').src = d.tivoUser?.avatar || '/assets/images/tivo-logo.png?v=430';
       document.getElementById('stOauthUserName').textContent = d.tivoUser?.name || 'TIVO User';
       document.getElementById('stOauthUserEmail').textContent = d.tivoUser?.email || '';
       document.getElementById('stOauthUserIdPill').textContent = d.tivoUser?.userId || 'TV-ID';
@@ -1538,13 +1539,13 @@
       const ad = list[0];
       const isVid = ad.mediaType !== 'image';
       const skipSecs = isVid ? Math.max(0, Math.min(15, Number(ad.skipSeconds ?? 5))) : 0;
-      const ico = ad.appIconUrl || '/assets/images/studio-logo.png?v=420';
+      const ico = ad.appIconUrl || '/assets/images/studio-logo.png?v=430';
       const hasFile = Boolean(ad.fileUrl), hasWeb = Boolean(ad.ctaUrl);
       const fileBtn = hasFile ? `<button type="button" class="st-btn st-btn-primary st-btn-sm st-ad-dl-btn" data-furl="${esc(ad.fileUrl)}" data-fname="${esc(ad.fileName || '')}">${esc(ad.fileLabel || 'Download File')}</button>` : '';
       const webBtn = hasWeb ? `<a href="${esc(ad.ctaUrl)}" ${/^https?:\/\//i.test(ad.ctaUrl) ? 'target="_blank" rel="noopener"' : ''} class="st-btn st-btn-sm" style="text-decoration:none;">${esc(ad.ctaLabel || 'Open Website')}</a>` : '';
       slot.innerHTML = `<div class="st-ad-card">
         <div class="st-ad-media">
-          ${isVid ? `<video id="stAdVid" src="${esc(ad.mediaUrl)}" poster="${esc(ad.posterUrl || '/assets/images/studio-og.png?v=420')}" autoplay muted playsinline preload="metadata"></video><div class="st-ad-prog"><div id="stAdProgFill" class="st-ad-prog-fill"></div></div>` : `<img src="${esc(ad.mediaUrl)}" alt="" />`}
+          ${isVid ? `<video id="stAdVid" src="${esc(ad.mediaUrl)}" poster="${esc(ad.posterUrl || '/assets/images/studio-og.png?v=430')}" autoplay muted playsinline preload="metadata"></video><div class="st-ad-prog"><div id="stAdProgFill" class="st-ad-prog-fill"></div></div>` : `<img src="${esc(ad.mediaUrl)}" alt="" />`}
           <span class="st-ad-badge">${esc(ad.badge || 'SPONSORED')}</span>
           <button type="button" id="stAdCloseBtn" class="st-ad-skip ${skipSecs > 0 ? 'is-counting' : ''}" ${skipSecs > 0 ? 'disabled' : ''}>${skipSecs > 0 ? `${skipSecs}s` : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M18 6 6 18M6 6l12 12"/></svg>'}</button>
           ${isVid ? `<button type="button" id="stAdMuteBtn" class="st-ad-mute" aria-label="Sound"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg></button>` : ''}
