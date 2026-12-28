@@ -1,6 +1,7 @@
 (async function () {
   const user = await window.TCG.initShell({ requireAuth: true });
   if (!user) return;
+  window.TCG.mountPromoAds('storePromoAdSlot', 'store');
 
   const socket = io(window.TCG_API_BASE || undefined);
   let boot = null;

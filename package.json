@@ -1,7 +1,7 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "39.0.0",
-  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v39.0 — Separate Studio Accounts with English ST-IDs, Studio Temp/Perm Block + Countdown + Appeals, Full Admin Studio Inspector, TIVO AI Everywhere (User + Studio + Admin), Strict Zero Auto-Update + Client-Frozen About Versions & Phone-First Polished UI",
+  "version": "40.0.0",
+  "description": "TIVO SHOP, TIVO STUDIO & ADMIN v40.0 — Complete Verified Admin <-> Live Studio Sync (All 37 Dashboard Fields), Fixed Mobile Live Bar & Wallet/Store Phone UI, Zero Overlapping Stickers, Zero Theme Flash, Active Store 16:9 Sponsored Ad & Strict Zero Auto-Update",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

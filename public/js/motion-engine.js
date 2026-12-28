@@ -197,30 +197,7 @@
     // 6. CapCut-style Dismissible Floating Seasonal Sticker (bottom-left above nav so never collides with TIVO AI!)
     const dismissedKey = `tivo_fest_sticker_off_${season.id}`;
     if (sessionStorage.getItem(dismissedKey) !== '1') {
-      let stk = document.getElementById('tivoCapCutSticker');
-      if (!stk) {
-        stk = document.createElement('div');
-        stk.id = 'tivoCapCutSticker';
-        stk.className = 'capcut-float-sticker';
-        document.body.appendChild(stk);
-      }
-      stk.style.setProperty('--fest-c1', accent);
-      stk.style.setProperty('--fest-c2', accent2);
-      stk.innerHTML = `
-        <button type="button" class="cfs-close" aria-label="Close">✕</button>
-        <div class="cfs-body">
-          <span class="cfs-ico">${svgIcon}</span>
-          <strong class="cfs-txt">${String(badgeTxt).replace(/</g, '&lt;')}</strong>
-        </div>`;
-      stk.querySelector('.cfs-close').onclick = (e) => {
-        e.stopPropagation();
-        sessionStorage.setItem(dismissedKey, '1');
-        stk.remove();
-      };
-      stk.querySelector('.cfs-body').onclick = () => {
-        if (window.TCG?.showToast) window.TCG.showToast(`${season.banner || season.name}`);
-      };
-    }
+      le    document.getElementById('capcutFloatSticker')?.remove();
   }
 
   function applyFestivalTheme(season) {

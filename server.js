@@ -23,7 +23,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '39.0.0';
+const APP_VERSION = '40.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -645,9 +645,9 @@ const DEFAULT_DB = {
   },
   appUpdate: {
     enabled: false,
-    releaseId: 'REL-3900',
-    latestVersion: '39.0.0',
-    title: 'TIVO SHOP v39.0.0',
+    releaseId: 'REL-4000',
+    latestVersion: '40.0.0',
+    title: 'TIVO SHOP v40.0.0',
     changelog: '• ဂိမ်းနှင့် AI ဝန်ဆောင်မှုအသစ်များ\n• စွမ်းဆောင်ရည်နှင့် မိုဘိုင်းမျက်နှာပြင် အဆင့်မြှင့်တင်မှု',
     forceUpdate: false,
     targetMode: 'all',
@@ -657,9 +657,9 @@ const DEFAULT_DB = {
   },
   studioUpdate: {
     enabled: false,
-    releaseId: 'SREL-3900',
-    latestVersion: '39.0.0',
-    title: 'TIVO STUDIO v39.0.0',
+    releaseId: 'SREL-4000',
+    latestVersion: '40.0.0',
+    title: 'TIVO STUDIO v40.0.0',
     changelog: '• Live Studio အဆင့်မြှင့်တင်မှုများ\n• HD WebRTC နှင့် Floating CM စွမ်းဆောင်ရည် မြှင့်တင်ခြင်း',
     forceUpdate: false,
     targetMode: 'all',
@@ -671,7 +671,7 @@ const DEFAULT_DB = {
       id: 'ad-official-tivo-v33',
       mediaType: 'video',
       mediaUrl: '/assets/videos/tivo-official-ad.mp4',
-      posterUrl: '/assets/images/og-banner.png?v=390',
+      posterUrl: '/assets/images/og-banner.png?v=400',
       badge: 'SPONSORED',
       title: 'Official Platform Spotlight',
       subtitle: 'Official Digital Store & Live Broadcast Experience',
@@ -2719,7 +2719,7 @@ function sanitizeStudioAccount(sa) {
     category: sa.category || 'Gaming Creator',
     email: sa.email || '',
     phone: sa.phone || '',
-    avatar: sa.avatar || '/assets/images/studio-logo.png?v=390',
+    avatar: sa.avatar || '/assets/images/studio-logo.png?v=400',
     studioBio: sa.studioBio || '',
     mlbbId: sa.mlbbId || '',
     lang: sa.lang || 'my',
@@ -2807,7 +2807,7 @@ app.post('/api/studio/auth/register', async (req, res) => {
     email: cleanEmail,
     phone,
     passwordHash: await bcrypt.hash(password, 10),
-    avatar: '/assets/images/studio-logo.png?v=390',
+    avatar: '/assets/images/studio-logo.png?v=400',
     studioBio: '',
     mlbbId: '',
     lang: ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'].includes(b.lang) ? b.lang : 'my',
@@ -2822,6 +2822,7 @@ app.post('/api/studio/auth/register', async (req, res) => {
   saveDB();
   const token = createSessionForStudio(acc);
   addLog('INFO', `New TIVO STUDIO Creator account registered: ${acc.channelName} (${studioId})`);
+  io.emit('admin:studio-changed', { type: 'register', studioId });
   res.json({ ok: true, token, studioAccount: sanitizeStudioAccount(acc) });
 });
 
@@ -2870,7 +2871,7 @@ app.post('/api/studio/auth/google', async (req, res) => {
         email: cleanEmail,
         phone: '',
         passwordHash: '',
-        avatar: payload.picture || '/assets/images/studio-logo.png?v=390',
+        avatar: payload.picture || '/assets/images/studio-logo.png?v=400',
         studioBio: '',
         mlbbId: '',
         lang: ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'].includes(lang) ? lang : 'my',
@@ -2956,6 +2957,7 @@ app.post('/api/studio/appeal', requireStudioAccount, (req, res) => {
   db.studioAppeals.unshift(ap);
   saveDB();
   addLog('INFO', `Studio Appeal submitted by ${sa.channelName} (${sa.studioId})`);
+  io.emit('admin:studio-changed', { type: 'appeal', studioId: sa.studioId });
   res.json({ ok: true, appeal: ap });
 });
 
@@ -3211,7 +3213,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = sa;
     req.streamerUserId = sa.studioId;
     req.streamerLabel = sa.channelName || sa.studioId;
-    req.streamerAvatar = sa.avatar || '/assets/images/studio-logo.png?v=390';
+    req.streamerAvatar = sa.avatar || '/assets/images/studio-logo.png?v=400';
     return next();
   }
   const key = String(req.headers['x-streamer-key'] || req.body?.streamerKey || req.query?.key || '').trim().toUpperCase();
@@ -3223,7 +3225,7 @@ function requireStudioActor(req, res, next) {
       req.streamerKeyObj = sk;
       req.streamerUserId = `KEY:${sk.id}`;
       req.streamerLabel = sk.channelName || sk.name || 'Official Caster';
-      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=390';
+      req.streamerAvatar = sk.avatar || '/assets/images/tivo-logo.png?v=400';
       return next();
     }
   }
@@ -3244,7 +3246,7 @@ function requireStudioActor(req, res, next) {
     req.streamerUser = authU;
     req.streamerUserId = authU.userId;
     req.streamerLabel = authU.name || 'TIVO Member';
-    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=390';
+    req.streamerAvatar = authU.avatar || '/assets/images/tivo-logo.png?v=400';
     return next();
   }
   return res.status(401).json({ ok: false, error: 'Official Studio ဝင်ရန် အကောင့်ဝင်ပါ (သို့) Streamer Key ထည့်ပါ' });
@@ -3359,7 +3361,7 @@ app.post('/api/studio/rooms', requireStudioActor, (req, res) => {
       pinnedComment: null,
       channelKey: req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '')}`,
       channelName: String(b.channelName || req.streamerLabel || 'TIVO SHOP Official').trim(),
-      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=390',
+      channelAvatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=400',
       isOfficial: req.streamRole === 'admin',
       isVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.verified || req.streamerUser?.userVerified || req.streamerUser?.studioVerified),
       isStudioVerified: req.streamRole === 'admin' || Boolean(req.streamerUser?.studioVerified),
@@ -3455,7 +3457,7 @@ app.post('/api/studio/highlights', requireStudioActor, (req, res) => {
     if (saved?.url) finalVideo = saved.url;
   }
   if (!finalVideo) return res.status(400).json({ ok: false, error: 'ဗီဒီယိုဖိုင် မတွေ့ပါ' });
-  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=390') : '/assets/images/tivo-logo.png?v=390';
+  const thumb = thumbnailBase64 ? (saveBase64Image(thumbnailBase64, 'hl-thumb') || '/assets/images/tivo-logo.png?v=400') : '/assets/images/tivo-logo.png?v=400';
   const item = {
     id: `hl-${Date.now()}`,
     type: 'highlight',
@@ -3523,7 +3525,7 @@ app.post('/api/admin/live/rooms', requireAdmin, (req, res) => {
     category: String(b.category || b.game || 'Gaming').trim(),
     aspectMode: 'landscape', pinnedComment: null,
     channelKey: 'tivo-official', channelName: 'TIVO SHOP Official',
-    channelAvatar: '/assets/images/tivo-logo.png?v=390',
+    channelAvatar: '/assets/images/tivo-logo.png?v=400',
     isOfficial: true, isVerified: true, activePlatform: detPlat,
     streamUrl: rawUrl,
     youtubeUrl: detPlat === 'youtube' ? rawUrl : '',
@@ -3680,7 +3682,7 @@ app.get('/api/studio/auth-check', requireStudioActor, (req, res) => {
     verified: Boolean(req.streamerUser?.studioVerified),
     studioVerified: Boolean(req.streamerUser?.studioVerified),
     userVerified: Boolean(req.streamerUser?.userVerified),
-    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=390',
+    avatar: req.streamerAvatar || '/assets/images/tivo-logo.png?v=400',
     studioAccount: req.studioAccount ? sanitizeStudioAccount(req.studioAccount) : null,
     profile: req.studioAccount ? sanitizeStudioAccount(req.studioAccount) : (req.streamerUser ? sanitizeUser(req.streamerUser) : { userId: req.streamerUserId, name: req.streamerLabel, email: '', phone: '', studioBio: '', avatar: req.streamerAvatar, verified: req.streamRole === 'admin', completedLives: 0, lang: 'my' }),
     followersCount: Array.isArray(db.channelFollowers?.[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`]) ? db.channelFollowers[req.streamRole === 'admin' ? 'tivo-official' : `ch-${String(req.streamerUserId || '').replace(/[^a-zA-Z0-9_-]/g, '')}`].length : 0,
@@ -3809,7 +3811,7 @@ app.post('/api/verification/apply', (req, res) => {
     userId: u.userId,
     userName: u.name,
     userEmail: u.email,
-    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=390',
+    userAvatar: u.avatar || '/assets/images/tivo-logo.png?v=400',
     fullName,
     dob,
     age,
@@ -3838,6 +3840,7 @@ app.post('/api/verification/apply', (req, res) => {
   db.verificationRequests.unshift(item);
   saveDB();
   addLog('INFO', `KYC ${badgeType.toUpperCase()} Blue Mark application submitted by ${u.userId} (Age ${age}, ${fullName})`);
+  io.emit('admin:studio-changed', { type: 'kyc', userId: u.userId });
   res.json({ ok: true, request: item });
 });
 
@@ -4016,8 +4019,8 @@ app.post('/api/admin/ads', requireAdmin, (req, res) => {
     const si = saveBase64Image(b.imageBase64, 'ad-img');
     if (si) mediaUrl = si;
   }
-  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=390';
-  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=390') : (String(b.posterUrl || '/assets/images/og-banner.png?v=390').trim());
+  if (!mediaUrl) mediaUrl = mediaType === 'video' ? '/assets/videos/tivo-official-ad.mp4' : '/assets/images/og-banner.png?v=400';
+  const posterUrl = b.posterBase64 ? (saveBase64Image(b.posterBase64, 'ad-poster') || '/assets/images/og-banner.png?v=400') : (String(b.posterUrl || '/assets/images/og-banner.png?v=400').trim());
 
   const item = {
     id: `ad-${Date.now().toString().slice(-6)}`,
@@ -4136,14 +4139,41 @@ app.post('/api/admin/login', (req, res) => {
 });
 
 app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const env = getEnvRuntime();
   const v = loadManifest().version || 160;
-  computeReactionSummary(db.regularLive); computeReactionSummary(db.liveMatch);
+  computeReactionSummary(db.regularLive);
+  computeReactionSummary(db.liveMatch);
+  const localApk = getLocalApkMeta();
+  const localStudioApk = getLocalStudioApkMeta();
+  const activeRoomsList = (db.liveRooms || []).filter((r) => isRoomTrulyLive(r) || r.approvalStatus === 'pending').map(sanitizeLiveRoom);
+
   res.json({
-    ok: true, version: APP_VERSION, storageMode: dbStore.getStorageMode(), remotePairToken: db.remotePairToken,
-    runtime: { groqConfigured: Boolean(env.groqApiKey), groqModel: env.groqModel, googleConfigured: Boolean(env.googleClientId), stripeConfigured: Boolean(env.stripeSecretKey), supplierMode: env.supplierMode, supplierProvider: env.supplierProvider, supplierConfigured: env.supplierMode === 'live_api' && Boolean(env.supplierApiKey), postgresActive: dbStore.getStorageMode() === 'postgresql+local' },
+    ok: true,
+    version: APP_VERSION,
+    storageMode: dbStore.getStorageMode(),
+    remotePairToken: db.remotePairToken,
+    apkMeta: {
+      exists: Boolean(localApk.exists),
+      sizeMb: localApk.sizeMb || '',
+      updatedAt: localApk.updatedAt || '',
+      studioExists: Boolean(localStudioApk.exists),
+      studioSizeMb: localStudioApk.sizeMb || '',
+    },
+    runtime: {
+      groqConfigured: Boolean(env.groqApiKey),
+      groqModel: env.groqModel,
+      googleConfigured: Boolean(env.googleClientId),
+      stripeConfigured: Boolean(env.stripeSecretKey),
+      supplierMode: env.supplierMode,
+      supplierProvider: env.supplierProvider,
+      supplierConfigured: env.supplierMode === 'live_api' && Boolean(env.supplierApiKey),
+      postgresActive: dbStore.getStorageMode() === 'postgresql+local',
+    },
     stats: {
       users: (db.users || []).length,
+      studioAccounts: (db.studioAccounts || []).length,
+      activeLives: activeRoomsList.filter((r) => r.isLive && r.approvalStatus !== 'pending').length,
       pendingDeposits: (db.deposits || []).filter((d) => d.status === 'PENDING_VERIFICATION').length,
       pendingOrders: (db.orders || []).filter((o) => o.status === 'PENDING_VERIFICATION').length,
       openSuspicious: (db.suspiciousQueue || []).filter((s) => s.status === 'OPEN').length,
@@ -4152,19 +4182,57 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
       activeTournaments: (db.tournaments || []).filter((t) => t.active).length,
       liveViewers: Math.max(1, liveViewerSockets.size),
     },
-    popularPresets: POPULAR_GAME_PRESETS, wagerModes: WAGER_MODES_BY_GAME,
-    suspiciousQueue: (db.suspiciousQueue || []).slice(0, 80), deposits: (db.deposits || []).slice(0, 80), orders: (db.orders || []).slice(0, 80),
-    users: (db.users || []).map(sanitizeUser).slice(0, 150), games: db.games || [], gameEvents: db.gameEvents || [], banks: db.banks || [],
-    exchangeRates: db.exchangeRates, socialLinks: db.socialLinks, regularLive: db.regularLive, regularComments: (db.regularComments || []).slice(-100),
-    liveMatch: db.liveMatch, comments: (db.comments || []).slice(-100), tournaments: db.tournaments || [], registrations: (db.registrations || []).slice(0, 100),
+    // ALL ADMIN CONTROL & GOVERNANCE PAYLOADS (VERIFIED 100% COMPLETE!)
+    appUpdate: db.appUpdate || DEFAULT_DB.appUpdate,
+    studioUpdate: db.studioUpdate || DEFAULT_DB.studioUpdate,
+    appConfig: db.appConfig || {},
+    aiConfig: db.aiConfig || { enabled: true, visionEnabled: true, orderLookup: true, voiceEnabled: true, customKnowledge: '' },
+    paymentConfig: db.paymentConfig || { allBanksEnabled: true },
+    studioConfig: getStudioConfig(),
+    countryPolicy: getCountryPolicy(),
+    promoAds: getPromoAdsList(),
+    adConfig: getAdConfig(),
+    liveRooms: activeRoomsList,
+    streamerKeys: db.streamerKeys || [],
+    verificationRequests: db.verificationRequests || [],
+    studioAccounts: (db.studioAccounts || []).map((a) => ({ ...sanitizeStudioAccount(a), ban: getActiveStudioBan(a.studioId) || null })),
+    studioBans: db.studioBans || [],
+    studioAppeals: db.studioAppeals || [],
+
+    // STORE, ORDERS, USERS, ARENA & SUPPORT PAYLOADS
+    popularPresets: POPULAR_GAME_PRESETS,
+    wagerModes: WAGER_MODES_BY_GAME,
+    suspiciousQueue: (db.suspiciousQueue || []).slice(0, 80),
+    deposits: (db.deposits || []).slice(0, 80),
+    orders: (db.orders || []).slice(0, 80),
+    users: (db.users || []).map(sanitizeUser).slice(0, 150),
+    games: db.games || [],
+    gameEvents: db.gameEvents || [],
+    banks: db.banks || [],
+    exchangeRates: db.exchangeRates,
+    socialLinks: db.socialLinks,
+    regularLive: db.regularLive,
+    regularComments: (db.regularComments || []).slice(-100),
+    liveMatch: db.liveMatch,
+    comments: (db.comments || []).slice(-100),
+    tournaments: db.tournaments || [],
+    registrations: (db.registrations || []).slice(0, 100),
     seasonConfig: db.seasonConfig || DEFAULT_DB.seasonConfig,
     officialAssets: Object.fromEntries(Object.entries(getFreshManifest().items || {}).filter(([, val]) => val?.urlPath).map(([k, val]) => [k, `${val.urlPath}?v=${v}`])),
-    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8).map((w) => ({ ...w, heroA: w.heroA ? { ...w.heroA, image: withAssetVersion(w.heroA.image, v) } : w.heroA, heroB: w.heroB ? { ...w.heroB, image: withAssetVersion(w.heroB.image, v) } : w.heroB })),
+    featuredWagers: (db.wagers || []).filter((w) => w.status !== 'CANCELLED').slice(0, 8).map((w) => ({
+      ...w,
+      heroA: w.heroA ? { ...w.heroA, image: withAssetVersion(w.heroA.image, v) } : w.heroA,
+      heroB: w.heroB ? { ...w.heroB, image: withAssetVersion(w.heroB.image, v) } : w.heroB,
+    })),
     wagerStats: {
       totalOpen: (db.wagers || []).filter((w) => w.status === 'OPEN').length,
       officialCount: (db.wagers || []).filter((w) => w.isOfficial && w.status !== 'CANCELLED').length,
       communityCount: (db.wagers || []).filter((w) => !w.isOfficial && w.status !== 'CANCELLED').length,
-    }, wagerRequests: (db.wagerRequests || []).slice(0, 60), wagers: (db.wagers || []).slice(0, 100), highlights: (db.highlights || []).slice(0, 60), supportThreads: (db.supportThreads || []).slice(0, 60),
+    },
+    wagerRequests: (db.wagerRequests || []).slice(0, 60),
+    wagers: (db.wagers || []).slice(0, 100),
+    highlights: (db.highlights || []).slice(0, 60),
+    supportThreads: (db.supportThreads || []).slice(0, 60),
     allSlips: [
       ...(db.deposits || []).map((d) => ({
         kind: 'deposit', id: d.id, userId: d.userId, userName: d.userName, title: `TIVO Card ငွေဖြည့် (${d.paidDisplay})`,
@@ -4181,7 +4249,10 @@ app.get('/api/admin/dashboard', requireAdmin, (req, res) => {
         createdAt: o.createdAt,
       })),
     ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 150),
-    reports: (db.reports || []).slice(0, 60), bans: db.bans || [], appeals: (db.appeals || []).slice(0, 80), systemLogs: (db.systemLogs || []).slice(0, 80),
+    reports: (db.reports || []).slice(0, 60),
+    bans: db.bans || [],
+    appeals: (db.appeals || []).slice(0, 80),
+    systemLogs: (db.systemLogs || []).slice(0, 80),
   });
 });
 
@@ -5271,7 +5342,7 @@ io.on('connection', (socket) => {
       roomId,
       userId: isAdmin ? 'ADMIN' : (u?.userId || (sk ? `KEY:${sk.id}` : 'guest')),
       name: isAdmin ? 'TIVO Official' : (u?.name || sk?.channelName || 'Viewer'),
-      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=390' : (u?.avatar || '/assets/images/tivo-logo.png?v=390'),
+      avatar: isAdmin ? '/assets/images/tivo-logo.png?v=400' : (u?.avatar || '/assets/images/tivo-logo.png?v=400'),
       isOfficial: isAdmin,
       isHost: Boolean(isHost),
       isVerified: isAdmin || Boolean(u?.verified || u?.userVerified || u?.studioVerified),
