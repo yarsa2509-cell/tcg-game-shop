@@ -131,7 +131,38 @@
     return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
   }
 
+  
+  function mountStudioHeaderApkButton() {
+    if (V.isNativeApp) return;
+    document.querySelectorAll('#stInstallPwaBtn, #stApkDownloadBtn, a[href*="/api/studio-apk"], a[href*="TIVO-STUDIO.apk"]').forEach((el) => {
+      el.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        V.openPlayStoreInstallSheet({
+          title: 'TIVO STUDIO Official App', appDeveloper: 'TIVO STUDIO Official', appRating: '4.9', appCategory: 'Video Tools', appSize: '15 MB',
+          appIconUrl: '/assets/images/studio-logo.png?v=481', promoHeadline: 'သွင်းရန် နှိပ်လိုက်သည်နှင့် TIVO-STUDIO.apk ကို ဖုန်း Download ဖိုဒါထဲ တန်းသွင်းပေးပါမည်',
+          fileUrl: '/api/v48/download-studio-apk', fileName: 'TIVO-STUDIO.apk', fileLabel: 'သွင်းရန် (TIVO STUDIO APK)',
+        });
+      };
+    });
+    if (!document.getElementById('v48StTopApkBtn')) {
+      const target = document.querySelector('#stAuthGate .st-card, #stAuthGate, header .topbar-right, header');
+      if (target) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.id = 'v48StTopApkBtn'; b.className = 'v48-btn v48-btn-primary v48-btn-sm';
+        b.style.margin = '8px 0';
+        b.textContent = 'TIVO STUDIO APK သွင်းရန်';
+        b.onclick = () => V.openPlayStoreInstallSheet({
+          title: 'TIVO STUDIO Official App', appDeveloper: 'TIVO STUDIO Official', appRating: '4.9', appCategory: 'Video Tools', appSize: '15 MB',
+          appIconUrl: '/assets/images/studio-logo.png?v=481', promoHeadline: 'သွင်းရန် နှိပ်လိုက်သည်နှင့် TIVO-STUDIO.apk ကို ဖုန်း Download ဖိုဒါထဲ တန်းသွင်းပေးပါမည်',
+          fileUrl: '/api/v48/download-studio-apk', fileName: 'TIVO-STUDIO.apk', fileLabel: 'သွင်းရန် (TIVO STUDIO APK)',
+        });
+        target.appendChild(b);
+      }
+    }
+  }
+
   function mountStudioProConsole() {
+    mountStudioHeaderApkButton();
     document.body.classList.add('v48-studio-page');
     // Ensure default TIVO STUDIO logo never renders over live video
     if (window._stWmImg && /studio-logo\.png/i.test(window._stWmImg.src || '')) { window._stWmVisible = false; window._stWmImg = null; }
@@ -187,7 +218,7 @@
       V.openPlayStoreInstallSheet({
         title: 'TIVO STUDIO Official App', appDeveloper: 'TIVO STUDIO Official', appRating: '4.9', appCategory: 'Video Tools', appSize: '15 MB',
         appIconUrl: '/assets/images/studio-logo.png?v=480', promoHeadline: 'သွင်းရန် နှိပ်လိုက်သည်နှင့် TIVO-STUDIO.apk ကို ဖုန်း Download ဖိုဒါထဲ တန်းသွင်းပေးပါမည်',
-        fileUrl: '/api/studio-apk', fileName: 'TIVO-STUDIO.apk', fileLabel: 'သွင်းရန် (TIVO STUDIO APK)',
+        fileUrl: '/api/v48/download-studio-apk', fileName: 'TIVO-STUDIO.apk', fileLabel: 'သွင်းရန် (TIVO STUDIO APK)',
       });
     });
 

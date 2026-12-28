@@ -62,7 +62,7 @@ function detectActiveTheme(overrideId) {
 }
 
 const DEFAULT_STATE = () => ({
-  version: '48.0.0',
+  version: '48.1.0',
   themeConfig: { override: 'auto', enableSeasonalButtons: true },
   adSettings: {
     enabled: true,
@@ -81,7 +81,7 @@ const DEFAULT_STATE = () => ({
       appRating: '4.9', appCategory: 'Shopping', appDeveloper: 'TIVO Official', appSize: '14 MB',
       skipSeconds: 5,
       ctaLabel: 'ဝဘ်ဆိုက် ဖွင့်ကြည့်ရန်', ctaUrl: '/',
-      fileLabel: 'သွင်းရန်', fileUrl: '/api/app-apk', fileName: 'TIVO-SHOP.apk',
+      fileLabel: 'သွင်းရန်', fileUrl: '/api/v48/download-shop-apk', fileName: 'TIVO-SHOP.apk',
       impressions: 0, clicks: 0, createdAt: new Date().toISOString(),
     },
     {
@@ -93,7 +93,7 @@ const DEFAULT_STATE = () => ({
       appRating: '4.9', appCategory: 'Video Tools', appDeveloper: 'TIVO STUDIO Official', appSize: '15 MB',
       skipSeconds: 5,
       ctaLabel: 'Live Studio ဖွင့်မည်', ctaUrl: '/studio.html',
-      fileLabel: 'သွင်းရန်', fileUrl: '/api/studio-apk', fileName: 'TIVO-STUDIO.apk',
+      fileLabel: 'သွင်းရန်', fileUrl: '/api/v48/download-studio-apk', fileName: 'TIVO-STUDIO.apk',
       impressions: 0, clicks: 0, createdAt: new Date().toISOString(),
     },
   ],
@@ -134,7 +134,7 @@ function loadState() {
       const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw, version: '48.0.0',
+        ...def, ...raw, version: '48.1.0',
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
         geoRules: { ...def.geoRules, ...(raw.geoRules || {}) },
@@ -436,11 +436,11 @@ function mountV48Routes(app, io, hooks = {}) {
         const sOk = a.surface === 'both' || a.surface === surface;
         const plOk = placement === 'all' || a.placement === 'all' || a.placement === placement;
         if (st.adSettings.hideSelfDownloadInNativeApp && surface === 'app') {
-          if (platform === 'shop' && a.fileUrl === '/api/app-apk') return false;
-          if (platform === 'studio' && a.fileUrl === '/api/studio-apk') return false;
+          if (platform === 'shop' && a.fileUrl === '/api/v48/download-shop-apk') return false;
+          if (platform === 'studio' && a.fileUrl === '/api/v48/download-studio-apk') return false;
         }
-        if (platform === 'shop' && a.fileUrl === '/api/studio-apk') return false;
-        if (platform === 'studio' && a.fileUrl === '/api/app-apk') return false;
+        if (platform === 'shop' && a.fileUrl === '/api/v48/download-studio-apk') return false;
+        if (platform === 'studio' && a.fileUrl === '/api/v48/download-shop-apk') return false;
         return pOk && sOk && plOk;
       });
     }

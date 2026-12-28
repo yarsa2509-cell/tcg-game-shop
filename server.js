@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '48.0.0';
+const APP_VERSION = '48.1.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -33,6 +33,58 @@ const SESSION_DAYS = 90;
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
 app.use(v48Engine.geoBlockMiddleware());
+
+// === V481_RELIABLE_APK_STREAM ===
+async function streamOfficialApk(res, fileName, localRelPaths, fallbackUrls) {
+  try {
+    for (const rel of localRelPaths) {
+      const full = path.join(__dirname, rel);
+      if (fs.existsSync(full)) {
+        const st = fs.statSync(full);
+        if (st.size > 300 * 1024) {
+          res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+          res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+          res.setHeader('Content-Length', String(st.size));
+          res.setHeader('Cache-Control', 'no-store');
+          return fs.createReadStream(full).pipe(res);
+        }
+      }
+    }
+    for (const url of fallbackUrls) {
+      try {
+        const r = await fetch(url, { redirect: 'follow' });
+        if (r.ok && r.body) {
+          const len = r.headers.get('content-length');
+          res.setHeader('Content-Type', 'application/vnd.android.package-archive');
+          res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+          if (len) res.setHeader('Content-Length', len);
+          res.setHeader('Cache-Control', 'no-store');
+          const { Readable } = require('stream');
+          return Readable.fromWeb(r.body).pipe(res);
+        }
+      } catch (_) {}
+    }
+    return res.redirect(302, fallbackUrls[0]);
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: 'APK download failed: ' + e.message });
+  }
+}
+app.get('/api/v48/download-studio-apk', (req, res) => streamOfficialApk(
+  res, 'TIVO-STUDIO.apk',
+  ['public/downloads/TIVO-STUDIO.apk', 'TIVO-STUDIO.apk'],
+  [
+    process.env.STUDIO_APK_URL || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/download/latest-apk/TIVO-STUDIO.apk',
+    'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-STUDIO.apk'
+  ]
+));
+app.get('/api/v48/download-shop-apk', (req, res) => streamOfficialApk(
+  res, 'TIVO-SHOP.apk',
+  ['public/downloads/TIVO-SHOP.apk', 'TIVO-SHOP.apk'],
+  [
+    process.env.SHOP_APK_URL || 'https://github.com/yarsa2509-cell/tcg-game-shop/releases/download/latest-apk/TIVO-SHOP.apk',
+    'https://github.com/yarsa2509-cell/tcg-game-shop/releases/latest/download/TIVO-SHOP.apk'
+  ]
+));
 // Built-in Zero-Dependency Gzip Compression for Blazing Fast Mobile Loading
 app.use((req, res, next) => {
   const ae = String(req.headers['accept-encoding'] || '');

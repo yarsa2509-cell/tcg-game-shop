@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '48.0.0';
+  const VERSION = '48.1.0';
   const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
   const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
   const pathLow = location.pathname.toLowerCase();
@@ -112,29 +112,26 @@
   // ---------------- APK DIRECT DOWNLOAD WITH PROGRESS ----------------
   function downloadFileWithProgress(url, fileName, btn, barEl) {
     if (!url) return;
+    let targetUrl = String(url);
+    if (targetUrl.includes('/api/v48/download-studio-apk')) targetUrl = '/api/v48/download-studio-apk';
+    else if (targetUrl.includes('/api/v48/download-shop-apk')) targetUrl = '/api/v48/download-shop-apk';
+    const fullUrl = api(targetUrl);
+    const fname = fileName || (targetUrl.includes('studio') ? 'TIVO-STUDIO.apk' : 'TIVO-SHOP.apk');
     if (barEl?.parentElement) barEl.parentElement.style.display = 'block';
-    if (btn) { btn.disabled = true; btn.textContent = 'ဒေါင်းလုဒ်ဆွဲနေသည်...'; }
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', api(url), true); xhr.responseType = 'blob';
-    xhr.onprogress = (ev) => {
-      if (ev.lengthComputable && barEl) {
-        const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
-        barEl.style.width = `${pct}%`;
-        if (btn) btn.textContent = `${t('installBtn')} (${pct}%)`;
-      }
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        const bUrl = URL.createObjectURL(xhr.response);
-        const a = document.createElement('a'); a.href = bUrl; a.download = fileName || (isStudio ? 'TIVO-STUDIO.apk' : 'TIVO-SHOP.apk');
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(bUrl), 8000);
-        if (btn) { btn.disabled = false; btn.textContent = 'Download ပြီး — ဖွင့်၍ Install လုပ်ပါ'; }
-        toast('APK ဖိုင်ကို ဖုန်း Download ဖိုဒါထဲ ဒေါင်းလုဒ်ပြီးပါပြီ');
-      } else { if (btn) { btn.disabled = false; btn.textContent = t('installBtn'); } window.location.href = api(url); }
-    };
-    xhr.onerror = () => { if (btn) { btn.disabled = false; btn.textContent = t('installBtn'); } window.location.href = api(url); };
-    xhr.send();
+    if (barEl) barEl.style.width = '30%';
+    if (btn) { btn.disabled = true; btn.textContent = 'ဖုန်း Download ထဲ စတင်ဆွဲနေသည်...'; }
+    const a = document.createElement('a');
+    a.href = fullUrl;
+    a.setAttribute('download', fname);
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { if (barEl) barEl.style.width = '100%'; }, 450);
+    setTimeout(() => {
+      if (btn) { btn.disabled = false; btn.textContent = 'Download ထဲ ဆွဲနေပြီ — ဖွင့်၍ Install လုပ်ပါ'; }
+      toast(fname + ' ကို ဖုန်း Download ဖိုဒါထဲ စတင်ဒေါင်းလုဒ်ဆွဲနေပါပြီ');
+    }, 900);
   }
 
   function trackAd(id, event) {
@@ -201,18 +198,18 @@
     document.getElementById('v48GadOv')?.remove();
     const ov = document.createElement('div'); ov.id = 'v48GadOv'; ov.className = 'v48-gad-ov';
     const isVid = ad.mediaType === 'video' && ad.mediaUrl;
-    const skipSecs = Math.max(0, Math.min(600, Number(ad.skipSeconds ?? 5)));
-    const ico = ad.appIconUrl || (isStudio ? '/assets/images/studio-logo.png?v=480' : '/assets/images/tivo-logo.png?v=480');
+    const skipSecs = Math.max(1, Math.min(600, Number(ad.skipSeconds ?? 5)));
+    const ico = ad.appIconUrl || (isStudio ? '/assets/images/studio-logo.png?v=481' : '/assets/images/tivo-logo.png?v=481');
 
     ov.innerHTML = `
       <div class="v48-gad-stage" id="v48GadStage">
         ${isVid
           ? `<video id="v48GadVid" src="${esc(api(ad.mediaUrl))}" autoplay muted playsinline preload="metadata"></video>`
-          : `<img src="${esc(api(ad.mediaUrl || '/assets/images/og-banner.png?v=480'))}" alt=""/>`}
+          : `<img src="${esc(api(ad.mediaUrl || '/assets/images/og-banner.png?v=481'))}" alt=""/>`}
       </div>
       <div class="v48-gad-top">
-        <span class="v48-gad-pill"><span class="v48-gad-badge">Ad</span><span id="v48GadTimer">${skipSecs > 0 ? fmtMMSS(skipSecs) : 'Sponsored'}</span></span>
-        <button type="button" id="v48GadSkip" class="v48-gad-skip" ${skipSecs > 0 ? 'disabled' : ''}>${skipSecs > 0 ? fmtMMSS(skipSecs) : t('close')}</button>
+        <span class="v48-gad-pill"><span class="v48-gad-badge">Ad</span><span id="v48GadTimer">${fmtMMSS(skipSecs)}</span></span>
+        <button type="button" id="v48GadSkip" class="v48-gad-skip" disabled aria-label="Close Ad">${fmtMMSS(skipSecs)}</button>
       </div>
       <div class="v48-gad-bottom-bar" id="v48GadBar">
         <img src="${esc(ico)}" class="v48-gad-bico" alt=""/>
@@ -225,12 +222,14 @@
     document.body.appendChild(ov);
     requestAnimationFrame(() => ov.classList.add('open'));
 
-    let tmr = null, sheetOpened = false;
+    let tmr = null, sheetOpened = false, canClose = false;
     const skipBtn = ov.querySelector('#v48GadSkip');
     const timerLbl = ov.querySelector('#v48GadTimer');
-    const closeAd = () => {
+    const closeAdOnlyByUser = () => {
+      if (!canClose) return;
       clearInterval(tmr);
       ov.querySelector('video')?.pause?.();
+      document.getElementById('v48GpDrawerBg')?.remove();
       ov.classList.remove('open');
       setTimeout(() => ov.remove(), 200);
     };
@@ -238,34 +237,31 @@
       if (sheetOpened) return;
       sheetOpened = true;
       ov.querySelector('video')?.pause?.();
-      openPlayStoreInstallSheet(ad, () => {
-        sheetOpened = false;
-        if (!skipBtn.disabled) closeAd();
-      });
+      // Closing Play Store Sheet NEVER exits the Ad — user must click ✕ to exit!
+      openPlayStoreInstallSheet(ad, () => { sheetOpened = false; });
     };
 
-    // Tapping anywhere on the Ad OR bottom bar opens the Google Play Install Sheet (NEVER surprise-downloads!)
     ov.querySelector('#v48GadStage').onclick = triggerPlaySheet;
     ov.querySelector('#v48GadBar').onclick = (e) => { e.stopPropagation(); triggerPlaySheet(); };
 
-    if (skipSecs > 0) {
-      let rem = skipSecs;
-      tmr = setInterval(() => {
-        rem -= 1;
-        if (rem <= 0) {
-          clearInterval(tmr);
-          skipBtn.disabled = false;
-          skipBtn.textContent = t('close');
-          timerLbl.textContent = 'Sponsored';
-          // Real Google Ad End-Card: slide up Play Store sheet when countdown finishes!
-          if (autoSheetOnEnd && !sheetOpened) triggerPlaySheet();
-        } else {
-          skipBtn.textContent = fmtMMSS(rem);
-          timerLbl.textContent = fmtMMSS(rem);
-        }
-      }, 1000);
-    }
-    skipBtn.onclick = (e) => { e.stopPropagation(); if (!skipBtn.disabled) closeAd(); };
+    let rem = skipSecs;
+    tmr = setInterval(() => {
+      rem -= 1;
+      if (rem <= 0) {
+        clearInterval(tmr);
+        canClose = true;
+        skipBtn.disabled = false;
+        skipBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        skipBtn.style.cssText = 'min-width:36px;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.92);border-color:rgba(255,255,255,0.65);color:#FFFFFF;';
+        timerLbl.textContent = 'Sponsored';
+        if (autoSheetOnEnd && !sheetOpened) triggerPlaySheet();
+      } else {
+        skipBtn.textContent = fmtMMSS(rem);
+        timerLbl.textContent = fmtMMSS(rem);
+      }
+    }, 1000);
+
+    skipBtn.onclick = (e) => { e.stopPropagation(); closeAdOnlyByUser(); };
   }
 
   // ---------------- QUEUED AI VOICE TTS ----------------
@@ -425,19 +421,12 @@
   async function upgradeExistingProfileInPlace() {
     if (!isProfilePage) return;
     // Remove any legacy duplicate bolt-on buttons!
-    document.querySelectorAll('#v47ProfActions, #v46OpenBmBtn, #v47UtilBar, #v47InstallStrip').forEach((el) => el.remove());
+    document.querySelectorAll('#v47ProfActions, #v46OpenBmBtn, #v47UtilBar, #v47InstallStrip, #userStudioGuideBtn, #userStudioApkBtn, #userStudioGuideModal').forEach((el) => el.remove());
 
     // 1. Cleanly upgrade existing Profile menu rows (consistent language, v48.0.0 version, NO Studio APK inside Shop!)
     document.querySelectorAll('button, a, .profile-menu-item, .menu-row, .list-item').forEach((el) => {
       const txt = (el.textContent || '').trim();
-      // Replace old Studio APK guide item inside TIVO SHOP with clean Studio Web Link!
-      if (/TIVO STUDIO/i.test(txt) && (/APK|ဒေါင်းလုဒ်|လမ်းညွှန်|download/i.test(txt))) {
-        const strong = el.querySelector('strong, .menu-title, .item-title, h4, h3');
-        const sub = el.querySelector('small, p, .menu-sub, .item-sub, span:last-child');
-        if (strong) strong.textContent = t('studioWebTitle');
-        if (sub && sub !== strong) sub.textContent = t('studioWebSub');
-        el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); location.href = '/studio.html'; };
-      }
+      if (/TIVO STUDIO|Live Studio APK/i.test(txt) && (/APK|ဒေါင်းလုဒ်|လမ်းညွှန်|download|guide/i.test(txt))) { el.remove(); return; }
       // Upgrade TIVO SHOP Install row to open Google Play Install Sheet directly (hide if inside native APK!)
       if (/TIVO SHOP ထည့်သွင်းရန်|Install TIVO SHOP/i.test(txt)) {
         if (isNativeApp) { el.style.display = 'none'; }
@@ -451,7 +440,7 @@
             openPlayStoreInstallSheet({
               title: 'TIVO SHOP Official App', appDeveloper: 'TIVO Official', appRating: '4.9', appCategory: 'Shopping', appSize: '14 MB',
               appIconUrl: '/assets/images/tivo-logo.png?v=480', promoHeadline: 'သွင်းရန် နှိပ်လိုက်သည်နှင့် TIVO-SHOP.apk ကို ဖုန်း Download ထဲ တန်းသွင်းပေးပါမည်',
-              fileUrl: '/api/app-apk', fileName: 'TIVO-SHOP.apk', fileLabel: t('installBtn'),
+              fileUrl: '/api/v48/download-shop-apk', fileName: 'TIVO-SHOP.apk', fileLabel: t('installBtn'),
             });
           };
         }
@@ -684,11 +673,11 @@
     document.querySelectorAll('#v46InstallStrip, #v47InstallStrip, #v47UtilBar').forEach((el) => el.remove());
 
     if (isStudio) {
-      document.querySelectorAll('a[href*="/api/app-apk"], a[href*="TIVO-SHOP.apk"]').forEach((el) => el.remove());
-      if (isNativeApp) document.querySelectorAll('#stInstallPwaBtn, a[href*="/api/studio-apk"], a[href*="TIVO-STUDIO.apk"]').forEach((el) => { el.style.display = 'none'; });
+      document.querySelectorAll('a[href*="/api/v48/download-shop-apk"], a[href*="TIVO-SHOP.apk"]').forEach((el) => el.remove());
+      if (isNativeApp) document.querySelectorAll('#stInstallPwaBtn, a[href*="/api/v48/download-studio-apk"], a[href*="TIVO-STUDIO.apk"]').forEach((el) => { el.style.display = 'none'; });
     } else {
-      document.querySelectorAll('#userStudioApkBtn, a[href*="/api/studio-apk"], a[href*="TIVO-STUDIO.apk"]').forEach((el) => el.remove());
-      if (isNativeApp) document.querySelectorAll('a[href*="/api/app-apk"], a[href*="TIVO-SHOP.apk"], .pwa-install-banner, #pwaInstallBanner').forEach((el) => { el.style.display = 'none'; });
+      document.querySelectorAll('#userStudioApkBtn, a[href*="/api/v48/download-studio-apk"], a[href*="TIVO-STUDIO.apk"]').forEach((el) => el.remove());
+      if (isNativeApp) document.querySelectorAll('a[href*="/api/v48/download-shop-apk"], a[href*="TIVO-SHOP.apk"], .pwa-install-banner, #pwaInstallBanner').forEach((el) => { el.style.display = 'none'; });
     }
 
     if (isLivePage || isAuthPage) return;
@@ -715,6 +704,7 @@
     openPlayStoreInstallSheet, playGoogleStyleAd, openBlueMarkModal, openGiftModal, openReportModal, openAppealModal,
   };
 
+  try { window.showOfficialAd = () => {}; document.getElementById('tivoOfficialAdOverlay')?.remove(); } catch (_) {}
   function boot() {
     watchBannedLoginErrors();
     loadSeasonalTheme();
