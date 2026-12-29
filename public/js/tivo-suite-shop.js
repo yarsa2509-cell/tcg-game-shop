@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.13.0';
+        aboutSub.textContent = 'TIVO SHOP • v45.14.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.13.0';
+      if (aboutVal) aboutVal.textContent = 'v45.14.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.13.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.14.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -112,7 +112,7 @@
     if (p.includes('profile')) {
       document.querySelectorAll('small, span, div').forEach((el) => {
         if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.13.0').replace(/\s*•\s*Official Verified Production/gi, '');
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.14.0').replace(/\s*•\s*Official Verified Production/gi, '');
         }
       });
     }
@@ -559,7 +559,73 @@
 
   window.addEventListener('tivo:bluemark-updated', () => { document.getElementById('tsUserSuiteCard')?.remove(); mountProfilePageFeatures(); });
 
+  
+  function applyShopLanguage() {
+    const t = S.tr;
+    document.querySelectorAll('nav a, nav button, .bottom-nav a, .bottom-nav button').forEach((el) => {
+      const href = String(el.getAttribute('href') || '').toLowerCase();
+      const spEl = el.querySelector('span:not(.badge):not([class*="badge"]):not([class*="fest"])') || el;
+      if (href === '/' || href.includes('index')) spEl.textContent = t('shopNavStore');
+      else if (href.includes('wallet')) spEl.textContent = t('shopNavWallet');
+      else if (href.includes('live')) spEl.textContent = t('shopNavLive');
+      else if (href.includes('arena')) spEl.textContent = t('shopNavArena');
+      else if (href.includes('profile')) spEl.textContent = t('shopNavProfile');
+    });
+    if (p.includes('profile')) {
+      const sLbls = document.querySelectorAll('#tsUserTopStats .ts-social-box small');
+      if (sLbls.length >= 4) {
+        sLbls[0].textContent = t('shopStatFollowing');
+        sLbls[1].textContent = t('shopStatFollowers');
+        sLbls[2].textContent = t('shopStatLikes');
+        sLbls[3].textContent = t('shopStatVideos');
+      }
+      const rowKeyMap = [
+        ['#openEditProfBtn', 'shopRowEdit'],
+        ['#openAppearanceBtn', 'shopRowTheme'],
+        ['#openLangBtn', 'shopRowLang'],
+        ['#openNotifBtn', 'shopRowNotif'],
+        ['#openChangePwBtn', 'shopRowPw'],
+        ['#openAppUpdateBtn', 'shopRowUpd'],
+        ['#openApkInstallBtn', 'shopRowApk'],
+        ['#openBlueMarkBtn', 'shopRowBm'],
+        ['#openAboutBtn', 'shopRowAbout'],
+      ];
+      rowKeyMap.forEach(([sel, k]) => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        const strong = el.querySelector('strong, .row-title, .menu-title');
+        if (strong) strong.textContent = t(k);
+      });
+      const devBtn = document.getElementById('tsShopOpenDevScreen');
+      if (devBtn) {
+        const stEl = devBtn.querySelector('strong');
+        if (stEl) stEl.textContent = t('devicesTitle');
+      }
+    }
+  }
+
+  function mountShopMinimalAuth() {
+    if (!p.includes('auth')) return;
+    const authRoot = document.querySelector('main, .auth-wrap, .auth-container, .auth-card')?.closest('main, body > div, .auth-wrap')
+      || document.querySelector('main') || document.querySelector('form')?.closest('div');
+    if (authRoot && authRoot !== document.body) {
+      S.mountMinimalAuthScreen({ platform: 'shop', nativeRoot: authRoot, mountParent: authRoot.parentElement });
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const langOpt = e.target.closest('[data-lang], .lang-opt, #langModal button');
+    if (langOpt) {
+      const dl = langOpt.getAttribute('data-lang');
+      if (dl) setTimeout(() => S.setLang(dl), 60);
+      else setTimeout(applyShopLanguage, 180);
+    }
+  }, true);
+  window.addEventListener('tivo:lang-changed', applyShopLanguage);
+
   function boot() {
+    mountShopMinimalAuth();
+    applyShopLanguage();
     cleanShopDom();
     mountLivePageFeatures();
     mountProfilePageFeatures();

@@ -1362,7 +1362,7 @@ window.TCG = {
   getClientVersion() {
     let v = localStorage.getItem('tivo_client_version');
     if (!v) {
-      v = '45.13.0';
+      v = '45.14.0';
       localStorage.setItem('tivo_client_version', v);
     }
     return v;
@@ -1479,7 +1479,7 @@ window.TCG = {
       this._latestUpdateInfo = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
       const curVer = this.getClientVersion();
       const curRel = this.getClientReleaseId();
-      const latest = d.update.latestVersion || d.serverVersion || '45.13.0';
+      const latest = d.update.latestVersion || d.serverVersion || '45.14.0';
       const relId = d.update.releaseId || '';
       // STRICT GATE: Update is ONLY active when Admin explicitly turns it ON for all or this user!
       const eligible = Boolean(d.eligible);
@@ -1523,7 +1523,7 @@ window.TCG = {
     ban.querySelector('#tivoUserUpdBanBtn')?.addEventListener('click', () => this.openUpdateModal(info, true));
   },
   openUpdateModal(upd, hasNew = false) {
-    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '45.13.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
+    const info = upd || this._latestUpdateInfo || { releaseId: '', latestVersion: '45.14.0', title: 'TIVO', changelog: '', forceUpdate: false, apkAvailable: false, apkSizeMb: '' };
     const curVer = this.getClientVersion();
     const isForce = Boolean(info.forceUpdate) && hasNew;
     const skipKey = `tivo_skip_rel_${info.releaseId || info.latestVersion}`;
@@ -1614,7 +1614,7 @@ window.TCG = {
           'အပ်ဒိတ်ပြီးဆုံးပါပြီ — ပြန်လည်ဖွင့်နေသည်...'
         ],
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '45.13.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '45.14.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           this.showToast(`TIVO v${info.latestVersion} အပ်ဒိတ်ပြီးပါပြီ`);
@@ -1628,13 +1628,13 @@ window.TCG = {
       startProgressUi();
       this._streamDownloadApk(
         this.api('/api/app-apk'),
-        `TIVO-v${info.latestVersion || '45.13.0'}.apk`,
+        `TIVO-v${info.latestVersion || '45.14.0'}.apk`,
         ov.querySelector('#tivoUpdBarFill'),
         ov.querySelector('#tivoUpdPctTxt'),
         ov.querySelector('#tivoUpdStatusTxt'),
         ov.querySelector('#tivoUpdRing'),
         () => {
-          localStorage.setItem('tivo_client_version', String(info.latestVersion || '45.13.0'));
+          localStorage.setItem('tivo_client_version', String(info.latestVersion || '45.14.0'));
           if (info.releaseId) localStorage.setItem('tivo_client_release_id', String(info.releaseId));
           this.showToast('APK ဒေါင်းလုဒ်ပြီးပါပြီ — ဖွင့်ပြီး ထည့်သွင်းပါ');
           setTimeout(() => ov.classList.remove('open'), 900);

@@ -76,6 +76,30 @@
     return out;
   };
   const admFetch = (url, opts = {}) => origFetch(url, { credentials: 'include', ...opts, headers: { ...hdr(), ...(opts.headers || {}) } });
+  
+  const OPS_LANG = {
+    my: { overview: 'ခြုံငုံအခြေအနေ', users: 'အသုံးပြုသူများ (TV-ID)', orders: 'ငွေဖြည့်နှင့် အော်ဒါ', suspicious: 'မသင်္ကာစလစ်များ', tournaments: 'ပြိုင်ပွဲများ', wagers: 'ကြေးပွဲ စီမံခန့်ခွဲမှု', games: 'ဂိမ်းများနှင့် လိုဂို', banks: 'ဘဏ်နှင့် ဈေးနှုန်း', support: 'အကူအညီနှင့် နိုတီ', 'studio-accounts': 'Studio & Blue Mark', live: 'တိုက်ရိုက်ထုတ်လွှင့်မှု', highlights: 'ဟိုက်လိုက်ဗီဒီယို', ads: 'ကြော်ငြာ & APK', backup: 'စနစ်၊ နိုင်ငံဘန်းနှင့် Backup' },
+    en: { overview: 'Overview', users: 'Users (TV-ID)', orders: 'Finance & Orders', suspicious: 'Flagged Slips', tournaments: 'Tournaments', wagers: 'Wager Matches', games: 'Games & Logos', banks: 'Banks & Pricing', support: 'Support & Alerts', 'studio-accounts': 'Studio & Blue Mark', live: 'Live Broadcasts', highlights: 'Highlights', ads: 'Ads & APK', backup: 'System, Geo & Backup' },
+    zh: { overview: '总览', users: '用户管理 (TV-ID)', orders: '财务与订单', suspicious: '异常凭证', tournaments: '赛事管理', wagers: '对战管理', games: '游戏与图标', banks: '银行与价格', support: '客服与通知', 'studio-accounts': '工作室与蓝标', live: '直播管理', highlights: '精彩视频', ads: '广告与 APK', backup: '系统、地区封禁与备份' },
+    th: { overview: 'ภาพรวม', users: 'ผู้ใช้งาน (TV-ID)', orders: 'การเงินและคำสั่งซื้อ', suspicious: 'สลิปต้องสงสัย', tournaments: 'ทัวร์นาเมนต์', wagers: 'แมตช์เดิมพัน', games: 'เกมและโลโก้', banks: 'ธนาคารและราคา', support: 'ช่วยเหลือและแจ้งเตือน', 'studio-accounts': 'สตูดิโอ & Blue Mark', live: 'ถ่ายทอดสด', highlights: 'วิดีโอไฮไลท์', ads: 'โฆษณา & APK', backup: 'ระบบ, บล็อกประเทศ & สำรอง' },
+  };
+  function getOpsLang() {
+    const raw = String(localStorage.getItem('tivo_lang') || 'my').toLowerCase();
+    return ['my', 'en', 'zh', 'th'].includes(raw.slice(0, 2)) ? raw.slice(0, 2) : 'my';
+  }
+  function applyOpsLanguage() {
+    const dict = OPS_LANG[getOpsLang()] || OPS_LANG.my;
+    document.querySelectorAll('button[data-panel]').forEach((btn) => {
+      const k = btn.getAttribute('data-panel');
+      if (!dict[k]) return;
+      const badge = btn.querySelector('.badge, .pill, span[id*="Badge"], span[id*="Cnt"]');
+      const svg = btn.querySelector('svg');
+      const txtSpan = Array.from(btn.childNodes).find((n) => n.nodeType === 3 && n.textContent.trim());
+      if (txtSpan) txtSpan.textContent = ' ' + dict[k] + ' ';
+      else if (!svg && !badge) btn.textContent = dict[k];
+    });
+  }
+
   const OPS_ICONS = {
     success: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>',
     error:   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
@@ -198,7 +222,7 @@
     if (pOv) {
       pOv.querySelectorAll('strong, span, div').forEach((el) => {
         if (el.children.length === 0 && /^v?43\.\d+\.\d+$|^v?45\.[0-9]\.0$/i.test((el.textContent || '').trim())) {
-          el.textContent = 'v45.13.0';
+          el.textContent = 'v45.14.0';
         }
       });
     }
@@ -231,8 +255,16 @@
       const devWarn = sm.multiDeviceCount || 0;
       const repPend = (sm.openReports || 0) + (sm.pendingAppeals || 0);
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Operations ဗဟို (v45.13.0) — TIVO SHOP နှင့် TIVO STUDIO</strong>
-        ${stPill('READY', 'Manual Release Mode')}
+        <strong style="font-size:15px;">TIVO Operations ဗဟို (v45.14.0) — TIVO SHOP နှင့် TIVO STUDIO</strong>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <select id="tsOpsLangSel" class="ts-min-lang-sel" aria-label="Language">
+            <option value="my" ${getOpsLang() === 'my' ? 'selected' : ''}>မြန်မာ</option>
+            <option value="en" ${getOpsLang() === 'en' ? 'selected' : ''}>English</option>
+            <option value="zh" ${getOpsLang() === 'zh' ? 'selected' : ''}>中文</option>
+            <option value="th" ${getOpsLang() === 'th' ? 'selected' : ''}>ไทย</option>
+          </select>
+          ${stPill('READY', 'Manual Release Mode')}
+        </div>
       </div>
       <div class="ts-ops-readiness">
         <button type="button" class="ts-ops-tile" data-jump="orders">
@@ -276,6 +308,14 @@
         <button type="button" id="tsQFin" class="ts-btn ts-btn-sm">ငွေစနစ် (${(sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0)})</button>
         <button type="button" id="tsQDev" class="ts-btn ts-btn-danger ts-btn-sm">ဖုန်း ၂ လုံး (${sm.multiDeviceCount || 0})</button>
       </div>`;
+      slotOv.querySelector('#tsOpsLangSel')?.addEventListener('change', (e) => {
+        const c = e.target.value;
+        localStorage.setItem('tivo_lang', c); localStorage.setItem('tcg_lang', c); localStorage.setItem('studio_lang', c);
+        document.documentElement.lang = c;
+        applyOpsLanguage();
+        toast('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ', 'success');
+      });
+      applyOpsLanguage();
       slotOv.querySelectorAll('[data-jump]').forEach((t) => { t.onclick = () => jump(t.dataset.jump); });
       slotOv.querySelector('#tsQUpd').onclick = () => jump('backup');
       slotOv.querySelector('#tsQAds').onclick = () => jump('ads');
@@ -596,7 +636,7 @@
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
       const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.13.0)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.14.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-subtabs">
@@ -612,7 +652,7 @@
             <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.13.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.14.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
@@ -620,7 +660,7 @@
             <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.13.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.14.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
@@ -719,8 +759,8 @@
       }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.13.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.13.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.14.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.14.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();

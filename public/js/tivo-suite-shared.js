@@ -411,6 +411,53 @@
       statFollowers: 'စောင့်ကြည့်သူ',
       statFollowing: 'စောင့်ကြည့်နေ',
       statVideos: 'ဗီဒီယိုများ',
+      authWelcome: 'ပြန်လည်ကြိုဆိုပါသည်',
+      authWelcomeSub: 'ဆက်လက်အသုံးပြုရန် အကောင့်ဝင်ရောက်ပါ',
+      authSignupTitle: 'အကောင့်သစ် ဖွင့်ရန်',
+      authSignupSub: 'အချက်အလက်ဖြည့်၍ အကောင့်အသစ် စတင်ပါ',
+      authShopSsoTitle: 'TIVO SHOP ဖြင့် ဝင်ရန်',
+      authShopSsoSub: 'သင့် TIVO SHOP အကောင့်ဖြင့် Studio သို့ ချိတ်ဆက်ဝင်ပါ',
+      authNamePh: 'အမည် / Channel အမည်',
+      authEmailPh: 'Email လိပ်စာ',
+      authShopIdPh: 'TIVO SHOP Email သို့မဟုတ် TV-ID',
+      authPwPh: 'စကားဝှက် (Password)',
+      authPw2Ph: 'စကားဝှက် ထပ်မံအတည်ပြုပါ',
+      authRemember: 'မှတ်ထားမည်',
+      authForgot: 'စကားဝှက်မေ့နေပါသလား?',
+      authLoginBtn: 'အကောင့်ဝင်မည်',
+      authSignupBtn: 'အကောင့်ဖွင့်မည်',
+      authShopSsoBtn: 'TIVO SHOP ဖြင့် ဝင်မည်',
+      authOrWith: 'သို့မဟုတ်',
+      authGoogleBtn: 'Google ဖြင့် ဝင်ရန်',
+      authGoogleShort: 'Google',
+      authShopShort: 'TIVO SHOP',
+      authNoAcc: 'အကောင့်မရှိသေးပါသလား?',
+      authHaveAcc: 'အကောင့်ရှိပြီးသားလား?',
+      authGoSignup: 'အကောင့်သစ်ဖွင့်မည်',
+      authGoLogin: 'အကောင့်ဝင်မည်',
+      authBackEmail: 'Email ဖြင့် ပြန်ဝင်မည်',
+      authBackStore: 'စတိုး',
+      authBackLive: 'Live',
+      authCasterLink: 'Caster Key / Phone 2',
+      authForgotMsg: 'စကားဝှက်ပြန်လည်ရယူရန် TIVO Support သို့ ဆက်သွယ်နိုင်ပါသည်',
+      shopNavStore: 'စတိုး',
+      shopNavWallet: 'ငွေဖြည့်',
+      shopNavLive: 'တိုက်ရိုက်',
+      shopNavArena: 'ပွဲစဉ်',
+      shopNavProfile: 'ပရိုဖိုင်',
+      shopStatFollowing: 'စောင့်ကြည့်နေသည်',
+      shopStatFollowers: 'စောင့်ကြည့်သူ',
+      shopStatLikes: 'Like အရေအတွက်',
+      shopStatVideos: 'Video အရေအတွက်',
+      shopRowEdit: 'ပရိုဖိုင်နှင့် ဂိမ်း ID များ ပြင်ဆင်ရန်',
+      shopRowTheme: 'မျက်နှာပြင် အလင်း/အမှောင်',
+      shopRowLang: 'ဘာသာစကား',
+      shopRowNotif: 'အသိပေးချက်နှင့် ဘာသာစကား',
+      shopRowPw: 'စကားဝှက် ပြောင်းရန်',
+      shopRowUpd: 'အပ်ဒိတ် စစ်ဆေးရန်',
+      shopRowApk: 'TIVO SHOP ဒေါင်းလုဒ်',
+      shopRowBm: 'တရားဝင် Blue Mark လျှောက်ထားရန်',
+      shopRowAbout: 'TIVO SHOP အကြောင်း',
     },
     en: {
       devicesTitle: 'Logged-in Devices',
@@ -466,6 +513,53 @@
       statFollowers: 'Followers',
       statFollowing: 'Following',
       statVideos: 'Videos',
+      authWelcome: 'Welcome Back',
+      authWelcomeSub: 'Log in to your account and continue.',
+      authSignupTitle: 'Create Account',
+      authSignupSub: 'Fill in your details to get started.',
+      authShopSsoTitle: 'Sign in with TIVO SHOP',
+      authShopSsoSub: 'Connect your TIVO SHOP account to TIVO STUDIO.',
+      authNamePh: 'Full name / Channel name',
+      authEmailPh: 'Email address',
+      authShopIdPh: 'TIVO SHOP Email or TV-ID',
+      authPwPh: 'Password',
+      authPw2Ph: 'Confirm password',
+      authRemember: 'Remember me',
+      authForgot: 'Forgot password?',
+      authLoginBtn: 'Log In',
+      authSignupBtn: 'Sign Up',
+      authShopSsoBtn: 'Continue with TIVO SHOP',
+      authOrWith: 'Or continue with',
+      authGoogleBtn: 'Continue with Google',
+      authGoogleShort: 'Google',
+      authShopShort: 'TIVO SHOP',
+      authNoAcc: "Don't have an account?",
+      authHaveAcc: 'Already have an account?',
+      authGoSignup: 'Sign Up',
+      authGoLogin: 'Log In',
+      authBackEmail: 'Back to Email login',
+      authBackStore: 'Store',
+      authBackLive: 'Live',
+      authCasterLink: 'Caster Key / Phone 2',
+      authForgotMsg: 'Contact TIVO Support to recover your password.',
+      shopNavStore: 'Store',
+      shopNavWallet: 'Wallet',
+      shopNavLive: 'Live',
+      shopNavArena: 'Arena',
+      shopNavProfile: 'Profile',
+      shopStatFollowing: 'Following',
+      shopStatFollowers: 'Followers',
+      shopStatLikes: 'Likes',
+      shopStatVideos: 'Videos',
+      shopRowEdit: 'Edit Profile & Game IDs',
+      shopRowTheme: 'Appearance (Light / Dark)',
+      shopRowLang: 'Language',
+      shopRowNotif: 'Notifications & Language',
+      shopRowPw: 'Change Password',
+      shopRowUpd: 'Check for Updates',
+      shopRowApk: 'Download TIVO SHOP',
+      shopRowBm: 'Blue Mark Verification',
+      shopRowAbout: 'About TIVO SHOP',
     },
     zh: {
       devicesTitle: '已登录设备',
@@ -521,6 +615,53 @@
       statFollowers: '粉丝',
       statFollowing: '关注',
       statVideos: '视频',
+      authWelcome: '欢迎回来',
+      authWelcomeSub: '登录您的账号以继续使用。',
+      authSignupTitle: '创建新账号',
+      authSignupSub: '填写信息以开始使用。',
+      authShopSsoTitle: '使用 TIVO SHOP 登录',
+      authShopSsoSub: '连接您的 TIVO SHOP 账号进入直播工作室。',
+      authNamePh: '姓名 / 频道名称',
+      authEmailPh: '电子邮箱',
+      authShopIdPh: 'TIVO SHOP 邮箱或 TV-ID',
+      authPwPh: '密码',
+      authPw2Ph: '确认密码',
+      authRemember: '记住我',
+      authForgot: '忘记密码？',
+      authLoginBtn: '登录',
+      authSignupBtn: '注册',
+      authShopSsoBtn: '使用 TIVO SHOP 登录',
+      authOrWith: '或使用以下方式',
+      authGoogleBtn: '使用 Google 登录',
+      authGoogleShort: 'Google',
+      authShopShort: 'TIVO SHOP',
+      authNoAcc: '还没有账号？',
+      authHaveAcc: '已有账号？',
+      authGoSignup: '立即注册',
+      authGoLogin: '去登录',
+      authBackEmail: '返回邮箱登录',
+      authBackStore: '商店',
+      authBackLive: '直播',
+      authCasterLink: '主播密钥 / 副机连接',
+      authForgotMsg: '请联系 TIVO 官方客服重置密码。',
+      shopNavStore: '商店',
+      shopNavWallet: '钱包',
+      shopNavLive: '直播',
+      shopNavArena: '赛事',
+      shopNavProfile: '我的',
+      shopStatFollowing: '关注',
+      shopStatFollowers: '粉丝',
+      shopStatLikes: '获赞',
+      shopStatVideos: '视频',
+      shopRowEdit: '编辑资料与游戏 ID',
+      shopRowTheme: '外观（浅色 / 深色）',
+      shopRowLang: '语言设置',
+      shopRowNotif: '通知与语言',
+      shopRowPw: '修改密码',
+      shopRowUpd: '检查更新',
+      shopRowApk: '下载 TIVO SHOP',
+      shopRowBm: '官方蓝标认证',
+      shopRowAbout: '关于 TIVO SHOP',
     },
     th: {
       devicesTitle: 'อุปกรณ์ที่เข้าสู่ระบบ',
@@ -576,9 +717,393 @@
       statFollowers: 'ผู้ติดตาม',
       statFollowing: 'กำลังติดตาม',
       statVideos: 'วิดีโอ',
+      authWelcome: 'ยินดีต้อนรับกลับ',
+      authWelcomeSub: 'เข้าสู่ระบบบัญชีของคุณเพื่อดำเนินการต่อ',
+      authSignupTitle: 'สร้างบัญชีใหม่',
+      authSignupSub: 'กรอกข้อมูลเพื่อเริ่มต้นใช้งาน',
+      authShopSsoTitle: 'เข้าสู่ระบบด้วย TIVO SHOP',
+      authShopSsoSub: 'เชื่อมต่อบัญชี TIVO SHOP เข้าสู่ TIVO STUDIO',
+      authNamePh: 'ชื่อ / ชื่อช่อง',
+      authEmailPh: 'อีเมล',
+      authShopIdPh: 'อีเมล TIVO SHOP หรือ TV-ID',
+      authPwPh: 'รหัสผ่าน',
+      authPw2Ph: 'ยืนยันรหัสผ่าน',
+      authRemember: 'จดจำฉันไว้',
+      authForgot: 'ลืมรหัสผ่าน?',
+      authLoginBtn: 'เข้าสู่ระบบ',
+      authSignupBtn: 'สมัครสมาชิก',
+      authShopSsoBtn: 'ดำเนินการต่อด้วย TIVO SHOP',
+      authOrWith: 'หรือเข้าสู่ระบบด้วย',
+      authGoogleBtn: 'ดำเนินการต่อด้วย Google',
+      authGoogleShort: 'Google',
+      authShopShort: 'TIVO SHOP',
+      authNoAcc: 'ยังไม่มีบัญชี?',
+      authHaveAcc: 'มีบัญชีอยู่แล้ว?',
+      authGoSignup: 'สมัครสมาชิก',
+      authGoLogin: 'เข้าสู่ระบบ',
+      authBackEmail: 'กลับไปเข้าสู่ระบบด้วยอีเมล',
+      authBackStore: 'ร้านค้า',
+      authBackLive: 'ไลฟ์',
+      authCasterLink: 'Caster Key / มือถือเครื่องที่ 2',
+      authForgotMsg: 'กรุณาติดต่อฝ่ายบริการลูกค้า TIVO เพื่อกู้คืนรหัสผ่าน',
+      shopNavStore: 'ร้านค้า',
+      shopNavWallet: 'กระเป๋า',
+      shopNavLive: 'ไลฟ์',
+      shopNavArena: 'แข่งขัน',
+      shopNavProfile: 'โปรไฟล์',
+      shopStatFollowing: 'กำลังติดตาม',
+      shopStatFollowers: 'ผู้ติดตาม',
+      shopStatLikes: 'ถูกใจ',
+      shopStatVideos: 'วิดีโอ',
+      shopRowEdit: 'แก้ไขโปรไฟล์และ Game ID',
+      shopRowTheme: 'ธีม (สว่าง / มืด)',
+      shopRowLang: 'ภาษา',
+      shopRowNotif: 'การแจ้งเตือนและภาษา',
+      shopRowPw: 'เปลี่ยนรหัสผ่าน',
+      shopRowUpd: 'ตรวจสอบอัปเดต',
+      shopRowApk: 'ดาวน์โหลด TIVO SHOP',
+      shopRowBm: 'ยืนยันตัวตน Blue Mark',
+      shopRowAbout: 'เกี่ยวกับ TIVO SHOP',
     },
   };
   const tr = (k) => (I18N[getLang()]?.[k] || I18N.my[k] || k);
+
+  
+  function setLang(code) {
+    const c = ['my', 'en', 'zh', 'th'].includes(code) ? code : 'my';
+    localStorage.setItem('tivo_lang', c);
+    localStorage.setItem('tcg_lang', c);
+    localStorage.setItem('studio_lang', c);
+    document.documentElement.lang = c;
+    window.dispatchEvent(new CustomEvent('tivo:lang-changed', { detail: { lang: c } }));
+  }
+
+  // =========================================================================
+  // MINIMAL LOGIN SCREEN ENGINE (MATCHES 1000025753.jpg — ZERO APPLE / GITHUB)
+  // =========================================================================
+  function mountMinimalAuthScreen({ platform = 'shop', nativeRoot = null, mountParent = null } = {}) {
+    if (!nativeRoot || nativeRoot.dataset.tsMinAuthMounted === '1') return;
+    nativeRoot.dataset.tsMinAuthMounted = '1';
+
+    const isSt = platform === 'studio';
+    const hostParent = mountParent || nativeRoot.parentElement || document.body;
+
+    const bridge = document.createElement('div');
+    bridge.className = 'ts-native-auth-bridge';
+    bridge.setAttribute('aria-hidden', 'true');
+    if (isSt) {
+      while (nativeRoot.firstChild) bridge.appendChild(nativeRoot.firstChild);
+      nativeRoot.appendChild(bridge);
+    } else {
+      nativeRoot.classList.add('ts-native-auth-bridge');
+      nativeRoot.setAttribute('aria-hidden', 'true');
+    }
+
+    const shell = document.createElement('div');
+    shell.id = isSt ? 'tsMinStudioAuth' : 'tsMinShopAuth';
+    shell.className = 'ts-min-auth-page';
+    if (isSt) nativeRoot.appendChild(shell);
+    else hostParent.insertBefore(shell, nativeRoot);
+
+    const nativeScope = isSt ? bridge : nativeRoot;
+    let mode = 'login';
+    let showPw = false;
+    let showPw2 = false;
+    const remKey = isSt ? 'tivo_rem_email_studio' : 'tivo_rem_email_shop';
+    const state = {
+      name: '',
+      email: localStorage.getItem(remKey) || '',
+      password: '',
+      password2: '',
+      remember: Boolean(localStorage.getItem(remKey)),
+      err: '',
+      busy: false,
+    };
+
+    const ICO_MAIL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
+    const ICO_LOCK = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    const ICO_USER = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+    const ICO_EYE = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICO_EYE_OFF = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    const ICO_ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+    const ICO_GOOGLE = '<svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+    const setNativeVal = (el, val) => {
+      if (!el) return;
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    const showErr = (msg) => {
+      state.err = msg || '';
+      const box = shell.querySelector('#tsMinErrBox');
+      if (box) {
+        box.innerHTML = msg ? `${STATUS_ICONS.error}<span>${esc(msg)}</span>` : '';
+        box.classList.toggle('show', Boolean(msg));
+      }
+    };
+
+    new MutationObserver(() => {
+      const errNode = Array.from(nativeScope.querySelectorAll('[id*="Err"], [id*="Alert"], [id*="Msg"], .alert, .err, .st-auth-err')).find((el) => {
+        const tx = (el.textContent || '').trim();
+        return tx.length > 3 && !/display:\s*none/i.test(el.getAttribute('style') || '') && !el.classList.contains('hidden');
+      });
+      if (errNode) {
+        const tx = errNode.textContent.trim();
+        if (tx && tx !== state.err) {
+          state.busy = false;
+          showErr(tx);
+          const cta = shell.querySelector('#tsMinSubmit');
+          if (cta) cta.disabled = false;
+        }
+      }
+    }).observe(nativeScope, { childList: true, characterData: true, subtree: true, attributes: true });
+
+    const triggerNativeGoogle = () => {
+      const gBtn = Array.from(nativeScope.querySelectorAll('button, [role="button"]')).find((b) => /google|gmail/i.test((b.textContent || '') + ' ' + (b.id || '')));
+      if (gBtn) { gBtn.click(); return; }
+      try { window.google?.accounts?.id?.prompt?.(); } catch (_) {}
+      toast('Google ဖြင့် ဝင်ရောက်နေသည်...', 'info');
+    };
+
+    const triggerShopSso = async () => {
+      const shopTk = getShopToken();
+      if (shopTk) {
+        state.busy = true; render();
+        try {
+          const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${shopTk}`, 'x-auth-token': shopTk },
+            credentials: 'include', body: JSON.stringify({}),
+          })).json();
+          if (r.ok && r.token) {
+            localStorage.setItem('tivo_studio_token', r.token);
+            localStorage.setItem('studio_token', r.token);
+            toast('TIVO SHOP အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ', 'success');
+            setTimeout(() => location.reload(), 380);
+            return;
+          }
+        } catch (_) {}
+        state.busy = false;
+      }
+      mode = 'shop_sso'; state.err = ''; render();
+    };
+
+    const submitNativeAuth = async () => {
+      if (mode === 'shop_sso') {
+        if (!state.email.trim()) return showErr('TIVO SHOP Email သို့မဟုတ် TV-ID ထည့်သွင်းပါ');
+        state.busy = true; showErr(''); render();
+        try {
+          const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+            body: JSON.stringify({ identifier: state.email.trim(), password: state.password }),
+          })).json();
+          if (r.ok && r.token) {
+            localStorage.setItem('tivo_studio_token', r.token);
+            localStorage.setItem('studio_token', r.token);
+            toast('TIVO SHOP အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ', 'success');
+            setTimeout(() => location.reload(), 380);
+          } else {
+            state.busy = false; render();
+            showErr(r.error || 'TIVO SHOP အကောင့် သို့မဟုတ် စကားဝှက် မမှန်ပါ');
+          }
+        } catch (_) {
+          state.busy = false; render();
+          showErr('ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်');
+        }
+        return;
+      }
+
+      if (!state.email.trim() || !state.password) {
+        return showErr('Email နှင့် Password အပြည့်အစုံ ထည့်သွင်းပါ');
+      }
+      if (mode === 'signup' && state.password2 && state.password !== state.password2) {
+        return showErr('စကားဝှက် ၂ ခု မကိုက်ညီပါ');
+      }
+      if (state.remember) localStorage.setItem(remKey, state.email.trim());
+      else localStorage.removeItem(remKey);
+
+      showErr('');
+      state.busy = true; render();
+
+      const tabBtns = Array.from(nativeScope.querySelectorAll('button'));
+      const targetTab = tabBtns.find((b) => mode === 'signup'
+        ? /အကောင့်သစ်|register|sign\s*up/i.test(b.textContent || '') && !/google|tivo shop/i.test(b.textContent || '')
+        : /အကောင့်ဝင်|log\s*in|sign\s*in/i.test(b.textContent || '') && !/google|tivo shop|email ဖြင့်/i.test(b.textContent || '')
+      );
+      if (targetTab) { try { targetTab.click(); } catch (_) {} }
+
+      setTimeout(() => {
+        const forms = Array.from(nativeScope.querySelectorAll('form'));
+        const activeForm = forms.find((f) => mode === 'signup' ? /reg|sign/i.test(f.id || f.className) : /log|auth/i.test(f.id || f.className))
+          || forms.find((f) => !f.classList.contains('hidden') && f.style.display !== 'none')
+          || forms[0] || nativeScope;
+
+        const allInps = Array.from(activeForm.querySelectorAll('input'));
+        const emailInp = allInps.find((i) => i.type === 'email' || /email|ident|login|user/i.test((i.id || '') + ' ' + (i.name || '')))
+          || allInps.find((i) => i.type === 'text' && !/name|chan|phone|key|code/i.test((i.id || '') + ' ' + (i.name || '')));
+        const pwInps = allInps.filter((i) => i.type === 'password' || /pass|pw/i.test((i.id || '') + ' ' + (i.name || '')));
+        const nameInp = allInps.find((i) => /name|chan|nick/i.test((i.id || '') + ' ' + (i.name || '')));
+
+        if (mode === 'signup' && nameInp) setNativeVal(nameInp, state.name.trim() || state.email.split('@')[0]);
+        if (emailInp) setNativeVal(emailInp, state.email.trim());
+        if (pwInps[0]) setNativeVal(pwInps[0], state.password);
+        if (mode === 'signup' && pwInps[1]) setNativeVal(pwInps[1], state.password2 || state.password);
+
+        const subBtn = activeForm.querySelector('button[type="submit"]')
+          || Array.from(activeForm.querySelectorAll('button')).find((b) => /ဝင်ရန်|ဝင်မည်|ဖွင့်မည်|log\s*in|sign\s*up|submit/i.test(b.textContent || '') && !/google|tivo shop/i.test(b.textContent || ''));
+
+        if (subBtn) subBtn.click();
+        else if (activeForm.tagName === 'FORM' && activeForm.requestSubmit) activeForm.requestSubmit();
+
+        setTimeout(() => {
+          state.busy = false;
+          const cta = shell.querySelector('#tsMinSubmit');
+          if (cta) cta.disabled = false;
+        }, 2800);
+      }, 60);
+    };
+
+    const render = () => {
+      const lang = getLang();
+      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514';
+      const titleTxt = mode === 'shop_sso' ? tr('authShopSsoTitle') : (mode === 'signup' ? tr('authSignupTitle') : tr('authWelcome'));
+      const subTxt = mode === 'shop_sso' ? tr('authShopSsoSub') : (mode === 'signup' ? tr('authSignupSub') : tr('authWelcomeSub'));
+      const ctaTxt = mode === 'shop_sso' ? tr('authShopSsoBtn') : (mode === 'signup' ? tr('authSignupBtn') : tr('authLoginBtn'));
+      const backHref = isSt ? '/live.html' : '/';
+      const backLbl = isSt ? tr('authBackLive') : tr('authBackStore');
+
+      shell.innerHTML = `
+        <div class="ts-min-top-util">
+          <a href="${backHref}" class="ts-min-util-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>${esc(backLbl)}</span>
+          </a>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="tsMinLangSel" class="ts-min-lang-sel" aria-label="Language">
+              <option value="my" ${lang === 'my' ? 'selected' : ''}>မြန်မာ</option>
+              <option value="en" ${lang === 'en' ? 'selected' : ''}>English</option>
+              <option value="zh" ${lang === 'zh' ? 'selected' : ''}>中文</option>
+              <option value="th" ${lang === 'th' ? 'selected' : ''}>ไทย</option>
+            </select>
+            <button type="button" id="tsMinThemeBtn" class="ts-min-util-btn" style="padding:6px 10px;" aria-label="Theme">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="ts-min-card">
+          <div class="ts-min-logo-wrap">
+            <img class="ts-min-logo" src="${logoSrc}" alt="${isSt ? 'TIVO STUDIO' : 'TIVO SHOP'}"/>
+          </div>
+          <h1 class="ts-min-title">${esc(titleTxt)}</h1>
+          <p class="ts-min-sub">${esc(subTxt)}</p>
+
+          <div id="tsMinErrBox" class="ts-min-err ${state.err ? 'show' : ''}">${state.err ? `${STATUS_ICONS.error}<span>${esc(state.err)}</span>` : ''}</div>
+
+          <form id="tsMinForm" novalidate>
+            ${mode === 'signup' ? `<div class="ts-min-field">
+              <span class="ts-min-ico-l">${ICO_USER}</span>
+              <input id="tsMinName" type="text" class="ts-min-inp" value="${esc(state.name)}" placeholder="${esc(tr('authNamePh'))}" autocomplete="name"/>
+            </div>` : ''}
+
+            <div class="ts-min-field">
+              <span class="ts-min-ico-l">${ICO_MAIL}</span>
+              <input id="tsMinEmail" type="email" class="ts-min-inp" value="${esc(state.email)}" placeholder="${esc(mode === 'shop_sso' ? tr('authShopIdPh') : tr('authEmailPh'))}" autocomplete="email"/>
+            </div>
+
+            <div class="ts-min-field">
+              <span class="ts-min-ico-l">${ICO_LOCK}</span>
+              <input id="tsMinPw" type="${showPw ? 'text' : 'password'}" class="ts-min-inp has-eye" value="${esc(state.password)}" placeholder="${esc(tr('authPwPh'))}" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}"/>
+              <button type="button" id="tsMinEye1" class="ts-min-eye" aria-label="Toggle Password">${showPw ? ICO_EYE_OFF : ICO_EYE}</button>
+            </div>
+
+            ${mode === 'signup' ? `<div class="ts-min-field">
+              <span class="ts-min-ico-l">${ICO_LOCK}</span>
+              <input id="tsMinPw2" type="${showPw2 ? 'text' : 'password'}" class="ts-min-inp has-eye" value="${esc(state.password2)}" placeholder="${esc(tr('authPw2Ph'))}" autocomplete="new-password"/>
+              <button type="button" id="tsMinEye2" class="ts-min-eye" aria-label="Toggle Confirm Password">${showPw2 ? ICO_EYE_OFF : ICO_EYE}</button>
+            </div>` : ''}
+
+            ${mode === 'login' ? `<div class="ts-min-meta-row">
+              <label class="ts-min-rem"><input type="checkbox" id="tsMinRem" ${state.remember ? 'checked' : ''}/><span>${esc(tr('authRemember'))}</span></label>
+              <button type="button" id="tsMinForgot" class="ts-min-forgot">${esc(tr('authForgot'))}</button>
+            </div>` : ''}
+
+            <button type="submit" id="tsMinSubmit" class="ts-min-cta" ${state.busy ? 'disabled' : ''}>
+              ${state.busy ? '<span class="ts-spinner"></span>' : ''}
+              <span>${esc(ctaTxt)}</span>
+              ${!state.busy ? ICO_ARROW : ''}
+            </button>
+          </form>
+
+          ${mode !== 'shop_sso' ? `
+            <div class="ts-min-div"><span>${esc(tr('authOrWith'))}</span></div>
+            <div class="ts-min-providers ${isSt ? 'cols-2' : 'cols-1'}">
+              <button type="button" id="tsMinGoogleBtn" class="ts-min-prov-btn">${ICO_GOOGLE}<span>${esc(isSt ? tr('authGoogleShort') : tr('authGoogleBtn'))}</span></button>
+              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4514" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
+            </div>
+            <div class="ts-min-switch">
+              <span>${esc(mode === 'signup' ? tr('authHaveAcc') : tr('authNoAcc'))}</span>
+              <button type="button" id="tsMinModeToggle">${esc(mode === 'signup' ? tr('authGoLogin') : tr('authGoSignup'))}</button>
+            </div>
+          ` : `
+            <div class="ts-min-switch">
+              <button type="button" id="tsMinBackEmail">${esc(tr('authBackEmail'))}</button>
+            </div>
+          `}
+        </div>
+
+        ${isSt ? `<div class="ts-min-extra-foot">
+          <button type="button" id="tsMinCasterBtn">${esc(tr('authCasterLink'))}</button>
+          <span>•</span>
+          <button type="button" id="tsMinApkLink">TIVO-STUDIO.apk</button>
+        </div>` : ''}
+      `;
+
+      shell.querySelector('#tsMinName')?.addEventListener('input', (e) => { state.name = e.target.value; });
+      shell.querySelector('#tsMinEmail')?.addEventListener('input', (e) => { state.email = e.target.value; });
+      shell.querySelector('#tsMinPw')?.addEventListener('input', (e) => { state.password = e.target.value; });
+      shell.querySelector('#tsMinPw2')?.addEventListener('input', (e) => { state.password2 = e.target.value; });
+      shell.querySelector('#tsMinRem')?.addEventListener('change', (e) => { state.remember = e.target.checked; });
+
+      shell.querySelector('#tsMinEye1')?.addEventListener('click', () => { showPw = !showPw; render(); });
+      shell.querySelector('#tsMinEye2')?.addEventListener('click', () => { showPw2 = !showPw2; render(); });
+      shell.querySelector('#tsMinForgot')?.addEventListener('click', () => toast(tr('authForgotMsg'), 'info'));
+      shell.querySelector('#tsMinLangSel')?.addEventListener('change', (e) => setLang(e.target.value));
+      shell.querySelector('#tsMinThemeBtn')?.addEventListener('click', () => {
+        const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('tivo_theme', next);
+      });
+      shell.querySelector('#tsMinForm')?.addEventListener('submit', (e) => { e.preventDefault(); submitNativeAuth(); });
+      shell.querySelector('#tsMinGoogleBtn')?.addEventListener('click', triggerNativeGoogle);
+      shell.querySelector('#tsMinShopBtn')?.addEventListener('click', triggerShopSso);
+      shell.querySelector('#tsMinModeToggle')?.addEventListener('click', () => { mode = mode === 'login' ? 'signup' : 'login'; state.err = ''; render(); });
+      shell.querySelector('#tsMinBackEmail')?.addEventListener('click', () => { mode = 'login'; state.err = ''; render(); });
+      shell.querySelector('#tsMinApkLink')?.addEventListener('click', () => openPlayStoreApkCard({ platform: 'studio' }));
+      shell.querySelector('#tsMinCasterBtn')?.addEventListener('click', () => {
+        const det = nativeScope.querySelector('details, [id*="Caster"], [id*="Phone2"]');
+        if (!det) return toast('Caster Key / Phone 2', 'info');
+        document.getElementById('tsCasterModal')?.remove();
+        const ov = document.createElement('div'); ov.id = 'tsCasterModal'; ov.className = 'ts-modal-ov';
+        ov.innerHTML = `<div class="ts-modal-box" style="max-width:410px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">${esc(tr('authCasterLink'))}</strong>
+            <button type="button" id="tsCmX" class="ts-btn ts-btn-sm">✕</button>
+          </div>
+          <div id="tsCmHost"></div>
+        </div>`;
+        document.body.appendChild(ov);
+        if (det.tagName === 'DETAILS') det.open = true;
+        ov.querySelector('#tsCmHost').appendChild(det);
+        ov.querySelector('#tsCmX').onclick = () => { nativeScope.appendChild(det); ov.remove(); };
+      });
+    };
+
+    window.addEventListener('tivo:lang-changed', render);
+    render();
+  }
 
   function fmtDateTimeSec(iso) {
     if (!iso) return '-';
@@ -1326,9 +1851,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.13.0';
+    const CURRENT_VER = '45.14.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -1495,7 +2020,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -1730,7 +2255,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -1753,7 +2278,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.13.0</strong><small>Official</small></div>
+        <div><strong>v45.14.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -1790,7 +2315,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4513')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4514')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>
@@ -1853,6 +2378,7 @@
   }
 
   window.TIVO_SUITE = {
+    setLang, mountMinimalAuthScreen,
     STATUS_ICONS, statusBadge, renderStepper, openStepWizard, openOnboardingTour, sanitizeVisibleAdminWords,
     getLang, tr, fmtDateTimeSec, openDevicesModal,
     SEASONS_12, openPlayStoreApkCard, showGoogleStyleInterstitialAd,
