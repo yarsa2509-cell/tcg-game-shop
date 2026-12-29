@@ -1318,7 +1318,7 @@
   function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v || cmpVer(v, '62.0.0') < 0) { v = '62.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
-  function openStudioUpdateModal(info, hasNew) { return;  return;  return; 
+  function openStudioUpdateModal(info, hasNew) { return;  return;  return;  return; 
     const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
     document.getElementById('stUpdVerPill').textContent = hasNew ? `v${info.latestVersion}` : `v${curVer}`;
     document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
@@ -1360,7 +1360,7 @@
     const rSub = document.getElementById('stProfUpdStatusLbl');
     if (rSub && !_latestStudioHasNew) rSub.textContent = `လက်ရှိဗားရှင်း v${v} — Admin-Controlled`;
   }
-  async function checkStudioUpdate(manual = false) { return;  return;  return;  try { const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d?.ok || !d.update || !d.eligible) return null; const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' }; const curVer = getStudioVer(), curRel = getStudioRel(); const hasNew = cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel); if (hasNew && (manual || info.forceUpdate || sessionStorage.getItem('tivo_studio_skip_' + (info.releaseId || info.latestVersion)) !== '1')) openStudioUpdateModal(info, true); return info; } catch (_) { return null; } } 
+  async function checkStudioUpdate(manual = false) { return;  return;  return;  return;  try { const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d?.ok || !d.update || !d.eligible) return null; const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' }; const curVer = getStudioVer(), curRel = getStudioRel(); const hasNew = cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel); if (hasNew && (manual || info.forceUpdate || sessionStorage.getItem('tivo_studio_skip_' + (info.releaseId || info.latestVersion)) !== '1')) openStudioUpdateModal(info, true); return info; } catch (_) { return null; } } 
   
   // =========================================================================
   // v44.0 MOBILE-FIRST FULL-SCREEN PORTRAIT + ON-AIR PRO DRAWER + MODERATION
@@ -1617,7 +1617,7 @@
   initV44OnAirProControls();
   initV45ProLiveStage();
   paintAllStudioVersions();
-  // Auto-update check removed in v53.0.0
+  // Auto-update check removed in v63.0.0
   document.getElementById('stTopUpdBtn')?.addEventListener('click', () => { if (_latestStudioUpdInfo) openStudioUpdateModal(_latestStudioUpdInfo, true); else checkStudioUpdate(true); });
   document.getElementById('stUpdBanGoBtn')?.addEventListener('click', () => { if (_latestStudioUpdInfo) openStudioUpdateModal(_latestStudioUpdInfo, true); else checkStudioUpdate(true); });
   document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));

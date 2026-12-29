@@ -2,8 +2,8 @@
   'use strict';
 
   document.body.classList.add('v52-admin-page');
-  const CURRENT_VER = '62.0.0';
-  let memPin = '', data = null;
+  const CURRENT_VER = '63.0.0';
+  let memPin = '', data = null, activePermTab = 'live';
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const u = typeof input === 'string' ? input : (input?.url || '');
@@ -27,18 +27,24 @@
   };
 
   const ICONS = {
-    'v52-master':   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    'v52-notifs':   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    'v52-updates':  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    'v52-perms':    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
     'v52-bluemark': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
     'v52-finance':  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
     'v52-reports':  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+    'v52-theme':    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>',
   };
 
-  // ZERO DUPLICATION: Only 4 Master Tabs (Country Ban stays ONLY in TIVO AI & Backup, Suspicious stays in Orders/Suspicious!)
+  // 7 CLEAN, DEDICATED SINGLE-PURPOSE ADMIN SCREENS (Zero cramped walls!)
   const TABS = [
-    ['v52-master',   'Admin ခွင့်ပြုချက် & အပ်ဒိတ်'],
-    ['v52-bluemark', 'Blue Mark (Face Scan)'],
-    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်'],
-    ['v52-reports',  'စလစ်အားလုံး • တိုင်ကြား • အယူခံ'],
+    ['v52-notifs',   'နိုတီပို့ & စလစ်မှတ်တမ်း',     'global'],
+    ['v52-updates',  'Admin အပ်ဒိတ် ထိန်းချုပ်မှု',    'global'],
+    ['v52-perms',    'Master ခွင့်ပြုချက်များ',       'global'],
+    ['v52-bluemark', 'Blue Mark (Face Scan)',       'global'],
+    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio'],
+    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'global'],
+    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',         'global'],
   ];
 
   const getPanelParent = () => document.getElementById('panel-overview')?.parentElement || document.querySelector('.admin-content, .adm-content, .admin-main, .adm-main, main') || document.body;
@@ -63,10 +69,43 @@
     if (pid.startsWith('v52-') || pid === 'ads') { if (data) renderAll(); loadV52Admin(); }
   }
 
+  function applyWorkspaceFilter(ws) {
+    const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside');
+    if (!sidebar) return;
+    sidebar.querySelectorAll('.v52-side-btn').forEach((b) => {
+      const bws = b.getAttribute('data-ws') || 'global';
+      b.style.display = (ws === 'all' || ws === bws) ? 'flex' : 'none';
+    });
+  }
+
   function mountNativeAdmin() {
     document.querySelectorAll('#v51SidebarGrp, #v51AdmQuickbar, #v50SidebarGrp, #v50AdmQuickbar, #v48NativeSidebarGroup').forEach((el) => el.remove());
     const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside'), parent = getPanelParent();
     if (!sidebar || !parent) return;
+
+    // Add Admin Real-Time Notification Bell in top header
+    const topBar = document.querySelector('.adm-topbar, header');
+    if (topBar && !document.getElementById('v63AdmBellBtn')) {
+      const bell = document.createElement('button');
+      bell.type = 'button'; bell.id = 'v63AdmBellBtn'; bell.className = 'v52-btn v52-btn-sm';
+      bell.style.cssText = 'position:relative;min-height:34px;padding:5px 10px;';
+      bell.innerHTML = `${ICONS['v52-notifs']}<span id="v63AdmBellCnt" class="v52-pill v52-pill-red" style="display:none;margin-left:3px;">0</span>`;
+      bell.onclick = () => activatePanel('v52-notifs');
+      const rightAnchor = topBar.querySelector('#admLockTopBtn');
+      if (rightAnchor && rightAnchor.parentElement) rightAnchor.parentElement.insertBefore(bell, rightAnchor);
+      else topBar.appendChild(bell);
+    }
+
+    // Hook existing SHOP / STUDIO / GLOBAL workspace filter pills in Admin Sidebar
+    sidebar.querySelectorAll('[data-ws-filter], .ws-tab, .adm-ws-btn').forEach((wBtn) => {
+      if (wBtn.dataset.v63Ws) return;
+      wBtn.dataset.v63Ws = '1';
+      wBtn.addEventListener('click', () => {
+        const tx = (wBtn.textContent || '').toLowerCase();
+        const ws = tx.includes('shop') ? 'shop' : tx.includes('studio') ? 'studio' : tx.includes('global') ? 'global' : 'all';
+        setTimeout(() => applyWorkspaceFilter(ws), 20);
+      });
+    });
 
     const seen = new Set();
     sidebar.querySelectorAll('button[data-panel], .adm-nav-btn').forEach((b) => {
@@ -74,17 +113,16 @@
       if (!pid || b.classList.contains('v52-side-btn')) return;
       if (seen.has(pid) || /^v(?:48|50|51)-/.test(pid) || pid === 'updates') { b.remove(); return; }
       seen.add(pid);
-      if (/အပ်ဒိတ်နှင့် Backup/i.test(b.textContent || '')) b.innerHTML = b.innerHTML.replace(/အပ်ဒိတ်နှင့် Backup/gi, 'TIVO AI နှင့် Backup');
+      if (/အပ်ဒိတ်နှင့် Backup/i.test(b.textContent || '')) b.innerHTML = b.innerHTML.replace(/အပ်ဒိတ်နှင့် Backup/gi, 'TIVO AI & Backup');
       if (!b.dataset.v52Bound) { b.dataset.v52Bound = '1'; b.addEventListener('click', () => setTimeout(() => { activatePanel(pid); if (pid === 'ads') renderAds(); }, 20)); }
     });
 
-    if (!document.getElementById('v52SidebarGrp')) {
-      const grp = document.createElement('div'); grp.id = 'v52SidebarGrp'; grp.className = 'v52-side-grp';
-      grp.innerHTML = `<div class="v52-side-hdr">MASTER CONTROLS</div>` + TABS.map(([id, lbl]) => `<button type="button" class="v52-side-btn" data-panel="${id}"><span class="v52-side-left">${ICONS[id] || ''}<span>${lbl}</span></span><span id="bd-${id}" class="v52-pill v52-pill-red" style="display:none;">0</span></button>`).join('');
-      const lock = sidebar.querySelector('#admLockSideBtn')?.parentElement;
-      if (lock && lock.parentElement === sidebar) sidebar.insertBefore(grp, lock); else sidebar.appendChild(grp);
-      grp.querySelectorAll('.v52-side-btn').forEach((btn) => { btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); activatePanel(btn.dataset.panel); }; });
-    }
+    document.getElementById('v52SidebarGrp')?.remove();
+    const grp = document.createElement('div'); grp.id = 'v52SidebarGrp'; grp.className = 'v52-side-grp';
+    grp.innerHTML = `<div class="v52-side-hdr">DEDICATED MASTER SCREENS</div>` + TABS.map(([id, lbl, ws]) => `<button type="button" class="v52-side-btn" data-panel="${id}" data-ws="${ws}"><span class="v52-side-left">${ICONS[id] || ''}<span>${lbl}</span></span><span id="bd-${id}" class="v52-pill v52-pill-red" style="display:none;">0</span></button>`).join('');
+    const lock = sidebar.querySelector('#admLockSideBtn')?.parentElement;
+    if (lock && lock.parentElement === sidebar) sidebar.insertBefore(grp, lock); else sidebar.appendChild(grp);
+    grp.querySelectorAll('.v52-side-btn').forEach((btn) => { btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); activatePanel(btn.dataset.panel); }; });
 
     for (const [id, lbl] of TABS) {
       let sec = document.getElementById(`panel-${id}`);
@@ -105,9 +143,12 @@
       const d = await r.json(); if (!r.ok || !d.ok) return;
       data = d; const c = d.counts || {};
       const sb = (id, n) => { const el = document.getElementById(`bd-${id}`); if (el) { el.textContent = String(n || 0); el.style.display = n > 0 ? 'inline-flex' : 'none'; } };
+      sb('v52-notifs', c.unreadAlerts);
       sb('v52-bluemark', c.pendingBlueMarks);
       sb('v52-finance', (c.pendingExchanges || 0) + (c.pendingWithdrawals || 0) + (c.pendingGiftSlips || 0));
-      sb('v52-reports', (c.unreadAlerts || 0) + (c.openReports || 0) + (c.pendingAppeals || 0));
+      sb('v52-reports', (c.openReports || 0) + (c.pendingAppeals || 0));
+      const bellCnt = document.getElementById('v63AdmBellCnt');
+      if (bellCnt) { bellCnt.textContent = String(c.unreadAlerts || 0); bellCnt.style.display = (c.unreadAlerts || 0) > 0 ? 'inline-flex' : 'none'; }
       renderAll();
     } catch (_) {}
   }
@@ -131,90 +172,132 @@
     const st = data.state, p = st.adminPermissions || {};
     renderAds();
 
-    // 1. MASTER PERMISSIONS + ADMIN-ONLY MANUAL UPDATE CONTROL + 12-SEASON UI (ZERO DUPLICATE GEO-BLOCK!)
-    const pMs = document.getElementById('panel-v52-master');
-    if (pMs) {
-      const rel = st.manualReleases || { shop: { enabled: false, latestVersion: CURRENT_VER, notes: '' }, studio: { enabled: false, latestVersion: CURRENT_VER, notes: '' } };
-      const checks = [
-        ['liveStreamingEnabled',       'TIVO STUDIO Live ထုတ်လွှင့်ခွင့် ဖွင့်မည်'],
-        ['requireLinkedShopForLive',   'TIVO SHOP ချိတ်မှ Live လွှင့်ခွင့်ပြုမည်'],
-        ['videoUploadsEnabled',        'YouTube Style Video & Highlight တင်ခွင့်'],
-        ['creatorRewardEnabled',       'View & Like အလိုက် Creator ပိုက်ဆံပေးစနစ်'],
-        ['blueMarkTrialEnabled',       'Blue Mark ၁ လ အခမဲ့ အစမ်းသုံး ခွင့်ပြုမည်'],
-        ['blueMarkPromoBannerEnabled', 'Blue Mark ၁ လ အခမဲ့ ကြော်ငြာ Banner ပြသမည်'],
-        ['blueMarkPaidRenewalEnabled', 'Blue Mark ငွေချေသက်တမ်းတိုး ခွင့်ပြုမည်'],
-        ['blueMarkRequireNameMatch',   'Blue Mark — အကောင့်အမည် တိုက်စစ်မည်'],
-        ['blueMarkRequireFaceScan',    'Blue Mark — မျက်နှာစကန် အစစ် စစ်မည်'],
-        ['blueMarkRequireSecurityPin', 'Blue Mark — ၆ လုံး Security PIN မဖြစ်မနေထည့်မည်'],
-        ['blueMarkAutoApproveTrial',   'Blue Mark ၁ လ အခမဲ့ကို Auto-Approve လုပ်မည်'],
-        ['giftExchangeEnabled',        'Studio ဝင်ငွေ → TIVO SHOP Wallet လဲခွင့်'],
-        ['giftExchangeAutoApprove',    'Studio ဝင်ငွေလဲလှယ်မှု Auto-Approve လုပ်မည်'],
-        ['shopBankWithdrawEnabled',    'TIVO SHOP Wallet → ကိုယ်ပိုင်ဘဏ် ငွေထုတ်ခွင့်'],
-        ['diamondUcGiftsEnabled',      'Streamer Game ID စိန်/UC လက်ဆောင်စနစ်'],
-        ['aiVoiceEnabled',             'Live AI Voice အသံဖတ်ပြစနစ်'],
-        ['adsEnabled',                 'Google 2-Stage ကြော်ငြာစနစ်'],
-        ['reportsEnabled',             'User တိုင်ကြားမှုစနစ် ဖွင့်မည်'],
-        ['appealsEnabled',             'အကောင့်ပိတ် အယူခံတင်ခွင့် ဖွင့်မည်'],
-      ];
-      const tc = st.themeConfig || {}, cat = data.themeCatalog || [], act = data.activeTheme || {};
-      pMs.innerHTML = `<div class="v52-card" style="border-color:rgba(56,189,248,0.4);">
-        <strong style="font-size:15px;display:block;margin-bottom:6px;">Admin-Only Manual Update Control (အော်တိုအပ်ဒိတ် ပိတ်ထားပြီး)</strong>
-        <div style="font-size:12px;color:#94A3B8;margin-bottom:10px;">Admin မှ အောက်ပါခလုတ်ဖွင့်၍ ဗာရှင်းအသစ် (${CURRENT_VER} ထက်ကြီးသော) ထုတ်ပြန်မှသာ User/Studio ရှိ "App Update" ခလုတ်နှိပ်ချိန်တွင် အပ်ဒိတ်အသစ် ပေါ်ပါမည်။</div>
+    // SCREEN 1: DEDICATED NOTIFICATION CENTER & UNIFIED SLIPS LEDGER
+    const pNf = document.getElementById('panel-v52-notifs');
+    if (pNf) {
+      const al = st.adminAlerts || [], slips = data.unifiedSlips || [];
+      pNf.innerHTML = `<div class="v52-card" style="border-color:rgba(56,189,248,0.38);">
+        <strong style="font-size:15px;display:block;margin-bottom:8px;">User နှင့် Studio သို့ နိုတီ (Notification) တိုက်ရိုက်ပို့မည်</strong>
         <div class="v52-grid-2">
-          <div style="padding:10px;border-radius:10px;background:#070C17;">
-            <strong style="font-size:13px;color:#38BDF8;display:block;margin-bottom:6px;">TIVO SHOP Update</strong>
-            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:6px;"><input type="checkbox" id="relShEn" ${rel.shop?.enabled ? 'checked' : ''}/> Shop Update ခွင့်ပြုမည်</label>
-            <input id="relShVer" class="v52-input" value="${esc(rel.shop?.latestVersion || CURRENT_VER)}" placeholder="e.g. 62.1.0"/>
-            <input id="relShNote" class="v52-input" style="margin-top:6px;" value="${esc(rel.shop?.notes || '')}" placeholder="Release Notes"/>
-          </div>
-          <div style="padding:10px;border-radius:10px;background:#070C17;">
-            <strong style="font-size:13px;color:#38BDF8;display:block;margin-bottom:6px;">TIVO STUDIO Update</strong>
-            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:6px;"><input type="checkbox" id="relStEn" ${rel.studio?.enabled ? 'checked' : ''}/> Studio Update ခွင့်ပြုမည်</label>
-            <input id="relStVer" class="v52-input" value="${esc(rel.studio?.latestVersion || CURRENT_VER)}" placeholder="e.g. 62.1.0"/>
-            <input id="relStNote" class="v52-input" style="margin-top:6px;" value="${esc(rel.studio?.notes || '')}" placeholder="Release Notes"/>
-          </div>
+          <select id="nfTarget" class="v52-select"><option value="all">TIVO SHOP + TIVO STUDIO (၂ ခုလုံး)</option><option value="shop">TIVO SHOP Users သီးသန့်</option><option value="studio">TIVO STUDIO Creators သီးသန့်</option></select>
+          <select id="nfSev" class="v52-select"><option value="info">သတင်းအချက်အလက် (Info)</option><option value="success">အောင်မြင်မှု / ပရိုမိုးရှင်း</option><option value="danger">အရေးကြီး သတိပေးချက်</option></select>
+          <input id="nfTitle" class="v52-input" placeholder="နိုတီ ခေါင်းစဉ် *"/>
+          <input id="nfUserId" class="v52-input" placeholder="သီးသန့်ပို့လိုလျှင် TV-ID / ST-ID (Optional)"/>
         </div>
-        <button type="button" id="relSaveBtn" class="v52-btn v52-btn-primary v52-btn-sm" style="margin-top:10px;">Admin Update Release သိမ်းမည်</button>
+        <textarea id="nfMsg" class="v52-textarea" rows="2" style="margin-top:8px;" placeholder="User နှင့် Studio နိုတီခေါင်းလောင်းတွင် ပေါ်စေလိုသော စာသား *"></textarea>
+        <button type="button" id="nfSendBtn" class="v52-btn v52-btn-primary v52-btn-sm" style="margin-top:8px;">နိုတီ ချက်ချင်းပေးပို့မည်</button>
       </div>
-      <div class="v52-card"><strong>Admin Master ခွင့်ပြုချက်အားလုံး (၁၉ ချက်) &amp; နှုန်းထားများ</strong>
-        <div class="v52-perm-grid" style="margin-top:10px;">${checks.map(([k, lbl]) => `<label class="v52-perm-item"><span>${lbl}</span><input type="checkbox" data-pk="${k}" ${p[k] ? 'checked' : ''} style="width:18px;height:18px;"/></label>`).join('')}</div>
-        <div class="v52-grid-2" style="margin-top:12px;">
-          <div><label class="v52-lbl">1K Views (MMK)</label><input id="pmRv" type="number" class="v52-input" value="${Number(p.rewardMmkPer1kViews ?? 1500)}"/></div>
-          <div><label class="v52-lbl">100 Likes (MMK)</label><input id="pmRl" type="number" class="v52-input" value="${Number(p.rewardMmkPer100Likes ?? 500)}"/></div>
-          <div><label class="v52-lbl">Blue Mark Min Age</label><input id="pmAge" type="number" class="v52-input" value="${Number(p.blueMarkMinAge ?? 16)}"/></div>
-          <div><label class="v52-lbl">Blue Mark Trial Days</label><input id="pmTD" type="number" class="v52-input" value="${Number(p.blueMarkTrialDays ?? 30)}"/></div>
-          <div><label class="v52-lbl">Blue Mark Renewal (MMK)</label><input id="pmBPr" type="number" class="v52-input" value="${Number(p.blueMarkPaidPriceMmk ?? 15000)}"/></div>
-          <div><label class="v52-lbl">Blue Mark Paid Days</label><input id="pmPD" type="number" class="v52-input" value="${Number(p.blueMarkPaidDays ?? 30)}"/></div>
-          <div><label class="v52-lbl">Gift → SHOP Wallet (%)</label><input id="pmGR" type="number" class="v52-input" value="${Number(p.giftExchangeRatePercent ?? 90)}"/></div>
-          <div><label class="v52-lbl">Gift Min Exchange (MMK)</label><input id="pmGM" type="number" class="v52-input" value="${Number(p.giftExchangeMinMmk ?? 1000)}"/></div>
-          <div><label class="v52-lbl">Bank Withdraw Min (MMK)</label><input id="pmWMin" type="number" class="v52-input" value="${Number(p.withdrawMinMmk ?? 10000)}"/></div>
-          <div><label class="v52-lbl">Bank Withdraw Daily Max</label><input id="pmWMax" type="number" class="v52-input" value="${Number(p.withdrawMaxDailyMmk ?? 500000)}"/></div>
-          <div><label class="v52-lbl">Bank Withdraw Fee (%)</label><input id="pmWFee" type="number" class="v52-input" value="${Number(p.withdrawFeePercent ?? 5)}"/></div>
-        </div>
-        <button type="button" id="pmSave" class="v52-btn v52-btn-primary" style="margin-top:12px;">Admin ခွင့်ပြုချက်အားလုံး သိမ်းဆည်းမည်</button>
+      <div class="v52-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>Admin Real-Time သတိပေးချက်များ (${al.length})</strong><button type="button" id="rdAll" class="v52-btn v52-btn-sm">အားလုံးဖတ်ပြီးမှတ်</button></div>
+        <div style="max-height:220px;overflow-y:auto;">${al.slice(0, 30).map((a) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;"><strong>${esc(a.title)}</strong> ${!a.read ? '<span class="v52-pill v52-pill-red">NEW</span>' : ''}<div style="color:#94A3B8;margin-top:2px;">${esc(a.detail)}</div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">သတိပေးချက် မရှိသေးပါ။</div>'}</div>
       </div>
-      <div class="v52-card"><strong>၁၂ ရာသီနှင့် ပွဲတော် UI ဒီဇိုင်း (လက်ရှိ: ${esc(act.nameMy || act.id)})</strong>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><select id="thSel" class="v52-select" style="flex:1;min-width:200px;"><option value="auto" ${tc.override === 'auto' ? 'selected' : ''}>Auto Calendar (၁၂ ရာသီ အလိုအလျောက်)</option>${cat.map((c) => `<option value="${esc(c.id)}" ${tc.override === c.id ? 'selected' : ''}>${esc(c.badge)} — ${esc(c.nameMy)}</option>`).join('')}</select><button type="button" id="thSv" class="v52-btn v52-btn-primary v52-btn-sm">သိမ်းမည်</button></div>
+      <div class="v52-card"><strong>ဘဏ်စလစ်နှင့် ငွေလွှဲ/ငွေထုတ် မှတ်တမ်းအားလုံး (${slips.length})</strong>
+        <div style="max-height:260px;overflow-y:auto;margin-top:8px;">${slips.slice(0, 40).map((s) => `<div style="padding:8px;margin-bottom:5px;border-radius:9px;background:#070C17;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><div><span class="v52-pill ${s.direction === 'OUT' ? 'v52-pill-red' : s.direction === 'TRANSFER' ? 'v52-pill-gold' : 'v52-pill-green'}">${esc(s.source)}</span> <strong>${esc(s.userName)}</strong><div style="color:#94A3B8;">${esc(s.bankName)} • TX: ${esc(s.txId)} ${s.slipUrl ? `<a href="${esc(s.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div></div><div style="text-align:right;"><strong>${Number(s.amountMmk).toLocaleString()} MMK</strong><div style="font-size:11px;color:#38BDF8;">${esc(s.status)}</div></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">စလစ်မှတ်တမ်း မရှိသေးပါ။</div>'}</div>
       </div>`;
-
-      pMs.querySelector('#relSaveBtn').onclick = async () => {
-        const body = {
-          shop: { enabled: pMs.querySelector('#relShEn').checked, latestVersion: pMs.querySelector('#relShVer').value.trim() || CURRENT_VER, notes: pMs.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: pMs.querySelector('#relStEn').checked, latestVersion: pMs.querySelector('#relStVer').value.trim() || CURRENT_VER, notes: pMs.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
-        };
-        const d = await (await origFetch('/api/v52/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
-        if (d.ok) { admToast('Admin Update Release သိမ်းဆည်းပြီးပါပြီ'); loadV52Admin(); } else admToast(d.error || 'Error', false);
+      pNf.querySelector('#rdAll').onclick = async () => { await origFetch('/api/v52/admin/alerts/read-all', { method: 'POST', headers: hdr() }); loadV52Admin(); };
+      pNf.querySelector('#nfSendBtn').onclick = async () => {
+        const title = pNf.querySelector('#nfTitle').value.trim(), message = pNf.querySelector('#nfMsg').value.trim();
+        if (!title || !message) return admToast('ခေါင်းစဉ်နှင့် စာသား အပြည့်အစုံ ရေးပါ', false);
+        const d = await (await origFetch('/api/v52/admin/notifications/broadcast', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetPlatform: pNf.querySelector('#nfTarget').value, severity: pNf.querySelector('#nfSev').value, targetActorId: pNf.querySelector('#nfUserId').value.trim(), title, message }) })).json();
+        if (d.ok) { admToast('နိုတီ ချက်ချင်းပေးပို့ပြီးပါပြီ'); pNf.querySelector('#nfTitle').value = ''; pNf.querySelector('#nfMsg').value = ''; } else admToast(d.error || 'Error', false);
       };
-      pMs.querySelector('#pmSave').onclick = async () => {
-        const body = { rewardMmkPer1kViews: Number(pMs.querySelector('#pmRv').value || 1500), rewardMmkPer100Likes: Number(pMs.querySelector('#pmRl').value || 500), blueMarkMinAge: Number(pMs.querySelector('#pmAge').value || 16), blueMarkTrialDays: Number(pMs.querySelector('#pmTD').value || 30), blueMarkPaidPriceMmk: Number(pMs.querySelector('#pmBPr').value || 15000), blueMarkPaidDays: Number(pMs.querySelector('#pmPD').value || 30), giftExchangeRatePercent: Number(pMs.querySelector('#pmGR').value || 90), giftExchangeMinMmk: Number(pMs.querySelector('#pmGM').value || 1000), withdrawMinMmk: Number(pMs.querySelector('#pmWMin').value || 10000), withdrawMaxDailyMmk: Number(pMs.querySelector('#pmWMax').value || 500000), withdrawFeePercent: Number(pMs.querySelector('#pmWFee').value || 5) };
-        pMs.querySelectorAll('[data-pk]').forEach((c) => { body[c.dataset.pk] = c.checked; });
-        const d = await (await origFetch('/api/v52/admin/permissions', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
-        if (d.ok) { admToast('Admin ခွင့်ပြုချက်အားလုံး သိမ်းပြီးပါပြီ'); loadV52Admin(); } else admToast(d.error || 'Error', false);
-      };
-      pMs.querySelector('#thSv').onclick = async () => { await origFetch('/api/v52/admin/theme', { method: 'POST', headers: hdr(), body: JSON.stringify({ override: pMs.querySelector('#thSel').value, enableSeasonalButtons: true }) }); admToast('Seasonal UI ပြောင်းပြီး'); loadV52Admin(); };
     }
 
-    // 2. BLUE MARK
+    // SCREEN 2: DEDICATED ADMIN-ONLY MANUAL UPDATE CONTROL SCREEN
+    const pUp = document.getElementById('panel-v52-updates');
+    if (pUp) {
+      const rel = st.manualReleases || { shop: { enabled: false, latestVersion: CURRENT_VER, notes: '' }, studio: { enabled: false, latestVersion: CURRENT_VER, notes: '' } };
+      pUp.innerHTML = `<div class="v52-card" style="border-color:rgba(56,189,248,0.42);">
+        <strong style="font-size:15.5px;display:block;margin-bottom:6px;">Admin-Only Manual Update Control (အော်တိုအပ်ဒိတ် လုံးဝပိတ်ထားသည်)</strong>
+        <div style="font-size:12.5px;color:#94A3B8;margin-bottom:12px;">Admin မှ ဖွင့်၍ သိမ်းဆည်းလိုက်သည်နှင့် TIVO SHOP နှင့် TIVO STUDIO တွင် **အပ်ဒိတ်သတိပေးချက် + နိုတီခေါင်းလောင်း + App Update ခလုတ်** ချက်ချင်းပေါ်လာပါမည် (အော်တို Refresh မလုပ်ဘဲ User နှိပ်မှ အပ်ဒိတ်သွင်းမည်)။</div>
+        <div class="v52-grid-2">
+          <div style="padding:12px;border-radius:12px;background:#070C17;border:1px solid ${rel.shop?.enabled ? 'rgba(16,185,129,0.5)' : 'rgba(148,163,184,0.18)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="color:#38BDF8;">TIVO SHOP Update</strong><span class="v52-pill ${rel.shop?.enabled ? 'v52-pill-green' : ''}">${rel.shop?.enabled ? 'PUBLISHED' : 'OFF'}</span></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${rel.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> Shop Update ခွင့်ပြုဖွင့်မည်</label>
+            <div style="display:flex;gap:6px;"><input id="relShVer" class="v52-input" value="${esc(rel.shop?.latestVersion || CURRENT_VER)}"/><button type="button" id="relShBump" class="v52-btn v52-btn-sm">+0.1</button></div>
+            <textarea id="relShNote" class="v52-textarea" rows="2" style="margin-top:7px;" placeholder="ပြင်ဆင်ထားသော အချက်များ...">${esc(rel.shop?.notes || '')}</textarea>
+          </div>
+          <div style="padding:12px;border-radius:12px;background:#070C17;border:1px solid ${rel.studio?.enabled ? 'rgba(16,185,129,0.5)' : 'rgba(148,163,184,0.18)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="color:#38BDF8;">TIVO STUDIO Update</strong><span class="v52-pill ${rel.studio?.enabled ? 'v52-pill-green' : ''}">${rel.studio?.enabled ? 'PUBLISHED' : 'OFF'}</span></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${rel.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> Studio Update ခွင့်ပြုဖွင့်မည်</label>
+            <div style="display:flex;gap:6px;"><input id="relStVer" class="v52-input" value="${esc(rel.studio?.latestVersion || CURRENT_VER)}"/><button type="button" id="relStBump" class="v52-btn v52-btn-sm">+0.1</button></div>
+            <textarea id="relStNote" class="v52-textarea" rows="2" style="margin-top:7px;" placeholder="ပြင်ဆင်ထားသော အချက်များ...">${esc(rel.studio?.notes || '')}</textarea>
+          </div>
+        </div>
+        <button type="button" id="relSaveBtn" class="v52-btn v52-btn-primary" style="margin-top:12px;">Admin Update ထုတ်ပြန်ပြီး နိုတီပို့မည်</button>
+      </div>`;
+      const bump = (inp) => { const ps = String(inp.value || CURRENT_VER).split('.').map(Number); ps[2] = (ps[2] || 0) + 1; inp.value = `${ps[0] || 63}.${ps[1] || 0}.${ps[2]}`; };
+      pUp.querySelector('#relShBump').onclick = () => bump(pUp.querySelector('#relShVer'));
+      pUp.querySelector('#relStBump').onclick = () => bump(pUp.querySelector('#relStVer'));
+      pUp.querySelector('#relSaveBtn').onclick = async () => {
+        const body = {
+          shop: { enabled: pUp.querySelector('#relShEn').checked, latestVersion: pUp.querySelector('#relShVer').value.trim() || CURRENT_VER, notes: pUp.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: pUp.querySelector('#relStEn').checked, latestVersion: pUp.querySelector('#relStVer').value.trim() || CURRENT_VER, notes: pUp.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+        };
+        const d = await (await origFetch('/api/v52/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
+        if (d.ok) { admToast('Admin Update ထုတ်ပြန်ပြီး User/Studio သို့ နိုတီပို့ပြီးပါပြီ!'); loadV52Admin(); } else admToast(d.error || 'Error', false);
+      };
+    }
+
+    // SCREEN 3: DEDICATED MASTER PERMISSIONS (CLEAN 3 SUB-TABS — ZERO WALL OF CHECKBOXES!)
+    const pPm = document.getElementById('panel-v52-perms');
+    if (pPm) {
+      const groups = {
+        live: [
+          ['liveStreamingEnabled', 'TIVO STUDIO Live ထုတ်လွှင့်ခွင့် ဖွင့်မည်'],
+          ['requireLinkedShopForLive', 'TIVO SHOP ချိတ်မှ Live လွှင့်ခွင့်ပြုမည်'],
+          ['videoUploadsEnabled', 'YouTube Style Video & Highlight တင်ခွင့်'],
+          ['creatorRewardEnabled', 'View & Like အလိုက် Creator ပိုက်ဆံပေးစနစ်'],
+          ['diamondUcGiftsEnabled', 'Streamer Game ID စိန်/UC လက်ဆောင်စနစ်'],
+          ['aiVoiceEnabled', 'Live AI Voice အသံဖတ်ပြစနစ်'],
+          ['adsEnabled', 'Google 2-Stage ကြော်ငြာစနစ်'],
+        ],
+        bluemark: [
+          ['blueMarkTrialEnabled', 'Blue Mark ၁ လ အခမဲ့ အစမ်းသုံး ခွင့်ပြုမည်'],
+          ['blueMarkPromoBannerEnabled', 'Blue Mark ၁ လ အခမဲ့ ကြော်ငြာ Banner ပြသမည်'],
+          ['blueMarkPaidRenewalEnabled', 'Blue Mark ငွေချေသက်တမ်းတိုး ခွင့်ပြုမည်'],
+          ['blueMarkRequireNameMatch', 'Blue Mark — အကောင့်အမည် တိုက်စစ်မည်'],
+          ['blueMarkRequireFaceScan', 'Blue Mark — မျက်နှာစကန် အစစ် စစ်မည်'],
+          ['blueMarkRequireSecurityPin', 'Blue Mark — ၆ လုံး Security PIN မဖြစ်မနေထည့်မည်'],
+          ['blueMarkAutoApproveTrial', 'Blue Mark ၁ လ အခမဲ့ကို Auto-Approve လုပ်မည်'],
+        ],
+        finance: [
+          ['giftExchangeEnabled', 'Studio ဝင်ငွေ → TIVO SHOP Wallet လဲခွင့်'],
+          ['giftExchangeAutoApprove', 'Studio ဝင်ငွေလဲလှယ်မှု Auto-Approve လုပ်မည်'],
+          ['shopBankWithdrawEnabled', 'TIVO SHOP Wallet → ကိုယ်ပိုင်ဘဏ် ငွေထုတ်ခွင့်'],
+          ['reportsEnabled', 'User တိုင်ကြားမှုစနစ် ဖွင့်မည်'],
+          ['appealsEnabled', 'အကောင့်ပိတ် အယူခံတင်ခွင့် ဖွင့်မည်'],
+        ],
+      };
+      pPm.innerHTML = `<div class="v52-card">
+        <strong style="font-size:15px;display:block;margin-bottom:10px;">Master ခွင့်ပြုချက်များနှင့် စနစ်နှုန်းထားများ</strong>
+        <div class="v52-tab-row v63-scroll-tabs">
+          <button type="button" class="v52-tab-btn ${activePermTab === 'live' ? 'active' : ''}" data-pt="live">Live &amp; Creator</button>
+          <button type="button" class="v52-tab-btn ${activePermTab === 'bluemark' ? 'active' : ''}" data-pt="bluemark">Blue Mark</button>
+          <button type="button" class="v52-tab-btn ${activePermTab === 'finance' ? 'active' : ''}" data-pt="finance">Finance &amp; Safety</button>
+        </div>
+        <div class="v52-perm-grid">${(groups[activePermTab] || groups.live).map(([k, lbl]) => `<label class="v52-perm-item"><span>${lbl}</span><input type="checkbox" data-pk="${k}" ${p[k] ? 'checked' : ''} style="width:18px;height:18px;"/></label>`).join('')}</div>
+        <div class="v52-grid-2" style="margin-top:12px;">
+          ${activePermTab === 'live' ? `<div><label class="v52-lbl">1K Views (MMK)</label><input id="pmRv" type="number" class="v52-input" value="${Number(p.rewardMmkPer1kViews ?? 1500)}"/></div><div><label class="v52-lbl">100 Likes (MMK)</label><input id="pmRl" type="number" class="v52-input" value="${Number(p.rewardMmkPer100Likes ?? 500)}"/></div>` : ''}
+          ${activePermTab === 'bluemark' ? `<div><label class="v52-lbl">Min Age</label><input id="pmAge" type="number" class="v52-input" value="${Number(p.blueMarkMinAge ?? 16)}"/></div><div><label class="v52-lbl">Trial Days</label><input id="pmTD" type="number" class="v52-input" value="${Number(p.blueMarkTrialDays ?? 30)}"/></div><div><label class="v52-lbl">Renewal Price (MMK)</label><input id="pmBPr" type="number" class="v52-input" value="${Number(p.blueMarkPaidPriceMmk ?? 15000)}"/></div><div><label class="v52-lbl">Paid Days</label><input id="pmPD" type="number" class="v52-input" value="${Number(p.blueMarkPaidDays ?? 30)}"/></div>` : ''}
+          ${activePermTab === 'finance' ? `<div><label class="v52-lbl">Gift → SHOP Wallet (%)</label><input id="pmGR" type="number" class="v52-input" value="${Number(p.giftExchangeRatePercent ?? 90)}"/></div><div><label class="v52-lbl">Gift Min (MMK)</label><input id="pmGM" type="number" class="v52-input" value="${Number(p.giftExchangeMinMmk ?? 1000)}"/></div><div><label class="v52-lbl">Withdraw Min (MMK)</label><input id="pmWMin" type="number" class="v52-input" value="${Number(p.withdrawMinMmk ?? 10000)}"/></div><div><label class="v52-lbl">Daily Max (MMK)</label><input id="pmWMax" type="number" class="v52-input" value="${Number(p.withdrawMaxDailyMmk ?? 500000)}"/></div><div><label class="v52-lbl">Withdraw Fee (%)</label><input id="pmWFee" type="number" class="v52-input" value="${Number(p.withdrawFeePercent ?? 5)}"/></div>` : ''}
+        </div>
+        <button type="button" id="pmSave" class="v52-btn v52-btn-primary" style="margin-top:12px;">ဤအပိုင်း ခွင့်ပြုချက်များ သိမ်းဆည်းမည်</button>
+      </div>`;
+      pPm.querySelectorAll('[data-pt]').forEach((tb) => { tb.onclick = () => { activePermTab = tb.dataset.pt; renderAll(); }; });
+      pPm.querySelector('#pmSave').onclick = async () => {
+        const body = { ...p };
+        pPm.querySelectorAll('[data-pk]').forEach((c) => { body[c.dataset.pk] = c.checked; });
+        const num = (id, key) => { const el = pPm.querySelector(`#${id}`); if (el) body[key] = Number(el.value || 0); };
+        num('pmRv', 'rewardMmkPer1kViews'); num('pmRl', 'rewardMmkPer100Likes'); num('pmAge', 'blueMarkMinAge');
+        num('pmTD', 'blueMarkTrialDays'); num('pmBPr', 'blueMarkPaidPriceMmk'); num('pmPD', 'blueMarkPaidDays');
+        num('pmGR', 'giftExchangeRatePercent'); num('pmGM', 'giftExchangeMinMmk'); num('pmWMin', 'withdrawMinMmk');
+        num('pmWMax', 'withdrawMaxDailyMmk'); num('pmWFee', 'withdrawFeePercent');
+        const d = await (await origFetch('/api/v52/admin/permissions', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
+        if (d.ok) { admToast('Master ခွင့်ပြုချက်များ သိမ်းဆည်းပြီးပါပြီ'); loadV52Admin(); } else admToast(d.error || 'Error', false);
+      };
+    }
+
+    // SCREEN 4: DEDICATED BLUE MARK
     const pBm = document.getElementById('panel-v52-bluemark');
     if (pBm) {
       const q = st.blueMarkQueue || [];
@@ -224,7 +307,7 @@
           ${a.faceScanUrl ? `<a href="${esc(a.faceScanUrl)}" target="_blank"><img src="${esc(a.faceScanUrl)}" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid #10B981;" alt="Face"/></a>` : ''}
           <div style="flex:1;min-width:210px;font-size:12px;">
             <div><strong>${esc(a.channelName)} (@${esc(a.handle)})</strong> <span class="v52-pill ${a.nameMatchesAccount ? 'v52-pill-green' : 'v52-pill-red'}">${a.nameMatchesAccount ? 'NAME MATCHED' : 'MISMATCH'}</span> <span class="v52-pill v52-pill-gold">${a.planType === 'trial_30d' ? '1-MO FREE' : esc(a.planType)}</span></div>
-            <div style="color:#CBD5E1;margin:4px 0;">Age: <strong>${esc(a.age)}</strong> • Sharpness: <strong>${a.faceSharpnessScore || 0}</strong> • Yaw: <strong>${a.faceYawDelta || 0}</strong> • Status: <strong>${esc(a.status)}</strong></div>
+            <div style="color:#CBD5E1;margin:4px 0;">Age: <strong>${esc(a.age)}</strong> • Sharpness: <strong>${a.faceSharpnessScore || 0}</strong> • Status: <strong>${esc(a.status)}</strong></div>
             <div style="color:#94A3B8;">${esc(a.contactEmail)} • ${esc(a.contactPhone)}</div>
             ${a.txId ? `<div style="color:#FDE047;">Paid Slip: ${esc(a.bankName)} • TX: ${esc(a.txId)} ${a.slipUrl ? `<a href="${esc(a.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
             <div style="display:flex;gap:6px;margin-top:7px;"><button type="button" class="v52-btn v52-btn-sm v52-btn-success bmd" data-id="${esc(a.id)}" data-d="APPROVED_TRIAL_30D" data-days="30">အတည်ပြု (၃၀ ရက်)</button><button type="button" class="v52-btn v52-btn-sm v52-btn-primary bmd" data-id="${esc(a.id)}" data-d="APPROVED_PAID" data-days="90">အတည်ပြု (၉၀ ရက်)</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger bmd" data-id="${esc(a.id)}" data-d="REJECTED">ပယ်ချ</button></div>
@@ -236,7 +319,7 @@
       pBm.querySelectorAll('.bmd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/bluemark/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ decision: b.dataset.d, days: Number(b.dataset.days || 30) }) }); admToast('Updated'); loadV52Admin(); }; });
     }
 
-    // 3. FINANCE
+    // SCREEN 5: DEDICATED CREATOR FINANCE (EXCHANGE + BANK WITHDRAWAL + GIFT SLIPS)
     const pFin = document.getElementById('panel-v52-finance');
     if (pFin) {
       const exs = st.giftExchanges || [], wds = st.shopWithdrawals || [], gords = st.giftOrders || [], cat = st.giftCatalog || [];
@@ -250,17 +333,26 @@
       pFin.querySelector('#gSv').onclick = async () => { const nc = cat.map((g, i) => ({ ...g, priceMmk: Number(pFin.querySelector(`.gp[data-i="${i}"]`)?.value || g.priceMmk), durationSec: Number(pFin.querySelector(`.gd[data-i="${i}"]`)?.value || g.durationSec) })); await origFetch('/api/v52/admin/gifts/config', { method: 'POST', headers: hdr(), body: JSON.stringify({ giftCatalog: nc }) }); admToast('Saved'); loadV52Admin(); };
     }
 
-    // 4. UNIFIED SLIPS + ALERTS + REPORTS + APPEALS
+    // SCREEN 6: DEDICATED REPORTS & APPEALS
     const pRep = document.getElementById('panel-v52-reports');
     if (pRep) {
-      const slips = data.unifiedSlips || [], al = st.adminAlerts || [], reps = st.reports || [], apls = st.appeals || [];
-      pRep.innerHTML = `<div class="v52-card"><strong>ဘဏ်စလစ်နှင့် ငွေလွှဲ/ငွေထုတ် မှတ်တမ်းအားလုံး (${slips.length})</strong><div style="max-height:240px;overflow-y:auto;margin-top:8px;">${slips.slice(0, 40).map((s) => `<div style="padding:7px;margin-bottom:5px;border-radius:9px;background:#070C17;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><div><span class="v52-pill ${s.direction === 'OUT' ? 'v52-pill-red' : s.direction === 'TRANSFER' ? 'v52-pill-gold' : 'v52-pill-green'}">${esc(s.source)}</span> <strong>${esc(s.userName)}</strong><div style="color:#94A3B8;">${esc(s.bankName)} • TX: ${esc(s.txId)} ${s.slipUrl ? `<a href="${esc(s.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div></div><div style="text-align:right;"><strong>${Number(s.amountMmk).toLocaleString()} MMK</strong><div style="font-size:11px;color:#38BDF8;">${esc(s.status)}</div></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div></div>
-      <div class="v52-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><strong>Admin သတိပေးချက်များ (${al.length})</strong><button type="button" id="rdAll" class="v52-btn v52-btn-sm">အားလုံးဖတ်ပြီးမှတ်</button></div><div style="max-height:180px;overflow-y:auto;">${al.slice(0, 25).map((a) => `<div style="padding:6px 8px;margin-bottom:4px;border-radius:8px;background:#070C17;font-size:12px;"><strong>${esc(a.title)}</strong> ${!a.read ? '<span class="v52-pill v52-pill-red">NEW</span>' : ''}<div style="color:#94A3B8;">${esc(a.detail)}</div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div></div>
-      <div class="v52-card"><strong>တိုင်ကြားမှုများ (${reps.length})</strong>${reps.map((r) => `<div style="padding:9px;margin-top:7px;border-radius:10px;background:#070C17;font-size:12px;"><strong>[${esc(r.category)}]</strong> ${esc(r.reporterName)} → <strong style="color:#FCA5A5;">${esc(r.targetName)}</strong> (${esc(r.status)})<div style="color:#FDE047;">"${esc(r.customText)}"</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><select class="v52-select rh" data-id="${esc(r.id)}" style="width:auto;padding:5px 8px;font-size:11.5px;"><option value="24">24h</option><option value="72">3d</option><option value="168">7d</option><option value="720">30d</option></select><button type="button" class="v52-btn v52-btn-sm v52-btn-gold ra" data-id="${esc(r.id)}" data-a="temp_ban">ယာယီ Ban</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger ra" data-id="${esc(r.id)}" data-a="ban_target">အပြီး Ban</button><button type="button" class="v52-btn v52-btn-sm ra" data-id="${esc(r.id)}" data-a="stop_live">Live ရပ်</button></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>
+      const reps = st.reports || [], apls = st.appeals || [];
+      pRep.innerHTML = `<div class="v52-card"><strong>တိုင်ကြားမှုများ (${reps.length})</strong>${reps.map((r) => `<div style="padding:9px;margin-top:7px;border-radius:10px;background:#070C17;font-size:12px;"><strong>[${esc(r.category)}]</strong> ${esc(r.reporterName)} → <strong style="color:#FCA5A5;">${esc(r.targetName)}</strong> (${esc(r.status)})<div style="color:#FDE047;">"${esc(r.customText)}"</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><select class="v52-select rh" data-id="${esc(r.id)}" style="width:auto;padding:5px 8px;font-size:11.5px;"><option value="24">24h</option><option value="72">3d</option><option value="168">7d</option><option value="720">30d</option></select><button type="button" class="v52-btn v52-btn-sm v52-btn-gold ra" data-id="${esc(r.id)}" data-a="temp_ban">ယာယီ Ban</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger ra" data-id="${esc(r.id)}" data-a="ban_target">အပြီး Ban</button><button type="button" class="v52-btn v52-btn-sm ra" data-id="${esc(r.id)}" data-a="stop_live">Live ရပ်</button></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>
       <div class="v52-card"><strong>အယူခံစာများ (${apls.length})</strong>${apls.map((a) => `<div style="padding:9px;margin-top:7px;border-radius:10px;background:#070C17;font-size:12px;"><strong>${esc(a.accountId)}</strong> (${esc(a.status)}) — ${esc(a.message)} ${a.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="v52-btn v52-btn-sm v52-btn-success ad" data-id="${esc(a.id)}" data-ok="1">Unban</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger ad" data-id="${esc(a.id)}" data-ok="0">Reject</button></div>` : ''}</div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>`;
-      pRep.querySelector('#rdAll').onclick = async () => { await origFetch('/api/v52/admin/alerts/read-all', { method: 'POST', headers: hdr() }); loadV52Admin(); };
       pRep.querySelectorAll('.ra').forEach((b) => { b.onclick = async () => { const hrs = b.dataset.a === 'temp_ban' ? Number(pRep.querySelector(`.rh[data-id="${b.dataset.id}"]`)?.value || 24) : 0; await origFetch(`/api/v52/admin/reports/${encodeURIComponent(b.dataset.id)}/action`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.a, tempHours: hrs }) }); admToast('Done'); loadV52Admin(); }; });
       pRep.querySelectorAll('.ad').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/appeals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('Done'); loadV52Admin(); }; });
+    }
+
+    // SCREEN 7: DEDICATED 12-SEASON UI THEME
+    const pTh = document.getElementById('panel-v52-theme');
+    if (pTh) {
+      const tc = st.themeConfig || {}, cat = data.themeCatalog || [], act = data.activeTheme || {};
+      pTh.innerHTML = `<div class="v52-card"><strong>၁၂ ရာသီနှင့် ပွဲတော်နေ့ရက် UI ဒီဇိုင်း</strong>
+        <div style="font-size:12.5px;color:#38BDF8;margin:6px 0 10px;">လက်ရှိ Theme: <strong>${esc(act.nameMy || act.id)}</strong> (${esc(act.mode || 'auto')})</div>
+        <select id="thSel" class="v52-select" style="margin-bottom:10px;"><option value="auto" ${tc.override === 'auto' ? 'selected' : ''}>Auto Calendar (၁၂ ရာသီ အလိုအလျောက်)</option>${cat.map((c) => `<option value="${esc(c.id)}" ${tc.override === c.id ? 'selected' : ''}>${esc(c.badge)} — ${esc(c.nameMy)}</option>`).join('')}</select>
+        <button type="button" id="thSv" class="v52-btn v52-btn-primary v52-btn-sm">Seasonal UI သိမ်းမည်</button>
+      </div>`;
+      pTh.querySelector('#thSv').onclick = async () => { await origFetch('/api/v52/admin/theme', { method: 'POST', headers: hdr(), body: JSON.stringify({ override: pTh.querySelector('#thSel').value, enableSeasonalButtons: true }) }); admToast('Seasonal UI ပြောင်းပြီး'); loadV52Admin(); };
     }
   }
 })();

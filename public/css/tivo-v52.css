@@ -323,3 +323,13 @@ body.v52-studio-page #motionCanvas, body.v52-studio-page #seasonFxLayer {
 #openAppUpdateBtn, #appUpdateModal, #studioUpdateModal, #forceUpdateOverlay { display: none !important; }
 .v52-toast { top: calc(14px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; border: none !important; background: rgba(11,18,34,0.96) !important; box-shadow: 0 10px 28px rgba(0,0,0,0.48) !important; }
 @media (min-width: 768px) { .v52-toast { top: 18px !important; right: 20px !important; left: auto !important; transform: none !important; } }
+
+/* === V63_GLOBAL_POLISH === */
+.v63-scroll-tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; scrollbar-width: none !important; }
+.v63-scroll-tabs .v52-tab-btn { flex: 0 0 auto !important; padding: 6px 12px !important; white-space: nowrap !important; }
+.v63-upd-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 1360px; margin: 8px auto; padding: 11px 14px; border-radius: 14px; background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(37,99,235,0.36)); border: 1px solid rgba(56,189,248,0.52); color: #F8FAFC; }
+@media (max-width: 600px) { .v63-upd-banner { margin: 8px 10px; } }
+/* Clear floating TIVO AI Voice FAB so it never blocks Wallet Copy or Profile Messenger buttons */
+body:not(.v52-admin-page):not(.v52-studio-page) { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important; }
+.st-upd-badge { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #6EE7B7; flex-shrink: 0; }
+.st-upd-badge.has-new { background: #2563EB; border-color: #7DD3FC; color: #FFFFFF; }

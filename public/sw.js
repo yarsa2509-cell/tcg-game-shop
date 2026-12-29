@@ -1,5 +1,5 @@
-// TIVO v62.0.0 — Zero Auto-Update Network-First SW
-const CACHE = 'tivo-static-v620';
+// TIVO v63.0.0 — Zero Auto-Update Network-First SW
+const CACHE = 'tivo-static-v630';
 self.addEventListener('install', () => {});
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); });
 self.addEventListener('fetch', (e) => { if (e.request.method !== 'GET') return; e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });
