@@ -1,5 +1,5 @@
-const SW_VERSION = 'tivo-sw-netfirst-v580';
-const RUNTIME_CACHE = 'tivo-runtime-v580';
+const SW_VERSION = 'tivo-sw-netfirst-v590';
+const RUNTIME_CACHE = 'tivo-runtime-v590';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

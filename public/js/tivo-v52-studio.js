@@ -9,29 +9,32 @@
   try { window.checkStudioUpdate = () => {}; window.openStudioUpdateModal = () => {}; } catch (_) {}
 
   const PRESETS = {
-    '480p':    { label: '480p SD • 1.2M',   fps: 24, bitrate: 1200000 },
-    '720p':    { label: '720p HD • 2.5M',   fps: 30, bitrate: 2500000 },
-    '1080p':   { label: '1080p FHD • 4.5M', fps: 30, bitrate: 4500000 },
-    '1080p60': { label: '1080p60 • 6.0M',   fps: 60, bitrate: 6000000 },
+    '480p':    { label: '480p • 1.2 Mbps',    fps: 24, bitrate: 1200000 },
+    '720p':    { label: '720p • 2.5 Mbps',    fps: 30, bitrate: 2500000 },
+    '1080p':   { label: '1080p • 4.5 Mbps',   fps: 30, bitrate: 4500000 },
+    '1080p60': { label: '1080p60 • 6.0 Mbps', fps: 60, bitrate: 6000000 },
   };
   let activeQ = localStorage.getItem('tivo_st_quality') || '1080p60';
   if (!PRESETS[activeQ]) activeQ = '720p';
-  let finData = null, micMuted = false;
+  let finData = null, micMuted = false, liveSec = 0, liveTick = null;
 
   const ICO = {
     cam:    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
-    flip:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><polyline points="15 9 15 12 12 12"/></svg>',
-    mic:    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
-    screen: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
-    fs:     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+    flip:   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><path d="M9 13a3 3 0 0 1 5.2-2"/><polyline points="15 9 15 12 12 12"/></svg>',
+    mic:    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>',
+    screen: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>',
+    mirror: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg>',
+    fs:     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
     dual:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="9" height="16" rx="2"/><rect x="13" y="4" width="9" height="16" rx="2"/></svg>',
     blur:   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/></svg>',
-    wallet: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
-    video:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
-    users:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
-    link:   '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    dl:     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    video:  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+    users:  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>',
+    link:   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    upd:    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
   };
+
+  const fmtHMS = (s) => [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
 
   const origOffer = RTCPeerConnection.prototype.createOffer;
   RTCPeerConnection.prototype.createOffer = async function (...args) {
@@ -75,6 +78,8 @@
         if (editHost && profSec.contains(editHost)) editHost.parentElement.insertBefore(grp, editHost);
         else profSec.appendChild(grp);
       }
+      const updRow = document.getElementById('opt1RowUpd');
+      if (updRow && !profSec.contains(updRow)) profSec.appendChild(updRow);
       const signOut = document.getElementById('stSignOutBtn');
       if (signOut && !profSec.contains(signOut)) {
         const sb = signOut.closest('div') || signOut;
@@ -94,7 +99,7 @@
     broadcast: { my: 'Live', en: 'Live', th: 'ไลฟ์', zh: '直播', id: 'Live', vi: 'Live', ja: 'ライブ', ko: '라이브' },
     sources:   { my: 'Sources', en: 'Sources', th: 'แหล่งภาพ', zh: '画面源', id: 'Sumber', vi: 'Nguồn', ja: 'ソース', ko: '소스' },
     match:     { my: 'Match', en: 'Match', th: 'แมตช์', zh: '赛事', id: 'Laga', vi: 'Trận đấu', ja: 'マッチ', ko: '매치' },
-    profile:   { my: 'ပရိုဖိုင်', en: 'Profile', th: 'โปรไฟล์', zh: '我的', id: 'Profil', vi: 'Hồ sơ', ja: 'プロフィール', ko: '프로필' },
+    profile:   { my: 'Profile', en: 'Profile', th: 'โปรไฟล์', zh: '我的', id: 'Profil', vi: 'Hồ sơ', ja: 'プロフィール', ko: '프로필' },
   };
   function syncBottomNavLang(codeOverride) {
     const code = codeOverride || V.getLang();
@@ -115,18 +120,20 @@
       if (lbl && lbl !== el) lbl.textContent = label;
     };
     setStat('stStatLives',     Number(finData?.totalVideoHearts || 0), 'Video Hearts');
-    setStat('stStatFollowers', Number(finData?.followersCount || 0),   'စောင့်ကြည့်သူ (Followers)');
-    setStat('stStatBlue',      Number(finData?.followingCount || 0),   'စောင့်နေသူ (Following)');
+    setStat('stStatFollowers', Number(finData?.followersCount || 0),   'Followers');
+    setStat('stStatBlue',      Number(finData?.followingCount || 0),   'Following');
     setStat('stStatVer',       Number(finData?.videosCount || 0),      'Videos');
 
     const langLbl = document.getElementById('stLangSubLbl');
-    if (langLbl) langLbl.textContent = V.getLangLabel(V.getLang());
+    if (langLbl) langLbl.textContent = `${V.getLangLabel(V.getLang())} • 8 Languages`;
     const bmLbl = document.getElementById('stBmSubLbl');
-    if (bmLbl) bmLbl.textContent = '၁ လ အခမဲ့ • မျက်နှာစကန် ၃ ဆင့် (Zero-ID)';
+    if (bmLbl) bmLbl.textContent = '1-Month Free Trial • Face Scan';
+    const emailEl = document.getElementById('stProfEmailLbl');
+    if (emailEl && finData?.linkedShopAccount) emailEl.textContent = `Linked: ${finData.linkedShopAccount.userId}`;
     const lkSub = document.getElementById('opt1ProfLkSub');
-    if (lkSub) lkSub.textContent = finData?.linkedShopAccount ? `ချိတ်ဆက်ပြီး: ${finData.linkedShopAccount.userId} (ပြောင်းလဲရန် နှိပ်ပါ)` : 'Live လွှင့်ရန်နှင့် ငွေထုတ်ရန် TIVO SHOP အကောင့် ချိတ်ဆက်ပါ';
+    if (lkSub) lkSub.textContent = finData?.linkedShopAccount ? `Connected: ${finData.linkedShopAccount.userId}` : 'Link your TIVO SHOP account';
     const exSub = document.getElementById('opt1ProfExSub');
-    if (exSub) exSub.textContent = `လက်ကျန် ${Number(finData?.giftBalance?.availableMmk || 0).toLocaleString()} MMK • Gift + View/Like → TIVO SHOP Wallet → ဘဏ်ထုတ်`;
+    if (exSub) exSub.textContent = `${Number(finData?.giftBalance?.availableMmk || 0).toLocaleString()} MMK • Wallet -> KBZPay / WavePay`;
   }
 
   async function refreshStudioData() {
@@ -135,13 +142,11 @@
       const d = await (await fetch(V.api('/api/v52/studio/finance'), { headers: V.authHdr(), cache: 'no-store' })).json();
       if (d.ok) {
         finData = d;
-        const gb = document.getElementById('opt1GiftBal');
-        if (gb) gb.textContent = `${Number(d.giftBalance?.availableMmk || 0).toLocaleString()} MMK`;
-        const lk = document.getElementById('opt1ShopPill');
-        if (lk) {
-          lk.textContent = d.linkedShopAccount ? `SHOP: ${d.linkedShopAccount.userId}` : 'TIVO SHOP ချိတ်ရန်';
-          lk.className = `opt1-chip ${d.linkedShopAccount ? 'shop-ok' : 'shop-no'}`;
-        }
+        const amtTxt = `${Number(d.giftBalance?.availableMmk || 0).toLocaleString()} MMK`;
+        const shopTxt = d.linkedShopAccount ? `SHOP: ${d.linkedShopAccount.userId}` : 'Link SHOP';
+        const shopCls = `opt1-chip ${d.linkedShopAccount ? 'shop-ok' : 'shop-no'}`;
+        ['opt1GiftBal', 'opt1PcGiftBal'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = amtTxt; });
+        ['opt1ShopPill', 'opt1PcShopPill'].forEach((id) => { const el = document.getElementById(id); if (el) { el.textContent = shopTxt; el.className = shopCls; } });
         paintCreatorStats();
       }
     } catch (_) {}
@@ -152,7 +157,7 @@
     const ov = document.createElement('div'); ov.id = 'opt1LinkModal'; ov.className = 'v52-modal-ov open';
     ov.innerHTML = `<div class="v52-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:15.5px;">TIVO SHOP အကောင့် ချိတ်ဆက်မည်</strong>
+        <strong style="font-size:15.5px;">TIVO SHOP Account Link</strong>
         <button type="button" id="opt1LkX" class="v52-btn v52-btn-sm">✕</button>
       </div>
       <div class="v52-card" style="font-size:12px;color:#CBD5E1;">Live လွှင့်ရန်နှင့် လက်ဆောင်/View/Like ဝင်ငွေများကို TIVO SHOP Wallet ထဲ လွှဲပြောင်းထုတ်ယူရန် သင့် TIVO SHOP အကောင့် (TV-ID သို့ Email) ကို ချိတ်ဆက်ပါ။</div>
@@ -255,11 +260,11 @@
           const list = fd.followers || [];
           b.innerHTML = `<div class="v52-card" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
             <div><small style="color:#94A3B8;font-size:10.5px;">Hearts</small><strong style="display:block;color:#FB7185;">${fd.totalVideoHearts || 0}</strong></div>
-            <div><small style="color:#94A3B8;font-size:10.5px;">စောင့်ကြည့်သူ</small><strong style="display:block;color:#38BDF8;">${fd.followersCount || 0}</strong></div>
-            <div><small style="color:#94A3B8;font-size:10.5px;">စောင့်နေသူ</small><strong style="display:block;color:#6EE7B7;">${fd.followingCount || 0}</strong></div>
+            <div><small style="color:#94A3B8;font-size:10.5px;">Followers</small><strong style="display:block;color:#38BDF8;">${fd.followersCount || 0}</strong></div>
+            <div><small style="color:#94A3B8;font-size:10.5px;">Following</small><strong style="display:block;color:#6EE7B7;">${fd.followingCount || 0}</strong></div>
             <div><small style="color:#94A3B8;font-size:10.5px;">Videos</small><strong style="display:block;color:#FACC15;">${fd.videosCount || 0}</strong></div>
           </div>
-          ${list.length ? list.map((f) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin-bottom:6px;border-radius:10px;background:#070C17;"><div style="display:flex;align-items:center;gap:8px;"><img src="${V.esc(f.avatar || '/assets/images/tivo-logo.png?v=580')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt=""/><div><strong style="font-size:12.5px;display:block;">${V.esc(f.name)}</strong><small style="font-size:11px;color:#94A3B8;">${V.esc(f.userId)}</small></div></div><button type="button" class="v52-btn v52-btn-sm ${f.followedBack ? 'v52-btn-success' : 'v52-btn-primary'} opt1-fb" data-uid="${V.esc(f.userId)}">${f.followedBack ? 'Followed Back' : 'Follow Back'}</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12.5px;">လက်ရှိ Follow လုပ်ထားသူ မရှိသေးပါ။</div>'}`;
+          ${list.length ? list.map((f) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin-bottom:6px;border-radius:10px;background:#070C17;"><div style="display:flex;align-items:center;gap:8px;"><img src="${V.esc(f.avatar || '/assets/images/tivo-logo.png?v=590')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt=""/><div><strong style="font-size:12.5px;display:block;">${V.esc(f.name)}</strong><small style="font-size:11px;color:#94A3B8;">${V.esc(f.userId)}</small></div></div><button type="button" class="v52-btn v52-btn-sm ${f.followedBack ? 'v52-btn-success' : 'v52-btn-primary'} opt1-fb" data-uid="${V.esc(f.userId)}">${f.followedBack ? 'Followed Back' : 'Follow Back'}</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12.5px;">လက်ရှိ Follow လုပ်ထားသူ မရှိသေးပါ။</div>'}`;
           b.querySelectorAll('.opt1-fb').forEach((fb) => { fb.onclick = async () => { const r = await (await fetch(V.api('/api/v52/studio/follow-back'), { method: 'POST', headers: V.authHdr(), body: JSON.stringify({ userId: fb.dataset.uid }) })).json(); if (r.ok) { V.toast(r.followedBack ? 'ပြန်လည် Follow လုပ်ပြီးပါပြီ' : 'Unfollowed'); refreshStudioData(); draw(); } }; });
         } catch (_) {}
       } else {
@@ -288,107 +293,129 @@
     if (!brSec || !monitor || document.getElementById('opt1BroadcastDeck')) return;
     document.getElementById('v56BroadcastStrip')?.remove();
 
-    const deck = document.createElement('div');
-    deck.id = 'opt1BroadcastDeck'; deck.className = 'opt1-deck';
-    deck.innerHTML = `
-      <div class="opt1-col-left">
-        <div class="opt1-card">
-          <div class="opt1-card-hdr"><span>SOURCES &amp; AUDIO</span><span style="color:#38BDF8;font-size:10px;">PRO MIXER</span></div>
-          <button type="button" id="opt1SrcCam" class="opt1-src-btn active">${ICO.cam}<span>Camera 1 (Front/Back)</span></button>
-          <button type="button" id="opt1SrcDual" class="opt1-src-btn">${ICO.dual}<span>Camera 2 (Dual-Phone)</span></button>
-          <button type="button" id="opt1SrcScr" class="opt1-src-btn">${ICO.screen}<span>Screen Capture</span></button>
-          <button type="button" id="opt1SrcBlur" class="opt1-src-btn">${ICO.blur}<span>Background Blur</span></button>
-          <div style="margin-top:10px;">
-            <label style="display:flex;justify-content:space-between;font-size:11.5px;color:#CBD5E1;font-weight:700;"><span>Voice Mic</span><strong id="opt1MicPct">100%</strong></label>
-            <input id="opt1MicSlider" type="range" min="0" max="200" value="100" style="width:100%;margin-top:4px;"/>
-            <div class="opt1-meter-track"><div id="opt1MicBar" class="opt1-meter-bar" style="width:68%;"></div></div>
-            <label style="display:flex;justify-content:space-between;font-size:11.5px;color:#CBD5E1;font-weight:700;"><span>Game Audio</span><strong id="opt1GamePct">100%</strong></label>
-            <input id="opt1GameSlider" type="range" min="0" max="150" value="100" style="width:100%;margin-top:4px;"/>
-            <div class="opt1-meter-track"><div id="opt1GameBar" class="opt1-meter-bar" style="width:54%;"></div></div>
-          </div>
+    const deckWrap = document.createElement('div');
+    deckWrap.id = 'opt1BroadcastDeck';
+    deckWrap.innerHTML = `
+      <div class="opt1-pc-topbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="opt1PcLivePill" class="opt1-live-dot-pill">STANDBY 00:00:00</span>
+          <span id="opt1PcSpec" class="opt1-chip" style="border-color:rgba(56,189,248,0.4);color:#7DD3FC;">${PRESETS[activeQ].label}</span>
+          <span id="opt1PcViewers" style="font-size:12px;color:#CBD5E1;font-weight:700;">Viewers: 0</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <button type="button" id="opt1PcShopPill" class="opt1-chip shop-no">Link SHOP</button>
+          <button type="button" id="opt1PcGiftBtn" class="opt1-chip gold"><strong id="opt1PcGiftBal">0 MMK</strong></button>
         </div>
       </div>
 
-      <div class="opt1-col-center">
-        <div class="opt1-monitor-box">
-          <div id="opt1MonitorSlot"></div>
-          <div class="opt1-status-strip">
-            <div class="opt1-q-bar" id="opt1QBar">
-              ${['480p', '720p', '1080p', '1080p60'].map((k) => `<button type="button" class="opt1-q-btn ${activeQ === k ? 'active' : ''}" data-q="${k}">${k}</button>`).join('')}
+      <div class="opt1-deck">
+        <div class="opt1-col-left">
+          <div class="opt1-card">
+            <div class="opt1-card-hdr"><span>SOURCES &amp; AUDIO</span></div>
+            <button type="button" id="opt1SrcCam" class="opt1-src-btn active">${ICO.cam}<span>Camera 1 (Front/Back)</span></button>
+            <button type="button" id="opt1SrcDual" class="opt1-src-btn">${ICO.dual}<span>Camera 2 (Dual-Phone)</span></button>
+            <button type="button" id="opt1SrcScr" class="opt1-src-btn">${ICO.screen}<span>Screen Capture</span></button>
+            <button type="button" id="opt1SrcBlur" class="opt1-src-btn">${ICO.blur}<span>Background Blur</span></button>
+            <div style="margin-top:12px;">
+              <label style="display:flex;justify-content:space-between;font-size:12px;color:#E2E8F0;font-weight:700;"><span>Voice Mic</span><strong id="opt1MicPct">100%</strong></label>
+              <input id="opt1MicSlider" type="range" min="0" max="200" value="100" style="width:100%;margin-top:4px;"/>
+              <div class="opt1-meter-track"><div id="opt1MicBar1" class="opt1-meter-bar" style="width:72%;"></div></div>
+              <div class="opt1-meter-track"><div id="opt1MicBar2" class="opt1-meter-bar" style="width:66%;"></div></div>
+              <label style="display:flex;justify-content:space-between;font-size:12px;color:#E2E8F0;font-weight:700;margin-top:10px;"><span>Game Audio</span><strong id="opt1GamePct">100%</strong></label>
+              <input id="opt1GameSlider" type="range" min="0" max="150" value="100" style="width:100%;margin-top:4px;"/>
+              <div class="opt1-meter-track"><div id="opt1GameBar1" class="opt1-meter-bar" style="width:60%;"></div></div>
+              <div class="opt1-meter-track"><div id="opt1GameBar2" class="opt1-meter-bar" style="width:54%;"></div></div>
             </div>
-            <div class="opt1-pill-row">
-              <button type="button" id="opt1DragBtn" class="opt1-chip">Drag: OFF</button>
-              <button type="button" id="opt1ShopPill" class="opt1-chip shop-no">TIVO SHOP ချိတ်ရန်</button>
-              <button type="button" id="opt1GiftBtn" class="opt1-chip gold"><strong id="opt1GiftBal">0 MMK</strong></button>
+          </div>
+        </div>
+
+        <div class="opt1-col-center">
+          <div class="opt1-monitor-box">
+            <div id="opt1MonitorSlot"></div>
+            <div class="opt1-status-strip">
+              <div class="opt1-q-bar" id="opt1QBar">
+                ${['480p', '720p', '1080p', '1080p60'].map((k) => `<button type="button" class="opt1-q-btn ${activeQ === k ? 'active' : ''}" data-q="${k}">${k}</button>`).join('')}
+              </div>
+              <div class="opt1-pill-row">
+                <button type="button" id="opt1DragBtn" class="opt1-chip">Drag: OFF</button>
+                <button type="button" id="opt1ShopPill" class="opt1-chip shop-no opt1-mobile-pills">Link SHOP</button>
+                <button type="button" id="opt1GiftBtn" class="opt1-chip gold opt1-mobile-pills"><strong id="opt1GiftBal">0 MMK</strong></button>
+              </div>
+            </div>
+            <div class="opt1-pc-dock">
+              <div class="opt1-pc-dock-left">
+                <button type="button" id="opt1PcFlip" class="opt1-pc-btn">${ICO.flip}<span>Flip Cam</span></button>
+                <button type="button" id="opt1PcMute" class="opt1-pc-btn">${ICO.mic}<span>Mute</span></button>
+                <button type="button" id="opt1PcMir" class="opt1-pc-btn">${ICO.mirror}<span>Mirror</span></button>
+                <button type="button" id="opt1PcFs" class="opt1-pc-btn">${ICO.fs}<span>Fullscreen</span></button>
+              </div>
+              <button type="button" id="opt1PcGoLive" class="opt1-golive-btn pc-sm">GO LIVE</button>
+            </div>
+          </div>
+
+          <div class="opt1-action-row">
+            <button type="button" id="opt1GoLiveBtn" class="opt1-golive-btn">GO LIVE</button>
+            <button type="button" id="opt1FlipBtn" class="opt1-icon-btn">${ICO.flip}<span>Flip Cam</span></button>
+            <button type="button" id="opt1MuteBtn" class="opt1-icon-btn">${ICO.mic}<span>Mute</span></button>
+            <button type="button" id="opt1ScreenBtn" class="opt1-icon-btn">${ICO.screen}<span>Screen</span></button>
+            <button type="button" id="opt1FsBtn" class="opt1-icon-btn">${ICO.fs}<span>Fullscreen</span></button>
+          </div>
+
+          <div class="opt1-card opt1-pc-score">
+            <div class="opt1-card-hdr"><span>SCOREBOARD &amp; OVERLAYS</span></div>
+            <div class="opt1-score-row">
+              <div class="opt1-team-pill"><strong id="opt1TeamALbl" style="font-size:13px;">TEAM ALPHA</strong><div style="display:flex;align-items:center;gap:8px;"><strong id="opt1ScAV" style="font-size:18px;color:#FFFFFF;">0</strong><button type="button" id="opt1ScAM" class="opt1-sc-step">-</button><button type="button" id="opt1ScAP" class="opt1-sc-step">+</button></div></div>
+              <div class="opt1-team-pill"><strong id="opt1TeamBLbl" style="font-size:13px;">TEAM OMEGA</strong><div style="display:flex;align-items:center;gap:8px;"><strong id="opt1ScBV" style="font-size:18px;color:#FFFFFF;">0</strong><button type="button" id="opt1ScBM" class="opt1-sc-step">-</button><button type="button" id="opt1ScBP" class="opt1-sc-step">+</button></div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <button type="button" id="opt1WinBtn" class="opt1-btn">Winner Banner</button>
+              <button type="button" id="opt1SyncBtn" class="opt1-btn">Sync Live</button>
             </div>
           </div>
         </div>
 
-        <div class="opt1-action-row">
-          <button type="button" id="opt1GoLiveBtn" class="opt1-golive-btn">GO LIVE</button>
-          <button type="button" id="opt1FlipBtn" class="opt1-icon-btn">${ICO.flip}<span>Flip Cam</span></button>
-          <button type="button" id="opt1MuteBtn" class="opt1-icon-btn">${ICO.mic}<span>Mute</span></button>
-          <button type="button" id="opt1ScreenBtn" class="opt1-icon-btn">${ICO.screen}<span>Screen</span></button>
-          <button type="button" id="opt1FsBtn" class="opt1-icon-btn">${ICO.fs}<span>Fullscreen</span></button>
-        </div>
-
-        <div class="opt1-sub-actions">
-          <button type="button" id="opt1SubEx" class="opt1-btn blue">${ICO.wallet}<span>လက်ဆောင်လဲ &amp; ဘဏ်ထုတ်</span></button>
-          <button type="button" id="opt1SubTools" class="opt1-btn">${ICO.video}<span>Video • စိန်ID • Block</span></button>
-          ${V.isNativeApp ? '<a href="/" class="opt1-btn">' + ICO.link + '<span>TIVO SHOP</span></a>' : '<button type="button" id="opt1SubApk" class="opt1-btn">' + ICO.dl + '<span>Studio APK</span></button>'}
-        </div>
-
-        <div class="opt1-card opt1-pc-score">
-          <div class="opt1-card-hdr"><span>SCOREBOARD &amp; OVERLAYS</span><span style="color:#38BDF8;font-size:10px;">LIVE SYNC</span></div>
-          <div class="opt1-score-row">
-            <div class="opt1-team-pill"><strong id="opt1TeamALbl" style="font-size:12px;">TEAM ALPHA</strong><div style="display:flex;align-items:center;gap:6px;"><button type="button" id="opt1ScAM" class="opt1-sc-step">-</button><strong id="opt1ScAV" style="font-size:16px;color:#38BDF8;">0</strong><button type="button" id="opt1ScAP" class="opt1-sc-step">+</button></div></div>
-            <div class="opt1-team-pill red"><strong id="opt1TeamBLbl" style="font-size:12px;">TEAM OMEGA</strong><div style="display:flex;align-items:center;gap:6px;"><button type="button" id="opt1ScBM" class="opt1-sc-step">-</button><strong id="opt1ScBV" style="font-size:16px;color:#FB7185;">0</strong><button type="button" id="opt1ScBP" class="opt1-sc-step">+</button></div></div>
+        <div class="opt1-col-right">
+          <div class="opt1-card opt1-chat-card">
+            <div class="opt1-card-hdr"><span>LIVE CHAT &amp; GIFTS</span></div>
+            <div id="opt1PinBox" class="opt1-pin-box">Pinned: Welcome to TIVO STUDIO Creator Live!</div>
+            <div id="opt1GiftAlert" class="opt1-gift-alert"></div>
+            <div id="opt1ChatFeed" class="opt1-chat-feed">
+              <div style="color:#64748B;text-align:center;padding:24px 8px;">Live စတင်လိုက်သည်နှင့် Viewer မှတ်ချက်နှင့် လက်ဆောင်များ ဤနေရာတွင် တိုက်ရိုက်ပေါ်ပါမည်။</div>
+            </div>
+            <form id="opt1ChatForm" class="opt1-chat-form">
+              <input id="opt1ChatInp" type="text" placeholder="Message viewers..." autocomplete="off"/>
+              <button type="submit" class="opt1-chat-send">SEND</button>
+            </form>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button type="button" id="opt1WinBtn" class="opt1-btn">Winner Banner</button>
-            <button type="button" id="opt1SyncBtn" class="opt1-btn blue">Sync Live</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="opt1-col-right">
-        <div class="opt1-card opt1-chat-card">
-          <div class="opt1-card-hdr"><span>LIVE CHAT &amp; GIFTS</span><span id="opt1LiveStatPill" style="color:#94A3B8;font-size:10.5px;">STANDBY</span></div>
-          <div id="opt1PinBox" class="opt1-pin-box">Pinned: Welcome to TIVO STUDIO Creator Live!</div>
-          <div id="opt1GiftAlert" class="opt1-gift-alert"></div>
-          <div id="opt1ChatFeed" class="opt1-chat-feed">
-            <div style="color:#64748B;text-align:center;padding:24px 8px;">Live စတင်လိုက်သည်နှင့် Viewer မှတ်ချက်နှင့် လက်ဆောင်များ ဤနေရာတွင် တိုက်ရိုက်ပေါ်ပါမည်။</div>
-          </div>
-          <form id="opt1ChatForm" class="opt1-chat-form">
-            <input id="opt1ChatInp" type="text" placeholder="Message viewers..." autocomplete="off"/>
-            <button type="submit" class="opt1-chat-send">SEND</button>
-          </form>
         </div>
       </div>`;
 
     const postCard = document.getElementById('stPostLiveCard');
-    if (postCard && postCard.parentElement === brSec) brSec.insertBefore(deck, postCard.nextSibling);
-    else brSec.prepend(deck);
-    deck.querySelector('#opt1MonitorSlot').appendChild(monitor);
+    if (postCard && postCard.parentElement === brSec) brSec.insertBefore(deckWrap, postCard.nextSibling);
+    else brSec.prepend(deckWrap);
+    deckWrap.querySelector('#opt1MonitorSlot').appendChild(monitor);
     brSec.classList.add('opt1-ready');
 
-    const realGo = document.getElementById('stGoLiveBtn');
-    const realStop = document.getElementById('stStopLiveBtn');
-    const opt1Go = deck.querySelector('#opt1GoLiveBtn');
-    const statPill = deck.querySelector('#opt1LiveStatPill');
+    const realGo = document.getElementById('stGoLiveBtn'), realStop = document.getElementById('stStopLiveBtn');
+    const mobGo = deckWrap.querySelector('#opt1GoLiveBtn'), pcGo = deckWrap.querySelector('#opt1PcGoLive'), pcPill = deckWrap.querySelector('#opt1PcLivePill');
 
-    const syncLiveBtnState = () => {
+    const syncLiveState = () => {
       const badgeTxt = (document.getElementById('stLiveBadge')?.textContent || '').trim().toUpperCase();
       const stopVis = realStop && getComputedStyle(realStop).display !== 'none' && !realStop.disabled && !realStop.classList.contains('hidden');
       const liveNow = Boolean(stopVis || (/ON AIR|LIVE/.test(badgeTxt) && !/STANDBY|OFFLINE/.test(badgeTxt)));
-      opt1Go.classList.toggle('is-live', liveNow);
-      opt1Go.textContent = liveNow ? 'END STREAM' : 'GO LIVE';
-      statPill.textContent = liveNow ? 'LIVE ON AIR' : 'STANDBY';
-      statPill.style.color = liveNow ? '#EF4444' : '#94A3B8';
+      [mobGo, pcGo].forEach((b) => { if (b) b.textContent = liveNow ? 'END STREAM' : 'GO LIVE'; });
+      if (pcPill) {
+        pcPill.classList.toggle('onair', liveNow);
+        if (liveNow && !liveTick) { liveSec = 0; liveTick = setInterval(() => { liveSec += 1; pcPill.textContent = `LIVE ${fmtHMS(liveSec)}`; }, 1000); }
+        if (!liveNow) { clearInterval(liveTick); liveTick = null; pcPill.textContent = 'STANDBY 00:00:00'; }
+      }
+      const vw = document.getElementById('stViewerBadge')?.textContent || '0';
+      const pcVw = document.getElementById('opt1PcViewers');
+      if (pcVw) pcVw.textContent = `Viewers: ${vw.replace(/[^\d.,K]/gi, '') || '0'}`;
     };
 
-    opt1Go.onclick = () => {
-      if (!opt1Go.classList.contains('is-live')) {
+    const handleGoClick = () => {
+      if (mobGo.textContent.trim() !== 'END STREAM') {
         if (finData && finData.permissions?.requireLinkedShopForLive !== false && !finData.linkedShopAccount) {
           V.toast('Live လွှင့်ရန် TIVO SHOP အကောင့် ချိတ်ဆက်ထားရန် လိုအပ်ပါသည်', false);
           return openLinkShopModal();
@@ -397,80 +424,73 @@
       } else {
         if (realStop) realStop.click(); else if (realGo) realGo.click();
       }
-      setTimeout(syncLiveBtnState, 250);
+      setTimeout(syncLiveState, 250);
     };
-
+    mobGo.onclick = handleGoClick; pcGo.onclick = handleGoClick;
     const liveBadge = document.getElementById('stLiveBadge');
-    if (liveBadge) new MutationObserver(syncLiveBtnState).observe(liveBadge, { childList: true, characterData: true, subtree: true, attributes: true });
-    if (realStop) new MutationObserver(syncLiveBtnState).observe(realStop, { attributes: true });
+    if (liveBadge) new MutationObserver(syncLiveState).observe(liveBadge, { childList: true, characterData: true, subtree: true, attributes: true });
+    if (realStop) new MutationObserver(syncLiveState).observe(realStop, { attributes: true });
 
-    deck.querySelectorAll('#opt1QBar [data-q]').forEach((b) => {
+    deckWrap.querySelectorAll('#opt1QBar [data-q]').forEach((b) => {
       b.onclick = () => {
         activeQ = b.dataset.q; localStorage.setItem('tivo_st_quality', activeQ);
-        deck.querySelectorAll('#opt1QBar [data-q]').forEach((x) => x.classList.toggle('active', x === b));
+        deckWrap.querySelectorAll('#opt1QBar [data-q]').forEach((x) => x.classList.toggle('active', x === b));
+        const sp = document.getElementById('opt1PcSpec'); if (sp) sp.textContent = PRESETS[activeQ].label;
         V.toast(`Quality: ${PRESETS[activeQ].label}`);
       };
     });
-    const dragBtn = deck.querySelector('#opt1DragBtn');
+    const dragBtn = deckWrap.querySelector('#opt1DragBtn');
     dragBtn.onclick = () => {
       const on = document.body.classList.toggle('v52-drag-on');
       dragBtn.textContent = on ? 'Drag: ON' : 'Drag: OFF'; dragBtn.classList.toggle('on', on);
       V.toast(on ? 'Canvas Overlay ဆွဲရွှေ့နိုင်ပါပြီ' : 'စာမျက်နှာ ပုံမှန်အပေါ်/အောက် ဆွဲနိုင်ပါပြီ');
     };
-    deck.querySelector('#opt1FlipBtn').onclick = () => {
+
+    const doFlip = () => {
       const flip = document.getElementById('stFlipCamBtn') || document.getElementById('stFsFlipCamBtn');
       const camPill = (document.getElementById('stCamConnPill')?.textContent || '');
       if (flip && /ON|ACTIVE|READY|CONNECTED/i.test(camPill)) flip.click();
       else (document.getElementById('stPickCamBtn') || flip)?.click();
     };
-    const muteBtn = deck.querySelector('#opt1MuteBtn');
-    muteBtn.onclick = () => {
-      micMuted = !micMuted; muteBtn.classList.toggle('muted', micMuted);
-      muteBtn.querySelector('span').textContent = micMuted ? 'Unmute' : 'Mute';
+    const doMute = () => {
+      micMuted = !micMuted;
+      [deckWrap.querySelector('#opt1MuteBtn'), deckWrap.querySelector('#opt1PcMute')].forEach((b) => { if (!b) return; b.classList.toggle('muted', micMuted); const sp = b.querySelector('span'); if (sp) sp.textContent = micMuted ? 'Unmute' : 'Mute'; });
       const micChk = document.getElementById('stMicAudToggle');
       if (micChk) { micChk.checked = !micMuted; micChk.dispatchEvent(new Event('change')); }
       V.toast(micMuted ? 'Mic အသံပိတ်ထားပါသည်' : 'Mic အသံဖွင့်ပြီးပါပြီ');
     };
-    deck.querySelector('#opt1ScreenBtn').onclick = () => (document.getElementById('stPickScreenBtn') || document.getElementById('stQuickScreenBtn'))?.click();
-    deck.querySelector('#opt1FsBtn').onclick = () => {
-      const fs = document.getElementById('stFullScreenLiveBtn');
-      if (fs) fs.click();
-      else if (!document.fullscreenElement) monitor.requestFullscreen?.().catch(() => {});
-      else document.exitFullscreen?.();
-    };
-    deck.querySelector('#opt1ShopPill').onclick = openLinkShopModal;
-    deck.querySelector('#opt1GiftBtn').onclick = () => openCreatorHub('exchange');
-    deck.querySelector('#opt1SubEx').onclick = () => openCreatorHub('exchange');
-    deck.querySelector('#opt1SubTools').onclick = () => openCreatorHub('tools');
-    deck.querySelector('#opt1SubApk')?.addEventListener('click', () => {
-      V.openPlayStoreInstallSheet({
-        title: 'TIVO STUDIO Official App', appDeveloper: 'TIVO STUDIO Official', appRating: '4.9', appCategory: 'Video Tools', appSize: '15 MB',
-        appIconUrl: '/assets/images/studio-logo.png?v=580', fileUrl: '/api/v48/download-studio-apk', fileName: 'TIVO-STUDIO.apk', fileLabel: 'သွင်းရန် (TIVO STUDIO APK)',
-      });
-    });
+    const doFs = () => { const fs = document.getElementById('stFullScreenLiveBtn'); if (fs) fs.click(); else if (!document.fullscreenElement) monitor.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); };
 
-    deck.querySelector('#opt1SrcCam').onclick = () => document.getElementById('stPickCamBtn')?.click();
-    deck.querySelector('#opt1SrcScr').onclick = () => document.getElementById('stPickScreenBtn')?.click();
-    deck.querySelector('#opt1SrcDual').onclick = () => { document.querySelector('[data-st-nav="sources"]')?.click(); setTimeout(() => document.getElementById('stGenPairBtn')?.scrollIntoView({ behavior: 'smooth' }), 150); };
-    deck.querySelector('#opt1SrcBlur').onclick = () => { const bg = document.getElementById('stCamBgModeSel'); if (bg) { bg.value = bg.value === 'blur' ? 'none' : 'blur'; bg.dispatchEvent(new Event('change')); V.toast(`Background: ${bg.value}`); } else document.getElementById('stQuickBgBtn')?.click(); };
-    deck.querySelector('#opt1MicSlider').oninput = (e) => { const v = Number(e.target.value || 100); deck.querySelector('#opt1MicPct').textContent = `${v}%`; deck.querySelector('#opt1MicBar').style.width = `${Math.min(100, Math.round(v / 2))}%`; const o = document.getElementById('stMicAudVol'); if (o) { o.value = String(v / 100); o.dispatchEvent(new Event('input')); } };
-    deck.querySelector('#opt1GameSlider').oninput = (e) => { const v = Number(e.target.value || 100); deck.querySelector('#opt1GamePct').textContent = `${v}%`; deck.querySelector('#opt1GameBar').style.width = `${Math.min(100, Math.round((v / 150) * 100))}%`; const o = document.getElementById('stIntAudVol'); if (o) { o.value = String(v / 100); o.dispatchEvent(new Event('input')); } };
+    deckWrap.querySelector('#opt1FlipBtn').onclick = doFlip; deckWrap.querySelector('#opt1PcFlip').onclick = doFlip;
+    deckWrap.querySelector('#opt1MuteBtn').onclick = doMute; deckWrap.querySelector('#opt1PcMute').onclick = doMute;
+    deckWrap.querySelector('#opt1PcMir').onclick = () => (document.getElementById('stCamMirBtn') || document.getElementById('stMainMirBtn'))?.click();
+    deckWrap.querySelector('#opt1ScreenBtn').onclick = () => (document.getElementById('stPickScreenBtn') || document.getElementById('stQuickScreenBtn'))?.click();
+    deckWrap.querySelector('#opt1FsBtn').onclick = doFs; deckWrap.querySelector('#opt1PcFs').onclick = doFs;
+    ['opt1ShopPill', 'opt1PcShopPill'].forEach((id) => { const el = deckWrap.querySelector(`#${id}`); if (el) el.onclick = openLinkShopModal; });
+    ['opt1GiftBtn', 'opt1PcGiftBtn'].forEach((id) => { const el = deckWrap.querySelector(`#${id}`); if (el) el.onclick = () => openCreatorHub('exchange'); });
+
+    deckWrap.querySelector('#opt1SrcCam').onclick = () => document.getElementById('stPickCamBtn')?.click();
+    deckWrap.querySelector('#opt1SrcScr').onclick = () => document.getElementById('stPickScreenBtn')?.click();
+    deckWrap.querySelector('#opt1SrcDual').onclick = () => { document.querySelector('[data-st-nav="sources"]')?.click(); setTimeout(() => document.getElementById('stGenPairBtn')?.scrollIntoView({ behavior: 'smooth' }), 150); };
+    deckWrap.querySelector('#opt1SrcBlur').onclick = () => { const bg = document.getElementById('stCamBgModeSel'); if (bg) { bg.value = bg.value === 'blur' ? 'none' : 'blur'; bg.dispatchEvent(new Event('change')); V.toast(`Background: ${bg.value}`); } else document.getElementById('stQuickBgBtn')?.click(); };
+    deckWrap.querySelector('#opt1MicSlider').oninput = (e) => { const v = Number(e.target.value || 100), pct = Math.min(100, Math.round(v / 2)); deckWrap.querySelector('#opt1MicPct').textContent = `${v}%`; deckWrap.querySelector('#opt1MicBar1').style.width = `${pct}%`; deckWrap.querySelector('#opt1MicBar2').style.width = `${Math.max(5, pct - 6)}%`; const o = document.getElementById('stMicAudVol'); if (o) { o.value = String(v / 100); o.dispatchEvent(new Event('input')); } };
+    deckWrap.querySelector('#opt1GameSlider').oninput = (e) => { const v = Number(e.target.value || 100), pct = Math.min(100, Math.round((v / 150) * 100)); deckWrap.querySelector('#opt1GamePct').textContent = `${v}%`; deckWrap.querySelector('#opt1GameBar1').style.width = `${pct}%`; deckWrap.querySelector('#opt1GameBar2').style.width = `${Math.max(5, pct - 6)}%`; const o = document.getElementById('stIntAudVol'); if (o) { o.value = String(v / 100); o.dispatchEvent(new Event('input')); } };
 
     const pullScores = () => {
-      deck.querySelector('#opt1ScAV').textContent = document.getElementById('stScoreAVal')?.textContent || '0';
-      deck.querySelector('#opt1ScBV').textContent = document.getElementById('stScoreBVal')?.textContent || '0';
-      deck.querySelector('#opt1TeamALbl').textContent = document.getElementById('stTeamAName')?.value || 'TEAM ALPHA';
-      deck.querySelector('#opt1TeamBLbl').textContent = document.getElementById('stTeamBName')?.value || 'TEAM OMEGA';
+      deckWrap.querySelector('#opt1ScAV').textContent = document.getElementById('stScoreAVal')?.textContent || '0';
+      deckWrap.querySelector('#opt1ScBV').textContent = document.getElementById('stScoreBVal')?.textContent || '0';
+      deckWrap.querySelector('#opt1TeamALbl').textContent = document.getElementById('stTeamAName')?.value || 'TEAM ALPHA';
+      deckWrap.querySelector('#opt1TeamBLbl').textContent = document.getElementById('stTeamBName')?.value || 'TEAM OMEGA';
     };
-    deck.querySelector('#opt1ScAM').onclick = () => { document.getElementById('stScoreAMinus')?.click(); setTimeout(pullScores, 50); };
-    deck.querySelector('#opt1ScAP').onclick = () => { document.getElementById('stScoreAPlus')?.click(); setTimeout(pullScores, 50); };
-    deck.querySelector('#opt1ScBM').onclick = () => { document.getElementById('stScoreBMinus')?.click(); setTimeout(pullScores, 50); };
-    deck.querySelector('#opt1ScBP').onclick = () => { document.getElementById('stScoreBPlus')?.click(); setTimeout(pullScores, 50); };
-    deck.querySelector('#opt1WinBtn').onclick = () => { document.getElementById('stLiveWinABtn')?.click(); V.toast('Winner Banner Toggled'); };
-    deck.querySelector('#opt1SyncBtn').onclick = () => { document.getElementById('stSyncOverlayBtn')?.click(); pullScores(); V.toast('Scoreboard Synced Live'); };
+    deckWrap.querySelector('#opt1ScAM').onclick = () => { document.getElementById('stScoreAMinus')?.click(); setTimeout(pullScores, 50); };
+    deckWrap.querySelector('#opt1ScAP').onclick = () => { document.getElementById('stScoreAPlus')?.click(); setTimeout(pullScores, 50); };
+    deckWrap.querySelector('#opt1ScBM').onclick = () => { document.getElementById('stScoreBMinus')?.click(); setTimeout(pullScores, 50); };
+    deckWrap.querySelector('#opt1ScBP').onclick = () => { document.getElementById('stScoreBPlus')?.click(); setTimeout(pullScores, 50); };
+    deckWrap.querySelector('#opt1WinBtn').onclick = () => { document.getElementById('stLiveWinABtn')?.click(); V.toast('Winner Banner Toggled'); };
+    deckWrap.querySelector('#opt1SyncBtn').onclick = () => { document.getElementById('stSyncOverlayBtn')?.click(); pullScores(); V.toast('Scoreboard Synced Live'); };
 
-    deck.querySelector('#opt1ChatForm').onsubmit = (e) => {
-      e.preventDefault(); const inp = deck.querySelector('#opt1ChatInp'), val = inp.value.trim(); if (!val) return; inp.value = '';
+    deckWrap.querySelector('#opt1ChatForm').onsubmit = (e) => {
+      e.preventDefault(); const inp = deckWrap.querySelector('#opt1ChatInp'), val = inp.value.trim(); if (!val) return; inp.value = '';
       const oi = document.getElementById('stInlineCmInp') || document.getElementById('stHostCmInp');
       const of = document.getElementById('stInlineCmForm') || document.getElementById('stHostCmForm');
       if (oi && of) { oi.value = val; of.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
@@ -484,7 +504,7 @@
           if (!c) return; const feed = document.getElementById('opt1ChatFeed'); if (!feed) return;
           if (feed.children.length === 1 && !feed.firstElementChild.dataset.msg) feed.innerHTML = '';
           const row = document.createElement('div'); row.className = 'opt1-chat-row'; row.dataset.msg = '1';
-          row.innerHTML = `<span style="min-width:0;word-break:break-word;"><strong style="color:${c.isHost ? '#38BDF8' : '#FACC15'};">${V.esc(c.name)}:</strong> ${V.esc(c.text)}</span><span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="opt1-mod-pill opt1-p">PIN</button><button type="button" class="opt1-mod-pill ban opt1-b">BAN</button></span>`;
+          row.innerHTML = `<span style="min-width:0;word-break:break-word;"><strong style="color:${c.isHost ? '#38BDF8' : '#F8FAFC'};">${V.esc(c.name)}:</strong> <span style="color:#CBD5E1;">${V.esc(c.text)}</span></span><span style="display:flex;gap:4px;flex-shrink:0;"><button type="button" class="opt1-mod-pill opt1-p">PIN</button><button type="button" class="opt1-mod-pill ban opt1-b">BAN</button></span>`;
           row.querySelector('.opt1-p').onclick = () => { const pb = document.getElementById('opt1PinBox'); if (pb) pb.textContent = `Pinned: ${c.name}: ${c.text}`; };
           row.querySelector('.opt1-b').onclick = async () => { if (!c.userId || c.userId === 'guest') return; await fetch(V.api('/api/v52/studio/block-viewer'), { method: 'POST', headers: V.authHdr(), body: JSON.stringify({ userId: c.userId, userName: c.name }) }); V.toast(`${c.name} ကို Block ပြီးပါပြီ`); };
           feed.appendChild(row); feed.scrollTop = feed.scrollHeight;
@@ -498,7 +518,7 @@
       } catch (_) {}
     }
 
-    pullScores(); syncLiveBtnState();
+    pullScores(); syncLiveState();
   }
 
   function mountOption1Studio() {
@@ -510,24 +530,16 @@
     if (bmBtn && !bmBtn.dataset.opt1Bm) { bmBtn.dataset.opt1Bm = '1'; bmBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); V.openBlueMarkWizard(); }, true); }
     const lgBtn = document.getElementById('stOpenLangBtn');
     if (lgBtn && !lgBtn.dataset.opt1Lg) { lgBtn.dataset.opt1Lg = '1'; lgBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); V.openLanguagePickerModal(); }, true); }
-    const apkBtn = document.getElementById('stProfApkBtn');
-    if (apkBtn) {
-      if (V.isNativeApp) apkBtn.style.display = 'none';
-      else if (!apkBtn.dataset.opt1Apk) {
-        apkBtn.dataset.opt1Apk = '1';
-        apkBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); V.openPlayStoreInstallSheet({ title: 'TIVO STUDIO Official App', appDeveloper: 'TIVO STUDIO Official', appRating: '4.9', appCategory: 'Video Tools', appSize: '15 MB', appIconUrl: '/assets/images/studio-logo.png?v=580', fileUrl: '/api/v48/download-studio-apk', fileName: 'TIVO-STUDIO.apk', fileLabel: 'သွင်းရန် (TIVO STUDIO APK)' }); }, true);
-      }
-    }
 
     const prof = document.getElementById('stScreen-profile');
     if (prof && !document.getElementById('opt1ProfGroup')) {
-      const grp = document.createElement('div');
-      grp.id = 'opt1ProfGroup'; grp.className = 'opt1-prof-group';
+      const grp = document.createElement('div'); grp.id = 'opt1ProfGroup'; grp.className = 'opt1-prof-group';
       grp.innerHTML = `<div class="opt1-prof-sec-lbl">CREATOR TOOLS &amp; EARNINGS</div>
-        <button type="button" id="opt1RowEx" class="opt1-prof-row"><span class="opt1-prof-ico gold">${ICO.wallet}</span><span class="opt1-prof-txt"><strong>လက်ဆောင်လဲလှယ် &amp; ဘဏ်ငွေထုတ်</strong><small id="opt1ProfExSub">Live Gift + View/Like ဝင်ငွေ → TIVO SHOP Wallet → ဘဏ်ထုတ်</small></span><span class="opt1-prof-chev">›</span></button>
-        <button type="button" id="opt1RowVid" class="opt1-prof-row"><span class="opt1-prof-ico">${ICO.video}</span><span class="opt1-prof-txt"><strong>Videos &amp; Highlights စီမံရန်</strong><small>Post-Live Replay နှင့် YouTube Style Video စီမံခန့်ခွဲမှု</small></span><span class="opt1-prof-chev">›</span></button>
-        <button type="button" id="opt1RowFol" class="opt1-prof-row"><span class="opt1-prof-ico green">${ICO.users}</span><span class="opt1-prof-txt"><strong>Followers &amp; Follow Back</strong><small>စောင့်ကြည့်သူစာရင်းနှင့် ပြန်လည် Follow လုပ်ရန်</small></span><span class="opt1-prof-chev">›</span></button>
-        <button type="button" id="opt1RowLk" class="opt1-prof-row"><span class="opt1-prof-ico">${ICO.link}</span><span class="opt1-prof-txt"><strong>TIVO SHOP အကောင့် ချိတ်ဆက်မှု</strong><small id="opt1ProfLkSub">Live လွှင့်ရန်နှင့် ငွေထုတ်ရန် TIVO SHOP အကောင့် ချိတ်ဆက်ပါ</small></span><span class="opt1-prof-chev">›</span></button>`;
+        <button type="button" id="opt1RowEx" class="opt1-prof-row"><span class="opt1-prof-ico">${ICO.wallet}</span><span class="opt1-prof-txt"><strong>Gift Exchange &amp; Bank Cashout</strong><small id="opt1ProfExSub">Wallet -&gt; KBZPay / WavePay</small></span><span class="opt1-prof-chev">›</span></button>
+        <button type="button" id="opt1RowVid" class="opt1-prof-row"><span class="opt1-prof-ico">${ICO.video}</span><span class="opt1-prof-txt"><strong>Videos &amp; Highlights</strong><small>Post-Live Replay &amp; Analytics</small></span><span class="opt1-prof-chev">›</span></button>
+        <button type="button" id="opt1RowFol" class="opt1-prof-row"><span class="opt1-prof-ico">${ICO.users}</span><span class="opt1-prof-txt"><strong>Followers &amp; Follow Back</strong><small>Manage creator community</small></span><span class="opt1-prof-chev">›</span></button>
+        <button type="button" id="opt1RowLk" class="opt1-prof-row"><span class="opt1-prof-ico">${ICO.link}</span><span class="opt1-prof-txt"><strong>TIVO SHOP Account Link</strong><small id="opt1ProfLkSub">Link your TIVO SHOP account</small></span><span class="opt1-prof-chev">›</span></button>
+        <div class="opt1-prof-sec-lbl" style="margin-top:6px;">ACCOUNT &amp; SECURITY</div>`;
       const editHost = document.getElementById('stOpenEditProfBtn')?.closest('div, section');
       if (editHost && prof.contains(editHost)) editHost.parentElement.insertBefore(grp, editHost);
       else prof.appendChild(grp);
@@ -535,6 +547,17 @@
       grp.querySelector('#opt1RowVid').onclick = () => openCreatorHub('videos');
       grp.querySelector('#opt1RowFol').onclick = () => openCreatorHub('followers');
       grp.querySelector('#opt1RowLk').onclick = openLinkShopModal;
+
+      if (!document.getElementById('opt1RowUpd')) {
+        const updRow = document.createElement('button');
+        updRow.type = 'button'; updRow.id = 'opt1RowUpd'; updRow.className = 'opt1-prof-row'; updRow.style.margin = '8px 0';
+        updRow.innerHTML = `<span class="opt1-prof-ico">${ICO.upd}</span><span class="opt1-prof-txt"><strong>အပ်ဒိတ်စစ်ဆေးရန် (App Update)</strong><small id="opt1UpdSub">Admin ခွင့်ပြုမှသာ အပ်ဒိတ်တင်မည် (Manual Check)</small></span><span id="opt1UpdBadge" class="opt1-upd-badge">v59.0.0</span>`;
+        updRow.onclick = () => window.TIVO_V59_UPDATES?.openManualUpdateChecker('studio');
+        const pwBtn = document.getElementById('stOpenPwBtn');
+        if (pwBtn && pwBtn.parentElement && prof.contains(pwBtn)) pwBtn.parentElement.insertBefore(updRow, pwBtn);
+        else prof.appendChild(updRow);
+        setTimeout(() => window.TIVO_V59_UPDATES?.hydrateUpdateBadge(updRow.querySelector('#opt1UpdBadge'), updRow.querySelector('#opt1UpdSub'), 'studio'), 350);
+      }
     }
 
     document.addEventListener('click', (e) => {
