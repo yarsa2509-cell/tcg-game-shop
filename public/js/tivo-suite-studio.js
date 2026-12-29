@@ -356,7 +356,54 @@
     }
   }
 
+  
+  function applyStudioLanguage() {
+    const t = S.tr;
+    const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el && txt) el.textContent = txt; };
+    setTxt('#stGoLiveBtn', t('goLive'));
+    setTxt('#stStopLiveBtn', t('endStream'));
+    document.querySelectorAll('[data-st-nav="broadcast"] span, .st-pc-nav [data-st-nav="broadcast"]').forEach((e) => { e.textContent = t('navLive'); });
+    document.querySelectorAll('[data-st-nav="sources"] span, .st-pc-nav [data-st-nav="sources"]').forEach((e) => { e.textContent = t('navSources'); });
+    document.querySelectorAll('[data-st-nav="match"] span, .st-pc-nav [data-st-nav="match"]').forEach((e) => { e.textContent = t('navMatch'); });
+    document.querySelectorAll('[data-st-nav="profile"] span, .st-pc-nav [data-st-nav="profile"]').forEach((e) => { e.textContent = t('navProfile'); });
+
+    const stats = document.querySelectorAll('#stScreen-profile .st-stat-lbl');
+    if (stats.length >= 4) {
+      stats[0].textContent = t('statHearts');
+      stats[1].textContent = t('statFollowers');
+      stats[2].textContent = t('statFollowing');
+      stats[3].textContent = t('statVideos');
+    }
+    const secs = document.querySelectorAll('#stScreen-profile .st-sec-title');
+    if (secs[0]) secs[0].textContent = t('stSecTools');
+    if (secs[1]) secs[1].textContent = t('stSecAccount');
+
+    const rowMap = [
+      ['#tsRowEx', 'stGiftEx', null],
+      ['#tsRowVid', 'stVideos', 'stVideosSub'],
+      ['#tsRowFol', 'stFollowers', 'stFollowersSub'],
+      ['#tsRowLk', 'stLinkShop', null],
+      ['#stOpenBlueMarkBtn', 'stBlueMark', null],
+      ['#stOpenEditProfBtn', 'stEditProf', 'stEditProfSub'],
+      ['#stOpenLangBtn', 'stLang', null],
+      ['#tsStudioUpdBtn', 'stUpdate', 'stUpdateSub'],
+      ['#tsStudioApkBtn', 'stApk', 'stApkSub'],
+      ['#tsStudioAboutBtn', 'stAbout', null],
+      ['#tsStudioHelpBtn', 'stHelp', 'stHelpSub'],
+      ['#stOpenPwBtn', 'stPw', 'stPwSub'],
+      ['#stSignOutBtn', 'stSignOut', 'stSignOutSub'],
+    ];
+    rowMap.forEach(([sel, kTitle, kSub]) => {
+      const row = document.querySelector(sel);
+      if (!row) return;
+      const stEl = row.querySelector('strong'), smEl = row.querySelector('small');
+      if (stEl && kTitle) stEl.textContent = t(kTitle);
+      if (smEl && kSub) smEl.textContent = t(kSub);
+    });
+  }
+
   function wireStudioUI() {
+    applyStudioLanguage();
     ensureStudioVisible();
     setTimeout(ensureStudioVisible, 500);
     setTimeout(ensureStudioVisible, 1600);
@@ -473,7 +520,7 @@
     if (gate && !gate.dataset.tsGatePolished) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.10.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.11.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
@@ -527,31 +574,70 @@
         }
       });
       // Wire TIVO SHOP OAuth button with instant 1-tap SSO fallback if logged into TIVO SHOP!
-      const oauthBtn = Array.from(gate.querySelectorAll('button')).find((b) => /TIVO SHOP.*OAuth|TIVO SHOP.*ချိတ်ဆက်/i.test(b.textContent || ''));
-      if (oauthBtn && !oauthBtn.dataset.tsSso) {
-        oauthBtn.dataset.tsSso = '1';
-        oauthBtn.addEventListener('click', async (e) => {
-          const shopTk = S.getShopToken();
-          if (!shopTk) return; // let native OAuth modal prompt login
-          e.preventDefault(); e.stopImmediatePropagation();
-          oauthBtn.disabled = true;
+      const openShopToStudioLoginModal = () => {
+        document.getElementById('tsShopSsoModal')?.remove();
+        const ov = document.createElement('div'); ov.id = 'tsShopSsoModal'; ov.className = 'ts-modal-ov';
+        ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <strong style="font-size:15px;">TIVO SHOP အကောင့်ဖြင့် ဝင်ရန်</strong>
+            <button type="button" id="tsSsoX" class="ts-btn ts-btn-sm">✕</button>
+          </div>
+          <label class="ts-lbl">TIVO SHOP Gmail သို့မဟုတ် TV-ID *</label>
+          <input id="tsSsoId" class="ts-input" placeholder="Gmail သို့မဟုတ် TV-ID"/>
+          <label class="ts-lbl">Password *</label>
+          <input id="tsSsoPw" type="password" class="ts-input" placeholder="Password"/>
+          <button type="button" id="tsSsoGo" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">TIVO STUDIO သို့ ဝင်မည်</button>
+        </div>`;
+        document.body.appendChild(ov);
+        ov.querySelector('#tsSsoX').onclick = () => ov.remove();
+        ov.querySelector('#tsSsoGo').onclick = async () => {
+          const ident = ov.querySelector('#tsSsoId').value.trim();
+          const pw = ov.querySelector('#tsSsoPw').value.trim();
+          if (!ident) return toast('Gmail သို့မဟုတ် TV-ID ထည့်ပါ', false);
+          const b = ov.querySelector('#tsSsoGo'); b.disabled = true;
           try {
             const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${shopTk}`, 'x-auth-token': shopTk },
-              credentials: 'include',
+              method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+              body: JSON.stringify({ identifier: ident, password: pw }),
             })).json();
             if (r.ok && r.token) {
               localStorage.setItem('tivo_studio_token', r.token);
               localStorage.setItem('studio_token', r.token);
-              toast('TIVO SHOP ဖြင့် TIVO STUDIO ဝင်ရောက်ပြီးပါပြီ');
-              setTimeout(() => location.reload(), 450);
+              toast('TIVO SHOP အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ');
+              setTimeout(() => location.reload(), 400);
             } else {
-              toast(r.error || 'TIVO SHOP ချိတ်ဆက်ဝင်ရောက်မှု မအောင်မြင်ပါ', false);
+              toast(r.error || 'အကောင့် သို့မဟုတ် Password မမှန်ပါ', false);
+              b.disabled = false;
+            }
+          } catch (_) { toast('ချိတ်ဆက်မှု အမှား', false); b.disabled = false; }
+        };
+      };
+
+      const oauthBtn = Array.from(gate.querySelectorAll('button')).find((b) => /TIVO SHOP/i.test(b.textContent || ''));
+      if (oauthBtn && !oauthBtn.dataset.tsSso) {
+        oauthBtn.dataset.tsSso = '1';
+        oauthBtn.addEventListener('click', async (e) => {
+          e.preventDefault(); e.stopImmediatePropagation();
+          const shopTk = S.getShopToken();
+          oauthBtn.disabled = true;
+          try {
+            const hdrs = { 'Content-Type': 'application/json' };
+            if (shopTk) { hdrs.Authorization = `Bearer ${shopTk}`; hdrs['x-auth-token'] = shopTk; }
+            const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
+              method: 'POST', headers: hdrs, credentials: 'include', body: JSON.stringify({}),
+            })).json();
+            if (r.ok && r.token) {
+              localStorage.setItem('tivo_studio_token', r.token);
+              localStorage.setItem('studio_token', r.token);
+              toast('TIVO SHOP အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ');
+              setTimeout(() => location.reload(), 400);
+            } else {
               oauthBtn.disabled = false;
+              openShopToStudioLoginModal();
             }
           } catch (_) {
             oauthBtn.disabled = false;
+            openShopToStudioLoginModal();
           }
         }, true);
       }
@@ -581,9 +667,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=4510" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4511" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.10.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.11.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
@@ -635,6 +721,7 @@
       if (gt) { gt.classList.remove('hidden'); gt.style.display = 'block'; }
     });
     window.addEventListener('tivo:bluemark-updated', () => refreshStudioMe());
+    document.getElementById('stLangModal')?.addEventListener('click', () => setTimeout(() => { applyStudioLanguage(); paintStudioData(); }, 180));
 
 
     // Theme toggle

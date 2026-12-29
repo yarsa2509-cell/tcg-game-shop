@@ -143,6 +143,40 @@
       pickVideo: 'ဗီဒီယို ရွေးမည်',
       picked: 'ရွေးပြီး ✓',
       choose: 'ရွေးမည်',
+      logoutDevice: 'ထွက်ခိုင်းမည်',
+      goLive: 'Live စတင်မည်',
+      endStream: 'Live ရပ်မည်',
+      navLive: 'တိုက်ရိုက်',
+      navSources: 'ကင်မရာ/စခရင်',
+      navMatch: 'ပြိုင်ပွဲ',
+      navProfile: 'ပရိုဖိုင်',
+      stSecTools: 'ဖန်တီးသူ ကိရိယာနှင့် ဝင်ငွေ',
+      stSecAccount: 'အကောင့်နှင့် လုံခြုံရေး',
+      stGiftEx: 'လက်ဆောင်လဲလှယ် & ဘဏ်ငွေထုတ်',
+      stVideos: 'ဗီဒီယိုနှင့် ဟိုက်လိုက်များ',
+      stVideosSub: 'Live ပြန်ကြည့်ခြင်းနှင့် ဗီဒီယိုတင်ရန်',
+      stFollowers: 'စောင့်ကြည့်သူများ',
+      stFollowersSub: 'စောင့်ကြည့်သူစာရင်း စီမံရန်',
+      stLinkShop: 'TIVO SHOP အကောင့် ချိတ်ဆက်ရန်',
+      stBlueMark: 'တရားဝင် Blue Mark',
+      stEditProf: 'ပရိုဖိုင် ပြင်ဆင်ရန်',
+      stEditProfSub: 'Channel အမည်၊ ဖုန်း၊ ဂိမ်း ID',
+      stLang: 'ဘာသာစကား',
+      stUpdate: 'အပ်ဒိတ် စစ်ဆေးရန်',
+      stUpdateSub: 'ဗာရှင်းအသစ် စစ်ဆေးရန်',
+      stApk: 'TIVO STUDIO ဒေါင်းလုဒ်',
+      stApkSub: 'Android APK ဒေါင်းလုဒ်ရယူရန်',
+      stAbout: 'TIVO STUDIO အကြောင်း',
+      stHelp: 'အကူအညီနှင့် ဆက်သွယ်ရန်',
+      stHelpSub: 'လမ်းညွှန်နှင့် ဝန်ဆောင်မှု',
+      stPw: 'စကားဝှက် ပြောင်းရန်',
+      stPwSub: 'အကောင့်လုံခြုံရေး စကားဝှက်',
+      stSignOut: 'အကောင့်မှ ထွက်မည်',
+      stSignOutSub: 'TIVO STUDIO မှ ထွက်ခွာရန်',
+      statHearts: 'အသဲများ',
+      statFollowers: 'စောင့်ကြည့်သူ',
+      statFollowing: 'စောင့်ကြည့်နေ',
+      statVideos: 'ဗီဒီယိုများ',
     },
     en: {
       devicesTitle: 'Logged-in Devices',
@@ -164,6 +198,40 @@
       pickVideo: 'Select Video',
       picked: 'Selected ✓',
       choose: 'Choose',
+      logoutDevice: 'Log Out',
+      goLive: 'GO LIVE',
+      endStream: 'END STREAM',
+      navLive: 'Live',
+      navSources: 'Sources',
+      navMatch: 'Match',
+      navProfile: 'Profile',
+      stSecTools: 'CREATOR TOOLS & EARNINGS',
+      stSecAccount: 'ACCOUNT & SECURITY',
+      stGiftEx: 'Gift Exchange & Bank Cashout',
+      stVideos: 'Videos & Highlights',
+      stVideosSub: 'Post-Live Replay & Upload',
+      stFollowers: 'Followers & Follow Back',
+      stFollowersSub: 'Manage your community',
+      stLinkShop: 'TIVO SHOP Account Link',
+      stBlueMark: 'Blue Mark Verification',
+      stEditProf: 'Edit Profile & Bio',
+      stEditProfSub: 'Channel name, phone, game ID',
+      stLang: 'Language',
+      stUpdate: 'Check for Updates',
+      stUpdateSub: 'Check latest version',
+      stApk: 'Download TIVO STUDIO',
+      stApkSub: 'Get official Android APK',
+      stAbout: 'About TIVO STUDIO',
+      stHelp: 'Help & Support',
+      stHelpSub: 'Guide & Customer Support',
+      stPw: 'Change Password',
+      stPwSub: 'Update account password',
+      stSignOut: 'Sign Out',
+      stSignOutSub: 'Sign out from TIVO STUDIO',
+      statHearts: 'Video Hearts',
+      statFollowers: 'Followers',
+      statFollowing: 'Following',
+      statVideos: 'Videos',
     },
     zh: {
       devicesTitle: '已登录设备',
@@ -185,6 +253,40 @@
       pickVideo: '选择视频',
       picked: '已选择 ✓',
       choose: '选择',
+      logoutDevice: '退出设备',
+      goLive: '开始直播',
+      endStream: '结束直播',
+      navLive: '直播',
+      navSources: '画面源',
+      navMatch: '赛事',
+      navProfile: '我的',
+      stSecTools: '创作者工具与收益',
+      stSecAccount: '账号与安全',
+      stGiftEx: '礼物兑换与提现',
+      stVideos: '视频与精彩回放',
+      stVideosSub: '上传与管理视频',
+      stFollowers: '粉丝管理',
+      stFollowersSub: '查看与回关粉丝',
+      stLinkShop: '绑定 TIVO SHOP 账号',
+      stBlueMark: '官方蓝标认证',
+      stEditProf: '编辑资料',
+      stEditProfSub: '频道名称、手机、游戏 ID',
+      stLang: '语言设置',
+      stUpdate: '检查更新',
+      stUpdateSub: '检查最新版本',
+      stApk: '下载 TIVO STUDIO',
+      stApkSub: '下载官方 Android APK',
+      stAbout: '关于 TIVO STUDIO',
+      stHelp: '帮助与客服',
+      stHelpSub: '使用指南与客服支持',
+      stPw: '修改密码',
+      stPwSub: '更新账号安全密码',
+      stSignOut: '退出登录',
+      stSignOutSub: '退出当前账号',
+      statHearts: '获赞',
+      statFollowers: '粉丝',
+      statFollowing: '关注',
+      statVideos: '视频',
     },
     th: {
       devicesTitle: 'อุปกรณ์ที่เข้าสู่ระบบ',
@@ -206,6 +308,40 @@
       pickVideo: 'เลือกวิดีโอ',
       picked: 'เลือกแล้ว ✓',
       choose: 'เลือก',
+      logoutDevice: 'ออกจากระบบ',
+      goLive: 'เริ่มไลฟ์',
+      endStream: 'หยุดไลฟ์',
+      navLive: 'ไลฟ์',
+      navSources: 'กล้อง/จอ',
+      navMatch: 'การแข่ง',
+      navProfile: 'โปรไฟล์',
+      stSecTools: 'เครื่องมือครีเอเตอร์และรายได้',
+      stSecAccount: 'บัญชีและความปลอดภัย',
+      stGiftEx: 'แลกของขวัญและถอนเงิน',
+      stVideos: 'วิดีโอและไฮไลท์',
+      stVideosSub: 'อัปโหลดและจัดการวิดีโอ',
+      stFollowers: 'ผู้ติดตาม',
+      stFollowersSub: 'จัดการชุมชนผู้ติดตาม',
+      stLinkShop: 'เชื่อมต่อบัญชี TIVO SHOP',
+      stBlueMark: 'ยืนยันตัวตน Blue Mark',
+      stEditProf: 'แก้ไขโปรไฟล์',
+      stEditProfSub: 'ชื่อช่อง, เบอร์โทร, Game ID',
+      stLang: 'ภาษา',
+      stUpdate: 'ตรวจสอบอัปเดต',
+      stUpdateSub: 'ตรวจสอบเวอร์ชันล่าสุด',
+      stApk: 'ดาวน์โหลด TIVO STUDIO',
+      stApkSub: 'ดาวน์โหลดไฟล์ Android APK',
+      stAbout: 'เกี่ยวกับ TIVO STUDIO',
+      stHelp: 'ช่วยเหลือและติดต่อ',
+      stHelpSub: 'คู่มือและฝ่ายบริการลูกค้า',
+      stPw: 'เปลี่ยนรหัสผ่าน',
+      stPwSub: 'ตั้งค่ารหัสผ่านใหม่',
+      stSignOut: 'ออกจากระบบ',
+      stSignOutSub: 'ออกจากบัญชี TIVO STUDIO',
+      statHearts: 'ถูกใจ',
+      statFollowers: 'ผู้ติดตาม',
+      statFollowing: 'กำลังติดตาม',
+      statVideos: 'วิดีโอ',
     },
   };
   const tr = (k) => (I18N[getLang()]?.[k] || I18N.my[k] || k);
@@ -240,15 +376,19 @@
       <div style="max-height:58dvh;overflow-y:auto;">
         ${list.length ? list.map((dv) => {
           const isCur = Boolean(dv.isCurrent || dv.deviceId === curId);
-          return `<div class="ts-dev-item ${isCur ? 'current' : ''}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:14px;color:#FFFFFF;">${esc(dv.model || 'Mobile Device')}</strong>
-              <div style="display:flex;gap:5px;">
-                ${isCur ? `<span class="ts-pill ts-pill-green">${esc(tr('currentPhone'))}</span>` : `<span class="ts-pill ts-pill-red">${esc(tr('otherDevice'))}</span>`}
-                ${dv.verified ? `<span class="ts-pill">${esc(tr('trusted'))}</span>` : ''}
+          return `<div class="ts-dev-item ${isCur ? 'current' : ''}" data-dev-row="${esc(dv.deviceId)}">
+            <div class="ts-dev-item-head">
+              <div style="min-width:0;flex:1;">
+                <strong style="display:block;font-size:14.5px;color:#FFFFFF;">${esc(dv.model || 'Mobile Device')}</strong>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
+                  ${isCur ? `<span class="ts-pill ts-pill-green">${esc(tr('currentPhone'))}</span>` : `<span class="ts-pill ts-pill-red">${esc(tr('otherDevice'))}</span>`}
+                  ${dv.verified ? `<span class="ts-pill">${esc(tr('trusted'))}</span>` : ''}
+                  ${dv.loginProvider ? `<span class="ts-pill">${esc(dv.loginProvider)}</span>` : ''}
+                </div>
               </div>
+              ${!isCur ? `<button type="button" class="ts-dev-kick-one" data-kick-id="${esc(dv.deviceId)}">${esc(tr('logoutDevice'))}</button>` : ''}
             </div>
-            <div style="font-size:12px;color:#94A3B8;margin-top:3px;">${esc(dv.os || '-')} • ${esc(dv.browser || '-')} • ${esc(dv.country || '-')}${dv.screen ? ` • ${esc(dv.screen)}` : ''}</div>
+            <div style="font-size:12px;color:#94A3B8;margin-top:6px;">${esc(dv.os || '-')} • ${esc(dv.browser || '-')} • ${esc(dv.country || '-')}${dv.screen ? ` • ${esc(dv.screen)}` : ''}</div>
             <div class="ts-dev-meta-grid">
               <div><small>${esc(tr('firstLogin'))}</small><strong>${esc(fmtDateTimeSec(dv.firstSeen))}</strong></div>
               <div><small>${esc(tr('lastActive'))}</small><strong>${esc(fmtDateTimeSec(dv.lastSeen))}</strong></div>
@@ -260,6 +400,22 @@
     </div>`;
     document.body.appendChild(ov);
     ov.querySelector('#tsDvX').onclick = () => ov.remove();
+    ov.querySelectorAll('[data-kick-id]').forEach((kb) => {
+      kb.onclick = async () => {
+        kb.disabled = true;
+        const r = await (await fetch(api('/api/suite/device/logout-one'), {
+          method: 'POST', headers: authHdr(), credentials: 'include',
+          body: JSON.stringify({ targetDeviceId: kb.dataset.kickId }),
+        })).json();
+        toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
+        if (r.ok) {
+          ov.querySelector(`[data-dev-row="${CSS.escape(kb.dataset.kickId)}"]`)?.remove();
+          if (typeof onAfterKick === 'function') setTimeout(onAfterKick, 400);
+        } else {
+          kb.disabled = false;
+        }
+      };
+    });
     ov.querySelector('#tsDvKickAll')?.addEventListener('click', async () => {
       const r = await (await fetch(api('/api/suite/device/logout-others'), {
         method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ deviceId: curId }),
@@ -897,9 +1053,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.10.0';
+    const CURRENT_VER = '45.11.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -1062,7 +1218,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -1237,13 +1393,13 @@
         bar.innerHTML = `<span>${esc(meta.name)}</span><span class="ts-pill" style="background:rgba(0,0,0,0.28);color:#FFFFFF;border-color:rgba(255,255,255,0.3);">${esc(meta.badge)}</span>`;
         hdrEl.parentElement.insertBefore(bar, hdrEl.nextSibling);
         if (isStudio && !document.getElementById('stHeaderFestPill')) {
-          const word = document.querySelector('.st-brand-word');
-          if (word) {
+          const tivoEl = document.querySelector('.st-brand-tivo');
+          if (tivoEl) {
             const fp = document.createElement('span');
             fp.id = 'stHeaderFestPill';
             fp.className = 'st-fest-pill';
             fp.textContent = meta.badge;
-            word.appendChild(fp);
+            tivoEl.appendChild(fp);
           }
         }
       }
@@ -1295,7 +1451,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -1318,7 +1474,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.10.0</strong><small>Official</small></div>
+        <div><strong>v45.11.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -1355,7 +1511,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4510')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4511')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>

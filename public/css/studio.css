@@ -618,3 +618,20 @@ input[type="file"].ts-file-hidden {
   .st-stat-card { padding: 14px 10px; }
   .st-stat-val { font-size: 19px; }
 }
+
+/* === V45.11 ULTRA-CRISP STUDIO HEADER + LIVE CONTROLS + SOURCES POLISH === */
+.st-brand-btn { align-items: center !important; gap: 10px !important; }
+.st-brand-word { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; }
+.st-brand-top-row { display: inline-flex; align-items: center; gap: 6px; }
+.st-fest-pill {
+  position: relative; top: -1px; margin-left: 4px !important;
+  padding: 2px 7px !important; font-size: 9px !important; line-height: 1.2 !important;
+}
+#stScreen-sources .st-card > div:last-child, #stScreen-sources [class*="btn-row"] {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+}
+.st-golive-3d.stop-mode {
+  background: linear-gradient(180deg, #EF4444 0%, #991B1B 100%) !important;
+  border: 1.5px solid rgba(254, 202, 202, 0.72) !important;
+  box-shadow: 0 4px 0 #450A0A, 0 0 22px rgba(239, 68, 68, 0.58) !important;
+}

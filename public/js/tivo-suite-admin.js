@@ -125,11 +125,20 @@
     // so ONLY our unified 4-Tab Controller (#tsSlotGeo) + Backup & System remain!
     const pBak = document.getElementById('panel-backup');
     if (pBak) {
+      // Hide the entire duplicate legacy tab strip (User App Update / Studio Update / Country Ban / TIVO AI)
       pBak.querySelectorAll('button').forEach((btn) => {
         if (btn.closest('#tsSlotGeo')) return;
         const tx = (btn.textContent || '').trim();
-        if (/^(User App အပ်ဒိတ်|Live Studio အပ်ဒိတ်|နိုင်ငံ အဖွင့်\/အပိတ်|TIVO AI ထိန်းချုပ်မှု)/i.test(tx)) {
+        if (/User App အပ်ဒိတ်|Live Studio အပ်ဒိတ်|နိုင်ငံ အဖွင့်\/အပိတ်|TIVO AI ထိန်းချုပ်မှု/i.test(tx)) {
           btn.style.setProperty('display', 'none', 'important');
+        }
+      });
+      // Hide ALL direct child cards/sections in #panel-backup that belong to legacy Country Ban, legacy AI, or legacy Update!
+      Array.from(pBak.children).forEach((ch) => {
+        if (ch.id === 'tsSlotGeo') return;
+        const tx = (ch.textContent || '');
+        if (/Country Ban|နိုင်ငံအလိုက်|TIVO AI စနစ် ထိန်းချုပ်မှု|User App အပ်ဒိတ်|Live Studio အပ်ဒိတ်/i.test(tx) && !/Database Backup|JSON Backup/i.test(tx)) {
+          ch.style.setProperty('display', 'none', 'important');
         }
       });
       const bakTabBtn = Array.from(pBak.querySelectorAll('button')).find((b) => !b.closest('#tsSlotGeo') && /Backup\s*&\s*System/i.test(b.textContent || ''));
@@ -156,7 +165,7 @@
     if (pOv) {
       pOv.querySelectorAll('strong, span, div').forEach((el) => {
         if (el.children.length === 0 && /^v?43\.\d+\.\d+$|^v?45\.[0-9]\.0$/i.test((el.textContent || '').trim())) {
-          el.textContent = 'v45.10.0';
+          el.textContent = 'v45.11.0';
         }
       });
     }
@@ -185,7 +194,7 @@
     if (slotOv) {
       const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Master Control (v45.10.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
+        <strong style="font-size:15px;">TIVO Master Control (v45.11.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-2col" style="margin-bottom:10px;">
@@ -492,8 +501,9 @@
             <input id="adShMax" type="number" class="ts-input" value="${Number(shAd.maxPerDay || 2)}" placeholder="တစ်နေ့ အကြိမ်"/>
           </div>
           <input id="adShApk" class="ts-input" style="margin-top:6px;" value="${esc(shAd.apkUrl || '/api/v48/download-shop-apk')}" placeholder="APK ဒေါင်းလုဒ် လင့်ခ်"/>
-          <label class="ts-lbl">ကြော်ငြာ ပုံ / ဗီဒီယို တင်ရန်</label>
-          <input id="adShFile" type="file" accept="image/*,video/mp4,video/webm" class="ts-input"/>
+          <label class="ts-lbl">ကြော်ငြာ ပုံ / ဗီဒီယို</label>
+          <input id="adShFile" type="file" accept="image/*,video/mp4,video/webm" class="ts-file-hidden"/>
+          <button type="button" id="adShPickBtn" class="ts-file-ui"><span class="ts-file-ui-left"><span class="ts-file-ui-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span id="adShPickTxt" class="ts-file-ui-txt">${shAd.mediaUrl ? 'မီဒီယာ တင်ထားပြီး ✓' : 'ပုံ / ဗီဒီယို ရွေးမည်'}</span></span><span class="ts-file-ui-pill">ရွေးမည်</span></button>
         </div>
         <div class="ts-card" style="margin:0;border-color:rgba(16,185,129,0.38);">
           <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO ကြော်ငြာ &amp; APK</strong>
@@ -505,13 +515,16 @@
             <input id="adStMax" type="number" class="ts-input" value="${Number(stAd.maxPerDay || 2)}" placeholder="တစ်နေ့ အကြိမ်"/>
           </div>
           <input id="adStApk" class="ts-input" style="margin-top:6px;" value="${esc(stAd.apkUrl || '/api/v48/download-studio-apk')}" placeholder="APK ဒေါင်းလုဒ် လင့်ခ်"/>
-          <label class="ts-lbl">ကြော်ငြာ ပုံ / ဗီဒီယို တင်ရန်</label>
-          <input id="adStFile" type="file" accept="image/*,video/mp4,video/webm" class="ts-input"/>
+          <label class="ts-lbl">ကြော်ငြာ ပုံ / ဗီဒီယို</label>
+          <input id="adStFile" type="file" accept="image/*,video/mp4,video/webm" class="ts-file-hidden"/>
+          <button type="button" id="adStPickBtn" class="ts-file-ui"><span class="ts-file-ui-left"><span class="ts-file-ui-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span id="adStPickTxt" class="ts-file-ui-txt">${stAd.mediaUrl ? 'မီဒီယာ တင်ထားပြီး ✓' : 'ပုံ / ဗီဒီယို ရွေးမည်'}</span></span><span class="ts-file-ui-pill">ရွေးမည်</span></button>
         </div>
       </div>
       <button type="button" id="adSaveBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">ကြော်ငြာ သိမ်းမည်</button>`;
-      slotAds.querySelector('#adShFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { shMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
-      slotAds.querySelector('#adStFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { stMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
+      slotAds.querySelector('#adShPickBtn').onclick = () => slotAds.querySelector('#adShFile').click();
+      slotAds.querySelector('#adStPickBtn').onclick = () => slotAds.querySelector('#adStFile').click();
+      slotAds.querySelector('#adShFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; slotAds.querySelector('#adShPickTxt').textContent = f.name; slotAds.querySelector('#adShPickBtn').classList.add('has-file'); const r = new FileReader(); r.onload = () => { shMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
+      slotAds.querySelector('#adStFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; slotAds.querySelector('#adStPickTxt').textContent = f.name; slotAds.querySelector('#adStPickBtn').classList.add('has-file'); const r = new FileReader(); r.onload = () => { stMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
       slotAds.querySelector('#adSaveBtn').onclick = async () => {
         await admFetch('/api/suite/admin/ads', { method: 'POST', headers: hdr(), body: JSON.stringify({
           shop: { enabled: slotAds.querySelector('#adShEn').checked, title: slotAds.querySelector('#adShTi').value.trim(), headline: slotAds.querySelector('#adShHl').value.trim(), countdownSec: Number(slotAds.querySelector('#adShSec').value || 5), maxPerDay: Number(slotAds.querySelector('#adShMax').value || 2), apkUrl: slotAds.querySelector('#adShApk').value.trim(), mediaBase64: shMediaB64 },
@@ -527,7 +540,7 @@
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
       const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.10.0)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.11.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-subtabs">
@@ -543,7 +556,7 @@
             <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.10.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.11.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
@@ -551,7 +564,7 @@
             <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.10.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.11.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
@@ -575,11 +588,17 @@
         <div class="ts-adm-2col">
           <div class="ts-card" style="margin:0;border-color:rgba(239,68,68,0.4);">
             <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:7px;cursor:pointer;"><input type="checkbox" id="gShopEn" ${s.geoBlockShopEnabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>TIVO SHOP နိုင်ငံဘန်း</strong></label>
-            <input id="gShopCodes" class="ts-input" value="${esc((s.blockedCountriesShop || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ (ကော်မာခံ၍ ရေးပါ)"/>
+            <input id="gShopCodes" class="ts-input" value="${esc((s.blockedCountriesShop || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ"/>
+            <div class="ts-cc-grid" data-cc-target="gShopCodes">
+              ${[['MM','Myanmar'],['TH','Thailand'],['SG','Singapore'],['MY','Malaysia'],['CN','China'],['RU','Russia'],['US','USA'],['JP','Japan'],['KR','Korea'],['VN','Vietnam'],['ID','Indonesia'],['IN','India']].map(([c,n]) => `<button type="button" class="ts-cc-btn ${(s.blockedCountriesShop || []).includes(c) ? 'banned' : ''}" data-cc="${c}"><span>${c} • ${n}</span><strong>${(s.blockedCountriesShop || []).includes(c) ? 'BAN' : 'OK'}</strong></button>`).join('')}
+            </div>
           </div>
           <div class="ts-card" style="margin:0;border-color:rgba(239,68,68,0.4);">
             <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:7px;cursor:pointer;"><input type="checkbox" id="gStudEn" ${s.geoBlockStudioEnabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>TIVO STUDIO နိုင်ငံဘန်း</strong></label>
-            <input id="gStudCodes" class="ts-input" value="${esc((s.blockedCountriesStudio || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ (ကော်မာခံ၍ ရေးပါ)"/>
+            <input id="gStudCodes" class="ts-input" value="${esc((s.blockedCountriesStudio || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ"/>
+            <div class="ts-cc-grid" data-cc-target="gStudCodes">
+              ${[['MM','Myanmar'],['TH','Thailand'],['SG','Singapore'],['MY','Malaysia'],['CN','China'],['RU','Russia'],['US','USA'],['JP','Japan'],['KR','Korea'],['VN','Vietnam'],['ID','Indonesia'],['IN','India']].map(([c,n]) => `<button type="button" class="ts-cc-btn ${(s.blockedCountriesStudio || []).includes(c) ? 'banned' : ''}" data-cc="${c}"><span>${c} • ${n}</span><strong>${(s.blockedCountriesStudio || []).includes(c) ? 'BAN' : 'OK'}</strong></button>`).join('')}
+            </div>
           </div>
         </div>
         <button type="button" id="geoSaveBtn" class="ts-btn ts-btn-danger" style="margin-top:10px;">နိုင်ငံဘန်း သိမ်းမည်</button>
@@ -615,6 +634,19 @@
         seasonShopEnabled: slotGeo.querySelector('#seaShop').checked,
         seasonStudioEnabled: slotGeo.querySelector('#seaStud').checked,
       }, '၁၂ လရာသီ သိမ်းပြီးပါပြီ');
+      slotGeo.querySelectorAll('.ts-cc-grid').forEach((gr) => {
+        const inp = slotGeo.querySelector('#' + gr.dataset.ccTarget);
+        gr.querySelectorAll('.ts-cc-btn').forEach((b) => {
+          b.onclick = () => {
+            const cur = new Set(String(inp.value || '').split(/[,\s]+/).map((x) => x.trim().toUpperCase()).filter((x) => /^[A-Z]{2}$/.test(x)));
+            const cc = b.dataset.cc;
+            if (cur.has(cc)) cur.delete(cc); else cur.add(cc);
+            inp.value = [...cur].join(', ');
+            b.classList.toggle('banned', cur.has(cc));
+            b.querySelector('strong').textContent = cur.has(cc) ? 'BAN' : 'OK';
+          };
+        });
+      });
       slotGeo.querySelector('#geoSaveBtn').onclick = () => savePart({
         geoBlockShopEnabled: slotGeo.querySelector('#gShopEn').checked,
         geoBlockStudioEnabled: slotGeo.querySelector('#gStudEn').checked,
@@ -631,8 +663,8 @@
       }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.10.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.10.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.11.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.11.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();

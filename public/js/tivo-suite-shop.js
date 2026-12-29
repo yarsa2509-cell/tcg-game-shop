@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.10.0';
+        aboutSub.textContent = 'TIVO SHOP • v45.11.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.10.0';
+      if (aboutVal) aboutVal.textContent = 'v45.11.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.10.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.11.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -71,6 +71,36 @@
       ib.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openPlayStoreApkCard({ platform: 'shop' }); }, true);
     });
     
+    
+    // Clean Studio Guide link & internal Admin wording from TIVO SHOP live.html!
+    if (p.includes('live')) {
+      document.querySelectorAll('a, button, div').forEach((el) => {
+        if (el.children.length > 3) return;
+        const tx = (el.textContent || '').trim();
+        if (/Studio\s*APK\s*နှင့်\s*လမ်းညွှန်|TIVO\s*Official\s*Live\s*Studio/i.test(tx) && el.id === 'userGoLiveBar') {
+          el.style.display = 'none';
+        }
+        if (el.children.length === 0 && /Admin\s*သို့မဟုတ်\s*Creator/i.test(tx)) {
+          el.textContent = tx.replace(/Admin\s*သို့မဟုတ်\s*/gi, '');
+        }
+      });
+    }
+    // Clean Shop Profile mixed-language titles cleanly according to selected language!
+    if (p.includes('profile') && S.getLang() === 'my') {
+      const mapMy = {
+        'Display Appearance (Light / Dark)': 'မျက်နှာပြင် အလင်း/အမှောင်',
+        'Notifications & Language': 'အသိပေးချက်နှင့် ဘာသာစကား',
+        'Change Password': 'စကားဝှက် ပြောင်းရန်',
+        'အက်ပ် အပ်ဒိတ် (App Update)': 'အပ်ဒိတ် စစ်ဆေးရန်',
+        'အက်ပ်အကြောင်း (Official Verified)': 'TIVO SHOP အကြောင်း',
+      };
+      document.querySelectorAll('strong, span, div, h3, h4').forEach((el) => {
+        if (el.children.length > 0) return;
+        const t = (el.textContent || '').trim();
+        if (mapMy[t]) el.textContent = mapMy[t];
+      });
+    }
+
     if (p.includes('auth')) {
       document.querySelectorAll('button, a').forEach((b) => {
         if (/Google\s*\(Gmail\)\s*ဖြင့်/i.test(b.textContent || '')) {
@@ -82,7 +112,7 @@
     if (p.includes('profile')) {
       document.querySelectorAll('small, span, div').forEach((el) => {
         if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.10.0').replace(/\s*•\s*Official Verified Production/gi, '');
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.11.0').replace(/\s*•\s*Official Verified Production/gi, '');
         }
       });
     }

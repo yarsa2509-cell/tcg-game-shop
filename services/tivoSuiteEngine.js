@@ -97,8 +97,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.11.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.11.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -110,7 +110,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=4510',
+        iconUrl: '/assets/images/tivo-logo.png?v=4511',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -124,7 +124,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=4510',
+        iconUrl: '/assets/images/studio-logo.png?v=4511',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -176,10 +176,124 @@ function saveBase64File(dataUrl, prefix = 'file') {
   return `/uploads/suite/${fname}`;
 }
 
+const DEVICE_MARKETING_NAMES = {
+  // Xiaomi / Redmi / POCO (Myanmar & ASEAN most common models)
+  '23106RN0DA': 'Redmi 13C',
+  '23100RN82L': 'Redmi 13C',
+  '23108RN04Y': 'Redmi 13C',
+  '2311DRN14I': 'Redmi 13C',
+  '23124RN87I': 'Redmi 13C 5G',
+  '23124RN87G': 'Redmi 13C 5G',
+  '24040RN64Y': 'Redmi 13',
+  '2404ARN45A': 'Redmi 13',
+  '2409BRN2CG': 'Redmi 14C',
+  '2409BRN2CA': 'Redmi 14C',
+  '23053RN02A': 'Redmi 12',
+  '23053RN02L': 'Redmi 12',
+  '23053RN02Y': 'Redmi 12',
+  '23076RN4BI': 'Redmi 12 5G',
+  '22120RN86G': 'Redmi 12C',
+  '22120RN86I': 'Redmi 12C',
+  '2212ARNC4L': 'Redmi 12C',
+  '23028RN4DG': 'Redmi A2',
+  '23129RN51X': 'Redmi A3',
+  '24049RN28L': 'Redmi A3x',
+  '23129RAA4G': 'Redmi Note 13',
+  '23124RA7EO': 'Redmi Note 13',
+  '2312DRAABG': 'Redmi Note 13 5G',
+  '23117RA68G': 'Redmi Note 13 Pro',
+  '2312DRA50G': 'Redmi Note 13 Pro 5G',
+  '23090RA98G': 'Redmi Note 13 Pro+ 5G',
+  '23021RAAEG': 'Redmi Note 12',
+  '23021RAA2Y': 'Redmi Note 12',
+  '22101316G': 'Redmi Note 12 Pro 5G',
+  '2201117TG': 'Redmi Note 11',
+  '2201117TY': 'Redmi Note 11',
+  '24094RAD4G': 'Redmi Note 14',
+  '24090RA29G': 'Redmi Note 14 Pro',
+  '2312FPCA6G': 'POCO X6 Pro 5G',
+  '23122PCD1G': 'POCO X6 5G',
+  '23113RKC6G': 'POCO F6 Pro',
+  '24069PC21G': 'POCO F6',
+  '2312BPC51H': 'POCO C65',
+  '2409BPN69G': 'POCO C75',
+  '22081283G': 'Redmi Pad',
+  '23073RPBFG': 'Redmi Pad SE',
+  '2405CRPFDG': 'Redmi Pad Pro',
+  // HONOR / Huawei Tablets & Phones
+  'NDL-L09': 'HONOR Pad X8a',
+  'NDL-W09': 'HONOR Pad X8a',
+  'ELN-W09': 'HONOR Pad X9',
+  'ELN-L09': 'HONOR Pad X9',
+  'HEY-W09': 'HONOR Pad 8',
+  'HEY2-W09': 'HONOR Pad 9',
+  'AGM3-W09': 'HONOR Pad X8',
+  'AGM3-L09': 'HONOR Pad X8',
+  'ROL-W00': 'HONOR Pad V8 Pro',
+  'ALI-NX1': 'HONOR X9b 5G',
+  'RMO-NX1': 'HONOR X9a 5G',
+  'LLY-LX1': 'HONOR X8b',
+  'CRT-LX1': 'HONOR X8a',
+  'CLK-LX1': 'HONOR X7b',
+  'RKY-LX1': 'HONOR X7a',
+  'WKG-LX1': 'HONOR X6a',
+  'JDY-LX1': 'HONOR X6b',
+  'REA-NX9': 'HONOR 90',
+  'ELI-NX9': 'HONOR 200',
+  'ELP-NX9': 'HONOR 200 Pro',
+  // Samsung Galaxy Phones & Tablets
+  'SM-A055F': 'Samsung Galaxy A05',
+  'SM-A057F': 'Samsung Galaxy A05s',
+  'SM-A065F': 'Samsung Galaxy A06',
+  'SM-A145F': 'Samsung Galaxy A14',
+  'SM-A155F': 'Samsung Galaxy A15',
+  'SM-A156E': 'Samsung Galaxy A15 5G',
+  'SM-A165F': 'Samsung Galaxy A16',
+  'SM-A256E': 'Samsung Galaxy A25 5G',
+  'SM-A346E': 'Samsung Galaxy A34 5G',
+  'SM-A356E': 'Samsung Galaxy A35 5G',
+  'SM-A546E': 'Samsung Galaxy A54 5G',
+  'SM-A556E': 'Samsung Galaxy A55 5G',
+  'SM-S918B': 'Samsung Galaxy S23 Ultra',
+  'SM-S928B': 'Samsung Galaxy S24 Ultra',
+  'SM-S938B': 'Samsung Galaxy S25 Ultra',
+  'SM-X110': 'Samsung Galaxy Tab A9',
+  'SM-X210': 'Samsung Galaxy Tab A9+',
+  'SM-X216B': 'Samsung Galaxy Tab A9+ 5G',
+  // OPPO / realme / vivo
+  'CPH2591': 'OPPO A18',
+  'CPH2557': 'OPPO A38',
+  'CPH2565': 'OPPO A58',
+  'CPH2639': 'OPPO A60',
+  'CPH2669': 'OPPO A3x',
+  'CPH2525': 'OPPO Reno10 5G',
+  'CPH2599': 'OPPO Reno11 5G',
+  'CPH2625': 'OPPO Reno12 5G',
+  'RMX3710': 'realme C55',
+  'RMX3760': 'realme C53',
+  'RMX3830': 'realme Note 50',
+  'RMX3930': 'realme C61',
+  'RMX3890': 'realme C67',
+  'V2247': 'vivo Y02t',
+  'V2302': 'vivo Y17s',
+  'V2322': 'vivo Y27s',
+  'V2336': 'vivo Y03',
+  'V2338': 'vivo Y28',
+  'V2327': 'vivo V30',
+};
+
 function normalizeDeviceBrand(rawM = '') {
   const m = String(rawM || '').replace(/^"+|"+$/g, '').trim();
   if (!m || /^K$/i.test(m) || /^wv$/i.test(m)) return '';
-  if (/HONOR|^(HEY|ELN|AGM|RMO|ALI|BKL|REA|MGA|ANY|TFY|VNE|CMA|CLK|FNE|CRT|WKG)-/i.test(m)) {
+  const up = m.toUpperCase();
+  if (DEVICE_MARKETING_NAMES[up]) return DEVICE_MARKETING_NAMES[up];
+  // Match stripped prefix (e.g. "Xiaomi / Redmi 23106RN0DA" or "HONOR NDL-L09")
+  const codeTok = up.split(/\s+/).pop();
+  if (codeTok && DEVICE_MARKETING_NAMES[codeTok]) return DEVICE_MARKETING_NAMES[codeTok];
+  for (const [code, label] of Object.entries(DEVICE_MARKETING_NAMES)) {
+    if (up.includes(code)) return label;
+  }
+  if (/HONOR|^(HEY|ELN|AGM|RMO|ALI|BKL|REA|MGA|ANY|TFY|VNE|CMA|CLK|FNE|CRT|WKG|NDL|LLY|RKY|JDY|ELI|ELP)-/i.test(m)) {
     return /HONOR/i.test(m) ? m : `HONOR ${m}`;
   }
   if (/HUAWEI|^(ELS|ANA|NOH|ABR|JAD|CET|FOA|BAH|AGS|BTV|KOB|MED)-/i.test(m)) {
@@ -190,10 +304,12 @@ function normalizeDeviceBrand(rawM = '') {
   if (/^V\d{4}|^PD\d{4}/i.test(m)) return `vivo ${m}`;
   if (/^RMX/i.test(m)) return `realme ${m}`;
   if (/^(2\d{5}|M\d{4})|Redmi|POCO|Xiaomi|Mi /i.test(m)) {
-    return /Redmi|POCO|Xiaomi|Mi /i.test(m) ? m : `Xiaomi / Redmi ${m}`;
+    return /Redmi|POCO|Xiaomi|Mi /i.test(m) ? m : `Redmi ${m}`;
   }
   if (/^Pixel/i.test(m)) return `Google ${m}`;
-  if (/^IN\d{4}|^LE\d{4}|^NE\d{4}|^CPH24|OnePlus/i.test(m)) return /OnePlus/i.test(m) ? m : `OnePlus ${m}`;
+  if (/^IN\d{4}|^LE\d{4}|^NE\d{4}|OnePlus/i.test(m)) return /OnePlus/i.test(m) ? m : `OnePlus ${m}`;
+  if (/^TECNO|^(BG|CK|CL|KJ|KL|LI)\d/i.test(m)) return /TECNO/i.test(m) ? m : `TECNO ${m}`;
+  if (/^Infinix|^X6\d{3}/i.test(m)) return /Infinix/i.test(m) ? m : `Infinix ${m}`;
   return m;
 }
 
@@ -1304,7 +1420,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       if (actorEmail) dev.email = actorEmail;
       dev.loginProvider = loginProvider;
     
-      if (customModel || dev.model === 'Android Phone' || dev.model === 'Web Device') dev.model = model; dev.os = parsed.os; dev.browser = parsed.browser; if (req.body?.screenHint) dev.screen = String(req.body.screenHint).slice(0, 24); dev.ip = ip; dev.country = country; dev.lastSeen = now;
+      dev.model = normalizeDeviceBrand(customModel || model || dev.model) || dev.model; dev.os = parsed.os; dev.browser = parsed.browser; if (req.body?.screenHint) dev.screen = String(req.body.screenHint).slice(0, 24); dev.ip = ip; dev.country = country; dev.lastSeen = now;
     }
 
     // If user explicitly logged back in on a previously blocked/unverified 2nd phone, re-trigger security alert & verification!
@@ -1341,7 +1457,7 @@ function mountTivoSuiteEngine(ctx = {}) {
 
     const pendingForPrimary = dev.verified
       ? activeDevices.filter((d) => d.deviceId !== deviceId && !d.verified).map((d) => ({
-          deviceId: d.deviceId, model: d.model, os: d.os, browser: d.browser, country: d.country, screen: d.screen || '', firstSeen: d.firstSeen, email: d.email || actorEmail, loginProvider: d.loginProvider || loginProvider,
+          deviceId: d.deviceId, model: normalizeDeviceBrand(d.model) || d.model, os: d.os, browser: d.browser, country: d.country, screen: d.screen || '', firstSeen: d.firstSeen, email: d.email || actorEmail, loginProvider: d.loginProvider || loginProvider,
         }))
       : [];
 
@@ -1358,7 +1474,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       strictTwoDeviceSecurity: Boolean(st.settings.strictTwoDeviceSecurity),
       multiDeviceDetected,
       activeDevices: activeDevices.map((d) => ({
-        deviceId: d.deviceId, model: d.model, os: d.os, browser: d.browser, country: d.country,
+        deviceId: d.deviceId, model: normalizeDeviceBrand(d.model) || d.model, os: d.os, browser: d.browser, country: d.country,
         email: d.email || '', loginProvider: d.loginProvider || '',
         firstSeen: d.firstSeen, lastSeen: d.lastSeen, screen: d.screen || '', ip: d.ip || '', verified: Boolean(d.verified), isCurrent: d.deviceId === deviceId,
       })),
@@ -1453,7 +1569,7 @@ function mountTivoSuiteEngine(ctx = {}) {
   // =========================================================================
   app.get('/api/suite/admin/state', requireAdmin, (req, res) => {
     const st = loadSuiteState();
-    const allDevices = Object.values(st.devices).flat().sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen));
+    const allDevices = Object.values(st.devices).flat().map((d) => ({ ...d, model: normalizeDeviceBrand(d.model) || d.model })).sort((a, b) => new Date(b.lastSeen) - new Date(a.lastSeen));
     const multiDeviceAccounts = Object.entries(st.devices)
       .map(([actorId, list]) => ({ actorId, active: list.filter((d) => !d.blocked) }))
       .filter((x) => x.active.length >= 2);
@@ -1685,8 +1801,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.11.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.11.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1698,8 +1814,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.10.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.10.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.11.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.11.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1795,7 +1911,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),
@@ -1807,8 +1923,19 @@ function mountTivoSuiteEngine(ctx = {}) {
 
   // 12. RELIABLE 1-TAP TIVO SHOP -> TIVO STUDIO ACCOUNT LINKED LOGIN (NEVER STUCK!)
   app.post('/api/suite/studio/shop-sso', (req, res) => {
-    const u = authShop(req);
-    if (!u) return res.status(401).json({ ok: false, error: 'TIVO SHOP အကောင့် အရင်ဝင်ထားရန် လိုအပ်ပါသည်' });
+    let u = authShop(req);
+    if (!u && req.body?.identifier) {
+      const ident = String(req.body.identifier || '').trim();
+      const pw = String(req.body.password || '').trim();
+      const cand = findShopUserByIdOrEmail(ident);
+      if (!cand) return res.status(404).json({ ok: false, error: 'TIVO SHOP အကောင့် မတွေ့ပါ' });
+      const hasPw = Boolean(cand.passwordHash || cand.password || cand.passHash);
+      if (hasPw && !verifyActorPassword(cand, pw)) {
+        return res.status(401).json({ ok: false, error: 'TIVO SHOP Password မမှန်ကန်ပါ' });
+      }
+      u = cand;
+    }
+    if (!u) return res.status(401).json({ ok: false, needCredentials: true, error: 'TIVO SHOP အကောင့် Email / TV-ID နှင့် Password ဖြင့် ဝင်ရောက်ပါ' });
     const c = core();
     const uid = String(u.userId || u.id || '');
     const email = String(u.email || '').trim().toLowerCase();
