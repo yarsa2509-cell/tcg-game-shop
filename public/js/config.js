@@ -1360,7 +1360,7 @@ window.TCG = {
     return false;
   },
   getClientVersion() {
-    let v = localStorage.getItem('tivo_client_version'); if (!v || this._cmpVer(v, '54.0.0') < 0) { v = '54.0.0'; localStorage.setItem('tivo_client_version', v); }
+    let v = localStorage.getItem('tivo_client_version'); if (!v || this._cmpVer(v, '62.0.0') < 0) { v = '62.0.0'; localStorage.setItem('tivo_client_version', v); }
     if (!v) {
       v = '53.0.0';
       localStorage.setItem('tivo_client_version', v);
