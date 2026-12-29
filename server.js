@@ -1,4 +1,4 @@
-const v52Engine = require('./services/v52Engine');
+const v48Engine = require('./services/v48Engine');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '65.0.0';
+const APP_VERSION = '49.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -32,9 +32,11 @@ const SESSION_DAYS = 90;
 
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
-app.use(v52Engine.geoBlockMiddleware());
+app.use(v48Engine.geoBlockMiddleware());
 
-// Admin-Gated Manual Update Approval active
+// === V49_DISABLE_AUTO_UPDATE ===
+app.get('/api/app-update', (req, res) => res.json({ ok: true, version: '49.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '49.0.0', apkUrl: '/api/v48/download-shop-apk' } }));
+app.get('/api/studio-update', (req, res) => res.json({ ok: true, version: '49.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '49.0.0', apkUrl: '/api/v48/download-studio-apk' } }));
 
 // === V481_RELIABLE_APK_STREAM ===
 async function streamOfficialApk(res, fileName, localRelPaths, fallbackUrls) {
@@ -1622,7 +1624,7 @@ function cmpSemVerServer(a, b) {
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; }
   return 0;
 }
-app.get('/api/studio-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '65.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '64.1.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '63.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '62.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '61.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '60.0.0' }); 
+app.get('/api/studio-update', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const u = db.studioUpdate || {};
   const authSt = getAuthStudioAccount(req);
@@ -1702,7 +1704,7 @@ app.post('/api/admin/studio-update', requireAdmin, async (req, res) => {
   saveDB();
 
   if (db.studioUpdate.enabled) {
-    /* auto-update socket emit disabled */
+    io.emit('studio:update-available', { ...db.studioUpdate, apkAvailable: localStudio.exists, apkSizeMb: localStudio.exists ? localStudio.sizeMb : '' });
     if (notifyAll) {
       const ntTitle = `TIVO STUDIO v${cleanVer} အပ်ဒိတ်အသစ်`;
       const ntBody = `${db.studioUpdate.title} — Live Studio အသစ်သို့ အပ်ဒိတ်တင်နိုင်ပါပြီ။`;
@@ -1714,13 +1716,13 @@ app.post('/api/admin/studio-update', requireAdmin, async (req, res) => {
       }
     }
   } else {
-    /* auto-update socket emit disabled */
+    io.emit('studio:update-available', { ...db.studioUpdate, enabled: false });
   }
   addLog('INFO', `Admin updated TIVO STUDIO release: v${cleanVer} enabled=${Boolean(enabled)} mode=${cleanMode}`);
   res.json({ ok: true, studioUpdate: db.studioUpdate });
 });
 
-app.get('/api/app-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '65.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '64.1.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '63.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '62.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '61.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '60.0.0' }); 
+app.get('/api/app-update', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const u = db.appUpdate || {};
   const authUser = getAuthUser(req);
@@ -1789,7 +1791,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
   saveDB();
 
   if (db.appUpdate.enabled) {
-    /* auto-update socket emit disabled */
+    io.emit('app:update-available', { ...db.appUpdate, apkAvailable: localApk.exists, apkSizeMb: localApk.exists ? localApk.sizeMb : '' });
     if (notifyAll) {
       const ntTitle = `TIVO v${cleanVer} အပ်ဒိတ်အသစ်`;
       const ntBody = `${db.appUpdate.title} — စနစ်အသစ်သို့ အပ်ဒိတ်တင်နိုင်ပါပြီ။`;
@@ -1805,7 +1807,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
       }
     }
   } else {
-    /* auto-update socket emit disabled */
+    io.emit('app:update-disabled');
   }
   addLog('INFO', `Admin ${db.appUpdate.enabled ? 'enabled' : 'disabled'} app update v${cleanVer} (${cleanMode}${cleanTargets.length ? ':' + cleanTargets.length : ''})`);
   res.json({ ok: true, update: db.appUpdate });
@@ -1814,7 +1816,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
 app.get('/api/about', (req, res) => {
   const pubVer = db.appUpdate?.enabled ? String(db.appUpdate.latestVersion || APP_VERSION) : String(db.appUpdate?.lastPublishedVersion || APP_VERSION);
   res.json({
-    ok: true, appName: 'TIVO SHOP', version: APP_VERSION, publishedVersion: APP_VERSION,
+    ok: true, appName: 'TIVO SHOP', version: APP_VERSION, publishedVersion: pubVer,
     releaseChannel: 'Official Verified Production', schemaVersion: db.schemaVersion || 12,
     storageMode: dbStore.getStorageMode(), uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
   });
@@ -5494,7 +5496,7 @@ app.post('/api/admin/unban', requireAdmin, (req, res) => { db.bans = db.bans.fil
 const liveViewerSockets = new Set();
 let activeRecordLiveStream = null;
 
-io.use(async (socket, next) => { try { const v = await v52Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
+io.use(async (socket, next) => { try { const v = await v48Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
 io.on('connection', (socket) => {
   socket.on('live:join', () => {
     liveViewerSockets.add(socket.id);
@@ -5951,13 +5953,7 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 
 
 
-
-
-
-
-
-
-v52Engine.mountV52Routes(app, io, {
+v48Engine.mountV48Routes(app, io, {
   requireAdmin: typeof requireAdmin === 'function' ? requireAdmin : undefined,
   getDb: () => (typeof db !== 'undefined' ? db : {}),
   saveDB: () => (typeof saveDB === 'function' ? saveDB() : null),

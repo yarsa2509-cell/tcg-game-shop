@@ -29,7 +29,7 @@
       nav_users: 'အသုံးပြုသူများ (TV-ID)', nav_studio_accts: 'Studio အကောင့်များ (ST-ID)', nav_live: 'တိုက်ရိုက်ထုတ်လွှင့်မှု',
       nav_tournaments: 'ပြိုင်ပွဲများနှင့် လင့်ခ်', nav_wagers: 'ကြေးပွဲ စီမံခန့်ခွဲမှု',
       nav_games: 'ဂိမ်းများနှင့် လိုဂိုများ', nav_banks: 'ဘဏ်၊ ဆိုရှယ်နှင့် ဈေးနှုန်း',
-      nav_highlights: 'ဟိုက်လိုက်ဗီဒီယိုများ', nav_support: 'အကူအညီနှင့် သတိပေးစာ', nav_backup: 'TIVO AI & စနစ် Backup',
+      nav_highlights: 'ဟိုက်လိုက်ဗီဒီယိုများ', nav_support: 'အကူအညီနှင့် သတိပေးစာ', nav_backup: 'အပ်ဒိတ်နှင့် Backup',
       lbl_t_admtg: 'Telegram စီစဉ်သူလင့်ခ်', lbl_t_imgs: 'ပြိုင်ပွဲပုံများ (အများဆုံး ၁၅ ပုံ)',
       lbl_t_vids: 'ပြိုင်ပွဲဗီဒီယိုများ (အများဆုံး ၅ ပုဒ်)', lbl_t_desc: 'အပိုမှတ်ချက်နှင့် စိတ်ကြိုက်လင့်ခ်များ',
       no_trn: 'ဖွင့်ထားသော ပြိုင်ပွဲ မရှိသေးပါ။', no_reg: 'ပြိုင်ပွဲဖောင်တင်ထားသော အသင်း မရှိသေးပါ။',
@@ -47,7 +47,7 @@
       nav_users: 'User Accounts (TV-ID)', nav_studio_accts: 'Studio Accounts (ST-ID)', nav_live: 'Live Broadcast',
       nav_tournaments: 'Tournaments & Links', nav_wagers: 'Wagers Manager',
       nav_games: 'Games & Logos', nav_banks: 'Banks, Socials & Pricing',
-      nav_highlights: 'Highlights', nav_support: 'Support & Notifications', nav_backup: 'TIVO AI & စနစ် Backup',
+      nav_highlights: 'Highlights', nav_support: 'Support & Notifications', nav_backup: 'App Update & Backup',
       lbl_t_admtg: 'Telegram Organizer Contact Link', lbl_t_imgs: 'Tournament Photos (Max 15)',
       lbl_t_vids: 'Tournament Videos (Max 5)', lbl_t_desc: 'Notes & Custom Links',
       no_trn: 'No open tournaments yet.', no_reg: 'No squad registrations yet.',
@@ -101,10 +101,9 @@
     reader.readAsDataURL(file);
   });
   const notifyBanner = (msg, ok = true) => {
-    document.querySelector('.v52-toast')?.remove();
-    const d = document.createElement('div'); d.className = 'v52-toast' + (ok ? '' : ' err');
-    d.innerHTML = '<span class="v52-toast-dot"></span><span>' + esc(msg) + '</span>';
-    document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
+    const el = document.getElementById('admGlobalAlert');
+    el.innerHTML = `<div class="adm-card" style="padding:10px 14px;border-color:${ok ? 'var(--a-green)' : 'var(--a-red)'};color:${ok ? 'var(--a-green)' : 'var(--a-red)'};font-weight:800;font-size:13px;">${esc(msg)}</div>`;
+    setTimeout(() => (el.innerHTML = ''), 5000);
   };
 
   // Branded Custom Admin Dialog (replaces ALL ugly native prompt/confirm dialogs!)
