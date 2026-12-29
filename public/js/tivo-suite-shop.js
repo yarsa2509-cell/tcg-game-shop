@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.11.0';
+        aboutSub.textContent = 'TIVO SHOP • v45.12.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.11.0';
+      if (aboutVal) aboutVal.textContent = 'v45.12.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.11.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.12.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -112,7 +112,7 @@
     if (p.includes('profile')) {
       document.querySelectorAll('small, span, div').forEach((el) => {
         if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.11.0').replace(/\s*•\s*Official Verified Production/gi, '');
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.12.0').replace(/\s*•\s*Official Verified Production/gi, '');
         }
       });
     }

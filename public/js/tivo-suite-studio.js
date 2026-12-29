@@ -218,11 +218,11 @@
         <button type="button" id="tsHbX" class="ts-btn ts-btn-sm">✕</button>
       </div>
       <div class="ts-tabs">
-        <button type="button" class="ts-tab ${tab === 'exchange' ? 'active' : ''}" data-ht="exchange">လက်ဆောင်→SHOP</button>
+        <button type="button" class="ts-tab ${tab === 'exchange' ? 'active' : ''}" data-ht="exchange">လက်ဆောင်လဲ</button>
         <button type="button" class="ts-tab ${tab === 'withdraw' ? 'active' : ''}" data-ht="withdraw">ဘဏ်ထုတ်</button>
-        <button type="button" class="ts-tab ${tab === 'videos' ? 'active' : ''}" data-ht="videos">Videos</button>
+        <button type="button" class="ts-tab ${tab === 'videos' ? 'active' : ''}" data-ht="videos">ဗီဒီယို</button>
         <button type="button" class="ts-tab ${tab === 'followers' ? 'active' : ''}" data-ht="followers">Followers</button>
-        <button type="button" class="ts-tab ${tab === 'tools' ? 'active' : ''}" data-ht="tools">စိန်ID / Block / Report</button>
+        <button type="button" class="ts-tab ${tab === 'tools' ? 'active' : ''}" data-ht="tools">စိန်ID / Block</button>
       </div>
       <div id="tsHbBody"></div>
     </div>`;
@@ -431,12 +431,14 @@
       const stopStyledOn = realStop && realStop.style.display && realStop.style.display !== 'none';
       const liveNow = Boolean(goHidden || stopStyledOn || (/ON AIR|LIVE/.test(badgeTxt) && !/STANDBY|OFFLINE/.test(badgeTxt)));
       if (realStop) {
-        if (liveNow) { realStop.classList.remove('hidden'); realStop.style.display = 'inline-flex'; }
-        else { realStop.classList.add('hidden'); realStop.style.display = 'none'; }
+        realStop.classList.toggle('ts-onair-show', liveNow);
+        realStop.classList.toggle('hidden', !liveNow);
+        realStop.style.display = liveNow ? 'inline-flex' : 'none';
       }
       if (realGo) {
-        if (liveNow) { realGo.classList.add('hidden'); realGo.style.display = 'none'; }
-        else { realGo.classList.remove('hidden'); realGo.style.display = 'inline-flex'; }
+        realGo.classList.toggle('ts-onair-hide', liveNow);
+        realGo.classList.toggle('hidden', liveNow);
+        realGo.style.display = liveNow ? 'none' : 'inline-flex';
       }
       if (monTag) monTag.classList.toggle('standby', !liveNow);
       if (pcPill && pcTxt) {
@@ -448,6 +450,87 @@
     if (monTag) new MutationObserver(syncLiveHud).observe(monTag, { childList: true, characterData: true, subtree: true, attributes: true });
     if (realStop) new MutationObserver(syncLiveHud).observe(realStop, { attributes: true });
     if (realGo) new MutationObserver(syncLiveHud).observe(realGo, { attributes: true });
+
+    // 1. Standby Monitor Quick-Start Overlay (Camera / Screen 1-tap start — stops pitch-black broadcasts!)
+    const monShell = document.getElementById('stMonitorShell');
+    let hasActiveSource = false;
+    const hideStandby = () => {
+      hasActiveSource = true;
+      document.getElementById('tsStandbyOv')?.classList.add('hidden');
+    };
+    if (monShell && !document.getElementById('tsStandbyOv')) {
+      const ov = document.createElement('div');
+      ov.id = 'tsStandbyOv';
+      ov.className = 'ts-standby-ov';
+      ov.innerHTML = `<strong>Live မစမီ ကင်မရာ သို့မဟုတ် စခရင် အရင်ဖွင့်ပါ</strong>
+        <small>အောက်ပါခလုတ်တစ်ခုကို နှိပ်၍ ဗီဒီယိုဖွင့်ပြီးမှ Live စတင်ပါက ကြည့်ရှုသူများ ကြည်လင်စွာ မြင်ရပါမည်။</small>
+        <div class="ts-standby-btns">
+          <button type="button" id="tsQuickCamBtn" class="ts-standby-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>ကင်မရာ ဖွင့်မည်</span></button>
+          <button type="button" id="tsQuickScrBtn" class="ts-standby-btn green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>စခရင် ဖမ်းမည်</span></button>
+        </div>`;
+      monShell.appendChild(ov);
+      ov.querySelector('#tsQuickCamBtn').onclick = () => {
+        hideStandby();
+        (document.getElementById('stPickCamBtn') || document.getElementById('tsSrcCam'))?.click();
+      };
+      ov.querySelector('#tsQuickScrBtn').onclick = () => {
+        hideStandby();
+        (document.getElementById('stPickScreenBtn') || document.getElementById('tsSrcScr'))?.click();
+      };
+    }
+    ['stPickCamBtn', 'stPickScreenBtn', 'tsSrcCam', 'tsSrcScr', 'tsScreenBtn', 'tsFlipBtn'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', hideStandby);
+    });
+    // Also detect when getUserMedia/getDisplayMedia starts!
+    if (navigator.mediaDevices?.getDisplayMedia && !navigator.mediaDevices._tsDispHooked) {
+      navigator.mediaDevices._tsDispHooked = true;
+      const origGdm = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getDisplayMedia = async (...a) => {
+        const res = await origGdm(...a);
+        hideStandby();
+        return res;
+      };
+    }
+    // Check live badge & buttons every 450ms as absolute failsafe so END STREAM NEVER disappears!
+    setInterval(() => {
+      syncLiveHud();
+      if (activeAudioTracks.size > 0 && !hasActiveSource) hideStandby();
+    }, 450);
+
+    // 2. Polish Match Tab Scoreboard Rows & Remove Duplicate "Logo တင်မည်" Text!
+    const matchSc = document.getElementById('stScreen-match');
+    if (matchSc) {
+      ['stScoreAMinus', 'stScoreBMinus'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (btn?.parentElement) btn.parentElement.classList.add('ts-score-bar-fixed');
+      });
+      // Hide duplicate sibling text labels right next to upgraded custom file pickers!
+      matchSc.querySelectorAll('.ts-file-ui').forEach((fui) => {
+        const sib = fui.nextElementSibling;
+        if (sib && /Logo တင်မည်|Sponsor Banner/i.test((sib.textContent || '').trim())) {
+          sib.classList.add('ts-dup-lbl-hide');
+        }
+      });
+      // Also run once more after shared file-input upgrader finishes
+      setTimeout(() => {
+        matchSc.querySelectorAll('.ts-file-ui').forEach((fui) => {
+          const sib = fui.nextElementSibling;
+          if (sib && /Logo တင်မည်|Sponsor Banner/i.test((sib.textContent || '').trim())) {
+            sib.classList.add('ts-dup-lbl-hide');
+          }
+        });
+      }, 650);
+    }
+
+    // 3. Polish Sources Tab Launch Grid (2 balanced columns for Camera + Screen!)
+    const srcSc = document.getElementById('stScreen-sources');
+    if (srcSc) {
+      const camBtn = document.getElementById('stPickCamBtn');
+      if (camBtn?.parentElement && camBtn.parentElement.querySelectorAll('button').length === 2) {
+        camBtn.parentElement.classList.add('ts-src-launch-grid');
+      }
+    }
+
 
     // Quality bar & Drag toggle
     document.querySelectorAll('#tsQBar [data-q]').forEach((b) => {
@@ -520,7 +603,7 @@
     if (gate && !gate.dataset.tsGatePolished) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.11.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.12.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
@@ -545,19 +628,20 @@
       if (modeBtns.length === 2 && modeBtns[0].parentElement) {
         modeBtns[0].parentElement.classList.add('ts-auth-seg-row');
       }
-      // 1B. Tuck the password eye toggle button neatly INSIDE the right side of the password input!
-      const pwInp = gate.querySelector('input[type="password"]');
-      if (pwInp && !pwInp.closest('.ts-pw-wrap')) {
-        const nextBtn = pwInp.nextElementSibling?.tagName === 'BUTTON' ? pwInp.nextElementSibling : gate.querySelector('button[id*="Pw"], button[id*="Eye"], .pw-toggle');
-        if (nextBtn && nextBtn !== pwInp) {
+      // 1B. Tuck EVERY password eye toggle button (Login + Register Confirm Password!) inside right edge of its input!
+      gate.querySelectorAll('input[type="password"]').forEach((pwInp) => {
+        if (pwInp.closest('.ts-pw-wrap')) return;
+        const sib = pwInp.nextElementSibling;
+        const eyeBtn = (sib && sib.tagName === 'BUTTON') ? sib : null;
+        if (eyeBtn) {
           const pwWrap = document.createElement('div');
           pwWrap.className = 'ts-pw-wrap';
           pwInp.parentNode.insertBefore(pwWrap, pwInp);
           pwWrap.appendChild(pwInp);
-          nextBtn.classList.add('ts-pw-eye-btn');
-          pwWrap.appendChild(nextBtn);
+          eyeBtn.classList.add('ts-pw-eye-btn');
+          pwWrap.appendChild(eyeBtn);
         }
-      }
+      });
       // 1C. Mark top bar (< Live | Blue | မြန်မာ) as compact pills & main CTA buttons as full-width!
       const liveBack = Array.from(gate.querySelectorAll('a, button')).find((el) => /^\s*<?\s*Live\s*$/i.test(el.textContent || ''));
       if (liveBack?.parentElement) liveBack.parentElement.classList.add('ts-auth-top-bar');
@@ -667,10 +751,10 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=4511" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4512" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.11.0</div>
-          <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.12.0</div>
+          <div style="font-size:12px;color:#94A3B8;margin-top:6px;">ဖုန်းနှင့် PC တိုက်ရိုက်ထုတ်လွှင့်မှု • ပြိုင်ပွဲ Scoreboard • ဖန်တီးသူလက်ဆောင်စနစ် • တရားဝင် Blue Mark ပလက်ဖောင်း</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
       </div>`;

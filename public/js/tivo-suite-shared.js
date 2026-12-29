@@ -1053,9 +1053,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.11.0';
+    const CURRENT_VER = '45.12.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -1139,7 +1139,7 @@
       if (inp.dataset.tsFileUi) return;
       // NEVER touch avatar pickers, Support Chat image buttons, Ban/Appeal custom upload boxes, or already-styled hidden inputs!
       const idAll = `${inp.id || ''} ${inp.name || ''} ${inp.className || ''}`;
-      if (/avatar|photo|pic|support|chat|appeal|ban/i.test(idAll)) return;
+      if (/avatar|prof.*pic|user.*pic|support|chat|appeal|ban/i.test(idAll)) return;
       if (inp.closest('.st-prof-av-box, [class*="avatar"], [class*="prof-av"], [id*="support"], [id*="Support"], [id*="chat"], [id*="Chat"], [id*="appeal"], [id*="Appeal"], [id*="ban"], [id*="Ban"], form[id*="chat"], .chat-input-bar')) return;
       const cs = getComputedStyle(inp);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0 || inp.offsetWidth < 24 || inp.offsetHeight < 12) return;
@@ -1153,6 +1153,10 @@
       if (pLbl) {
         Array.from(pLbl.childNodes).forEach((nd) => {
           if (nd.nodeType === 3 && nd.textContent.trim()) nd.textContent = '';
+          else if (nd.nodeType === 1 && nd !== inp && !nd.classList.contains('ts-file-ui')) {
+            const tx = (nd.textContent || '').trim();
+            if (/Logo တင်မည်|Sponsor Banner|ပုံတင်မည်|ဖိုင်\s*ရွေး/i.test(tx)) nd.classList.add('ts-dup-lbl-hide');
+          }
         });
       }
 
@@ -1218,7 +1222,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -1451,7 +1455,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4511' : '/assets/images/tivo-logo.png?v=4511');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -1474,7 +1478,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.11.0</strong><small>Official</small></div>
+        <div><strong>v45.12.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -1511,7 +1515,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4511')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4512')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>

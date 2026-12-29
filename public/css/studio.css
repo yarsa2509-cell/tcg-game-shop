@@ -635,3 +635,103 @@ input[type="file"].ts-file-hidden {
   border: 1.5px solid rgba(254, 202, 202, 0.72) !important;
   box-shadow: 0 4px 0 #450A0A, 0 0 22px rgba(239, 68, 68, 0.58) !important;
 }
+
+/* === V45.12 COMPLETE STUDIO VISUAL & SYSTEM OVERHAUL === */
+/* 1. Generous bottom clearance so SEND button & bottom cards NEVER clip behind bottom nav! */
+#stAppShell { padding-bottom: calc(102px + env(safe-area-inset-bottom, 0px)) !important; }
+@media (min-width: 1024px) { #stAppShell { padding-bottom: 28px !important; } }
+
+/* 2. Clean 1-line TIVO + Seasonal Pill in Header (ZERO overlap with CREATOR STUDIO!) */
+.st-brand-tivo {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  line-height: 1.1 !important;
+}
+.st-brand-studio { line-height: 1.15 !important; margin-top: 1px !important; }
+.st-brand-sub { line-height: 1.15 !important; margin-top: 1px !important; opacity: 0.85 !important; }
+.st-fest-pill {
+  display: inline-flex !important; align-items: center !important;
+  padding: 2px 7px !important; border-radius: 999px !important;
+  font-size: 9px !important; font-weight: 900 !important; line-height: 1 !important;
+  margin-left: 0 !important; top: 0 !important;
+}
+
+/* 3. Standby Monitor Quick-Start Overlay (Prevents Pitch-Black Broadcasts!) */
+.ts-standby-ov {
+  position: absolute; inset: 0; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 14px; text-align: center;
+  background: radial-gradient(circle at 50% 40%, rgba(15, 29, 58, 0.72), rgba(4, 7, 15, 0.90));
+  pointer-events: auto;
+}
+.ts-standby-ov.hidden { display: none !important; }
+.ts-standby-ov strong { font-size: 13.5px; color: #E2E8F0; font-weight: 800; }
+.ts-standby-ov small { font-size: 11.5px; color: #94A3B8; max-width: 300px; line-height: 1.45; }
+.ts-standby-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.ts-standby-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 38px; padding: 8px 14px; border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(14, 165, 233, 0.88));
+  color: #FFFFFF; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+}
+.ts-standby-btn.green {
+  border-color: rgba(110, 231, 183, 0.50);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.88));
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.34);
+}
+
+/* 4. 100% BULLETPROOF ON AIR STOP LIVE BUTTON (NEVER DISAPPEARS!) */
+@keyframes tsLivePulse {
+  0%, 100% { box-shadow: 0 4px 0 #450A0A, 0 0 16px rgba(239, 68, 68, 0.55); }
+  50%      { box-shadow: 0 4px 0 #450A0A, 0 0 28px rgba(239, 68, 68, 0.90); }
+}
+#stStopLiveBtn.ts-onair-show {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  animation: tsLivePulse 1.8s ease-in-out infinite !important;
+}
+#stGoLiveBtn.ts-onair-hide {
+  display: none !important;
+}
+
+/* 5. MATCH TAB (#stScreen-match) — Balanced Scoreboard Row & Zero Duplicate Upload Labels! */
+#stScreen-match .ts-score-bar-fixed {
+  display: grid !important; grid-template-columns: 48px minmax(64px, 1fr) auto !important;
+  align-items: center !important; gap: 10px !important; width: 100% !important;
+  margin-top: 8px !important;
+}
+#stScreen-match .ts-score-bar-fixed > button:first-child {
+  width: 48px !important; height: 42px !important; min-height: 42px !important;
+  padding: 0 !important; font-size: 18px !important; font-weight: 900 !important;
+}
+#stScreen-match .ts-score-bar-fixed > button:last-child {
+  min-height: 42px !important; padding: 8px 16px !important;
+  font-size: 13px !important; font-weight: 900 !important; white-space: nowrap !important;
+}
+#stScreen-match .ts-score-bar-fixed input,
+#stScreen-match .ts-score-bar-fixed span,
+#stScreen-match .ts-score-bar-fixed strong {
+  height: 42px !important; min-height: 42px !important; margin: 0 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  border-radius: 10px !important; background: #070C17 !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  font-size: 17px !important; font-weight: 900 !important; color: #FFFFFF !important;
+}
+.ts-dup-lbl-hide { display: none !important; }
+
+/* 6. SOURCES TAB (#stScreen-sources) — Crisp Modern Cards & 2-Col Source Launch Grid */
+#stScreen-sources .ts-src-launch-grid {
+  display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important;
+  margin: 10px 0 14px !important;
+}
+#stScreen-sources .ts-src-launch-grid > button {
+  min-height: 58px !important; border-radius: 14px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  gap: 9px !important; font-size: 13.5px !important; font-weight: 900 !important;
+  padding: 12px 10px !important;
+}
+#stScreen-sources .st-card {
+  border-color: rgba(56, 189, 248, 0.22) !important;
+}
