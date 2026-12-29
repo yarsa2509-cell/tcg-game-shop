@@ -204,7 +204,7 @@
     ov.className = 'ts-modal-ov';
     ov.innerHTML = `<div class="ts-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:15.5px;">တရားဝင် Blue Mark အတည်ပြုစနစ်</strong>
+        <div style="display:flex;align-items:center;gap:10px;"><span class="ts-bm-crest" style="width:36px;height:36px;border-radius:11px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg></span><div><strong style="display:block;font-size:15px;">တရားဝင် Blue Mark အတည်ပြုစနစ်</strong><small style="color:#7DD3FC;font-size:11px;">1-Month Free Trial • Live Face Scan</small></div></div>
         <button type="button" id="tsBmX" class="ts-btn ts-btn-sm">✕</button>
       </div>
       <div id="tsBmBody" style="font-size:13px;color:#CBD5E1;padding:10px 0;">အချက်အလက် စစ်ဆေးနေသည်...</div>
@@ -525,7 +525,7 @@
   
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.5.0';
+    const CURRENT_VER = '45.6.0';
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
     ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
@@ -578,7 +578,7 @@
   function upgradeAllFileInputs(root = document) {
     const inputs = root.querySelectorAll('input[type="file"]');
     inputs.forEach((inp) => {
-      if (inp.dataset.tsFileUi || inp.id === 'stProfAvatarFile' || inp.closest('.st-prof-av-box')) return;
+      if (inp.dataset.tsFileUi || /avatar|photo|pic/i.test((inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.className || '')) || inp.closest('label, .st-prof-av-box, [class*="avatar"], [class*="prof-av"]')) return;
       if (getComputedStyle(inp).display === 'none') return;
       inp.dataset.tsFileUi = '1';
       inp.classList.add('ts-file-hidden');
@@ -645,7 +645,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=455' : '/assets/images/tivo-logo.png?v=455';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=456' : '/assets/images/tivo-logo.png?v=456';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -749,6 +749,7 @@
         bell.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); openNotificationCenter(); }, true);
       }
       fetchNotifications();
+      syncPlatformConfigAndAds();
       setTimeout(checkAdminPublishedUpdateQuietly, 1800);
       if (typeof io === 'function' && !window._tsNotifSock) {
         window._tsNotifSock = true;
@@ -776,7 +777,212 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootSharedUi, 260));
   else setTimeout(bootSharedUi, 260);
 
+  
+  // =========================================================================
+  // 12-MONTH SEASONAL / FESTIVAL ENGINE (BOTH TIVO SHOP & TIVO STUDIO!)
+  // =========================================================================
+  const SEASONS_12 = {
+    1:  { name: 'Happy New Year Festival',        badge: 'JAN',  bg: 'linear-gradient(135deg,#1E3A8A,#0284C7)', color: '#93C5FD', shape: 'spark' },
+    2:  { name: 'Union & Friendship Season',      badge: 'FEB',  bg: 'linear-gradient(135deg,#831843,#BE185D)', color: '#F9A8D4', shape: 'petal' },
+    3:  { name: 'Tabaung Full Moon Festival',     badge: 'MAR',  bg: 'linear-gradient(135deg,#78350F,#D97706)', color: '#FDE047', shape: 'lantern' },
+    4:  { name: 'Happy Thingyan Water Festival',  badge: 'APR',  bg: 'linear-gradient(135deg,#0369A1,#06B6D4)', color: '#67E8F9', shape: 'drop' },
+    5:  { name: 'Kason Full Moon Day',            badge: 'MAY',  bg: 'linear-gradient(135deg,#065F46,#10B981)', color: '#6EE7B7', shape: 'petal' },
+    6:  { name: 'Monsoon Fresh Season',           badge: 'JUN',  bg: 'linear-gradient(135deg,#1E293B,#0EA5E9)', color: '#7DD3FC', shape: 'drop' },
+    7:  { name: 'Waso Full Moon Festival',        badge: 'JUL',  bg: 'linear-gradient(135deg,#312E81,#6366F1)', color: '#C7D2FE', shape: 'spark' },
+    8:  { name: 'Wagaung Season',                 badge: 'AUG',  bg: 'linear-gradient(135deg,#0F766E,#14B8A6)', color: '#99F6E4', shape: 'drop' },
+    9:  { name: 'Tawthalin Season',               badge: 'SEP',  bg: 'linear-gradient(135deg,#1E40AF,#3B82F6)', color: '#BFDBFE', shape: 'spark' },
+    10: { name: 'Thadingyut Festival of Lights',  badge: 'OCT',  bg: 'linear-gradient(135deg,#92400E,#F59E0B)', color: '#FDE047', shape: 'lantern' },
+    11: { name: 'Tazaungdaing Balloon Festival',  badge: 'NOV',  bg: 'linear-gradient(135deg,#4C1D95,#7C3AED)', color: '#DDD6FE', shape: 'lantern' },
+    12: { name: 'Merry Christmas & Winter Festival', badge: 'DEC', bg: 'linear-gradient(135deg,#064E3B,#991B1B)', color: '#E0F2FE', shape: 'snow' },
+  };
+
+  function mountSeasonalUi(cfg) {
+    if (isAdmin) return;
+    const s = cfg?.settings || {};
+    const mode = s.seasonMode || 'auto';
+    const allow = isStudio ? s.seasonStudioEnabled !== false : s.seasonShopEnabled !== false;
+    document.getElementById('tsSeasonBar')?.remove();
+    document.getElementById('tsSeasonCanvas')?.remove();
+    if (mode === 'off' || !allow) return;
+
+    const mo = mode === 'manual' ? Math.max(1, Math.min(12, Number(s.seasonMonth || 12))) : (new Date().getMonth() + 1);
+    const meta = SEASONS_12[mo] || SEASONS_12[12];
+
+    // Subtle seasonal banner (on Studio below header; on Shop only if native seasonal banner not already shown)
+    const hasNativeBanner = !isStudio && Array.from(document.querySelectorAll('div, section')).some((el) => el.children.length < 5 && /Merry Christmas|Festival|Thingyan|Thadingyut/i.test(el.textContent || ''));
+    if (!hasNativeBanner) {
+      const hdrEl = document.querySelector('.st-header, header');
+      if (hdrEl?.parentElement) {
+        const bar = document.createElement('div');
+        bar.id = 'tsSeasonBar';
+        bar.className = 'ts-season-bar';
+        bar.style.background = meta.bg;
+        bar.innerHTML = `<span>${esc(meta.name)}</span><span class="ts-pill" style="background:rgba(0,0,0,0.28);color:#FFFFFF;border-color:rgba(255,255,255,0.3);">${esc(meta.badge)}</span>`;
+        hdrEl.parentElement.insertBefore(bar, hdrEl.nextSibling);
+      }
+    }
+
+    // Lightweight non-blocking seasonal particle canvas
+    const cv = document.createElement('canvas');
+    cv.id = 'tsSeasonCanvas';
+    document.body.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const resize = () => { cv.width = window.innerWidth; cv.height = window.innerHeight; };
+    resize();
+    window.addEventListener('resize', resize);
+    const pts = Array.from({ length: 22 }, () => ({
+      x: Math.random() * cv.width, y: Math.random() * cv.height,
+      r: 1.6 + Math.random() * 2.6, vy: (meta.shape === 'lantern' ? -0.45 : 0.65) * (0.6 + Math.random() * 0.9),
+      vx: (Math.random() - 0.5) * 0.5, a: 0.35 + Math.random() * 0.5,
+    }));
+    const tick = () => {
+      if (!document.getElementById('tsSeasonCanvas')) return;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = meta.color;
+      for (const p of pts) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.y > cv.height + 10) { p.y = -10; p.x = Math.random() * cv.width; }
+        if (p.y < -10) { p.y = cv.height + 10; p.x = Math.random() * cv.width; }
+        if (p.x < -10) p.x = cv.width + 10;
+        if (p.x > cv.width + 10) p.x = -10;
+        ctx.globalAlpha = p.a;
+        ctx.beginPath();
+        if (meta.shape === 'drop') ctx.ellipse(p.x, p.y, p.r * 0.6, p.r * 1.5, 0, 0, Math.PI * 2);
+        else ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  // =========================================================================
+  // GOOGLE PLAY-STYLE APP INSTALL END-CARD & FULL-SCREEN INTERSTITIAL AD
+  // =========================================================================
+  function openPlayStoreApkCard(ad = {}) {
+    document.getElementById('tsAdOv')?.remove();
+    const isSt = ad.platform === 'studio' || (!ad.platform && isStudio);
+    const title = ad.title || (isSt ? 'TIVO STUDIO Official App' : 'TIVO SHOP Official App');
+    const dev = ad.developer || 'TIVO Official';
+    const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
+    const rating = ad.rating || '4.9';
+    const size = ad.size || (isSt ? '15 MB' : '14 MB');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=456' : '/assets/images/tivo-logo.png?v=456');
+    const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
+    const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
+
+    const ov = document.createElement('div');
+    ov.id = 'tsAdOv';
+    ov.className = 'ts-ad-ov';
+    ov.innerHTML = `<div class="ts-play-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span class="ts-pill ts-pill-green">Official Verified App</span>
+        <button type="button" id="tsPlayClose" class="ts-btn ts-btn-sm" aria-label="Close">✕</button>
+      </div>
+      <div class="ts-play-app-row">
+        <img class="ts-play-icon" src="${esc(icon)}" alt="${esc(title)}"/>
+        <div style="min-width:0;flex:1;">
+          <strong style="display:block;font-size:17px;color:#FFFFFF;">${esc(title)}</strong>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:700;margin-top:2px;">${esc(dev)}</div>
+          <div style="font-size:11.5px;color:#94A3B8;margin-top:2px;">${esc(cat)}</div>
+        </div>
+      </div>
+      <div class="ts-play-metrics">
+        <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
+        <div><strong>${esc(size)}</strong><small>APK Size</small></div>
+        <div><strong>v45.6.0</strong><small>Official</small></div>
+      </div>
+      <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
+      <a href="${esc(apkUrl)}" download class="ts-play-install-btn">APK ဒေါင်းလုဒ် &amp; ထည့်သွင်းမည် (Install)</a>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsPlayClose').onclick = () => ov.remove();
+  }
+
+  function showGoogleStyleInterstitialAd(ad) {
+    if (!ad || !ad.enabled || isAdmin || isLiveWatchOrBroadcastActive()) return;
+    const pl = isStudio ? 'studio' : 'shop';
+    const dayKey = `ts_ad_cnt_${pl}_${new Date().toISOString().slice(0, 10)}`;
+    const shown = Number(localStorage.getItem(dayKey) || 0);
+    if (shown >= Number(ad.maxPerDay || 2)) return;
+    if (sessionStorage.getItem(`ts_ad_sess_${pl}`) === '1') return;
+
+    sessionStorage.setItem(`ts_ad_sess_${pl}`, '1');
+    localStorage.setItem(dayKey, String(shown + 1));
+
+    let sec = Math.max(3, Math.min(30, Number(ad.countdownSec || 5)));
+    document.getElementById('tsAdOv')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'tsAdOv';
+    ov.className = 'ts-ad-ov';
+    const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
+    const mediaHtml = ad.mediaUrl
+      ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=456')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+
+    ov.innerHTML = `<div class="ts-ad-topbar">
+      <span class="ts-ad-pill">Sponsored • Official Ad</span>
+      <button type="button" id="tsAdTimerBtn" class="ts-ad-pill" disabled>0:${String(sec).padStart(2, '0')}</button>
+    </div>
+    <div id="tsAdStage" class="ts-ad-stage">
+      <div class="ts-ad-media">${mediaHtml}</div>
+      <div style="padding:14px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="min-width:0;">
+            <strong style="display:block;font-size:15px;color:#FFFFFF;">${esc(ad.title)}</strong>
+            <small style="color:#94A3B8;font-size:12px;">${esc(ad.developer)} • ${esc(ad.rating)} ★ • ${esc(ad.size)}</small>
+          </div>
+          <span class="ts-btn ts-btn-success ts-btn-sm">Install</span>
+        </div>
+        <div style="font-size:12px;color:#CBD5E1;margin-top:8px;">${esc(ad.headline)}</div>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+
+    let done = false;
+    const goEndCard = () => {
+      if (done) return;
+      done = true;
+      clearInterval(iv);
+      openPlayStoreApkCard({ ...ad, platform: pl });
+    };
+    // Clicking the Ad immediately opens the Google Play APK Download End-Card!
+    ov.querySelector('#tsAdStage').onclick = goEndCard;
+    const tBtn = ov.querySelector('#tsAdTimerBtn');
+    const iv = setInterval(() => {
+      sec -= 1;
+      if (sec <= 0) {
+        goEndCard();
+      } else {
+        tBtn.textContent = `0:${String(sec).padStart(2, '0')}`;
+      }
+    }, 1000);
+  }
+
+  async function syncPlatformConfigAndAds() {
+    if (isAdmin) return;
+    try {
+      const d = await (await fetch(api('/api/suite/public-config'), { cache: 'no-store' })).json();
+      if (!d?.ok) return;
+      // 1. 12-Month Seasons on BOTH Shop & Studio
+      mountSeasonalUi(d);
+      // 2. Enforce separate AI Assistant toggles (Shop vs Studio)
+      const aiOn = isStudio ? (d.settings?.aiEnabledStudio !== false) : (d.settings?.aiEnabledShop !== false);
+      if (!aiOn) {
+        document.querySelectorAll('#stOpenAiBtn, #tivoAiFab, .tivo-ai-fab, [id*="AiFab"]').forEach((el) => { el.style.display = 'none'; });
+      }
+      // 3. Google Play-Style Interstitial Ad -> End-Card APK Download (NEVER on Live or Auth)
+      const low = location.pathname.toLowerCase();
+      const adCfg = isStudio ? d.ads?.studio : d.ads?.shop;
+      if (adCfg?.enabled && !low.includes('auth') && !isLiveWatchOrBroadcastActive()) {
+        setTimeout(() => showGoogleStyleInterstitialAd(adCfg), 2400);
+      }
+    } catch (_) {}
+  }
+
   window.TIVO_SUITE = {
+    SEASONS_12, openPlayStoreApkCard, showGoogleStyleInterstitialAd,
     upgradeAllFileInputs, openNotificationCenter, fetchNotifications, isLiveWatchOrBroadcastActive,
     openOfficialUpdateModal,
     api, esc, toast, getToken, getShopToken, getStudioToken, authHdr,

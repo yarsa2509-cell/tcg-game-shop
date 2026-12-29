@@ -1,5 +1,5 @@
-// TIVO v45.5.0 — Clean Network-First SW (Zero Auto-Update + Real OS Push Notifications)
-const CACHE = 'tivo-static-v455';
+// TIVO v45.6.0 — Clean Network-First SW (Zero Auto-Update + Real OS Push)
+const CACHE = 'tivo-static-v456';
 self.addEventListener('install', () => {});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
@@ -13,8 +13,8 @@ self.addEventListener('push', (e) => {
   try { if (e.data) payload = { ...payload, ...e.data.json() }; } catch (_) {}
   e.waitUntil(self.registration.showNotification(payload.title || 'TIVO', {
     body: payload.body || '',
-    icon: '/assets/images/tivo-logo.png?v=455',
-    badge: '/assets/images/tivo-logo.png?v=455',
+    icon: '/assets/images/tivo-logo.png?v=456',
+    badge: '/assets/images/tivo-logo.png?v=456',
     tag: 'tivo-notif', renotify: true,
     data: { url: payload.url || '/' },
   }));

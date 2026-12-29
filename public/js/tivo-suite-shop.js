@@ -31,19 +31,19 @@
       }, true);
     }
     
-    // Scrub any dynamic 45.5.0 / 45.5.0 strings written by legacy profile.js
+    // Scrub any dynamic v52.0.7 / v43.0.0 strings written by legacy profile.js
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.5.0 • Official Verified Production';
+        aboutSub.textContent = 'TIVO SHOP • v45.6.0 • Official Verified Production';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.5.0';
+      if (aboutVal) aboutVal.textContent = 'v45.6.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.5.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.6.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -398,56 +398,83 @@
       if (bmPill) bmPill.textContent = d.verified ? 'VERIFIED' : (d.blueMarkPending ? 'PENDING' : '1-MO FREE');
 
       // Insert Social Stats Bar + Ban Notice + Devices cleanly (NO duplicate Blue Mark card!)
-      if (!document.getElementById('tsUserSuiteCard')) {
-        const hero = vp?.closest('.card, .profile-hero, section, div[class*="hero"]') || document.querySelector('main > *');
-        const box = document.createElement('section');
-        box.id = 'tsUserSuiteCard';
-        box.style.cssText = 'max-width:680px;margin:10px auto;padding:0 12px;';
-        box.innerHTML = `
-          ${d.ban ? `<div class="ts-card" style="border-color:rgba(239,68,68,0.6);background:rgba(239,68,68,0.12);">
-            <strong style="color:#FCA5A5;display:block;font-size:14px;">အကောင့် ကန့်သတ်ခံထားရပါသည်</strong>
-            <div style="font-size:12.5px;color:#F8FAFC;margin-top:5px;">အကြောင်းပြချက်: ${esc(d.ban.reason || 'စည်းကမ်းချိုးဖောက်မှု')}</div>
-            <div style="font-size:11.5px;color:#CBD5E1;margin-top:3px;">ကာလ: ${d.ban.permanent ? 'အမြဲတမ်း' : ('ကုန်ဆုံးချိန် — ' + new Date(d.ban.until).toLocaleString())}</div>
-            <button type="button" id="tsProfAppealBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:8px;">အယူခံလွှာ တင်မည်</button>
-          </div>` : ''}
-          <div class="ts-social-4">
-            <div class="ts-social-box"><strong>${d.stats.following}</strong><small>စောင့်ကြည့်နေသည်</small></div>
-            <div class="ts-social-box"><strong>${d.stats.followers}</strong><small>စောင့်ကြည့်သူ</small></div>
-            <div class="ts-social-box"><strong>${d.stats.likes}</strong><small>Like အရေအတွက်</small></div>
-            <div class="ts-social-box"><strong>${d.stats.videos}</strong><small>Video အရေအတွက်</small></div>
-          </div>
-          <div class="ts-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div>
-                <strong style="font-size:13.5px;">ဝင်ရောက်ထားသော ဖုန်း/စက်များ (${d.activeDeviceCount})</strong>
-                <div style="font-size:11.5px;color:${d.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">
-                  ${d.twoDeviceWarning ? 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
-                </div>
-              </div>
-              ${d.activeDeviceCount >= 2 ? '<button type="button" id="tsKillDevs" class="ts-btn ts-btn-danger ts-btn-sm">အခြားစက် ထွက်ခိုင်း</button>' : ''}
-            </div>
-            <div style="margin-top:6px;font-size:12px;color:#CBD5E1;">
-              ${(d.devices || []).map((dv) => `<div style="padding:4px 0;border-top:1px solid rgba(148,163,184,0.12);">${esc(dv.model)} (${esc(dv.os)} • ${esc(dv.browser)}) — ${esc(dv.country || '-')}</div>`).join('')}
-            </div>
-          </div>
-          ${(d.reports || []).length ? `<div class="ts-card">
-            <strong style="font-size:13.5px;display:block;margin-bottom:6px;">တိုင်ကြားမှုနှင့် အစီရင်ခံစာ မှတ်တမ်း (${d.reports.length})</strong>
-            ${d.reports.slice(0, 6).map((r) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;">
-              <strong>[${esc(r.category)}]</strong> ${esc(r.targetName)} — <span style="color:#38BDF8;">${esc(r.status)}</span>
-              <div style="color:#CBD5E1;margin-top:2px;">${esc(r.reason)}</div>
-              ${r.adminAction ? `<div style="color:#FDE047;margin-top:2px;">အရေးယူမှု: ${esc(r.adminAction)}</div>` : ''}
-            </div>`).join('')}
-          </div>` : ''}`;
-        if (hero?.parentElement) hero.parentElement.insertBefore(box, hero.nextSibling);
-        else (document.querySelector('main') || document.body).appendChild(box);
+      // Clean up any old injected nodes
+      document.getElementById('tsUserSuiteCard')?.remove();
+      document.getElementById('tsUserTopStats')?.remove();
+      document.getElementById('tsUserBottomDevices')?.remove();
 
-        box.querySelector('#tsProfAppealBtn')?.addEventListener('click', () => S.openAppealModal(d.userId));
-        box.querySelector('#tsKillDevs')?.addEventListener('click', async () => {
-          const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
-          toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
-          location.reload();
-        });
-      }
+      // Find the Account & Settings outer container so we NEVER inject inside the Hero flex row!
+      const settingsAnchor = document.getElementById('openBlueMarkBtn')?.closest('section, .settings-card, .settings-group, .profile-menu, .card, div[class*="setting"]')
+        || document.getElementById('openBlueMarkBtn')?.parentElement;
+      const pageMain = settingsAnchor?.parentElement || document.querySelector('main, .profile-wrap, .container') || document.body;
+
+      // A) TOP BLOCK (Full-width BELOW Hero Card, ABOVE Account & Settings): Ban Notice + 4 Social Stats + Premium Blue Mark 1-Month Free Card
+      const topBox = document.createElement('section');
+      topBox.id = 'tsUserTopStats';
+      topBox.style.cssText = 'width:100%;max-width:680px;margin:12px auto;padding:0 12px;box-sizing:border-box;';
+      topBox.innerHTML = `
+        ${d.ban ? `<div class="ts-card" style="border-color:rgba(239,68,68,0.6);background:rgba(239,68,68,0.12);">
+          <strong style="color:#FCA5A5;display:block;font-size:14px;">အကောင့် ကန့်သတ်ခံထားရပါသည်</strong>
+          <div style="font-size:12.5px;color:#F8FAFC;margin-top:5px;">အကြောင်းပြချက်: ${esc(d.ban.reason || 'စည်းကမ်းချိုးဖောက်မှု')}</div>
+          <div style="font-size:11.5px;color:#CBD5E1;margin-top:3px;">ကာလ: ${d.ban.permanent ? 'အမြဲတမ်း' : ('ကုန်ဆုံးချိန် — ' + new Date(d.ban.until).toLocaleString())}</div>
+          <button type="button" id="tsProfAppealBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:8px;">အယူခံလွှာ တင်မည်</button>
+        </div>` : ''}
+        <div class="ts-social-4">
+          <div class="ts-social-box"><strong>${d.stats.following}</strong><small>စောင့်ကြည့်နေသည်</small></div>
+          <div class="ts-social-box"><strong>${d.stats.followers}</strong><small>စောင့်ကြည့်သူ</small></div>
+          <div class="ts-social-box"><strong>${d.stats.likes}</strong><small>Like အရေအတွက်</small></div>
+          <div class="ts-social-box"><strong>${d.stats.videos}</strong><small>Video အရေအတွက်</small></div>
+        </div>
+        ${(!d.verified && !d.blueMarkPending) ? `<div class="ts-bm-hero-card">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
+            <span class="ts-bm-crest"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg></span>
+            <div style="min-width:0;">
+              <strong style="display:block;font-size:14.5px;color:#FFFFFF;">Blue Mark • ၁ လ အခမဲ့ အစမ်းသုံး</strong>
+              <small style="display:block;font-size:11.5px;color:#BAE6FD;margin-top:2px;">တကယ့်မျက်နှာစကန်စနစ်ဖြင့် အကောင့်လုံခြုံရေးမြှင့်တင်ပါ</small>
+            </div>
+          </div>
+          <button type="button" id="tsShopBmTrialBtn" class="ts-btn ts-btn-primary ts-btn-sm">အခမဲ့ လျှောက်မည်</button>
+        </div>` : ''}`;
+
+      if (settingsAnchor && settingsAnchor.parentElement === pageMain) pageMain.insertBefore(topBox, settingsAnchor);
+      else pageMain.prepend(topBox);
+
+      topBox.querySelector('#tsProfAppealBtn')?.addEventListener('click', () => S.openAppealModal(d.userId));
+      topBox.querySelector('#tsShopBmTrialBtn')?.addEventListener('click', () => S.openBlueMarkWizard());
+
+      // B) BOTTOM BLOCK (AT THE VERY BOTTOM OF PROFILE PAGE — NEVER AT THE TOP!): Logged-in Phone Models & Reports
+      const botBox = document.createElement('section');
+      botBox.id = 'tsUserBottomDevices';
+      botBox.style.cssText = 'width:100%;max-width:680px;margin:14px auto 28px;padding:0 12px;box-sizing:border-box;';
+      botBox.innerHTML = `
+        <div class="ts-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:13.5px;">ဝင်ရောက်ထားသော ဖုန်းအမျိုးအစားများ (${d.activeDeviceCount})</strong>
+              <div style="font-size:11.5px;color:${d.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">
+                ${d.twoDeviceWarning ? 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
+              </div>
+            </div>
+            ${d.activeDeviceCount >= 2 ? '<button type="button" id="tsKillDevs" class="ts-btn ts-btn-danger ts-btn-sm">အခြားစက် ထွက်ခိုင်း</button>' : ''}
+          </div>
+          <div style="margin-top:7px;font-size:12px;color:#CBD5E1;">
+            ${(d.devices || []).length ? (d.devices || []).map((dv) => `<div style="padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);"><strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} (${esc(dv.country || '-')})</div>`).join('') : '<div style="color:#94A3B8;">လက်ရှိဖုန်း စာရင်းသွင်းနေဆဲ...</div>'}
+          </div>
+        </div>
+        ${(d.reports || []).length ? `<div class="ts-card">
+          <strong style="font-size:13.5px;display:block;margin-bottom:6px;">တိုင်ကြားမှုနှင့် အစီရင်ခံစာ မှတ်တမ်း (${d.reports.length})</strong>
+          ${d.reports.slice(0, 6).map((r) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;">
+            <strong>[${esc(r.category)}]</strong> ${esc(r.targetName)} — <span style="color:#38BDF8;">${esc(r.status)}</span>
+            <div style="color:#CBD5E1;margin-top:2px;">${esc(r.reason)}</div>
+            ${r.adminAction ? `<div style="color:#FDE047;margin-top:2px;">အရေးယူမှု: ${esc(r.adminAction)}</div>` : ''}
+          </div>`).join('')}
+        </div>` : ''}`;
+      pageMain.appendChild(botBox);
+      botBox.querySelector('#tsKillDevs')?.addEventListener('click', async () => {
+        const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
+        toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
+        location.reload();
+      });
     } catch (_) {}
   }
 

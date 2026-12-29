@@ -86,6 +86,38 @@
     if (tick) tick.classList.toggle('hidden', !meData.verified);
     const bmBan = document.getElementById('tsBmBanner');
     if (bmBan && (meData.verified || meData.blueMarkPending)) bmBan.style.display = 'none';
+    
+    // Render Studio Logged-in Devices at the VERY BOTTOM of Studio Profile!
+    const profWrap = document.querySelector('#stScreen-profile .st-prof-wrap');
+    if (profWrap) {
+      let devCard = document.getElementById('tsStudioBottomDevices');
+      if (!devCard) {
+        devCard = document.createElement('div');
+        devCard.id = 'tsStudioBottomDevices';
+        devCard.className = 'ts-card';
+        devCard.style.marginTop = '4px';
+        profWrap.appendChild(devCard);
+      }
+      const devs = meData.devices || [];
+      devCard.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:13.5px;">ဝင်ရောက်ထားသော ဖုန်းအမျိုးအစားများ (${meData.activeDeviceCount || devs.length})</strong>
+          <div style="font-size:11.5px;color:${meData.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">
+            ${meData.twoDeviceWarning ? 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
+          </div>
+        </div>
+        ${(meData.activeDeviceCount || devs.length) >= 2 ? '<button type="button" id="tsStKillDevs" class="ts-btn ts-btn-danger ts-btn-sm">အခြားစက် ထွက်ခိုင်း</button>' : ''}
+      </div>
+      <div style="margin-top:7px;font-size:12px;color:#CBD5E1;">
+        ${devs.length ? devs.map((dv) => `<div style="padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);"><strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} (${esc(dv.country || '-')})</div>`).join('') : '<div style="color:#94A3B8;">လက်ရှိဖုန်း စာရင်းသွင်းနေဆဲ...</div>'}
+      </div>`;
+      devCard.querySelector('#tsStKillDevs')?.addEventListener('click', async () => {
+        const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
+        toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
+        refreshStudioMe();
+      });
+    }
+
     const bmRowSub = document.getElementById('tsBmRowSub');
     if (bmRowSub) bmRowSub.textContent = meData.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : (meData.blueMarkPending ? 'Blue Mark လျှောက်လွှာ စစ်ဆေးနေဆဲဖြစ်ပါသည်' : '1-Month Free Trial • Face Scan');
   }
@@ -428,6 +460,62 @@
     document.getElementById('tsRowLk')?.addEventListener('click', openLinkShopModal);
     document.getElementById('stOpenBlueMarkBtn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openBlueMarkWizard(); }, true);
     document.getElementById('tsStudioUpdBtn')?.addEventListener('click', () => S.openOfficialUpdateModal('studio'));
+    // 1. Bulletproof #stAuthGate Polish & Working 1-Tap TIVO SHOP SSO Login!
+    const gate = document.getElementById('stAuthGate');
+    if (gate && !gate.dataset.tsGatePolished) {
+      gate.dataset.tsGatePolished = '1';
+      // Fix empty tiny password toggle button so it shows readable text
+      gate.querySelectorAll('button').forEach((b) => {
+        if (!b.textContent.trim() && b.querySelectorAll('svg').length === 0) {
+          b.textContent = 'စကားဝှက် ကြည့်/ဖွက်';
+        }
+      });
+      // Wire TIVO SHOP OAuth button with instant 1-tap SSO fallback if logged into TIVO SHOP!
+      const oauthBtn = Array.from(gate.querySelectorAll('button')).find((b) => /TIVO SHOP.*OAuth|TIVO SHOP.*ချိတ်ဆက်/i.test(b.textContent || ''));
+      if (oauthBtn && !oauthBtn.dataset.tsSso) {
+        oauthBtn.dataset.tsSso = '1';
+        oauthBtn.addEventListener('click', async (e) => {
+          const shopTk = S.getShopToken();
+          if (!shopTk) return; // let native OAuth modal prompt login
+          e.preventDefault(); e.stopImmediatePropagation();
+          oauthBtn.disabled = true;
+          try {
+            const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${shopTk}`, 'x-auth-token': shopTk },
+              credentials: 'include',
+            })).json();
+            if (r.ok && r.token) {
+              localStorage.setItem('tivo_studio_token', r.token);
+              localStorage.setItem('studio_token', r.token);
+              toast('TIVO SHOP ဖြင့် TIVO STUDIO ဝင်ရောက်ပြီးပါပြီ');
+              setTimeout(() => location.reload(), 450);
+            } else {
+              toast(r.error || 'TIVO SHOP ချိတ်ဆက်ဝင်ရောက်မှု မအောင်မြင်ပါ', false);
+              oauthBtn.disabled = false;
+            }
+          } catch (_) {
+            oauthBtn.disabled = false;
+          }
+        }, true);
+      }
+      // Ensure Email/Password form gives visible feedback if studio.js didn't transition
+      const emailBtn = Array.from(gate.querySelectorAll('button[type="submit"], button')).find((b) => /Email.*Studio ဝင်မည်|အကောင့်သစ်ဖွင့်/i.test(b.textContent || ''));
+      if (emailBtn && !emailBtn.dataset.tsFb) {
+        emailBtn.dataset.tsFb = '1';
+        emailBtn.addEventListener('click', () => {
+          setTimeout(() => {
+            if (getStudioToken()) ensureStudioVisible();
+          }, 1200);
+        });
+      }
+    }
+
+    // 2. Wire Studio APK Download Card (#tsStudioApkBtn)
+    document.getElementById('tsStudioApkBtn')?.addEventListener('click', () => {
+      S.openPlayStoreApkCard({ platform: 'studio' });
+    });
+
     document.getElementById('tsStudioAboutBtn')?.addEventListener('click', () => {
       document.getElementById('tsAboutStModal')?.remove();
       const ov = document.createElement('div'); ov.id = 'tsAboutStModal'; ov.className = 'ts-modal-ov';
@@ -437,9 +525,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=455" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=456" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.5.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.6.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
