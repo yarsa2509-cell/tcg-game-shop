@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '53.0.0';
+const APP_VERSION = '54.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -34,9 +34,7 @@ app.use(cors());
 app.use(express.json({ limit: '65mb' }));
 app.use(v52Engine.geoBlockMiddleware());
 
-// === V49_DISABLE_AUTO_UPDATE ===
-app.get('/api/app-update', (req, res) => res.json({ ok: true, version: '52.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '52.0.0', apkUrl: '/api/v48/download-shop-apk' } }));
-app.get('/api/studio-update', (req, res) => res.json({ ok: true, version: '52.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '52.0.0', apkUrl: '/api/v48/download-studio-apk' } }));
+// Admin-Gated Manual Update Approval active
 
 // === V481_RELIABLE_APK_STREAM ===
 async function streamOfficialApk(res, fileName, localRelPaths, fallbackUrls) {

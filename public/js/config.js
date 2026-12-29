@@ -1360,7 +1360,7 @@ window.TCG = {
     return false;
   },
   getClientVersion() {
-    let v = localStorage.getItem('tivo_client_version');
+    let v = localStorage.getItem('tivo_client_version'); if (!v || this._cmpVer(v, '54.0.0') < 0) { v = '54.0.0'; localStorage.setItem('tivo_client_version', v); }
     if (!v) {
       v = '53.0.0';
       localStorage.setItem('tivo_client_version', v);
@@ -1472,7 +1472,7 @@ window.TCG = {
       }
     } catch (_) {}
   },
-  async checkAppUpdate({ manual = false } = {}) { return null;
+  async checkAppUpdate({ manual = false } = {}) {
     try {
       const d = await (await fetch(this.api('/api/app-update'), { headers: this.authHeaders(), cache: 'no-store' })).json();
       if (!d.ok || !d.update) return null;
@@ -1759,7 +1759,7 @@ window.TCG = {
       document.getElementById('storeInstallBanner')?.remove();
       document.getElementById('openInstallAppBtn')?.remove();
     }
-    // Auto-update disabled in v53.0.0
+    setTimeout(() => this.checkAppUpdate({ manual: false }), 1400);
       // Managed by v53 monotonic Google 2-stage Ad
     // Keep Background Phone Push Subscription automatically synced with server VAPID key
     if (this.getToken() && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator && 'PushManager' in window && !window._tivoPushSynced) {

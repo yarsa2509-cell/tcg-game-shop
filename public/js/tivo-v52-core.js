@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '53.0.0';
+  const VERSION = '54.0.0';
   const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
   const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
   const pathLow = location.pathname.toLowerCase();
@@ -799,4 +799,58 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  // === V54_COMPLETE_SUBTITLE_I18N ===
+  const V54_FULL_DICT = [
+    [/^အမည်၊\s*ဖုန်း၊\s*MLBB\s*\/\s*PUBG\s*\/\s*Free Fire ID$/i, { my: 'အမည်၊ ဖုန်း၊ MLBB / PUBG / Free Fire ID', en: 'Name, Phone, MLBB / PUBG / Free Fire ID', th: 'ชื่อ, เบอร์โทร, ไอดีเกม MLBB / PUBG / Free Fire', zh: '姓名、电话、MLBB / PUBG / Free Fire ID' }],
+    [/^အမှောင်\s*\(Dark Blue\)$/i, { my: 'အမှောင် (Dark Blue)', en: 'Dark Blue Mode', th: 'โหมดมืด (Dark Blue)', zh: '深蓝深色模式' }],
+    [/^အလင်း\s*\(Light\)$/i, { my: 'အလင်း (Light)', en: 'Light Mode', th: 'โหมดสว่าง (Light)', zh: '浅色模式' }],
+    [/^ရွှေရောင်\s*\(Gold\)$/i, { my: 'ရွှေရောင် (Gold)', en: 'Gold Mode', th: 'โหมดสีทอง (Gold)', zh: '尊享金色模式' }],
+    [/^Background Push.*$/i, { my: 'Background Push • အော်ဒါ • Live • ပြိုင်ပွဲ', en: 'Background Push • Orders • Live • Arena', th: 'แจ้งเตือนพื้นหลัง • ออเดอร์ • ไลฟ์ • ทัวร์นาเมนต์', zh: '后台推送 • 订单 • 直播 • 赛事' }],
+    [/^အကောင့်လုံခြုံရေး\s*စကားဝှက်.*$/i, { my: 'အကောင့်လုံခြုံရေး စကားဝှက်အသစ် သတ်မှတ်ရန်', en: 'Update your account security password', th: 'ตั้งรหัสผ่านความปลอดภัยบัญชีใหม่', zh: '设置新的账号安全密码' }],
+    [/^ဖုန်းထဲ\s*ထည့်သွင်းခြင်းနှင့်\s*APK\s*ဒေါင်းလုဒ်$/i, { my: 'ဖုန်းထဲ ထည့်သွင်းခြင်းနှင့် APK ဒေါင်းလုဒ်', en: 'Install directly on phone & APK download', th: 'ติดตั้งลงมือถือโดยตรงและดาวน์โหลด APK', zh: '手机直接安装与 APK 下载' }],
+    [/^၁ လ အခမဲ့ အစမ်းသုံး.*Zero-ID\)$/i, { my: '၁ လ အခမဲ့ အစမ်းသုံး • မျက်နှာစကန် ၃ ဆင့် (Zero-ID)', en: '1-Month Free Trial • 3-Step Face Scan (Zero-ID)', th: 'ทดลองใช้ฟรี 1 เดือน • สแกนใบหน้า 3 ขั้นตอน', zh: '首月免费试用 • 3步人脸活体认证' }],
+    [/^Channel အမည်၊\s*ဖုန်းနံပါတ်.*$/i, { my: 'Channel အမည်၊ ဖုန်းနံပါတ်၊ Game ID၊ Studio Bio', en: 'Channel Name, Phone, Game ID & Studio Bio', th: 'ชื่อช่อง, เบอร์โทร, Game ID และคำอธิบาย', zh: '频道名称、电话、游戏ID与简介' }],
+    [/^Live အရည်အသွေးနှင့်\s*ထုတ်လွှင့်မှု\s*Setting$/i, { my: 'Live အရည်အသွေးနှင့် ထုတ်လွှင့်မှု Setting', en: 'Stream Quality & Broadcast Settings', th: 'ตั้งค่าความชัดและระบบถ่ายทอดสด', zh: '直播画质与推流设置' }],
+    [/^စာ၊\s*ပုံ၊\s*Website Link.*$/i, { my: 'စာ၊ ပုံ၊ Website Link နှင့် အသံဖြင့် အကူအညီရယူရန်', en: 'Get help via text, image, link & voice', th: 'รับความช่วยเหลือด้วยข้อความ รูปภาพ ลิงก์ และเสียง', zh: '支持文字、图片、链接与语音助手' }],
+    [/^TIVO STUDIO Web App ထည့်မည်$/i, { my: 'TIVO STUDIO Web App ထည့်မည်', en: 'Add TIVO STUDIO Web App', th: 'เพิ่ม TIVO STUDIO Web App', zh: '添加 TIVO STUDIO 网页应用' }],
+    [/^ဖုန်း Home Screen ပေါ်.*$/i, { my: 'ဖုန်း Home Screen ပေါ် တိုက်ရိုက်ထည့်သွင်းရန်', en: 'Add shortcut directly to phone home screen', th: 'เพิ่มลงหน้าจอหลักมือถือโดยตรง', zh: '直接添加到手机主屏幕' }],
+    [/^TIVO-STUDIO\.apk ဒေါင်းလုဒ်$/i, { my: 'TIVO-STUDIO.apk ဒေါင်းလုဒ်', en: 'Download TIVO-STUDIO.apk', th: 'ดาวน์โหลด TIVO-STUDIO.apk', zh: '下载 TIVO-STUDIO.apk' }],
+    [/^လမ်းညွှန်များနှင့်\s*Support Team.*$/i, { my: 'လမ်းညွှန်များနှင့် Support Team ဆက်သွယ်ရန်', en: 'Guides & Contact Support Team', th: 'คู่มือการใช้งานและติดต่อทีมงาน', zh: '使用指南与联系客服团队' }],
+    [/^TIVO STUDIO အကြောင်း.*$/i, { my: 'TIVO STUDIO အကြောင်း (Official About)', en: 'About TIVO STUDIO (Official)', th: 'เกี่ยวกับ TIVO STUDIO (ทางการ)', zh: '关于 TIVO STUDIO (官方)' }],
+    [/^လက်ရှိ Studio Session ပိတ်မည်$/i, { my: 'လက်ရှိ Studio Session ပိတ်မည်', en: 'End current Studio session', th: 'ออกจากระบบ Studio ปัจจุบัน', zh: '退出当前 Studio 会话' }],
+    [/^Video \/ Highlight တင်$/i, { my: 'Video / Highlight တင်', en: 'Upload Video / Highlight', th: 'อัปโหลดวิดีโอ / ไฮไลท์', zh: '上传视频 / 精彩集锦' }],
+    [/^လက်ဆောင်လဲ & ဘဏ်ထုတ်$/i, { my: 'လက်ဆောင်လဲ & ဘဏ်ထုတ်', en: 'Gift Exchange & Bank Cashout', th: 'แลกของขวัญ & ถอนเข้าธนาคาร', zh: '礼物兑换与银行提现' }],
+    [/^TIVO SHOP ချိတ်ရန်$/i, { my: 'TIVO SHOP ချိတ်ရန်', en: 'Link TIVO SHOP', th: 'เชื่อมต่อ TIVO SHOP', zh: '绑定 TIVO SHOP' }],
+    [/^စောင့်ကြည့်သူ$/i, { my: 'စောင့်ကြည့်သူ', en: 'Followers', th: 'ผู้ติดตาม', zh: '粉丝' }],
+    [/^စောင့်နေသူ$/i, { my: 'စောင့်နေသူ', en: 'Following', th: 'กำลังติดตาม', zh: '关注中' }],
+    [/^စခရင်ပေါ်ပြမည့် ပုံ \/ Banner$/i, { my: 'စခရင်ပေါ်ပြမည့် ပုံ / Banner', en: 'On-Screen Banner / Sponsor Image', th: 'แบนเนอร์ / โลโก้บนหน้าจอ', zh: '屏幕横幅 / 赞助商图片' }],
+    [/^စခရင်ပေါ်ပြမည့် စာသား \/ Ticker$/i, { my: 'စခရင်ပေါ်ပြမည့် စာသား / Ticker', en: 'Scrolling Ticker Text', th: 'ข้อความวิ่งบนหน้าจอ (Ticker)', zh: '屏幕滚动字幕' }],
+    [/^Logo တင်မည်$/i, { my: 'Logo တင်မည်', en: 'Upload Logo', th: 'อัปโหลดโลโก้', zh: '上传徽标' }],
+    [/^Blue Mark ၁ လ အခမဲ့ အစမ်းသုံးကြည့်လိုက်ပါ$/i, { my: 'Blue Mark ၁ လ အခမဲ့ အစမ်းသုံးကြည့်လိုက်ပါ', en: 'Try Blue Mark Free for 1 Month', th: 'ทดลองใช้ Blue Mark ฟรี 1 เดือน', zh: '免费试用 1 个月官方蓝标' }],
+    [/^၁ လ အခမဲ့ လျှောက်မည်$/i, { my: '၁ လ အခမဲ့ လျှောက်မည်', en: 'Start 1-Month Free', th: 'สมัครฟรี 1 เดือน', zh: '免费申请1个月' }],
+  ];
+  function translateAllSubtitlesV54() {
+    const code = getLang();
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || p.closest('script, style, input, textarea, select')) continue;
+      const raw = n.nodeValue.trim();
+      if (!raw || raw.length > 140) continue;
+      for (const [rx, map] of V54_FULL_DICT) {
+        if (rx.test(raw)) {
+          const out = map[code] || map.en || map.my;
+          if (out && n.nodeValue.trim() !== out) n.nodeValue = out;
+          break;
+        }
+      }
+    }
+  }
+  window.addEventListener('tivo:langchange', () => setTimeout(translateAllSubtitlesV54, 120));
+  const _origApplyLang = window.TIVO_V52.applyGlobalLanguage;
+  window.TIVO_V52.applyGlobalLanguage = function (c) { _origApplyLang(c); setTimeout(translateAllSubtitlesV54, 60); };
+  setTimeout(translateAllSubtitlesV54, 450);
+  setTimeout(translateAllSubtitlesV54, 1400);
 })();

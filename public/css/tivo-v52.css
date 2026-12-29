@@ -218,3 +218,13 @@ body.v52-admin-page .admin-sidebar > *, body.v52-admin-page .adm-nav-btn { flex-
 
 /* V53_BORDERLESS_TOASTS */
 .t4-toast, .t4-toast-pro, .st-banner, #stBanner, .v52-toast { border: none !important; outline: none !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36) !important; }
+
+/* === V54_STUDIO_DEDUP_AND_ADMIN_BACKDROP_FIX === */
+body.v52-studio-page #stScreen-broadcast > .st-screen-head,
+body.v52-studio-page #stScreen-broadcast > .st-card:not(#stPostLiveCard) {
+  display: none !important;
+}
+.adm-sidebar-backdrop:not(.open) {
+  display: none !important;
+  pointer-events: none !important;
+}
