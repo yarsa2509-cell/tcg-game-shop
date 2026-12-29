@@ -1,6 +1,6 @@
 {
   "name": "tivo-gaming-shop-android",
-  "version": "45.16.0",
+  "version": "45.17.0",
   "private": true,
   "dependencies": {
     "@capacitor/core": "^6.1.2",

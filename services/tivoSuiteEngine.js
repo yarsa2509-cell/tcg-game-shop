@@ -97,8 +97,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -110,7 +110,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=4516',
+        iconUrl: '/assets/images/tivo-logo.png?v=4517',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -124,12 +124,13 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=4516',
+        iconUrl: '/assets/images/studio-logo.png?v=4517',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
       },
     },
+    suiteSessions: {},
     userNotifications: [],
     securityAlerts: [],       // { id, type, severity, actorId, actorName, title, detail, read, createdAt }
   };
@@ -562,6 +563,41 @@ function mountTivoSuiteEngine(ctx = {}) {
     persistCore();
   };
 
+  
+  const extractReqToken = (req) => {
+    let tok = String(req?.headers?.authorization || req?.headers?.['x-auth-token'] || req?.headers?.['x-user-token'] || req?.headers?.['x-studio-token'] || '').replace(/^Bearer\s+/i, '').trim();
+    if (!tok && req?.headers?.cookie) {
+      const cm = String(req.headers.cookie).match(/(?:^|;\s*)(?:tivo_studio_token|tivo_token|tcg_token|token|session)=([^;]+)/i);
+      if (cm) tok = decodeURIComponent(cm[1]);
+    }
+    return tok;
+  };
+
+  const issueSuiteSession = (actorType, actorId, token) => {
+    const st = loadSuiteState();
+    st.suiteSessions = st.suiteSessions && typeof st.suiteSessions === 'object' ? st.suiteSessions : {};
+    st.suiteSessions[token] = { actorType, actorId: String(actorId), createdAt: Date.now() };
+    // Prune oldest if > 4000 sessions
+    const keys = Object.keys(st.suiteSessions);
+    if (keys.length > 4000) {
+      keys.slice(0, keys.length - 3000).forEach((k) => { delete st.suiteSessions[k]; });
+    }
+    saveSuiteState();
+  };
+
+  const resolveFromSuiteSessions = (req, expectedType) => {
+    const tok = extractReqToken(req);
+    if (!tok) return null;
+    const st = loadSuiteState();
+    const rec = st.suiteSessions && st.suiteSessions[tok];
+    if (!rec || rec.actorType !== expectedType) return null;
+    return expectedType === 'studio' ? findStudioByIdOrEmail(rec.actorId) : findShopUserByIdOrEmail(rec.actorId);
+  };
+
+  // Expose global bridges so native server.js getAuthUser & getAuthStudioAccount ALWAYS accept our tokens!
+  global.__tivoResolveSuiteUser = (req) => resolveFromSuiteSessions(req, 'shop');
+  global.__tivoResolveSuiteStudio = (req) => resolveFromSuiteSessions(req, 'studio');
+
   const authShop = (req) => {
     try { if (typeof resolveShopUser === 'function') { const u = resolveShopUser(req); if (u) return u; } } catch (_) {}
     let auth = String(req.headers.authorization || req.headers['x-auth-token'] || req.headers['x-user-token'] || '').replace(/^Bearer\s+/i, '').trim();
@@ -576,7 +612,8 @@ function mountTivoSuiteEngine(ctx = {}) {
       const u = findShopUserByIdOrEmail(sid);
       if (u) return u;
     }
-    return getShopUsers().find((u) => u.token === auth || u.sessionToken === auth) || null;
+    const hit = getShopUsers().find((u) => u.token === auth || u.sessionToken === auth) || null;
+    return hit || resolveFromSuiteSessions(req, 'shop');
   };
 
   const authStudio = (req) => {
@@ -589,7 +626,8 @@ function mountTivoSuiteEngine(ctx = {}) {
       const a = findStudioByIdOrEmail(sid);
       if (a) return a;
     }
-    return getStudioAccounts().find((a) => a.token === auth || a.sessionToken === auth) || null;
+    const hit = getStudioAccounts().find((a) => a.token === auth || a.sessionToken === auth) || null;
+    return hit || resolveFromSuiteSessions(req, 'studio');
   };
 
   const requireAdmin = (req, res, next) => {
@@ -1818,8 +1856,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1831,8 +1869,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.16.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.16.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.17.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.17.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1928,7 +1966,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4516' : '/assets/images/tivo-logo.png?v=4516',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4517' : '/assets/images/tivo-logo.png?v=4517',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),
@@ -1985,6 +2023,7 @@ function mountTivoSuiteEngine(ctx = {}) {
     sa.token = token;
     sa.sessionToken = token;
     c.studioSessions[token] = { studioId: sa.studioId || sa.id, createdAt: Date.now() };
+    issueSuiteSession('studio', sa.studioId || sa.id, token);
     persistCore();
 
     const st = loadSuiteState();
@@ -2043,8 +2082,9 @@ function mountTivoSuiteEngine(ctx = {}) {
         };
         c.studioAccounts.push(acc);
         c.studioSessions[token] = { studioId: sid, createdAt: Date.now() };
+        issueSuiteSession('studio', sid, token);
         persistCore();
-        return res.json({ ok: true, token, account: { studioId: sid, channelName: disp, email: emailLow } });
+        return res.json({ ok: true, token, account: { studioId: sid, channelName: disp, email: emailLow, avatar: acc.avatar } });
       }
 
       const acc = findStudioByIdOrEmail(emailRaw);
@@ -2056,8 +2096,9 @@ function mountTivoSuiteEngine(ctx = {}) {
       const token = 'st_' + crypto.randomBytes(24).toString('hex');
       acc.token = token; acc.sessionToken = token;
       c.studioSessions[token] = { studioId: sid, createdAt: Date.now() };
+      issueSuiteSession('studio', sid, token);
       persistCore();
-      return res.json({ ok: true, token, account: { studioId: sid, channelName: acc.channelName || acc.name, email: acc.email } });
+      return res.json({ ok: true, token, account: { studioId: sid, channelName: acc.channelName || acc.name, email: acc.email, avatar: acc.avatar } });
     } else {
       c.users = Array.isArray(c.users) ? c.users : [];
       c.sessions = c.sessions && typeof c.sessions === 'object' ? c.sessions : {};
@@ -2080,8 +2121,9 @@ function mountTivoSuiteEngine(ctx = {}) {
         };
         c.users.push(usr);
         c.sessions[token] = { userId: uid, createdAt: Date.now() };
+        issueSuiteSession('shop', uid, token);
         persistCore();
-        return res.json({ ok: true, token, user: { userId: uid, name: disp, email: emailLow } });
+        return res.json({ ok: true, token, user: { userId: uid, name: disp, email: emailLow, avatar: usr.avatar, balance: 0 } });
       }
 
       const usr = findShopUserByIdOrEmail(emailRaw);
@@ -2093,8 +2135,9 @@ function mountTivoSuiteEngine(ctx = {}) {
       const token = 'tv_' + crypto.randomBytes(24).toString('hex');
       usr.token = token; usr.sessionToken = token;
       c.sessions[token] = { userId: uid, createdAt: Date.now() };
+      issueSuiteSession('shop', uid, token);
       persistCore();
-      return res.json({ ok: true, token, user: { userId: uid, name: usr.name || uid, email: usr.email } });
+      return res.json({ ok: true, token, user: { userId: uid, name: usr.name || uid, email: usr.email, avatar: usr.avatar, balance: getUserBalance(usr) } });
     }
   });
 
@@ -2107,8 +2150,10 @@ function mountTivoSuiteEngine(ctx = {}) {
       process.env.GOOGLE_CLIENT_ID ||
       process.env.GOOGLE_WEB_CLIENT_ID ||
       process.env.GSI_CLIENT_ID ||
+      process.env.MY_GOOGLE_CLIENT_ID ||
       c.googleClientId ||
       c.settings?.googleClientId ||
+      global.__tivoDiscoveredGoogleClientId ||
       ''
     ).trim();
   };
@@ -2122,18 +2167,32 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.post('/api/suite/auth/google', async (req, res) => {
     const b = req.body || {};
     const platform = b.platform === 'studio' ? 'studio' : 'shop';
+    const accessToken = String(b.accessToken || '').trim();
     const credential = String(b.credential || b.idToken || '').trim();
-    if (!credential) return res.status(400).json({ ok: false, error: 'Google credential မတွေ့ပါ' });
+    if (!accessToken && !credential) return res.status(400).json({ ok: false, error: 'Google အတည်ပြုချက် မတွေ့ပါ' });
 
     try {
-      const vr = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
-      const info = await vr.json();
-      if (!vr.ok || !info?.email) {
-        return res.status(401).json({ ok: false, error: 'Google အတည်ပြုချက် မအောင်မြင်ပါ' });
+      let info = null;
+      if (accessToken) {
+        const vr = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const j = await vr.json();
+        if (vr.ok && j?.email) info = j;
       }
-      const expectedCid = getGoogleClientId();
-      if (expectedCid && info.aud && info.aud !== expectedCid) {
-        return res.status(401).json({ ok: false, error: 'Google Client ID မကိုက်ညီပါ' });
+      if (!info && credential) {
+        const vr = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+        const j = await vr.json();
+        if (vr.ok && j?.email) {
+          const expectedCid = getGoogleClientId();
+          if (expectedCid && j.aud && j.aud !== expectedCid) {
+            return res.status(401).json({ ok: false, error: 'Google Client ID မကိုက်ညီပါ' });
+          }
+          info = j;
+        }
+      }
+      if (!info || !info.email) {
+        return res.status(401).json({ ok: false, error: 'Google အတည်ပြုချက် မအောင်မြင်ပါ' });
       }
       const email = String(info.email || '').trim().toLowerCase();
       const dispName = String(info.name || email.split('@')[0]).trim().slice(0, 60);
@@ -2162,6 +2221,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         const token = 'st_' + crypto.randomBytes(24).toString('hex');
         acc.token = token; acc.sessionToken = token;
         c.studioSessions[token] = { studioId: sid, createdAt: Date.now() };
+        issueSuiteSession('studio', sid, token);
         persistCore();
         const hasPassword = Boolean(acc.passwordHash || acc.password || acc.passHash);
         return res.json({ ok: true, token, needsPassword: !hasPassword, account: { studioId: sid, channelName: acc.channelName || acc.name, email, avatar: acc.avatar } });
@@ -2186,6 +2246,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         const token = 'tv_' + crypto.randomBytes(24).toString('hex');
         usr.token = token; usr.sessionToken = token;
         c.sessions[token] = { userId: uid, createdAt: Date.now() };
+        issueSuiteSession('shop', uid, token);
         persistCore();
         const hasPassword = Boolean(usr.passwordHash || usr.password || usr.passHash);
         return res.json({ ok: true, token, needsPassword: !hasPassword, user: { userId: uid, name: usr.name || uid, email, avatar: usr.avatar } });

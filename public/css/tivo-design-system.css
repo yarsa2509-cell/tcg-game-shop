@@ -595,18 +595,6 @@ body.ts-auth-clean-body {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-/* 3. Real Clickable Google GSI Wrapper (renders official Google popup cleanly!) */
-.ts-gsi-wrap {
-  position: relative; width: 100%; min-height: 46px; border-radius: 13px; overflow: hidden;
-}
-.ts-gsi-overlay {
-  position: absolute; inset: 0; z-index: 3; opacity: 0.01;
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
-}
-.ts-gsi-overlay > div, .ts-gsi-overlay iframe {
-  width: 100% !important; height: 100% !important; min-height: 46px !important;
-}
-
 /* 4. Global Crisp Top-Right Close Button (`✕`) Alignment across ALL Modals (Fixes 1000025760.jpg!) */
 .ts-modal-hdr, .ts-play-hdr {
   display: flex !important; align-items: center !important; justify-content: space-between !important;
@@ -644,4 +632,9 @@ body.ts-auth-clean-body {
   padding: 1px 6px; border-radius: 999px; font-size: 8.5px; font-weight: 900;
   color: #FFFFFF; letter-spacing: 0.04em; pointer-events: none;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* V45.17 Right-aligned utility controls only (No < Store / < Live back pill) */
+.ts-min-top-util {
+  justify-content: flex-end !important;
 }
