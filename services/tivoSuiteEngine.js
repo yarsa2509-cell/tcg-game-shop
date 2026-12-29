@@ -97,8 +97,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.12.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.12.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.13.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.13.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -110,7 +110,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=4512',
+        iconUrl: '/assets/images/tivo-logo.png?v=4513',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -124,7 +124,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=4512',
+        iconUrl: '/assets/images/studio-logo.png?v=4513',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -608,7 +608,7 @@ function mountTivoSuiteEngine(ctx = {}) {
     const tok = String(req.headers['x-admin-token'] || req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
     if (tok && c.adminSessions && c.adminSessions[tok]) return next();
     if (tok && c.adminTokens && (Array.isArray(c.adminTokens) ? c.adminTokens.includes(tok) : c.adminTokens[tok])) return next();
-    return res.status(401).json({ ok: false, error: 'Admin ဝင်ရောက်ခွင့် လိုအပ်ပါသည်' });
+    return res.status(401).json({ ok: false, error: 'စီမံခန့်ခွဲမှု ဝင်ရောက်ခွင့် လိုအပ်ပါသည်' });
   };
 
   const getLinkedShopForStudio = (sa) => {
@@ -1801,8 +1801,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.12.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.12.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.13.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.13.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1814,8 +1814,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.12.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.12.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.13.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.13.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1911,7 +1911,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),

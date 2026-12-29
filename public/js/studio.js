@@ -1315,7 +1315,7 @@
   });
 
   // Admin-Gated Manual Studio Update Checker (0% -> 100%, ZERO Silent Auto-Update!)
-  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '45.12.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '45.13.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
   function openStudioUpdateModal(info, hasNew) { return; 
@@ -1343,7 +1343,7 @@
       const tmr = setInterval(() => {
         pct = Math.min(100, pct + 10); bar.style.width = `${pct}%`; pEl.textContent = `${pct}%`; lbl.textContent = steps[Math.min(3, Math.floor((pct / 100) * 4))];
         if (pct >= 100) {
-          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '45.12.0'));
+          clearInterval(tmr); localStorage.setItem('tivo_studio_version', String(info.latestVersion || '45.13.0'));
           if (info.releaseId) localStorage.setItem('tivo_studio_release_id', String(info.releaseId));
           sessionStorage.removeItem(skipKey);
           setTimeout(() => { location.replace(`/studio.html?_supd=${encodeURIComponent(info.releaseId || Date.now())}`); }, 260);

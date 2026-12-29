@@ -1,0 +1,276 @@
+/* ============================================================================
+   TIVO OFFICIAL DESIGN SYSTEM (v45.13.0)
+   Production UI/UX Tokens • Semantic Status • Connected Top Stepper • Anti-Clip
+   Shared across TIVO SHOP, TIVO STUDIO & TIVO Operations Console
+============================================================================ */
+:root {
+  --ds-bg: #070C17;
+  --ds-surface-1: #0D1526;
+  --ds-surface-2: #121E36;
+  --ds-surface-3: #182745;
+  --ds-border: rgba(148, 163, 184, 0.20);
+  --ds-border-strong: rgba(56, 189, 248, 0.42);
+  --ds-text-1: #F8FAFC;
+  --ds-text-2: #CBD5E1;
+  --ds-text-3: #94A3B8;
+
+  /* Semantic Status Palette (WCAG AA High-Contrast) */
+  --ds-primary: #2563EB;
+  --ds-primary-soft: rgba(37, 99, 235, 0.16);
+  --ds-info: #38BDF8;
+  --ds-info-soft: rgba(56, 189, 248, 0.15);
+  --ds-success: #10B981;
+  --ds-success-text: #34D399;
+  --ds-success-soft: rgba(16, 185, 129, 0.15);
+  --ds-warning: #F59E0B;
+  --ds-warning-text: #FBBF24;
+  --ds-warning-soft: rgba(245, 158, 11, 0.15);
+  --ds-error: #EF4444;
+  --ds-error-text: #F87171;
+  --ds-error-soft: rgba(239, 68, 68, 0.15);
+
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 16px;
+  --ds-radius-xl: 20px;
+  --ds-shadow-card: 0 10px 28px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ds-shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --ds-font: -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', system-ui, sans-serif;
+}
+
+html[data-theme="light"] {
+  --ds-bg: #F3F6FB;
+  --ds-surface-1: #FFFFFF;
+  --ds-surface-2: #F8FAFC;
+  --ds-surface-3: #EEF2F9;
+  --ds-border: rgba(15, 23, 42, 0.13);
+  --ds-border-strong: rgba(37, 99, 235, 0.40);
+  --ds-text-1: #0F172A;
+  --ds-text-2: #334155;
+  --ds-text-3: #64748B;
+  --ds-success-text: #047857;
+  --ds-warning-text: #B45309;
+  --ds-error-text: #B91C1C;
+  --ds-shadow-card: 0 6px 20px rgba(15, 23, 42, 0.07);
+  --ds-shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.22);
+}
+
+/* 1. MYANMAR UNICODE ANTI-CLIP & TEXT-OVERFLOW DISCIPLINE */
+body, button, input, select, textarea {
+  font-family: var(--ds-font);
+}
+.ts-modal-box, .ts-card {
+  line-height: 1.5;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.ts-btn, .ts-btn-sm, .ts-pill, .ts-status, .ts-tab, .ts-adm-subtab {
+  line-height: 1.32 !important;
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+.ts-btn:focus-visible, .ts-input:focus-visible, .ts-select:focus-visible, .ts-textarea:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.75);
+  outline-offset: 2px;
+}
+.ts-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none !important;
+}
+.ts-btn-ghost {
+  background: transparent !important;
+  border-color: var(--ds-border) !important;
+  color: var(--ds-text-2) !important;
+  box-shadow: none !important;
+}
+.ts-btn-ghost:hover {
+  background: rgba(148, 163, 184, 0.10) !important;
+  color: var(--ds-text-1) !important;
+}
+
+/* Inline Button Spinner */
+@keyframes tsSpin { to { transform: rotate(360deg); } }
+.ts-spinner {
+  display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.30); border-top-color: #FFFFFF;
+  animation: tsSpin 0.7s linear infinite; flex-shrink: 0;
+}
+
+/* 2. SEMANTIC STATUS BADGES (SUCCESS / ERROR / WARNING / INFO) */
+.ts-status {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.01em;
+  border: 1px solid transparent; vertical-align: middle;
+}
+.ts-status svg { width: 12px; height: 12px; flex-shrink: 0; }
+.ts-status.is-success {
+  background: var(--ds-success-soft); border-color: rgba(16, 185, 129, 0.48); color: var(--ds-success-text);
+}
+.ts-status.is-error {
+  background: var(--ds-error-soft); border-color: rgba(239, 68, 68, 0.48); color: var(--ds-error-text);
+}
+.ts-status.is-warning {
+  background: var(--ds-warning-soft); border-color: rgba(245, 158, 11, 0.48); color: var(--ds-warning-text);
+}
+.ts-status.is-info {
+  background: var(--ds-info-soft); border-color: rgba(56, 189, 248, 0.48); color: var(--ds-info);
+}
+
+/* 3. REAL-TIME INLINE FIELD VALIDATION (GREEN PASS / RED ERROR) */
+.ts-input.is-valid, .ts-select.is-valid, .ts-textarea.is-valid {
+  border-color: var(--ds-success) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18) !important;
+}
+.ts-input.is-invalid, .ts-select.is-invalid, .ts-textarea.is-invalid {
+  border-color: var(--ds-error) !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.20) !important;
+}
+.ts-field-msg {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 11.5px; font-weight: 700; margin-top: 4px; min-height: 16px;
+}
+.ts-field-msg.is-valid { color: var(--ds-success-text); }
+.ts-field-msg.is-invalid { color: var(--ds-error-text); }
+.ts-field-msg.is-hint { color: var(--ds-text-3); font-weight: 600; }
+
+/* 4. SEMANTIC COLOR-CODED TOAST NOTIFICATIONS (SVG ICONS + ACCENT BAR) */
+.ts-toast {
+  display: inline-flex !important; align-items: center !important; gap: 10px !important;
+  padding: 11px 16px !important; border-radius: 13px !important;
+  background: rgba(11, 19, 36, 0.97) !important;
+  color: #F8FAFC !important; font-size: 13px !important; font-weight: 700 !important;
+  white-space: normal !important; line-height: 1.4 !important;
+  max-width: min(92vw, 440px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  border-left: 4px solid var(--ds-success) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56) !important;
+}
+.ts-toast.is-success { border-left-color: var(--ds-success) !important; border-color: rgba(16, 185, 129, 0.42) !important; }
+.ts-toast.is-error, .ts-toast.err { border-left-color: var(--ds-error) !important; border-color: rgba(239, 68, 68, 0.48) !important; }
+.ts-toast.is-warning { border-left-color: var(--ds-warning) !important; border-color: rgba(245, 158, 11, 0.48) !important; }
+.ts-toast.is-info { border-left-color: var(--ds-info) !important; border-color: rgba(56, 189, 248, 0.45) !important; }
+.ts-toast-ico {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ts-toast.is-success .ts-toast-ico { background: var(--ds-success-soft); color: var(--ds-success-text); }
+.ts-toast.is-error .ts-toast-ico, .ts-toast.err .ts-toast-ico { background: var(--ds-error-soft); color: var(--ds-error-text); }
+.ts-toast.is-warning .ts-toast-ico { background: var(--ds-warning-soft); color: var(--ds-warning-text); }
+.ts-toast.is-info .ts-toast-ico { background: var(--ds-info-soft); color: var(--ds-info); }
+
+/* 5. REAL CONNECTED TOP PROGRESS STEPPER (STRIPE / MATERIAL 3 STANDARD) */
+.ts-stepper {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 4px; width: 100%; margin: 2px 0 16px; padding: 10px 8px 8px;
+  border-radius: 13px; background: rgba(7, 12, 23, 0.65);
+  border: 1px solid var(--ds-border);
+}
+.ts-step-item {
+  position: relative; flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.ts-step-item:not(:last-child)::after {
+  content: ''; position: absolute; top: 14px; left: calc(50% + 16px); right: calc(-50% + 16px);
+  height: 2.5px; border-radius: 999px; background: rgba(148, 163, 184, 0.22);
+  transition: background 0.25s ease;
+}
+.ts-step-item.is-done:not(:last-child)::after {
+  background: linear-gradient(90deg, var(--ds-success), #34D399);
+}
+.ts-step-node {
+  position: relative; z-index: 2;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 900;
+  background: var(--ds-surface-2); color: var(--ds-text-3);
+  border: 2px solid rgba(148, 163, 184, 0.32);
+  transition: all 0.22s ease;
+}
+.ts-step-item.is-active .ts-step-node {
+  background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFFFFF;
+  border-color: #7DD3FC;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22), 0 4px 12px rgba(37, 99, 235, 0.45);
+}
+.ts-step-item.is-done .ts-step-node {
+  background: linear-gradient(135deg, #10B981, #059669); color: #FFFFFF;
+  border-color: #6EE7B7;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.20);
+}
+.ts-step-lbl {
+  margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--ds-text-3);
+  line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 3px;
+}
+.ts-step-item.is-active .ts-step-lbl { color: #FFFFFF; font-weight: 800; }
+.ts-step-item.is-done .ts-step-lbl { color: var(--ds-success-text); }
+
+/* Wizard Stage & Action Footer (Skip | Back + Next/Finish) */
+.ts-wizard-stage {
+  padding: 16px; border-radius: 15px;
+  background: linear-gradient(180deg, #111D36 0%, #0A1121 100%);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  margin-bottom: 14px;
+}
+.ts-wizard-hero {
+  display: flex; align-items: center; gap: 13px; margin-bottom: 12px;
+}
+.ts-wizard-ico {
+  width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(14, 165, 233, 0.16));
+  border: 1.5px solid rgba(56, 189, 248, 0.45); color: #38BDF8;
+}
+.ts-wizard-ico.green {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.16));
+  border-color: rgba(16, 185, 129, 0.48); color: #34D399;
+}
+.ts-wizard-ico.gold {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(180, 83, 9, 0.16));
+  border-color: rgba(250, 204, 21, 0.52); color: #FDE047;
+}
+.ts-wizard-bullets {
+  display: flex; flex-direction: column; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none;
+}
+.ts-wizard-bullets li {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(7, 12, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 12.5px; color: var(--ds-text-2);
+}
+.ts-wizard-bullets li svg { color: var(--ds-success-text); flex-shrink: 0; }
+.ts-wizard-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 10px; border-top: 1px solid var(--ds-border);
+}
+.ts-wizard-foot-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+/* Face Scan Status Ring States */
+.ts-face-ring.scanning { border-color: #38BDF8; box-shadow: 0 0 28px rgba(56, 189, 248, 0.42); }
+.ts-face-ring.warning  { border-color: #F59E0B; box-shadow: 0 0 28px rgba(245, 158, 11, 0.45); }
+.ts-face-ring.verified { border-color: #10B981; box-shadow: 0 0 30px rgba(16, 185, 129, 0.55); }
+
+/* 6. OPERATIONS CONSOLE EXECUTIVE POLISH */
+.ts-ops-readiness {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px; margin-bottom: 12px;
+}
+.ts-ops-tile {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px;
+  background: #070C17; border: 1px solid var(--ds-border);
+  cursor: pointer; text-align: left; color: var(--ds-text-1);
+  transition: border-color 0.16s ease, transform 0.12s ease;
+}
+.ts-ops-tile:hover { border-color: var(--ds-border-strong); transform: translateY(-1px); }
+.ts-ops-tile strong { display: block; font-size: 13px; color: #FFFFFF; }
+.ts-ops-tile small { display: block; font-size: 11px; color: var(--ds-text-3); margin-top: 1px; }
+
+/* Light Mode Overrides for Stepper & Wizard */
+html[data-theme="light"] .ts-stepper { background: #F1F5F9; border-color: rgba(15, 23, 42, 0.12); }
+html[data-theme="light"] .ts-step-item.is-active .ts-step-lbl { color: #0F172A; }
+html[data-theme="light"] .ts-wizard-stage { background: #F8FAFC; border-color: rgba(15, 23, 42, 0.14); }
+html[data-theme="light"] .ts-wizard-bullets li { background: #FFFFFF; border-color: rgba(15, 23, 42, 0.10); color: #334155; }
+html[data-theme="light"] .ts-toast { background: #FFFFFF !important; color: #0F172A !important; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16) !important; }

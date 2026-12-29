@@ -76,11 +76,33 @@
     return out;
   };
   const admFetch = (url, opts = {}) => origFetch(url, { credentials: 'include', ...opts, headers: { ...hdr(), ...(opts.headers || {}) } });
-  const toast = (m, ok = true) => {
+  const OPS_ICONS = {
+    success: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>',
+    error:   '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    warning: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info:    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+  const toast = (m, level = true) => {
     document.querySelector('.ts-toast')?.remove();
-    const d = document.createElement('div'); d.className = `ts-toast ${ok ? '' : 'err'}`;
-    d.innerHTML = `<span class="ts-toast-dot"></span><span>${esc(m)}</span>`;
-    document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
+    const kind = level === false ? 'error' : (['success', 'error', 'warning', 'info'].includes(level) ? level : 'success');
+    const d = document.createElement('div'); d.className = `ts-toast is-${kind}`;
+    d.innerHTML = `<span class="ts-toast-ico">${OPS_ICONS[kind]}</span><span>${esc(m)}</span>`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), kind === 'error' ? 4200 : 3400);
+  };
+  const stPill = (raw, lbl = '') => {
+    const up = String(raw || '').toUpperCase();
+    let k = 'info', tx = lbl || raw || '-';
+    if (/^(APPROVED|PAID|VERIFIED|ACTIVE|ON|OK|READY)$/.test(up)) {
+      k = 'success';
+      if (!lbl) tx = up === 'PAID' ? 'လွှဲပြီး' : up === 'VERIFIED' ? 'အတည်ပြုပြီး' : 'အောင်မြင်သည်';
+    } else if (/^(REJECTED|BANNED|BLOCKED|FAILED|ERR|DANGER)$/.test(up)) {
+      k = 'error';
+      if (!lbl) tx = up === 'REJECTED' ? 'ပယ်ချပြီး' : 'ပိတ်ထားသည်';
+    } else if (/^(PENDING|OPEN|WAIT|REVIEW|WARN)$/.test(up)) {
+      k = 'warning';
+      if (!lbl) tx = up === 'PENDING' ? 'စစ်ဆေးနေဆဲ' : 'စစ်ဆေးရန်';
+    }
+    return `<span class="ts-status is-${k}">${OPS_ICONS[k]}<span>${esc(tx)}</span></span>`;
   };
 
   
@@ -108,6 +130,17 @@
   }
 
   function cleanExistingAdminLabels() {
+    
+    // Replace raw "Admin" header/sidebar labels with refined Operations Console branding
+    document.querySelectorAll('h1, h2, h3, .brand-title, .sidebar-title, .adm-brand, title').forEach((el) => {
+      if (el.children.length > 0) return;
+      if (/\bAdmin\b|အက်ဒမင်/i.test(el.textContent || '')) {
+        el.textContent = el.textContent
+          .replace(/Admin\s*Panel|Admin\s*Dashboard/gi, 'TIVO Operations')
+          .replace(/\bAdmin\b|အက်ဒမင်/gi, 'စီမံခန့်ခွဲမှု ဗဟို');
+      }
+    });
+
     // Remove any leftover extra sidebar buttons if cached
     document.querySelectorAll('.ts-adm-btn, [data-panel^="suite-"]').forEach((el) => el.remove());
     // Rename 'backup' sidebar button cleanly & hide obsolete Auto-Update cards inside #panel-backup
@@ -165,7 +198,7 @@
     if (pOv) {
       pOv.querySelectorAll('strong, span, div').forEach((el) => {
         if (el.children.length === 0 && /^v?43\.\d+\.\d+$|^v?45\.[0-9]\.0$/i.test((el.textContent || '').trim())) {
-          el.textContent = 'v45.12.0';
+          el.textContent = 'v45.13.0';
         }
       });
     }
@@ -193,9 +226,31 @@
     const slotOv = ensureInPlaceSlot('panel-overview', 'tsSlotOverview');
     if (slotOv) {
       const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
+      const finPend = (sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0);
+      const bmPend = sm.pendingBlueMarks || 0;
+      const devWarn = sm.multiDeviceCount || 0;
+      const repPend = (sm.openReports || 0) + (sm.pendingAppeals || 0);
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Master Control (v45.12.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
-        <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
+        <strong style="font-size:15px;">TIVO Operations ဗဟို (v45.13.0) — TIVO SHOP နှင့် TIVO STUDIO</strong>
+        ${stPill('READY', 'Manual Release Mode')}
+      </div>
+      <div class="ts-ops-readiness">
+        <button type="button" class="ts-ops-tile" data-jump="orders">
+          <span class="ts-ico-box ${finPend ? 'gold' : 'green'}">${finPend ? OPS_ICONS.warning : OPS_ICONS.success}</span>
+          <div><strong>ငွေစနစ်</strong><small>${finPend ? `စစ်ဆေးရန် ${finPend} ခု` : 'အားလုံး စစ်ဆေးပြီး'}</small></div>
+        </button>
+        <button type="button" class="ts-ops-tile" data-jump="studio-accounts">
+          <span class="ts-ico-box ${bmPend ? 'gold' : 'green'}">${bmPend ? OPS_ICONS.warning : OPS_ICONS.success}</span>
+          <div><strong>Blue Mark</strong><small>${bmPend ? `လျှောက်လွှာ ${bmPend} ခု` : 'အားလုံး စစ်ဆေးပြီး'}</small></div>
+        </button>
+        <button type="button" class="ts-ops-tile" data-jump="users">
+          <span class="ts-ico-box ${devWarn ? 'red' : 'green'}">${devWarn ? OPS_ICONS.error : OPS_ICONS.success}</span>
+          <div><strong>ဖုန်းလုံခြုံရေး</strong><small>${devWarn ? `သတိပေးချက် ${devWarn} ခု` : 'ပုံမှန် အခြေအနေ'}</small></div>
+        </button>
+        <button type="button" class="ts-ops-tile" data-jump="support">
+          <span class="ts-ico-box ${repPend ? 'red' : 'green'}">${repPend ? OPS_ICONS.warning : OPS_ICONS.success}</span>
+          <div><strong>တိုင်ကြား &amp; အယူခံ</strong><small>${repPend ? `စစ်ဆေးရန် ${repPend} ခု` : 'မရှိသေးပါ'}</small></div>
+        </button>
       </div>
       <div class="ts-adm-2col" style="margin-bottom:10px;">
         <div class="ts-card" style="margin:0;border-color:rgba(56,189,248,0.4);">
@@ -221,6 +276,7 @@
         <button type="button" id="tsQFin" class="ts-btn ts-btn-sm">ငွေစနစ် (${(sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0)})</button>
         <button type="button" id="tsQDev" class="ts-btn ts-btn-danger ts-btn-sm">ဖုန်း ၂ လုံး (${sm.multiDeviceCount || 0})</button>
       </div>`;
+      slotOv.querySelectorAll('[data-jump]').forEach((t) => { t.onclick = () => jump(t.dataset.jump); });
       slotOv.querySelector('#tsQUpd').onclick = () => jump('backup');
       slotOv.querySelector('#tsQAds').onclick = () => jump('ads');
       slotOv.querySelector('#tsQNtf').onclick = () => jump('support');
@@ -259,18 +315,18 @@
       </div>
       <div class="ts-adm-pane ${ot === 'slips' ? 'active' : ''}" data-sp="slips">
         ${st.giftOrders.slice(0, 15).map((o) => `<div style="padding:8px;margin-bottom:6px;border-radius:9px;background:#070C17;font-size:12px;">
-          <strong>${esc(o.senderName)} → ${esc(o.giftName)} (${Number(o.amountMmk).toLocaleString()} K)</strong> • ${esc(o.status)}
+          <strong>${esc(o.senderName)} → ${esc(o.giftName)} (${Number(o.amountMmk).toLocaleString()} K)</strong> ${stPill(o.status)}
           ${o.txId ? `<div style="color:#94A3B8;">${esc(o.bankName)} • TX: ${esc(o.txId)} ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
           ${o.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-go" data-id="${esc(o.id)}" data-ok="1">Approve</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-go" data-id="${esc(o.id)}" data-ok="0">Reject</button></div>` : ''}
         </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">လက်ဆောင်စလစ် မရှိသေးပါ။</div>'}
       </div>
       <div class="ts-adm-pane ${ot === 'wd' ? 'active' : ''}" data-sp="wd">
         ${st.exchanges.slice(0, 8).map((e) => `<div style="padding:8px;margin-bottom:6px;border-radius:9px;background:#070C17;font-size:12px;">
-          <strong>[Gift → Wallet] ${esc(e.channelName)} → ${esc(e.shopUserId)}</strong> • ${Number(e.netMmk).toLocaleString()} K (${esc(e.status)})
+          <strong>[Gift → Wallet] ${esc(e.channelName)} → ${esc(e.shopUserId)}</strong> • ${Number(e.netMmk).toLocaleString()} K ${stPill(e.status)}
           ${e.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-ex" data-id="${esc(e.id)}" data-ok="1">Approve</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-ex" data-id="${esc(e.id)}" data-ok="0">Reject</button></div>` : ''}
         </div>`).join('')}
         ${st.withdrawals.slice(0, 12).map((w) => `<div style="padding:8px;margin-bottom:6px;border-radius:9px;background:#070C17;font-size:12px;">
-          <strong>[ဘဏ်ထုတ်] ${esc(w.userName)} — <span style="color:#FDE047;">${Number(w.netMmk).toLocaleString()} K</span></strong> (${esc(w.bankName)} • ${esc(w.accountNumber)}) • ${esc(w.status)}
+          <strong>[ဘဏ်ထုတ်] ${esc(w.userName)} — <span style="color:#FDE047;">${Number(w.netMmk).toLocaleString()} K</span></strong> (${esc(w.bankName)} • ${esc(w.accountNumber)}) ${stPill(w.status)}
           ${w.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-wd" data-id="${esc(w.id)}" data-ok="1">PAID</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-wd" data-id="${esc(w.id)}" data-ok="0">Reject</button></div>` : ''}
         </div>`).join('') || (!st.exchanges.length ? '<div style="color:#94A3B8;font-size:12px;">လဲလှယ်/ဘဏ်ထုတ်လွှာ မရှိသေးပါ။</div>' : '')}
       </div>`;
@@ -335,7 +391,7 @@
           <div style="flex:1;min-width:190px;font-size:12px;">
             <div><strong>${esc(a.fullName)} (${esc(a.actorId)})</strong> <span class="ts-pill">${esc(a.actorType.toUpperCase())}</span> <span class="ts-pill ts-pill-gold">${a.isFreeTrial ? '1-Mo Free' : `${a.planMonths} Mo`}</span></div>
             <div style="color:#CBD5E1;margin:3px 0;">အသက်: ${esc(a.age)} • ${esc(a.phone)} • ${esc(a.gmail)}</div>
-            <div style="color:#6EE7B7;">Face Scan: <strong>${a.faceLivenessScore}%</strong> • <strong>${esc(a.status)}</strong></div>
+            <div style="color:#6EE7B7;">Face Scan: <strong>${a.faceLivenessScore}%</strong> ${stPill(a.status)}</div>
             ${a.txId ? `<div style="color:#FDE047;">Slip: ${esc(a.bankName)} • TX: ${esc(a.txId)} ${a.slipUrl ? `<a href="${esc(a.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
             ${a.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm bm-dec" data-id="${esc(a.id)}" data-ok="1" data-mo="${a.planMonths}">အတည်ပြု</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm bm-dec" data-id="${esc(a.id)}" data-ok="0">ပယ်ချ</button></div>` : ''}
           </div>
@@ -432,7 +488,7 @@
       <div class="ts-grid-2">
         <div><strong style="font-size:13px;">တိုင်ကြားမှုများ (${st.reports.length})</strong>
           ${st.reports.slice(0, 12).map((r) => `<div style="padding:8px;margin-top:6px;border-radius:9px;background:#070C17;font-size:11.5px;">
-            <strong>[${esc(r.category)}]</strong> ${esc(r.reporterName)} → <strong style="color:#FCA5A5;">${esc(r.targetName)}</strong> (${esc(r.status)})
+            <strong>[${esc(r.category)}]</strong> ${esc(r.reporterName)} → <strong style="color:#FCA5A5;">${esc(r.targetName)}</strong> ${stPill(r.status)}
             <div style="color:#FDE047;margin-top:2px;">"${esc(r.reason)}"</div>
             ${r.status === 'OPEN' ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
               <select class="ts-select r-hrs" data-id="${esc(r.id)}" style="width:auto;padding:4px 7px;"><option value="24">24h</option><option value="72">3d</option><option value="168">7d</option><option value="720">30d</option></select>
@@ -444,7 +500,7 @@
         </div>
         <div><strong style="font-size:13px;">အယူခံလွှာများ (${st.appeals.length})</strong>
           ${st.appeals.slice(0, 12).map((a) => `<div style="padding:8px;margin-top:6px;border-radius:9px;background:#070C17;font-size:11.5px;">
-            <strong>${esc(a.actorName)} (${esc(a.actorId)})</strong> • ${esc(a.status)}
+            <strong>${esc(a.actorName)} (${esc(a.actorId)})</strong> ${stPill(a.status)}
             <div style="color:#CBD5E1;margin-top:2px;">${esc(a.message)}</div>
             ${a.status === 'PENDING' ? `<div style="display:flex;gap:5px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm a-dec" data-id="${esc(a.id)}" data-ok="1">Unban</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm a-dec" data-id="${esc(a.id)}" data-ok="0">Reject</button></div>` : ''}
           </div>`).join('') || '<div style="color:#94A3B8;font-size:11.5px;margin-top:4px;">မရှိသေးပါ</div>'}
@@ -540,7 +596,7 @@
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
       const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.12.0)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.13.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-subtabs">
@@ -556,7 +612,7 @@
             <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.12.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.13.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
@@ -564,7 +620,7 @@
             <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.12.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.13.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
@@ -663,8 +719,8 @@
       }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.12.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.12.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.13.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.13.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();

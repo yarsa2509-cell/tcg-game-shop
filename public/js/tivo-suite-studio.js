@@ -402,6 +402,84 @@
     });
   }
 
+  
+  function openPreLiveStepWizard() {
+    S.openStepWizard({
+      id: 'tsPreLiveWiz',
+      title: 'Live အဆင့်ဆင့် စတင်ရန်',
+      skippable: true,
+      finishLabel: 'Live စတင်မည်',
+      onFinish: () => {
+        document.getElementById('stGoLiveBtn')?.click();
+      },
+      steps: [
+        {
+          shortLabel: 'ဗီဒီယိုဖွင့်',
+          title: 'အဆင့် ၁ — ကင်မရာ သို့မဟုတ် စခရင် ဖွင့်ပါ',
+          subtitle: 'ကြည့်ရှုသူများ ကြည်လင်စွာ မြင်နိုင်ရန် ဗီဒီယိုရင်းမြစ် ရွေးပါ',
+          icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+          bodyHtml: `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <button type="button" id="tsWzCam" class="ts-btn ts-btn-primary">ကင်မရာ ဖွင့်မည်</button>
+            <button type="button" id="tsWzScr" class="ts-btn ts-btn-success">စခရင် ဖမ်းမည်</button>
+          </div>`,
+          onMount: (b) => {
+            b.querySelector('#tsWzCam').onclick = () => {
+              document.getElementById('tsStandbyOv')?.classList.add('hidden');
+              (document.getElementById('stPickCamBtn') || document.getElementById('tsSrcCam'))?.click();
+              toast('ကင်မရာ ဖွင့်နေပါသည်', 'info');
+            };
+            b.querySelector('#tsWzScr').onclick = () => {
+              document.getElementById('tsStandbyOv')?.classList.add('hidden');
+              (document.getElementById('stPickScreenBtn') || document.getElementById('tsSrcScr'))?.click();
+              toast('စခရင်ဖမ်းစနစ် ဖွင့်နေပါသည်', 'info');
+            };
+          },
+        },
+        {
+          shortLabel: 'ခေါင်းစဉ် & ဂိမ်း',
+          title: 'အဆင့် ၂ — Live ခေါင်းစဉ်နှင့် ဂိမ်းရွေးချယ်ပါ',
+          subtitle: 'ကြည့်ရှုသူများ ရှာဖွေကြည့်ရှုရန် ခေါင်းစဉ်သတ်မှတ်ပါ',
+          tone: 'green',
+          icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
+          bodyHtml: `<label class="ts-lbl">Live ခေါင်းစဉ်</label>
+            <input id="tsWzTitle" class="ts-input" value="${esc(document.getElementById('stLiveTitle')?.value || 'TIVO Creator Live')}" placeholder="Live ခေါင်းစဉ်"/>
+            <label class="ts-lbl">ဂိမ်းအမည်</label>
+            <input id="tsWzGame" class="ts-input" value="${esc(document.getElementById('stLiveGame')?.value || 'Mobile Legends')}" placeholder="ဂိမ်းအမည်"/>`,
+          onNext: (b) => {
+            const tVal = b.querySelector('#tsWzTitle')?.value.trim();
+            const gVal = b.querySelector('#tsWzGame')?.value.trim();
+            const tInp = document.getElementById('stLiveTitle');
+            const gInp = document.getElementById('stLiveGame');
+            if (tInp && tVal) { tInp.value = tVal; tInp.dispatchEvent(new Event('input')); }
+            if (gInp && gVal) { gInp.value = gVal; gInp.dispatchEvent(new Event('input')); }
+            return true;
+          },
+        },
+        {
+          shortLabel: 'အတည်ပြု & စတင်',
+          title: 'အဆင့် ၃ — အဆင်သင့်ဖြစ်မှု စစ်ဆေးပါ',
+          subtitle: 'TIVO SHOP ချိတ်ဆက်မှုနှင့် အရည်အသွေး အခြေအနေ',
+          tone: 'gold',
+          icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+          bodyHtml: `<div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;font-size:12.5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#070C17;">
+              <span>TIVO SHOP ချိတ်ဆက်မှု</span>
+              ${meData?.linkedShop ? S.statusBadge('CONNECTED', meData.linkedShop.userId) : S.statusBadge('PENDING', 'မချိတ်ရသေး')}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:#070C17;">
+              <span>ဗီဒီယို အရည်အသွေး</span>
+              ${S.statusBadge('ACTIVE', activeQ)}
+            </div>
+            ${!meData?.linkedShop ? '<button type="button" id="tsWzLinkBtn" class="ts-btn ts-btn-primary ts-btn-sm">TIVO SHOP အခုချိတ်ဆက်မည်</button>' : ''}
+          </div>`,
+          onMount: (b) => {
+            b.querySelector('#tsWzLinkBtn')?.addEventListener('click', () => openLinkShopModal());
+          },
+        },
+      ],
+    });
+  }
+
   function wireStudioUI() {
     applyStudioLanguage();
     ensureStudioVisible();
@@ -467,12 +545,14 @@
         <div class="ts-standby-btns">
           <button type="button" id="tsQuickCamBtn" class="ts-standby-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>ကင်မရာ ဖွင့်မည်</span></button>
           <button type="button" id="tsQuickScrBtn" class="ts-standby-btn green"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>စခရင် ဖမ်းမည်</span></button>
+          <button type="button" id="tsQuickWizBtn" class="ts-standby-btn" style="background:rgba(15,23,42,0.88);border-color:rgba(148,163,184,0.42);"><span>အဆင့်ဆင့် စတင်</span></button>
         </div>`;
       monShell.appendChild(ov);
       ov.querySelector('#tsQuickCamBtn').onclick = () => {
         hideStandby();
         (document.getElementById('stPickCamBtn') || document.getElementById('tsSrcCam'))?.click();
       };
+      ov.querySelector('#tsQuickWizBtn').onclick = () => openPreLiveStepWizard();
       ov.querySelector('#tsQuickScrBtn').onclick = () => {
         hideStandby();
         (document.getElementById('stPickScreenBtn') || document.getElementById('tsSrcScr'))?.click();
@@ -603,7 +683,7 @@
     if (gate && !gate.dataset.tsGatePolished) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.12.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.13.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
@@ -751,9 +831,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=4512" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4513" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.12.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.13.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">ဖုန်းနှင့် PC တိုက်ရိုက်ထုတ်လွှင့်မှု • ပြိုင်ပွဲ Scoreboard • ဖန်တီးသူလက်ဆောင်စနစ် • တရားဝင် Blue Mark ပလက်ဖောင်း</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
@@ -781,12 +861,14 @@
           <button type="button" id="tsHlRpt" class="ts-btn ts-btn-danger">တိုင်ကြားစာပို့မည်</button>
           <button type="button" id="tsHlApl" class="ts-btn ts-btn-primary">အယူခံတင်မည်</button>
         </div>
+        <button type="button" id="tsHlTour" class="ts-btn ts-btn-success ts-btn-block" style="margin-top:8px;">အဆင့်ဆင့် လမ်းညွှန် ပြန်ကြည့်မည်</button>
         <a href="/support.html" class="ts-btn ts-btn-block" style="margin-top:8px;text-decoration:none;">တရားဝင် Customer Support ဖွင့်မည်</a>
       </div>`;
       document.body.appendChild(ov);
       ov.querySelector('#tsHlX').onclick = () => ov.remove();
       ov.querySelector('#tsHlRpt').onclick = () => { ov.remove(); S.openReportModal(); };
       ov.querySelector('#tsHlApl').onclick = () => { ov.remove(); S.openAppealModal(meData?.studioId || ''); };
+      ov.querySelector('#tsHlTour').onclick = () => { ov.remove(); S.openOnboardingTour(true); };
     });
 
     // Fix empty/tiny close buttons inside #stAiModal and other legacy modals
@@ -837,6 +919,7 @@
     if (_sh) new MutationObserver(() => { if (_sh.style.display === 'block') _sh.classList.remove('hidden'); }).observe(_sh, { attributes: true, attributeFilter: ['style', 'class'] });
     if (_gt) new MutationObserver(() => { if (_gt.style.display === 'block') _gt.classList.remove('hidden'); }).observe(_gt, { attributes: true, attributeFilter: ['style', 'class'] });
     enforceActiveTab(); pullSc(); syncLiveHud(); enhanceChatLines(); refreshStudioMe(); ensureStudioVisible();
+    if (getStudioToken()) setTimeout(() => S.openOnboardingTour(false), 1800);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireStudioUI, 180));

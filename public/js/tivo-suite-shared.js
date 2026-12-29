@@ -88,13 +88,247 @@
     return tk ? { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}`, 'x-auth-token': tk } : { 'Content-Type': 'application/json' };
   }
 
-  function toast(msg, ok = true) {
+  const STATUS_ICONS = {
+    success: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>',
+    error:   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    warning: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    info:    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  };
+
+  function toast(msg, level = true) {
     document.querySelector('.ts-toast')?.remove();
+    const kind = level === false ? 'error' : (['success', 'error', 'warning', 'info'].includes(level) ? level : 'success');
     const d = document.createElement('div');
-    d.className = `ts-toast ${ok ? '' : 'err'}`;
-    d.innerHTML = `<span class="ts-toast-dot"></span><span>${esc(msg)}</span>`;
+    d.className = `ts-toast is-${kind}`;
+    d.setAttribute('role', 'status');
+    d.innerHTML = `<span class="ts-toast-ico">${STATUS_ICONS[kind]}</span><span>${esc(msg)}</span>`;
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), 3600);
+    setTimeout(() => d.remove(), kind === 'error' ? 4400 : 3500);
+  }
+
+  function statusBadge(rawStatus, customLabel = '') {
+    const up = String(rawStatus || '').trim().toUpperCase();
+    let kind = 'info', lbl = customLabel || rawStatus || '-';
+    if (/^(APPROVED|PAID|VERIFIED|ACTIVE|SUCCESS|DONE|OK|ON|CONNECTED|TRUSTED)$/.test(up)) {
+      kind = 'success';
+      if (!customLabel) lbl = up === 'PAID' ? 'လွှဲပြီး' : up === 'VERIFIED' ? 'အတည်ပြုပြီး' : up === 'APPROVED' ? 'အောင်မြင်သည်' : 'အသုံးပြုနိုင်သည်';
+    } else if (/^(REJECTED|BANNED|BLOCKED|FAILED|ERROR|DENIED|OFF|PERM_BAN)$/.test(up)) {
+      kind = 'error';
+      if (!customLabel) lbl = up === 'REJECTED' ? 'ပယ်ချပြီး' : up === 'BLOCKED' ? 'ပိတ်ထားသည်' : up === 'BANNED' ? 'ကန့်သတ်ထားသည်' : 'မအောင်မြင်ပါ';
+    } else if (/^(PENDING|OPEN|REVIEW|WAITING|TEMP_BAN|DISMISSED|ACTIONED)$/.test(up)) {
+      kind = 'warning';
+      if (!customLabel) lbl = up === 'PENDING' ? 'စစ်ဆေးနေဆဲ' : up === 'OPEN' ? 'စစ်ဆေးရန်' : up === 'ACTIONED' ? 'အရေးယူပြီး' : 'စောင့်ဆိုင်းနေသည်';
+    }
+    return `<span class="ts-status is-${kind}">${STATUS_ICONS[kind]}<span>${esc(lbl)}</span></span>`;
+  }
+
+  // Real Connected Horizontal Top Progress Stepper (Done Green Check / Active Blue Glow / Upcoming)
+  function renderStepper(steps = [], activeStep1Based = 1) {
+    return `<div class="ts-stepper" role="progressbar" aria-valuemin="1" aria-valuemax="${steps.length}" aria-valuenow="${activeStep1Based}">
+      ${steps.map((lbl, idx) => {
+        const num = idx + 1;
+        const cls = num < activeStep1Based ? 'is-done' : (num === activeStep1Based ? 'is-active' : '');
+        const inner = num < activeStep1Based ? STATUS_ICONS.success : String(num);
+        return `<div class="ts-step-item ${cls}">
+          <span class="ts-step-node">${inner}</span>
+          <span class="ts-step-lbl">${esc(lbl)}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Developer-Standard Multi-Step Interactive Wizard (Top Stepper + Skip / Back / Next / Finish)
+  function openStepWizard({ id = 'tsStepWizard', title = 'လမ်းညွှန်', steps = [], skippable = true, finishLabel = 'စတင်မည်', onFinish = null, onSkip = null } = {}) {
+    if (!steps.length) return;
+    document.getElementById(id)?.remove();
+    let idx = 0;
+    const ov = document.createElement('div');
+    ov.id = id;
+    ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:460px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+        <strong style="font-size:15px;color:#FFFFFF;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(title)}</strong>
+        <button type="button" id="${id}_x" class="ts-btn ts-btn-sm" style="min-width:34px;padding:0;" aria-label="Close">✕</button>
+      </div>
+      <div id="${id}_body"></div>
+    </div>`;
+    document.body.appendChild(ov);
+
+    const close = (skipped = false) => {
+      ov.remove();
+      if (skipped && typeof onSkip === 'function') onSkip();
+    };
+    ov.querySelector(`#${id}_x`).onclick = () => close(true);
+
+    const draw = () => {
+      const cur = steps[idx];
+      const isFirst = idx === 0;
+      const isLast = idx === steps.length - 1;
+      const body = ov.querySelector(`#${id}_body`);
+      const stepperHtml = renderStepper(steps.map((s) => s.shortLabel || s.title), idx + 1);
+      const bulletsHtml = Array.isArray(cur.bullets) && cur.bullets.length
+        ? `<ul class="ts-wizard-bullets">${cur.bullets.map((b) => `<li>${STATUS_ICONS.success}<span>${esc(b)}</span></li>`).join('')}</ul>`
+        : '';
+
+      body.innerHTML = `${stepperHtml}
+        <div class="ts-wizard-stage">
+          <div class="ts-wizard-hero">
+            <span class="ts-wizard-ico ${esc(cur.tone || '')}">${cur.icon || STATUS_ICONS.info}</span>
+            <div style="min-width:0;flex:1;">
+              <strong style="display:block;font-size:15px;color:#FFFFFF;">${esc(cur.title)}</strong>
+              ${cur.subtitle ? `<small style="display:block;font-size:12px;color:#94A3B8;margin-top:2px;">${esc(cur.subtitle)}</small>` : ''}
+            </div>
+          </div>
+          ${cur.bodyHtml ? cur.bodyHtml : (cur.desc ? `<div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;">${esc(cur.desc)}</div>` : '')}
+          ${bulletsHtml}
+        </div>
+        <div class="ts-wizard-foot">
+          ${skippable && !isLast ? `<button type="button" id="${id}_skip" class="ts-btn ts-btn-ghost ts-btn-sm">ကျော်မည်</button>` : '<span></span>'}
+          <div class="ts-wizard-foot-right">
+            ${!isFirst ? `<button type="button" id="${id}_back" class="ts-btn ts-btn-sm">နောက်သို့</button>` : ''}
+            <button type="button" id="${id}_next" class="ts-btn ${isLast ? 'ts-btn-success' : 'ts-btn-primary'} ts-btn-sm">${esc(isLast ? (cur.nextLabel || finishLabel) : (cur.nextLabel || 'ရှေ့ဆက်မည်'))}</button>
+          </div>
+        </div>`;
+
+      if (typeof cur.onMount === 'function') cur.onMount(body);
+      body.querySelector(`#${id}_skip`)?.addEventListener('click', () => close(true));
+      body.querySelector(`#${id}_back`)?.addEventListener('click', () => { idx = Math.max(0, idx - 1); draw(); });
+      body.querySelector(`#${id}_next`)?.addEventListener('click', async () => {
+        if (typeof cur.onNext === 'function') {
+          const ok = await cur.onNext(body);
+          if (ok === false) return;
+        }
+        if (isLast) {
+          ov.remove();
+          if (typeof onFinish === 'function') onFinish();
+        } else {
+          idx += 1;
+          draw();
+        }
+      });
+    };
+    draw();
+  }
+
+  // First-Time Guided Onboarding (Tailored separately for TIVO SHOP vs TIVO STUDIO)
+  function openOnboardingTour(force = false) {
+    if (isAdmin) return;
+    if (!force && isLiveWatchOrBroadcastActive()) return;
+    const key = isStudio ? 'tivo_onboard_studio_v4513' : 'tivo_onboard_shop_v4513';
+    if (!force && localStorage.getItem(key) === '1') return;
+
+    const markDone = () => localStorage.setItem(key, '1');
+    if (isStudio) {
+      openStepWizard({
+        id: 'tsStudioTour',
+        title: 'TIVO STUDIO • စတင်အသုံးပြုနည်း',
+        skippable: true,
+        finishLabel: 'စတင်အသုံးပြုမည်',
+        onSkip: markDone,
+        onFinish: () => { markDone(); toast('TIVO STUDIO အသုံးပြုရန် အသင့်ဖြစ်ပါပြီ', 'success'); },
+        steps: [
+          {
+            shortLabel: 'ကင်မရာ/စခရင်',
+            title: 'ကင်မရာနှင့် စခရင်ဖမ်းစနစ်',
+            subtitle: 'ဖုန်းနှင့် PC ၂ မျိုးလုံး HD တိုက်ရိုက်ထုတ်လွှင့်နိုင်သည်',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+            bullets: [
+              'Live မစမီ ကင်မရာ သို့မဟုတ် စခရင်ဖမ်းစနစ်ကို ၁ ချက်တည်း ဖွင့်ပါ',
+              '480p မှ 1080p60 အထိ အရည်အသွေး စိတ်ကြိုက်ရွေးချယ်နိုင်သည်',
+              'Live စတင်ပြီးသည်နှင့် အနီရောင် Live ရပ်မည် ခလုတ်ဖြင့် အချိန်မရွေး ရပ်နိုင်သည်',
+            ],
+          },
+          {
+            shortLabel: 'အကောင့်ချိတ်',
+            title: 'TIVO SHOP အကောင့် ချိတ်ဆက်မှု',
+            subtitle: 'ကြည့်ရှုသူများ Live မြင်နိုင်ရန်နှင့် လက်ဆောင်ဝင်ငွေထုတ်ရန်',
+            tone: 'green',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+            bullets: [
+              'TIVO SHOP အကောင့်ချိတ်ဆက်ပြီးပါက ကြည့်ရှုသူများထံ တိုက်ရိုက်ပေါ်မည်',
+              'ရရှိသော လက်ဆောင်များကို Wallet မှတစ်ဆင့် ဘဏ်သို့ တိုက်ရိုက်ထုတ်ယူနိုင်သည်',
+              'Game ID ထည့်ဖွင့်ထားပါက စိန်/UC လက်ဆောင်များ လက်ခံနိုင်သည်',
+            ],
+          },
+          {
+            shortLabel: 'လုံခြုံရေး',
+            title: 'Blue Mark နှင့် ဖုန်းလုံခြုံရေး',
+            subtitle: 'တရားဝင် အတည်ပြုအမှတ်နှင့် ဖုန်း ၂ လုံး ကာကွယ်မှု',
+            tone: 'gold',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+            bullets: [
+              'တကယ့်မျက်နှာစကန်စနစ်ဖြင့် ၁ လ အခမဲ့ Blue Mark လျှောက်ထားနိုင်သည်',
+              'ဝင်ရောက်ထားသော ဖုန်းမော်ဒယ်နှင့် ဝင်ချိန်အတိအကျကို စစ်ဆေးထွက်ခိုင်းနိုင်သည်',
+            ],
+          },
+        ],
+      });
+    } else {
+      openStepWizard({
+        id: 'tsShopTour',
+        title: 'TIVO SHOP • စတင်အသုံးပြုနည်း',
+        skippable: true,
+        finishLabel: 'စတင်အသုံးပြုမည်',
+        onSkip: markDone,
+        onFinish: () => { markDone(); toast('TIVO SHOP မှ ကြိုဆိုပါသည်', 'success'); },
+        steps: [
+          {
+            shortLabel: 'စတိုး & ငွေဖြည့်',
+            title: 'ဂိမ်းငွေဖြည့်နှင့် TIVO Wallet',
+            subtitle: 'လုံခြုံမြန်ဆန်သော ငွေပေးချေမှုနှင့် စလစ်စစ်ဆေးမှု',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+            bullets: [
+              'MLBB, PUBG, Free Fire စိန်/UC များကို တိုက်ရိုက်ဝယ်ယူနိုင်သည်',
+              'KBZPay, WavePay, AYA, CB, uab ဘဏ်များဖြင့် ငွေဖြည့်/ငွေထုတ်နိုင်သည်',
+            ],
+          },
+          {
+            shortLabel: 'Live & လက်ဆောင်',
+            title: 'တိုက်ရိုက်ကြည့်ရှုခြင်းနှင့် ဟိုက်လိုက်များ',
+            subtitle: 'စခရင်ထောက် အသဲပေး၊ လက်ဆောင်နှင့် YouTube ပုံစံ ဗီဒီယိုများ',
+            tone: 'green',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+            bullets: [
+              'Live ကြည့်ရင်း စခရင်ထောက်၍ အသဲပေးခြင်းနှင့် လက်ဆောင်ပေးပို့နိုင်သည်',
+              'Creator များတင်သော ဟိုက်လိုက်ဗီဒီယိုများကို ကြည့်ရှု/စောင့်ကြည့်နိုင်သည်',
+            ],
+          },
+          {
+            shortLabel: 'Blue Mark & လုံခြုံရေး',
+            title: 'အကောင့်လုံခြုံရေးနှင့် Blue Mark',
+            subtitle: 'ဖုန်း ၂ လုံး ကာကွယ်မှုနှင့် ၁ လ အခမဲ့ တရားဝင် Blue Mark',
+            tone: 'gold',
+            icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+            bullets: [
+              'အခြားဖုန်းမှ ဝင်ရောက်ပါက မူလဖုန်းသို့ ချက်ချင်းသတိပေး အတည်ပြုခိုင်းမည်',
+              'ပရိုဖိုင်မှတစ်ဆင့် တကယ့်မျက်နှာစကန်ဖြင့် ၁ လ အခမဲ့ Blue Mark လျှောက်နိုင်သည်',
+            ],
+          },
+        ],
+      });
+    }
+  }
+
+  // Runtime Anti-"Admin" Copy Sanitizer for Shop & Studio (Zero internal jargon in customer UI!)
+  function sanitizeVisibleAdminWords() {
+    if (isAdmin) return;
+    try {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const val = node.nodeValue;
+        if (!val || !/\badmin\b|အက်ဒမင်/i.test(val)) continue;
+        const p = node.parentElement;
+        if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE') continue;
+        node.nodeValue = val
+          .replace(/Admin\s*သို့မဟုတ်\s*Creator/gi, 'Creator')
+          .replace(/Admin\s*စစ်ဆေး/gi, 'စစ်ဆေးရေးအဖွဲ့ စစ်ဆေး')
+          .replace(/Admin\s*ထံ/gi, 'TIVO ဝန်ဆောင်မှုထံ')
+          .replace(/Admin\s*မှ/gi, 'စစ်ဆေးရေးအဖွဲ့မှ')
+          .replace(/Admin\s*အတည်ပြု/gi, 'တရားဝင် အတည်ပြု')
+          .replace(/\bAdmin\b|အက်ဒမင်/gi, 'စစ်ဆေးရေးအဖွဲ့');
+      }
+    } catch (_) {}
   }
 
   // Real Browser TTS Voice Announcer (Supports Myanmar / English fallback smoothly)
@@ -687,11 +921,7 @@
 
       const renderStep = () => {
         stopCam();
-        const stepBar = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
-          <div class="ts-pill ${step === 1 ? 'ts-pill-gold' : step > 1 ? 'ts-pill-green' : ''}" style="justify-content:center;">၁. ကိုယ်ရေးအချက်</div>
-          <div class="ts-pill ${step === 2 ? 'ts-pill-gold' : step > 2 ? 'ts-pill-green' : ''}" style="justify-content:center;">၂. မျက်နှာစကန်</div>
-          <div class="ts-pill ${step === 3 ? 'ts-pill-gold' : ''}" style="justify-content:center;">၃. အတည်ပြု/ငွေချေ</div>
-        </div>`;
+        const stepBar = renderStepper(['ကိုယ်ရေးအချက်', 'မျက်နှာစကန်', 'သက်တမ်းအတည်ပြု'], step);
 
         if (step === 1) {
           body.innerHTML = `${stepBar}
@@ -708,16 +938,54 @@
             <input id="bmGmail" type="email" class="ts-input" value="${esc(form.gmail)}" placeholder="Gmail လိပ်စာ"/>
             <label class="ts-lbl">အကောင့်လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး) *</label>
             <input id="bmPin" type="password" maxlength="6" class="ts-input" value="${esc(form.securityPin)}" placeholder="လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး)"/>
-            <button type="button" id="bmNext1" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">အဆင့် ၂ — မျက်နှာစကန်ဖတ်ရန် ဆက်သွားမည်</button>`;
-          body.querySelector('#bmNext1').onclick = () => {
+            <div id="bmValMsg" class="ts-field-msg is-hint">အချက်အလက်အားလုံး အမှန်ဖြည့်ပြီး ရှေ့ဆက်မည် နှိပ်ပါ</div>
+            <div class="ts-wizard-foot" style="margin-top:12px;">
+              <button type="button" id="bmCancel1" class="ts-btn ts-btn-ghost ts-btn-sm">ပိတ်မည်</button>
+              <button type="button" id="bmNext1" class="ts-btn ts-btn-primary">ရှေ့ဆက်မည်</button>
+            </div>`;
+          body.querySelector('#bmCancel1').onclick = closeAll;
+          const setFieldState = (id, ok) => {
+            const el = body.querySelector(id);
+            if (!el) return;
+            el.classList.toggle('is-valid', ok);
+            el.classList.toggle('is-invalid', !ok);
+          };
+          const validateS1 = (showToast = false) => {
             form.fullName = body.querySelector('#bmName').value.trim();
             form.age = body.querySelector('#bmAge').value.trim();
             form.phone = body.querySelector('#bmPhone').value.trim();
             form.gmail = body.querySelector('#bmGmail').value.trim();
             form.securityPin = body.querySelector('#bmPin').value.trim();
-            if (!form.fullName || Number(form.age) < Number(stRes.minAge || 16)) return toast(`အမည်နှင့် အသက် (${stRes.minAge}+) အမှန်ထည့်ပါ`, false);
-            if (form.phone.length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.gmail)) return toast('ဖုန်းနံပါတ်နှင့် Gmail အမှန်ထည့်ပါ', false);
-            if (!/^\d{6}$/.test(form.securityPin)) return toast('လုံခြုံရေး PIN ဂဏန်း ၆ လုံး ထည့်ပါ', false);
+            const minA = Number(stRes.minAge || 16);
+            const okName = form.fullName.length >= 2;
+            const okAge = Number(form.age) >= minA && Number(form.age) <= 100;
+            const okPhone = form.phone.length >= 7;
+            const okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.gmail);
+            const okPin = /^\d{6}$/.test(form.securityPin);
+            setFieldState('#bmName', okName);
+            setFieldState('#bmAge', okAge);
+            setFieldState('#bmPhone', okPhone);
+            setFieldState('#bmGmail', okMail);
+            setFieldState('#bmPin', okPin);
+            const msgEl = body.querySelector('#bmValMsg');
+            const err = !okName ? 'အမည်အပြည့်အစုံ ထည့်သွင်းပါ'
+              : !okAge ? `အသက် ${minA} နှစ်နှင့်အထက် ဖြစ်ရပါမည်`
+              : !okPhone ? 'ဖုန်းနံပါတ် အမှန်ထည့်သွင်းပါ'
+              : !okMail ? 'Gmail လိပ်စာ ပုံစံမမှန်ပါ'
+              : !okPin ? 'လုံခြုံရေး PIN ဂဏန်း ၆ လုံး ထည့်သွင်းပါ' : '';
+            if (err) {
+              if (msgEl) { msgEl.className = 'ts-field-msg is-invalid'; msgEl.textContent = err; }
+              if (showToast) toast(err, 'error');
+              return false;
+            }
+            if (msgEl) { msgEl.className = 'ts-field-msg is-valid'; msgEl.textContent = 'အချက်အလက်အားလုံး မှန်ကန်ပါပြီ ✓'; }
+            return true;
+          };
+          ['#bmName', '#bmAge', '#bmPhone', '#bmGmail', '#bmPin'].forEach((sel) => {
+            body.querySelector(sel)?.addEventListener('blur', () => validateS1(false));
+          });
+          body.querySelector('#bmNext1').onclick = () => {
+            if (!validateS1(true)) return;
             step = 2; renderStep();
           };
         } else if (step === 2) {
@@ -729,7 +997,10 @@
                 <video id="bmVid" autoplay playsinline muted></video>
                 <div class="ts-face-guide"></div>
               </div>
-              <div id="bmProgTxt" style="font-size:12px;color:#FDE047;font-weight:700;margin-bottom:8px;">ကင်မရာ မဖွင့်ရသေးပါ</div>
+              <div id="bmScanBarWrap" style="margin:6px auto 8px;max-width:280px;">
+                <div class="ts-prog-track"><div id="bmScanFill" class="ts-prog-fill" style="width:0%;"></div></div>
+                <div id="bmProgTxt" style="font-size:12px;color:#FBBF24;font-weight:700;margin-top:6px;">ကင်မရာ မဖွင့်ရသေးပါ (0%)</div>
+              </div>
               <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
                 <button type="button" id="bmStartCam" class="ts-btn ts-btn-primary">ကင်မရာဖွင့်၍ စကန်စမည်</button>
                 <button type="button" id="bmBack1" class="ts-btn">နောက်ပြန်</button>
@@ -776,10 +1047,12 @@
                 prevFrame = new Uint8ClampedArray(img);
 
                 if (avgLum < 25) {
-                  prog.textContent = 'အလင်းရောင် နည်းနေပါသည်။ အလင်းရှိသောနေရာတွင် စကန်ဖတ်ပါ။';
+                  body.querySelector('#bmRing')?.classList.add('warning'); prog.style.color = '#FBBF24'; prog.textContent = 'အလင်းရောင် နည်းနေပါသည် — အလင်းရှိသောနေရာတွင် စကန်ဖတ်ပါ';
                   return;
                 }
                 ticks += 1;
+                const ringEl = body.querySelector('#bmRing'); ringEl?.classList.remove('warning'); ringEl?.classList.add('scanning');
+                const fillEl = body.querySelector('#bmScanFill'); if (fillEl) fillEl.style.width = `${Math.min(100, Math.round((ticks / 11) * 100))}%`;
                 if (diff > 2.2) motionHits += 1;
                 sharpSum += avgEdge;
 
@@ -806,7 +1079,7 @@
                   form.facePhotoBase64 = cap.toDataURL('image/jpeg', 0.85);
                   form.faceLivenessScore = liveness;
                   form.faceSharpnessScore = sharpness;
-                  body.querySelector('#bmRing')?.classList.add('verified');
+                  body.querySelector('#bmRing')?.classList.remove('scanning', 'warning'); body.querySelector('#bmRing')?.classList.add('verified'); const fEnd = body.querySelector('#bmScanFill'); if (fEnd) fEnd.style.width = '100%'; prog.style.color = '#34D399';
                   prog.textContent = `မျက်နှာစကန် အောင်မြင်ပါပြီ (Liveness: ${liveness}%)`;
                   stopCam();
                   setTimeout(() => { step = 3; renderStep(); }, 750);
@@ -1053,9 +1326,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.12.0';
+    const CURRENT_VER = '45.13.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -1222,7 +1495,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -1318,6 +1591,8 @@
 
   function bootSharedUi() {
     upgradeAllFileInputs(document);
+    sanitizeVisibleAdminWords();
+    setTimeout(sanitizeVisibleAdminWords, 1200);
     new MutationObserver(() => upgradeAllFileInputs(document)).observe(document.body, { childList: true, subtree: true });
     if (!isAdmin) {
       const bell = document.getElementById(isStudio ? 'stInboxBtn' : 'headerInboxBtn');
@@ -1455,7 +1730,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4512' : '/assets/images/tivo-logo.png?v=4512');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4513' : '/assets/images/tivo-logo.png?v=4513');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -1478,7 +1753,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.12.0</strong><small>Official</small></div>
+        <div><strong>v45.13.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -1515,7 +1790,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4512')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4513')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>
@@ -1578,6 +1853,7 @@
   }
 
   window.TIVO_SUITE = {
+    STATUS_ICONS, statusBadge, renderStepper, openStepWizard, openOnboardingTour, sanitizeVisibleAdminWords,
     getLang, tr, fmtDateTimeSec, openDevicesModal,
     SEASONS_12, openPlayStoreApkCard, showGoogleStyleInterstitialAd,
     upgradeAllFileInputs, openNotificationCenter, fetchNotifications, isLiveWatchOrBroadcastActive,

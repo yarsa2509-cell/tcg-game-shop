@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.12.0';
+        aboutSub.textContent = 'TIVO SHOP • v45.13.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.12.0';
+      if (aboutVal) aboutVal.textContent = 'v45.13.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.12.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.13.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -112,7 +112,7 @@
     if (p.includes('profile')) {
       document.querySelectorAll('small, span, div').forEach((el) => {
         if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.12.0').replace(/\s*•\s*Official Verified Production/gi, '');
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.13.0').replace(/\s*•\s*Official Verified Production/gi, '');
         }
       });
     }
@@ -512,7 +512,7 @@
         ${(d.reports || []).length ? `<div class="ts-card" style="margin-top:10px;">
           <strong style="font-size:13.5px;display:block;margin-bottom:6px;">တိုင်ကြားမှုနှင့် အစီရင်ခံစာ (${d.reports.length})</strong>
           ${d.reports.slice(0, 6).map((r) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;">
-            <strong>[${esc(r.category)}]</strong> ${esc(r.targetName)} — <span style="color:#38BDF8;">${esc(r.status)}</span>
+            <strong>[${esc(r.category)}]</strong> ${esc(r.targetName)} ${S.statusBadge(r.status)}
             <div style="color:#CBD5E1;margin-top:2px;">${esc(r.reason)}</div>
             ${r.adminAction ? `<div style="color:#FDE047;margin-top:2px;">အရေးယူမှု: ${esc(r.adminAction)}</div>` : ''}
           </div>`).join('')}
@@ -564,6 +564,7 @@
     mountLivePageFeatures();
     mountProfilePageFeatures();
     mountWalletBankCashout();
+    if (!p.includes('auth') && !p.includes('live')) setTimeout(() => S.openOnboardingTour(false), 1600);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { setTimeout(boot, 320); setTimeout(cleanShopDom, 1100); });
   else { setTimeout(boot, 320); setTimeout(cleanShopDom, 1100); }
