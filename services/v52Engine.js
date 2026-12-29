@@ -64,7 +64,7 @@ function detectActiveTheme(overrideId) {
 }
 
 const DEFAULT_STATE = () => ({
-  version: '59.0.0',
+  version: '60.0.0',
   adminPermissions: {
     blueMarkTrialEnabled: true,
     blueMarkPromoBannerEnabled: true,
@@ -163,7 +163,7 @@ function loadState() {
       const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw, version: '59.0.0',
+        ...def, ...raw, version: '60.0.0',
         adminPermissions: { ...def.adminPermissions, ...(raw.adminPermissions || {}) },
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
@@ -494,28 +494,6 @@ function mountV52Routes(app, io, hooks = {}) {
       });
     }
     res.status(401).json({ ok: false, error: 'Not logged in' });
-  });
-
-  
-  app.get('/api/v52/release-info', (req, res) => {
-    const st = getState();
-    st.manualReleases = st.manualReleases || {
-      shop:   { enabled: false, latestVersion: '59.0.0', title: 'TIVO SHOP v59.0.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
-      studio: { enabled: false, latestVersion: '59.0.0', title: 'TIVO STUDIO v59.0.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
-    };
-    const pl = String(req.query.platform || 'shop').toLowerCase();
-    res.setHeader('Cache-Control', 'no-store');
-    if (pl === 'all') return res.json({ ok: true, releases: st.manualReleases });
-    res.json({ ok: true, release: pl === 'studio' ? st.manualReleases.studio : st.manualReleases.shop });
-  });
-  app.post('/api/v52/admin/release-info', requireAdmin, (req, res) => {
-    const st = getState(), b = req.body || {};
-    st.manualReleases = {
-      shop:   { enabled: Boolean(b.shop?.enabled), latestVersion: String(b.shop?.latestVersion || '59.0.0').slice(0, 24), title: 'TIVO SHOP v' + String(b.shop?.latestVersion || '59.0.0').slice(0, 24), notes: String(b.shop?.notes || '').slice(0, 240), apkUrl: String(b.shop?.apkUrl || '/api/v48/download-shop-apk').trim(), updatedAt: new Date().toISOString() },
-      studio: { enabled: Boolean(b.studio?.enabled), latestVersion: String(b.studio?.latestVersion || '59.0.0').slice(0, 24), title: 'TIVO STUDIO v' + String(b.studio?.latestVersion || '59.0.0').slice(0, 24), notes: String(b.studio?.notes || '').slice(0, 240), apkUrl: String(b.studio?.apkUrl || '/api/v48/download-studio-apk').trim(), updatedAt: new Date().toISOString() },
-    };
-    saveState();
-    res.json({ ok: true, releases: st.manualReleases });
   });
 
   app.get('/api/v52/theme', (req, res) => {
@@ -1015,22 +993,39 @@ function mountV52Routes(app, io, hooks = {}) {
     const st = getState(), b = req.body || {};
     st.adminPermissions = {
       ...st.adminPermissions,
-      blueMarkTrialEnabled: b.blueMarkTrialEnabled !== false, blueMarkPromoBannerEnabled: b.blueMarkPromoBannerEnabled !== false,
-      blueMarkPaidRenewalEnabled: b.blueMarkPaidRenewalEnabled !== false, blueMarkRequireFaceScan: b.blueMarkRequireFaceScan !== false,
-      blueMarkRequireNameMatch: b.blueMarkRequireNameMatch !== false, blueMarkRequireSecurityPin: b.blueMarkRequireSecurityPin !== false,
-      blueMarkAutoApproveTrial: Boolean(b.blueMarkAutoApproveTrial), blueMarkMinAge: Math.max(13, Math.min(30, Number(b.blueMarkMinAge || 16))),
-      blueMarkTrialDays: Math.max(1, Math.min(365, Number(b.blueMarkTrialDays || 30))), blueMarkPaidDays: Math.max(1, Math.min(365, Number(b.blueMarkPaidDays || 30))),
+      liveStreamingEnabled: b.liveStreamingEnabled !== false,
+      requireLinkedShopForLive: b.requireLinkedShopForLive !== false,
+      videoUploadsEnabled: b.videoUploadsEnabled !== false,
+      creatorRewardEnabled: b.creatorRewardEnabled !== false,
+      blueMarkTrialEnabled: b.blueMarkTrialEnabled !== false,
+      blueMarkPromoBannerEnabled: b.blueMarkPromoBannerEnabled !== false,
+      blueMarkPaidRenewalEnabled: b.blueMarkPaidRenewalEnabled !== false,
+      blueMarkRequireNameMatch: b.blueMarkRequireNameMatch !== false,
+      blueMarkRequireFaceScan: b.blueMarkRequireFaceScan !== false,
+      blueMarkRequireSecurityPin: b.blueMarkRequireSecurityPin !== false,
+      blueMarkAutoApproveTrial: Boolean(b.blueMarkAutoApproveTrial),
+      giftExchangeEnabled: b.giftExchangeEnabled !== false,
+      giftExchangeAutoApprove: Boolean(b.giftExchangeAutoApprove),
+      shopBankWithdrawEnabled: b.shopBankWithdrawEnabled !== false,
+      diamondUcGiftsEnabled: b.diamondUcGiftsEnabled !== false,
+      aiVoiceEnabled: b.aiVoiceEnabled !== false,
+      adsEnabled: b.adsEnabled !== false,
+      reportsEnabled: b.reportsEnabled !== false,
+      appealsEnabled: b.appealsEnabled !== false,
+      blueMarkMinAge: Math.max(13, Math.min(30, Number(b.blueMarkMinAge ?? 16))),
+      blueMarkTrialDays: Math.max(1, Math.min(365, Number(b.blueMarkTrialDays ?? 30))),
+      blueMarkPaidDays: Math.max(1, Math.min(365, Number(b.blueMarkPaidDays ?? 30))),
       blueMarkPaidPriceMmk: Math.max(0, Number(b.blueMarkPaidPriceMmk ?? 15000)),
-      creatorRewardEnabled: b.creatorRewardEnabled !== false, rewardMmkPer1kViews: Math.max(0, Number(b.rewardMmkPer1kViews ?? 1500)),
-      rewardMmkPer100Likes: Math.max(0, Number(b.rewardMmkPer100Likes ?? 500)), videoUploadsEnabled: b.videoUploadsEnabled !== false,
-      requireLinkedShopForLive: b.requireLinkedShopForLive !== false, giftExchangeEnabled: b.giftExchangeEnabled !== false,
-      giftExchangeAutoApprove: Boolean(b.giftExchangeAutoApprove), giftExchangeRatePercent: Math.max(10, Math.min(100, Number(b.giftExchangeRatePercent ?? 90))),
-      giftExchangeMinMmk: Math.max(100, Number(b.giftExchangeMinMmk || 1000)), shopBankWithdrawEnabled: b.shopBankWithdrawEnabled !== false,
-      withdrawMinMmk: Math.max(1000, Number(b.withdrawMinMmk || 10000)), withdrawMaxDailyMmk: Math.max(10000, Number(b.withdrawMaxDailyMmk || 500000)),
-      withdrawFeePercent: Math.max(0, Math.min(40, Number(b.withdrawFeePercent ?? 5))), diamondUcGiftsEnabled: b.diamondUcGiftsEnabled !== false,
-      aiVoiceEnabled: b.aiVoiceEnabled !== false, adsEnabled: b.adsEnabled !== false, liveStreamingEnabled: b.liveStreamingEnabled !== false,
+      rewardMmkPer1kViews: Math.max(0, Number(b.rewardMmkPer1kViews ?? 1500)),
+      rewardMmkPer100Likes: Math.max(0, Number(b.rewardMmkPer100Likes ?? 500)),
+      giftExchangeRatePercent: Math.max(10, Math.min(100, Number(b.giftExchangeRatePercent ?? 90))),
+      giftExchangeMinMmk: Math.max(100, Number(b.giftExchangeMinMmk ?? 1000)),
+      withdrawMinMmk: Math.max(1000, Number(b.withdrawMinMmk ?? 10000)),
+      withdrawMaxDailyMmk: Math.max(10000, Number(b.withdrawMaxDailyMmk ?? 500000)),
+      withdrawFeePercent: Math.max(0, Math.min(40, Number(b.withdrawFeePercent ?? 5))),
     };
-    saveState(); res.json({ ok: true });
+    saveState();
+    res.json({ ok: true, adminPermissions: st.adminPermissions });
   });
 
   app.post('/api/v52/admin/alerts/read-all', requireAdmin, (req, res) => { getState().adminAlerts.forEach((a) => { a.read = true; }); saveState(); res.json({ ok: true }); });

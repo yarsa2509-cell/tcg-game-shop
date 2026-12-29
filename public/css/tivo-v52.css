@@ -318,3 +318,8 @@ body.v52-studio-page #motionCanvas, body.v52-studio-page #seasonFxLayer {
 @media (min-width: 1024px) {
   body.v52-studio-page #stScreen-broadcast.active { max-width: 1380px; margin: 0 auto; }
 }
+
+/* === V60_GLOBAL_3D_AND_ZERO_AUTOUPDATE === */
+#openAppUpdateBtn, #appUpdateModal, #studioUpdateModal, #forceUpdateOverlay { display: none !important; }
+.v52-toast { top: calc(14px + env(safe-area-inset-top, 0px)) !important; bottom: auto !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; border: none !important; background: rgba(11,18,34,0.96) !important; box-shadow: 0 10px 28px rgba(0,0,0,0.48) !important; }
+@media (min-width: 768px) { .v52-toast { top: 18px !important; right: 20px !important; left: auto !important; transform: none !important; } }
