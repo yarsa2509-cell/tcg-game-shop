@@ -515,3 +515,35 @@ html[data-theme="light"] .ts-min-prov-btn {
   .ts-social-box strong, .st-stat-val { font-size: 15px !important; }
   .ts-social-box small, .st-stat-lbl { font-size: 10px !important; }
 }
+
+
+/* === V45.15 EXACT MINIMAL LOGIN REFINEMENT (MATCHES 1000025753_2.jpg) === */
+body.ts-auth-clean-body {
+  margin: 0 !important; padding: 0 !important; overflow-x: hidden !important;
+}
+.ts-min-auth-page {
+  min-height: 100dvh !important; width: 100% !important;
+  justify-content: center !important; padding-top: 18px !important;
+}
+.ts-min-card {
+  max-width: 400px !important; padding: 26px 22px 22px !important;
+  border-radius: 22px !important;
+}
+.ts-min-cta {
+  justify-content: center !important; position: relative !important;
+}
+.ts-min-cta .ts-min-cta-arr {
+  position: absolute; right: 16px; display: inline-flex; align-items: center;
+}
+.ts-min-extra-foot {
+  width: 100%; max-width: 400px; margin-top: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.ts-min-foot-pill {
+  display: inline-flex !important; align-items: center !important; gap: 6px !important;
+  padding: 6px 12px !important; border-radius: 999px !important;
+  border: 1px solid var(--ds-border) !important; background: var(--ds-surface-1) !important;
+  color: var(--ds-text-2) !important; font-size: 12px !important; font-weight: 700 !important;
+  cursor: pointer; white-space: nowrap !important;
+}
+.ts-min-foot-pill:hover { border-color: var(--ds-border-strong) !important; color: var(--ds-text-1) !important; }

@@ -214,6 +214,11 @@
   function openOnboardingTour(force = false) {
     if (isAdmin) return;
     if (!force && isLiveWatchOrBroadcastActive()) return;
+    if (!force) {
+      if (location.pathname.toLowerCase().includes('auth')) return;
+      const ag = document.getElementById('stAuthGate');
+      if (ag && getComputedStyle(ag).display !== 'none') return;
+    }
     const key = isStudio ? 'tivo_onboard_studio_v4513' : 'tivo_onboard_shop_v4513';
     if (!force && localStorage.getItem(key) === '1') return;
 
@@ -861,10 +866,16 @@
     }).observe(nativeScope, { childList: true, characterData: true, subtree: true, attributes: true });
 
     const triggerNativeGoogle = () => {
-      const gBtn = Array.from(nativeScope.querySelectorAll('button, [role="button"]')).find((b) => /google|gmail/i.test((b.textContent || '') + ' ' + (b.id || '')));
-      if (gBtn) { gBtn.click(); return; }
-      try { window.google?.accounts?.id?.prompt?.(); } catch (_) {}
-      toast('Google ဖြင့် ဝင်ရောက်နေသည်...', 'info');
+      const gBtn = nativeScope.querySelector('#stAuthGoogleBtn, #stGoogleLoginBtn, #googleLoginBtn, #authGoogleBtn')
+        || Array.from(nativeScope.querySelectorAll('button, [role="button"]')).find((b) => /google|gmail/i.test((b.textContent || '') + ' ' + (b.id || '')));
+      if (gBtn) {
+        gBtn.click();
+        return;
+      }
+      if (window.google?.accounts?.id?.prompt) {
+        try { window.google.accounts.id.prompt(); return; } catch (_) {}
+      }
+      toast('Google ဝင်ရောက်မှု မဖွင့်ရသေးပါ — Email ဖြင့် တိုက်ရိုက်ဝင်နိုင်ပါသည်', 'warning');
     };
 
     const triggerShopSso = async () => {
@@ -927,47 +938,46 @@
       showErr('');
       state.busy = true; render();
 
-      const tabBtns = Array.from(nativeScope.querySelectorAll('button'));
-      const targetTab = tabBtns.find((b) => mode === 'signup'
-        ? /အကောင့်သစ်|register|sign\s*up/i.test(b.textContent || '') && !/google|tivo shop/i.test(b.textContent || '')
-        : /အကောင့်ဝင်|log\s*in|sign\s*in/i.test(b.textContent || '') && !/google|tivo shop|email ဖြင့်/i.test(b.textContent || '')
-      );
-      if (targetTab) { try { targetTab.click(); } catch (_) {} }
-
-      setTimeout(() => {
-        const forms = Array.from(nativeScope.querySelectorAll('form'));
-        const activeForm = forms.find((f) => mode === 'signup' ? /reg|sign/i.test(f.id || f.className) : /log|auth/i.test(f.id || f.className))
-          || forms.find((f) => !f.classList.contains('hidden') && f.style.display !== 'none')
-          || forms[0] || nativeScope;
-
-        const allInps = Array.from(activeForm.querySelectorAll('input'));
-        const emailInp = allInps.find((i) => i.type === 'email' || /email|ident|login|user/i.test((i.id || '') + ' ' + (i.name || '')))
-          || allInps.find((i) => i.type === 'text' && !/name|chan|phone|key|code/i.test((i.id || '') + ' ' + (i.name || '')));
-        const pwInps = allInps.filter((i) => i.type === 'password' || /pass|pw/i.test((i.id || '') + ' ' + (i.name || '')));
-        const nameInp = allInps.find((i) => /name|chan|nick/i.test((i.id || '') + ' ' + (i.name || '')));
-
-        if (mode === 'signup' && nameInp) setNativeVal(nameInp, state.name.trim() || state.email.split('@')[0]);
-        if (emailInp) setNativeVal(emailInp, state.email.trim());
-        if (pwInps[0]) setNativeVal(pwInps[0], state.password);
-        if (mode === 'signup' && pwInps[1]) setNativeVal(pwInps[1], state.password2 || state.password);
-
-        const subBtn = activeForm.querySelector('button[type="submit"]')
-          || Array.from(activeForm.querySelectorAll('button')).find((b) => /ဝင်ရန်|ဝင်မည်|ဖွင့်မည်|log\s*in|sign\s*up|submit/i.test(b.textContent || '') && !/google|tivo shop/i.test(b.textContent || ''));
-
-        if (subBtn) subBtn.click();
-        else if (activeForm.tagName === 'FORM' && activeForm.requestSubmit) activeForm.requestSubmit();
-
-        setTimeout(() => {
-          state.busy = false;
-          const cta = shell.querySelector('#tsMinSubmit');
-          if (cta) cta.disabled = false;
-        }, 2800);
-      }, 60);
+      try {
+        const res = await fetch(api('/api/suite/auth/direct'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            platform: isSt ? 'studio' : 'shop',
+            mode,
+            name: state.name.trim(),
+            email: state.email.trim(),
+            password: state.password,
+          }),
+        });
+        const r = await res.json();
+        if (r.ok && r.token) {
+          if (isSt) {
+            localStorage.setItem('tivo_studio_token', r.token);
+            localStorage.setItem('studio_token', r.token);
+            toast(mode === 'signup' ? 'Studio အကောင့်သစ် ဖွင့်ပြီးပါပြီ' : 'TIVO STUDIO ဝင်ရောက်ပြီးပါပြီ', 'success');
+            setTimeout(() => location.replace('/studio.html'), 380);
+          } else {
+            localStorage.setItem('tivo_token', r.token);
+            localStorage.setItem('tcg_token', r.token);
+            localStorage.setItem('tcg_user_token', r.token);
+            toast(mode === 'signup' ? 'အကောင့်သစ် ဖွင့်ပြီးပါပြီ' : 'TIVO SHOP ဝင်ရောက်ပြီးပါပြီ', 'success');
+            setTimeout(() => location.replace('/profile.html'), 380);
+          }
+          return;
+        }
+        state.busy = false; render();
+        showErr(r.error || 'အကောင့်ဝင်ရောက်မှု မအောင်မြင်ပါ');
+      } catch (_) {
+        state.busy = false; render();
+        showErr('ဆာဗာနှင့် ချိတ်ဆက်၍ မရပါ — ထပ်မံကြိုးစားပါ');
+      }
     };
 
     const render = () => {
       const lang = getLang();
-      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514';
+      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515';
       const titleTxt = mode === 'shop_sso' ? tr('authShopSsoTitle') : (mode === 'signup' ? tr('authSignupTitle') : tr('authWelcome'));
       const subTxt = mode === 'shop_sso' ? tr('authShopSsoSub') : (mode === 'signup' ? tr('authSignupSub') : tr('authWelcomeSub'));
       const ctaTxt = mode === 'shop_sso' ? tr('authShopSsoBtn') : (mode === 'signup' ? tr('authSignupBtn') : tr('authLoginBtn'));
@@ -1033,7 +1043,7 @@
             <button type="submit" id="tsMinSubmit" class="ts-min-cta" ${state.busy ? 'disabled' : ''}>
               ${state.busy ? '<span class="ts-spinner"></span>' : ''}
               <span>${esc(ctaTxt)}</span>
-              ${!state.busy ? ICO_ARROW : ''}
+              ${!state.busy ? `<span class="ts-min-cta-arr">${ICO_ARROW}</span>` : ''}
             </button>
           </form>
 
@@ -1041,7 +1051,7 @@
             <div class="ts-min-div"><span>${esc(tr('authOrWith'))}</span></div>
             <div class="ts-min-providers ${isSt ? 'cols-2' : 'cols-1'}">
               <button type="button" id="tsMinGoogleBtn" class="ts-min-prov-btn">${ICO_GOOGLE}<span>${esc(isSt ? tr('authGoogleShort') : tr('authGoogleBtn'))}</span></button>
-              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4514" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
+              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4515" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
             </div>
             <div class="ts-min-switch">
               <span>${esc(mode === 'signup' ? tr('authHaveAcc') : tr('authNoAcc'))}</span>
@@ -1055,9 +1065,8 @@
         </div>
 
         ${isSt ? `<div class="ts-min-extra-foot">
-          <button type="button" id="tsMinCasterBtn">${esc(tr('authCasterLink'))}</button>
-          <span>•</span>
-          <button type="button" id="tsMinApkLink">TIVO-STUDIO.apk</button>
+          <button type="button" id="tsMinCasterBtn" class="ts-min-foot-pill">${esc(tr('authCasterLink'))}</button>
+          <button type="button" id="tsMinApkLink" class="ts-min-foot-pill">TIVO-STUDIO.apk</button>
         </div>` : ''}
       `;
 
@@ -1851,9 +1860,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.14.0';
+    const CURRENT_VER = '45.15.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -2020,7 +2029,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -2255,7 +2264,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4514' : '/assets/images/tivo-logo.png?v=4514');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -2278,7 +2287,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.14.0</strong><small>Official</small></div>
+        <div><strong>v45.15.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -2315,7 +2324,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4514')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4515')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>

@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.14.0';
+        aboutSub.textContent = 'TIVO SHOP • v45.15.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.14.0';
+      if (aboutVal) aboutVal.textContent = 'v45.15.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.14.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.15.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -112,7 +112,7 @@
     if (p.includes('profile')) {
       document.querySelectorAll('small, span, div').forEach((el) => {
         if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.14.0').replace(/\s*•\s*Official Verified Production/gi, '');
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.15.0').replace(/\s*•\s*Official Verified Production/gi, '');
         }
       });
     }
@@ -605,12 +605,18 @@
   }
 
   function mountShopMinimalAuth() {
-    if (!p.includes('auth')) return;
-    const authRoot = document.querySelector('main, .auth-wrap, .auth-container, .auth-card')?.closest('main, body > div, .auth-wrap')
-      || document.querySelector('main') || document.querySelector('form')?.closest('div');
-    if (authRoot && authRoot !== document.body) {
-      S.mountMinimalAuthScreen({ platform: 'shop', nativeRoot: authRoot, mountParent: authRoot.parentElement });
-    }
+    if (!p.includes('auth') || document.getElementById('tsMinShopAuth')) return;
+    document.body.classList.add('ts-auth-clean-body');
+    // Wrap ALL existing native body elements into one single bridge container so ZERO old login UI peeks above Minimal Login!
+    const nativeBox = document.createElement('div');
+    nativeBox.id = 'tsShopNativeAuthWrap';
+    const keepNodes = new Set(['SCRIPT', 'STYLE', 'LINK']);
+    Array.from(document.body.children).forEach((ch) => {
+      if (keepNodes.has(ch.tagName) || ch.id === 'tsSeasonCanvas' || ch.classList.contains('ts-toast')) return;
+      nativeBox.appendChild(ch);
+    });
+    document.body.prepend(nativeBox);
+    S.mountMinimalAuthScreen({ platform: 'shop', nativeRoot: nativeBox, mountParent: document.body });
   }
 
   document.addEventListener('click', (e) => {
@@ -632,6 +638,6 @@
     mountWalletBankCashout();
     if (!p.includes('auth') && !p.includes('live')) setTimeout(() => S.openOnboardingTour(false), 1600);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { setTimeout(boot, 320); setTimeout(cleanShopDom, 1100); });
-  else { setTimeout(boot, 320); setTimeout(cleanShopDom, 1100); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { mountShopMinimalAuth(); setTimeout(boot, 220); setTimeout(cleanShopDom, 1000); });
+  else { mountShopMinimalAuth(); setTimeout(boot, 220); setTimeout(cleanShopDom, 1000); }
 })();

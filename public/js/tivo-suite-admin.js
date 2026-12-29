@@ -222,7 +222,7 @@
     if (pOv) {
       pOv.querySelectorAll('strong, span, div').forEach((el) => {
         if (el.children.length === 0 && /^v?43\.\d+\.\d+$|^v?45\.[0-9]\.0$/i.test((el.textContent || '').trim())) {
-          el.textContent = 'v45.14.0';
+          el.textContent = 'v45.15.0';
         }
       });
     }
@@ -255,7 +255,7 @@
       const devWarn = sm.multiDeviceCount || 0;
       const repPend = (sm.openReports || 0) + (sm.pendingAppeals || 0);
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Operations ဗဟို (v45.14.0) — TIVO SHOP နှင့် TIVO STUDIO</strong>
+        <strong style="font-size:15px;">TIVO Operations ဗဟို (v45.15.0) — TIVO SHOP နှင့် TIVO STUDIO</strong>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <select id="tsOpsLangSel" class="ts-min-lang-sel" aria-label="Language">
             <option value="my" ${getOpsLang() === 'my' ? 'selected' : ''}>မြန်မာ</option>
@@ -636,7 +636,7 @@
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
       const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.14.0)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.15.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-subtabs">
@@ -652,7 +652,7 @@
             <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.14.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.15.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
@@ -660,7 +660,7 @@
             <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.14.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.15.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
@@ -759,8 +759,8 @@
       }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.14.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.14.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.15.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.15.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();

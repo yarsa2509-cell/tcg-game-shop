@@ -54,6 +54,7 @@
       if (on) s.style.removeProperty('display'); else s.style.setProperty('display', 'none', 'important');
     });
     const activeKey = active ? active.id.replace('stScreen-', '') : 'broadcast';
+    document.body.classList.toggle('ts-studio-subtab', activeKey !== 'broadcast');
     document.querySelectorAll('.st-bottom-nav [data-st-nav], .st-pc-nav [data-st-nav]').forEach((b) => {
       b.classList.toggle('active', b.getAttribute('data-st-nav') === activeKey);
     });
@@ -78,9 +79,10 @@
     set('tsStatVideos',    meData.stats?.videos || 0);
     set('stProfNameLbl',   meData.channelName || 'TIVO Creator');
     set('stProfUidPill',   meData.studioId || 'ST-000000');
-    set('stProfEmailLbl',  meData.linkedShop ? `Linked: ${meData.linkedShop.userId}` : 'TIVO SHOP မချိတ်ဆက်ရသေးပါ');
-    set('tsProfLkSub',     meData.linkedShop ? `Connected: ${meData.linkedShop.userId}` : 'Link your TIVO SHOP account');
-    set('tsProfExSub',     `${amtTxt} • Wallet -> KBZPay / WavePay`);
+    const isMy = S.getLang() === 'my';
+    set('stProfEmailLbl',  meData.linkedShop ? (isMy ? `ချိတ်ဆက်ပြီး: ${meData.linkedShop.userId}` : `Linked: ${meData.linkedShop.userId}`) : (isMy ? 'TIVO SHOP မချိတ်ဆက်ရသေးပါ' : 'Not linked to TIVO SHOP'));
+    set('tsProfLkSub',     meData.linkedShop ? (isMy ? `ချိတ်ဆက်ပြီး: ${meData.linkedShop.userId}` : `Connected: ${meData.linkedShop.userId}`) : (isMy ? 'TIVO SHOP အကောင့် ချိတ်ဆက်ရန်' : 'Link your TIVO SHOP account'));
+    set('tsProfExSub',     isMy ? `${amtTxt} • Wallet မှ KBZPay / WavePay သို့` : `${amtTxt} • Wallet to KBZPay / WavePay`);
 
     const tick = document.getElementById('stProfBlueTick');
     if (tick) tick.classList.toggle('hidden', !meData.verified);
@@ -362,10 +364,10 @@
     const setTxt = (sel, txt) => { const el = document.querySelector(sel); if (el && txt) el.textContent = txt; };
     setTxt('#stGoLiveBtn', t('goLive'));
     setTxt('#stStopLiveBtn', t('endStream'));
-    document.querySelectorAll('[data-st-nav="broadcast"] span, .st-pc-nav [data-st-nav="broadcast"]').forEach((e) => { e.textContent = t('navLive'); });
-    document.querySelectorAll('[data-st-nav="sources"] span, .st-pc-nav [data-st-nav="sources"]').forEach((e) => { e.textContent = t('navSources'); });
-    document.querySelectorAll('[data-st-nav="match"] span, .st-pc-nav [data-st-nav="match"]').forEach((e) => { e.textContent = t('navMatch'); });
-    document.querySelectorAll('[data-st-nav="profile"] span, .st-pc-nav [data-st-nav="profile"]').forEach((e) => { e.textContent = t('navProfile'); });
+    document.querySelectorAll('.st-bottom-nav [data-st-nav="broadcast"] span, .st-pc-nav [data-st-nav="broadcast"]').forEach((e) => { e.textContent = t('navLive'); });
+    document.querySelectorAll('.st-bottom-nav [data-st-nav="sources"] span, .st-pc-nav [data-st-nav="sources"]').forEach((e) => { e.textContent = t('navSources'); });
+    document.querySelectorAll('.st-bottom-nav [data-st-nav="match"] span, .st-pc-nav [data-st-nav="match"]').forEach((e) => { e.textContent = t('navMatch'); });
+    document.querySelectorAll('.st-bottom-nav [data-st-nav="profile"] span, .st-pc-nav [data-st-nav="profile"]').forEach((e) => { e.textContent = t('navProfile'); });
 
     const stats = document.querySelectorAll('#stScreen-profile .st-stat-lbl');
     if (stats.length >= 4) {
@@ -508,6 +510,7 @@
       const goHidden = realGo && (realGo.style.display === 'none' || realGo.classList.contains('hidden'));
       const stopStyledOn = realStop && realStop.style.display && realStop.style.display !== 'none';
       const liveNow = Boolean(goHidden || stopStyledOn || (/ON AIR|LIVE/.test(badgeTxt) && !/STANDBY|OFFLINE/.test(badgeTxt)));
+      if (liveNow) document.getElementById('tsStandbyOv')?.classList.add('hidden');
       if (realStop) {
         realStop.classList.toggle('ts-onair-show', liveNow);
         realStop.classList.toggle('hidden', !liveNow);
@@ -554,6 +557,10 @@
       };
       ov.querySelector('#tsQuickWizBtn').onclick = () => openPreLiveStepWizard();
       ov.querySelector('#tsQuickScrBtn').onclick = () => {
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+          toast('ဖုန်း Browser တွင် စခရင်ဖမ်းစနစ် မပံ့ပိုးပါ — ကင်မရာဖြင့် Live လွှင့်နိုင်ပြီး စခရင်ဖမ်းရန် PC Chrome သို့မဟုတ် TIVO STUDIO APK သုံးပါ', 'warning');
+          return;
+        }
         hideStandby();
         (document.getElementById('stPickScreenBtn') || document.getElementById('tsSrcScr'))?.click();
       };
@@ -635,7 +642,13 @@
       if (mc) { mc.checked = !micMuted; mc.dispatchEvent(new Event('change')); }
       toast(micMuted ? 'Mic အသံပိတ်ပြီးပါပြီ' : 'Mic အသံဖွင့်ပြီးပါပြီ');
     });
-    document.getElementById('tsScreenBtn')?.addEventListener('click', () => { (document.getElementById('stPickScreenBtn') || document.getElementById('stQuickScreenBtn'))?.click(); });
+    document.getElementById('tsScreenBtn')?.addEventListener('click', () => {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+        toast('ဖုန်း Browser တွင် စခရင်ဖမ်းစနစ် မပံ့ပိုးပါ — ကင်မရာဖြင့် Live လွှင့်နိုင်ပြီး စခရင်ဖမ်းရန် PC Chrome သို့မဟုတ် TIVO STUDIO APK သုံးပါ', 'warning');
+        return;
+      }
+      (document.getElementById('stPickScreenBtn') || document.getElementById('stQuickScreenBtn'))?.click();
+    });
     document.getElementById('tsMirrorBtn')?.addEventListener('click', () => {
       camMirrored = !camMirrored;
       const cv = document.getElementById('studioCanvas');
@@ -687,7 +700,7 @@
     if (false) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.14.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.15.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
@@ -835,9 +848,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=4514" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4515" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.14.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.15.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">ဖုန်းနှင့် PC တိုက်ရိုက်ထုတ်လွှင့်မှု • ပြိုင်ပွဲ Scoreboard • ဖန်တီးသူလက်ဆောင်စနစ် • တရားဝင် Blue Mark ပလက်ဖောင်း</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
@@ -912,7 +925,12 @@
     // Nav tabs & chat observer
     document.addEventListener('click', (e) => {
       const nav = e.target.closest('[data-st-nav]');
-      if (nav) setTimeout(() => enforceActiveTab(nav.getAttribute('data-st-nav')), 25);
+      if (nav) {
+        const key = nav.getAttribute('data-st-nav');
+        enforceActiveTab(key);
+        setTimeout(() => enforceActiveTab(key), 60);
+        setTimeout(() => enforceActiveTab(key), 200);
+      }
     }, true);
     const feed = document.getElementById('stInlineCmFeed');
     if (feed) new MutationObserver(enhanceChatLines).observe(feed, { childList: true });
@@ -932,6 +950,13 @@
     if (getStudioToken()) setTimeout(() => S.openOnboardingTour(false), 1800);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireStudioUI, 180));
-  else setTimeout(wireStudioUI, 180);
+  const earlyMountStudioAuth = () => {
+    const g = document.getElementById('stAuthGate');
+    if (g && !g.dataset.tsGatePolished) {
+      g.dataset.tsGatePolished = '1';
+      S.mountMinimalAuthScreen({ platform: 'studio', nativeRoot: g });
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { earlyMountStudioAuth(); setTimeout(wireStudioUI, 120); });
+  else { earlyMountStudioAuth(); setTimeout(wireStudioUI, 120); }
 })();

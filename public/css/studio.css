@@ -34,7 +34,7 @@ html[data-theme="light"] { color-scheme: light; }
   padding: 15px !important; margin-bottom: 12px !important; color: var(--text) !important;
   box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
-body input[type="text"], body input[type="email"], body input[type="password"],
+body input[type="text"]:not(.ts-min-inp), body input[type="email"]:not(.ts-min-inp), body input[type="password"]:not(.ts-min-inp),
 body input[type="number"], body input[type="url"], body input[type="search"],
 body select, body textarea {
   width: 100%; padding: 10px 12px !important; border-radius: 10px !important;
@@ -734,4 +734,93 @@ input[type="file"].ts-file-hidden {
 }
 #stScreen-sources .st-card {
   border-color: rgba(56, 189, 248, 0.22) !important;
+}
+
+
+/* === V45.15 CRITICAL STUDIO FIXES (LOGIN CARD + AUDIO MIXER + TAB BANNERS) === */
+/* 1. Reset #stAuthGate completely so #tsMinStudioAuth renders clean full-viewport Minimal Login! */
+#stAuthGate {
+  max-width: none !important; width: 100% !important; min-height: 100dvh !important;
+  margin: 0 !important; padding: 0 !important;
+  background: transparent !important; border: none !important; box-shadow: none !important;
+}
+#stAuthGate > #tsMinStudioAuth {
+  max-width: none !important; width: 100% !important; min-height: 100dvh !important;
+  margin: 0 !important; border: none !important; border-radius: 0 !important;
+  box-shadow: none !important; padding: 16px !important;
+}
+/* Ensure Minimal Login inputs, icons, checkboxes & buttons NEVER get overridden by legacy #stAuthGate rules! */
+body #stAuthGate #tsMinStudioAuth input.ts-min-inp,
+body #tsMinShopAuth input.ts-min-inp {
+  width: 100% !important; min-height: 48px !important;
+  padding: 12px 14px 12px 44px !important;
+  border-radius: 13px !important; margin: 0 !important;
+}
+body #stAuthGate #tsMinStudioAuth input.ts-min-inp.has-eye,
+body #tsMinShopAuth input.ts-min-inp.has-eye {
+  padding-right: 46px !important;
+}
+body #stAuthGate #tsMinStudioAuth label.ts-min-rem,
+body #tsMinShopAuth label.ts-min-rem {
+  display: inline-flex !important; flex-direction: row !important;
+  align-items: center !important; gap: 8px !important;
+  width: auto !important; margin: 0 !important;
+}
+body #stAuthGate #tsMinStudioAuth input[type="checkbox"],
+body #tsMinShopAuth input[type="checkbox"] {
+  width: 17px !important; height: 17px !important; min-height: 17px !important;
+  padding: 0 !important; margin: 0 !important; flex-shrink: 0 !important;
+}
+body #stAuthGate #tsMinStudioAuth .ts-min-eye,
+body #tsMinShopAuth .ts-min-eye {
+  position: absolute !important; right: 7px !important; top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 34px !important; height: 34px !important; min-height: 34px !important;
+  padding: 0 !important; margin: 0 !important;
+  background: transparent !important; border: none !important; box-shadow: none !important;
+}
+body #stAuthGate #tsMinStudioAuth .ts-min-forgot,
+body #stAuthGate #tsMinStudioAuth .ts-min-switch button,
+body #stAuthGate #tsMinStudioAuth .ts-min-extra-foot button {
+  width: auto !important; min-height: auto !important;
+  padding: 3px 6px !important; background: transparent !important;
+  border: none !important; box-shadow: none !important;
+}
+body #stAuthGate #tsMinStudioAuth .ts-min-util-btn {
+  width: auto !important; min-height: 36px !important; padding: 6px 12px !important;
+}
+body #stAuthGate #tsMinStudioAuth .ts-min-logo {
+  width: 52px !important; height: 52px !important; max-width: 52px !important; max-height: 52px !important;
+  border-radius: 15px !important; margin: 0 !important;
+}
+body #stAuthGate #tsMinStudioAuth .ts-min-prov-btn img {
+  width: 20px !important; height: 20px !important; max-width: 20px !important; max-height: 20px !important;
+  border-radius: 5px !important; margin: 0 !important;
+}
+
+/* 2. Fix Sources Tab Independent Audio Mixer (Stops 1-word-per-line vertical squishing!) */
+#stScreen-sources [class*="aud"], #stScreen-sources [class*="mixer"],
+#stScreen-sources .st-aud-row, #stScreen-sources .st-audio-item {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  gap: 8px !important; width: 100% !important;
+}
+#stScreen-sources label:has(input[type="checkbox"]) {
+  display: flex !important; flex-direction: row !important; align-items: center !important;
+  justify-content: space-between !important; gap: 10px !important;
+  width: 100% !important; padding: 10px 12px !important; border-radius: 11px !important;
+  background: #070C17 !important; border: 1px solid rgba(148, 163, 184, 0.18) !important;
+  color: var(--text) !important; font-size: 13px !important; font-weight: 700 !important;
+}
+#stScreen-sources label:has(input[type="checkbox"]) input[type="checkbox"] {
+  width: 19px !important; height: 19px !important; min-height: 19px !important;
+  flex-shrink: 0 !important; accent-color: #2563EB !important; margin: 0 !important;
+}
+#stScreen-sources input[type="range"] {
+  display: block !important; width: 100% !important; min-height: 26px !important; margin: 4px 0 8px !important;
+}
+
+/* 3. Hide top promo/seasonal banners cleanly when viewing Sources, Match, or Profile tabs! */
+body.ts-studio-subtab #tsBmBanner,
+body.ts-studio-subtab #tsSeasonBar {
+  display: none !important;
 }
