@@ -1910,7 +1910,7 @@
   document.getElementById('sUpdUserSearch')?.addEventListener('input', renderStudioUpdUserChecklist);
   document.getElementById('sUpdBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('sUpdVersion'), tEl = document.getElementById('sUpdTitle');
-    const parts = String(vEl?.value || '45.8.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '45.9.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0); parts[2] += 1;
     const nextV = parts.join('.'); if (vEl) vEl.value = nextV; if (tEl) tEl.value = `TIVO STUDIO v${nextV}`;
   });
@@ -1930,7 +1930,7 @@
   });
   document.getElementById('sUpdDisableBtn')?.addEventListener('click', async () => {
     if (!(await admConfirm('Live Studio အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'Studio အပ်ဒိတ် ပိတ်မည်', true))) return;
-    const d = await (await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '45.8.0', notifyAll: false }) })).json();
+    const d = await (await fetch('/api/admin/studio-update', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('sUpdVersion')?.value.trim() || '45.9.0', notifyAll: false }) })).json();
     notifyBanner(d.ok ? 'Live Studio အပ်ဒိတ် ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
@@ -2013,7 +2013,7 @@
                 ${a.studioVerified ? '<span class="slip-pill yellow" style="color:#FACC15;">Creator Mark</span>' : ''}
                 ${a.isCurrentlyLive ? '<span class="slip-pill red">LIVE NOW</span>' : ''}${a.linkedTivoUserId ? `<span class="slip-pill" style="font-size:10px;">TIVO: ${esc(a.linkedTivoUserId)}</span>` : ''}${a.ban ? `<span class="slip-pill red">${a.ban.permanent ? 'PERM BLOCK' : `TEMP ${a.ban.hours || 24}H`}</span>` : '<span class="slip-pill green">Active</span>'}
               </div>
-              <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">@${esc(a.handle || '')} • <strong>v${esc(a.clientVersion || '45.8.0')}</strong> (${esc(a.lastDevice || 'Web')}) • ${a.completedLives || 0} Lives • ${a.followersCount || 0} Followers</div>
+              <div style="font-size:11.5px;color:var(--a-sub);margin-top:2px;">@${esc(a.handle || '')} • <strong>v${esc(a.clientVersion || '45.9.0')}</strong> (${esc(a.lastDevice || 'Web')}) • ${a.completedLives || 0} Lives • ${a.followersCount || 0} Followers</div>
             </div>
           </div>
           <button type="button" class="adm-btn adm-btn-primary" style="padding:5px 11px;font-size:11.5px;">အသေးစိတ်ကြည့်</button>
@@ -2052,7 +2052,7 @@
       </div>`;
 
     document.getElementById('siStatsGrid').innerHTML = [
-      ['Installed Version', `v${a.clientVersion || '45.8.0'}`, '#38BDF8'],
+      ['Installed Version', `v${a.clientVersion || '45.9.0'}`, '#38BDF8'],
       ['Live Status', activeRooms.length ? `LIVE (${activeRooms.length})` : 'Offline', activeRooms.length ? '#FB7185' : 'var(--a-sub)'],
       ['Completed Lives', String(a.completedLives || 0), '#10B981'],
       ['Followers', String(a.followersCount || 0), '#FACC15'],
@@ -2087,7 +2087,7 @@
     document.getElementById('siEditPhone').value = a.phone || '';
     document.getElementById('siEditBio').value = a.studioBio || '';
     document.getElementById('siEditNewPw').value = '';
-    const curV = String(a.clientVersion || '45.8.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); while (curV.length < 3) curV.push(0); curV[2] += 1;
+    const curV = String(a.clientVersion || '45.9.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); while (curV.length < 3) curV.push(0); curV[2] += 1;
     document.getElementById('siIndivUpdVer').value = curV.join('.');
     document.getElementById('siToggleMarkBtn').textContent = a.studioVerified ? 'Creator Mark ဖြုတ်မည်' : 'Creator Mark ပေးမည်';
     const hRows = [
@@ -2254,10 +2254,10 @@
       const bdg = document.getElementById('admCurrentUpdBadge');
       if (bdg) {
         const tgt = u.targetMode === 'selected' ? ` (${(u.targetUserIds || []).length} ဦး)` : ' (အားလုံး)';
-        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '45.8.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '45.8.0'}`;
+        bdg.textContent = u.enabled ? `ဖွင့်ထားသည် • v${u.latestVersion || '45.9.0'}${tgt}` : `ပိတ်ထားသည် • v${u.latestVersion || '45.9.0'}`;
         bdg.className = `slip-pill ${u.enabled ? 'green' : 'yellow'}`;
       }
-      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '45.8.0';
+      if (document.getElementById('updVersion')) document.getElementById('updVersion').value = u.latestVersion || '45.9.0';
       if (document.getElementById('updTitle')) document.getElementById('updTitle').value = u.title || '';
       if (document.getElementById('updChangelog')) document.getElementById('updChangelog').value = u.changelog || '';
       if (document.getElementById('updForceChk')) document.getElementById('updForceChk').checked = Boolean(u.forceUpdate);
@@ -2266,7 +2266,7 @@
     }
     const su = dash.studioUpdate || {};
     const sBadge = document.getElementById('admCurrentStudioUpdBadge');
-    if (sBadge) { sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '45.8.0'})` : 'ပိတ်ထားသည်'; sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`; }
+    if (sBadge) { sBadge.textContent = su.enabled ? `ဖွင့်ထား (v${su.latestVersion || '45.9.0'})` : 'ပိတ်ထားသည်'; sBadge.className = `slip-pill ${su.enabled ? 'green' : 'yellow'}`; }
     if (document.getElementById('sUpdVersion') && su.latestVersion) document.getElementById('sUpdVersion').value = su.latestVersion;
     if (document.getElementById('sUpdTitle') && su.title) document.getElementById('sUpdTitle').value = su.title;
     if (document.getElementById('sUpdChangelog') && su.changelog !== undefined) document.getElementById('sUpdChangelog').value = su.changelog || '';
@@ -2297,7 +2297,7 @@
   document.getElementById('updBumpBtn')?.addEventListener('click', () => {
     const vEl = document.getElementById('updVersion');
     const tEl = document.getElementById('updTitle');
-    const parts = String(vEl?.value || '45.8.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
+    const parts = String(vEl?.value || '45.9.0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0);
     while (parts.length < 3) parts.push(0);
     parts[2] += 1;
     const nextV = parts.join('.');
@@ -2346,14 +2346,14 @@
     if (!(await admConfirm('လက်ရှိ အပ်ဒိတ်ပြသမှုကို ပိတ်မည်လား?', 'အပ်ဒိတ် ပိတ်မည်', true))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),
-      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '45.8.0', notifyAll: false }),
+      body: JSON.stringify({ enabled: false, latestVersion: document.getElementById('updVersion')?.value.trim() || '45.9.0', notifyAll: false }),
     })).json();
     notifyBanner(d.ok ? 'အပ်ဒိတ်ပြသမှု ပိတ်လိုက်ပါပြီ' : (d.error || 'Error'), d.ok);
     if (d.ok) loadDashboard();
   });
   document.getElementById('uiSendUpdateBtn')?.addEventListener('click', async () => {
     if (!inspectedUser) return;
-    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '45.8.0';
+    const ver = document.getElementById('updVersion')?.value.trim() || dash?.appUpdate?.latestVersion || '45.9.0';
     if (!(await admConfirm(`${inspectedUser.name} (${inspectedUser.userId}) တစ်ဦးတည်းထံ v${ver} အပ်ဒိတ် ဖွင့်ပေးမည်လား?`, 'တစ်ဦးချင်း အပ်ဒိတ်ပေးမည်', false))) return;
     const d = await (await fetch('/api/admin/app-update', {
       method: 'POST', headers: hdr(),

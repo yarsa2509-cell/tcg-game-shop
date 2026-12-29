@@ -3,6 +3,7 @@
   if (!location.pathname.toLowerCase().includes('admin')) return;
 
   let memPin = '', memToken = '', stateData = null, activeSysSub = 'update';
+  const subTabs = { ord: 'cfg', bm: 'search', dev: 'multi', sup: 'notif', ads: 'shop' };
   function getAdminCreds() {
     if (!memPin) {
       for (const k of ['tivo_admin_pin', 'admin_pin', 'tcg_admin_pin', 'adm_pin']) {
@@ -82,6 +83,17 @@
     document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
   };
 
+  
+  function wireSubTabs(root, key) {
+    root.querySelectorAll('.ts-adm-subtab').forEach((tb) => {
+      tb.onclick = () => {
+        subTabs[key] = tb.dataset.st;
+        root.querySelectorAll('.ts-adm-subtab').forEach((x) => x.classList.toggle('active', x === tb));
+        root.querySelectorAll('.ts-adm-pane').forEach((p) => p.classList.toggle('active', p.dataset.sp === subTabs[key]));
+      };
+    });
+  }
+
   function ensureInPlaceSlot(panelId, slotId) {
     const panel = document.getElementById(panelId);
     if (!panel) return null;
@@ -144,7 +156,7 @@
     if (slotOv) {
       const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Master Control (v45.8.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
+        <strong style="font-size:15px;">TIVO Master Control (v45.9.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-2col" style="margin-bottom:10px;">
@@ -179,50 +191,54 @@
       slotOv.querySelector('#tsQDev').onclick = () => jump('users');
     }
 
-    // 1. IN #panel-orders -> Auto/Manual Money Switches + Gift Slips + Creator Gift Exchanges + Bank Withdrawals
+    // 1. IN #panel-orders -> 3 Separate Sub-Screens (Money Settings | Gift Slips | Gift Exchange & Bank Withdraw)
     const slotOrd = ensureInPlaceSlot('panel-orders', 'tsSlotOrders');
     if (slotOrd) {
+      const ot = subTabs.ord;
       slotOrd.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">ငွေစနစ် ထိန်းချုပ်မှု (Auto / Manual) — လက်ဆောင်စလစ်၊ လဲလှယ်မှုနှင့် ဘဏ်ငွေထုတ်</strong>
+        <strong style="font-size:15px;">ငွေစနစ် (Auto / Manual)</strong>
         <span class="ts-pill ts-pill-gold">Pending: ${(sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0)}</span>
       </div>
-      <div class="ts-perm-grid">
-        <label class="ts-perm-row"><span>လက်ဆောင် ဘဏ်စလစ် Auto-Approve</span><input type="checkbox" id="fAutoG" ${s.autoApproveGiftBankSlip ? 'checked' : ''} style="width:18px;height:18px;"/></label>
-        <label class="ts-perm-row"><span>Gift → SHOP Wallet Auto-Approve</span><input type="checkbox" id="fAutoE" ${s.autoApproveGiftExchange ? 'checked' : ''} style="width:18px;height:18px;"/></label>
-        <label class="ts-perm-row"><span>ဘဏ်ငွေထုတ် Auto-Approve</span><input type="checkbox" id="fAutoW" ${s.autoApproveBankWithdraw ? 'checked' : ''} style="width:18px;height:18px;"/></label>
-        <label class="ts-perm-row"><span>Shop ငွေဖြည့် Auto-Approve</span><input type="checkbox" id="fAutoT" ${s.autoApproveShopTopup ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+      <div class="ts-adm-subtabs">
+        <button type="button" class="ts-adm-subtab ${ot === 'cfg' ? 'active' : ''}" data-st="cfg">Auto / Manual</button>
+        <button type="button" class="ts-adm-subtab ${ot === 'slips' ? 'active' : ''}" data-st="slips">လက်ဆောင်စလစ် (${sm.pendingGiftSlips || 0})</button>
+        <button type="button" class="ts-adm-subtab ${ot === 'wd' ? 'active' : ''}" data-st="wd">လဲလှယ် &amp; ဘဏ်ထုတ် (${(sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0)})</button>
       </div>
-      <div class="ts-grid-2" style="margin-top:8px;">
-        <div><label class="ts-lbl">Gift → Wallet (%)</label><input id="fRate" type="number" class="ts-input" value="${s.giftExchangeRatePercent}"/></div>
-        <div><label class="ts-lbl">Gift Min (MMK)</label><input id="fExMin" type="number" class="ts-input" value="${s.giftExchangeMinMmk}"/></div>
-        <div><label class="ts-lbl">ဘဏ်ထုတ် Min (MMK)</label><input id="fWdMin" type="number" class="ts-input" value="${s.withdrawMinMmk}"/></div>
-        <div><label class="ts-lbl">ဝန်ဆောင်ခ (%)</label><input id="fWdFee" type="number" class="ts-input" value="${s.withdrawFeePercent}"/></div>
+      <div class="ts-adm-pane ${ot === 'cfg' ? 'active' : ''}" data-sp="cfg">
+        <div class="ts-perm-grid">
+          <label class="ts-perm-row"><span>လက်ဆောင် ဘဏ်စလစ် Auto-Approve</span><input type="checkbox" id="fAutoG" ${s.autoApproveGiftBankSlip ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>Gift → Wallet Auto-Approve</span><input type="checkbox" id="fAutoE" ${s.autoApproveGiftExchange ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>ဘဏ်ငွေထုတ် Auto-Approve</span><input type="checkbox" id="fAutoW" ${s.autoApproveBankWithdraw ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>Shop ငွေဖြည့် Auto-Approve</span><input type="checkbox" id="fAutoT" ${s.autoApproveShopTopup ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+        </div>
+        <div class="ts-grid-2" style="margin-top:8px;">
+          <div><label class="ts-lbl">Gift → Wallet (%)</label><input id="fRate" type="number" class="ts-input" value="${s.giftExchangeRatePercent}"/></div>
+          <div><label class="ts-lbl">Gift Min (MMK)</label><input id="fExMin" type="number" class="ts-input" value="${s.giftExchangeMinMmk}"/></div>
+          <div><label class="ts-lbl">ဘဏ်ထုတ် Min (MMK)</label><input id="fWdMin" type="number" class="ts-input" value="${s.withdrawMinMmk}"/></div>
+          <div><label class="ts-lbl">ဝန်ဆောင်ခ (%)</label><input id="fWdFee" type="number" class="ts-input" value="${s.withdrawFeePercent}"/></div>
+        </div>
+        <button type="button" id="fSaveBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">ငွေစနစ် သိမ်းမည်</button>
       </div>
-      <button type="button" id="fSaveBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin:9px 0 12px;">ငွေစနစ် Settings သိမ်းမည်</button>
-
-      <div class="ts-grid-2">
-        <div class="ts-card" style="margin:0;">
-          <strong style="font-size:13px;">လက်ဆောင် ဘဏ်စလစ် (${st.giftOrders.length})</strong>
-          ${st.giftOrders.slice(0, 10).map((o) => `<div style="padding:7px;margin-top:5px;border-radius:8px;background:#070C17;font-size:11.5px;">
-            <strong>${esc(o.senderName)} → ${esc(o.giftName)} (${Number(o.amountMmk).toLocaleString()} K)</strong> • ${esc(o.status)}
-            ${o.txId ? `<div style="color:#94A3B8;">${esc(o.bankName)} • TX: ${esc(o.txId)} ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
-            ${o.status === 'PENDING' ? `<div style="display:flex;gap:5px;margin-top:4px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-go" data-id="${esc(o.id)}" data-ok="1">Approve</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-go" data-id="${esc(o.id)}" data-ok="0">Reject</button></div>` : ''}
-          </div>`).join('') || '<div style="color:#94A3B8;font-size:11.5px;margin-top:4px;">မရှိသေးပါ</div>'}
-        </div>
-        <div class="ts-card" style="margin:0;">
-          <strong style="font-size:13px;">Gift လဲလှယ် &amp; ဘဏ်ငွေထုတ် (${st.exchanges.length + st.withdrawals.length})</strong>
-          ${st.exchanges.slice(0, 6).map((e) => `<div style="padding:7px;margin-top:5px;border-radius:8px;background:#070C17;font-size:11.5px;">
-            <strong>[EX] ${esc(e.channelName)} → ${esc(e.shopUserId)}</strong> • ${Number(e.netMmk).toLocaleString()} K (${esc(e.status)})
-            ${e.status === 'PENDING' ? `<div style="display:flex;gap:5px;margin-top:4px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-ex" data-id="${esc(e.id)}" data-ok="1">Approve</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-ex" data-id="${esc(e.id)}" data-ok="0">Reject</button></div>` : ''}
-          </div>`).join('')}
-          ${st.withdrawals.slice(0, 8).map((w) => `<div style="padding:7px;margin-top:5px;border-radius:8px;background:#070C17;font-size:11.5px;">
-            <strong>[WD] ${esc(w.userName)} — <span style="color:#FDE047;">${Number(w.netMmk).toLocaleString()} K</span></strong> (${esc(w.bankName)} • ${esc(w.accountNumber)}) • ${esc(w.status)}
-            ${w.status === 'PENDING' ? `<div style="display:flex;gap:5px;margin-top:4px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-wd" data-id="${esc(w.id)}" data-ok="1">PAID</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-wd" data-id="${esc(w.id)}" data-ok="0">Reject</button></div>` : ''}
-          </div>`).join('') || (!st.exchanges.length ? '<div style="color:#94A3B8;font-size:11.5px;margin-top:4px;">မရှိသေးပါ</div>' : '')}
-        </div>
+      <div class="ts-adm-pane ${ot === 'slips' ? 'active' : ''}" data-sp="slips">
+        ${st.giftOrders.slice(0, 15).map((o) => `<div style="padding:8px;margin-bottom:6px;border-radius:9px;background:#070C17;font-size:12px;">
+          <strong>${esc(o.senderName)} → ${esc(o.giftName)} (${Number(o.amountMmk).toLocaleString()} K)</strong> • ${esc(o.status)}
+          ${o.txId ? `<div style="color:#94A3B8;">${esc(o.bankName)} • TX: ${esc(o.txId)} ${o.slipUrl ? `<a href="${esc(o.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
+          ${o.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-go" data-id="${esc(o.id)}" data-ok="1">Approve</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-go" data-id="${esc(o.id)}" data-ok="0">Reject</button></div>` : ''}
+        </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">လက်ဆောင်စလစ် မရှိသေးပါ။</div>'}
+      </div>
+      <div class="ts-adm-pane ${ot === 'wd' ? 'active' : ''}" data-sp="wd">
+        ${st.exchanges.slice(0, 8).map((e) => `<div style="padding:8px;margin-bottom:6px;border-radius:9px;background:#070C17;font-size:12px;">
+          <strong>[Gift → Wallet] ${esc(e.channelName)} → ${esc(e.shopUserId)}</strong> • ${Number(e.netMmk).toLocaleString()} K (${esc(e.status)})
+          ${e.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-ex" data-id="${esc(e.id)}" data-ok="1">Approve</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-ex" data-id="${esc(e.id)}" data-ok="0">Reject</button></div>` : ''}
+        </div>`).join('')}
+        ${st.withdrawals.slice(0, 12).map((w) => `<div style="padding:8px;margin-bottom:6px;border-radius:9px;background:#070C17;font-size:12px;">
+          <strong>[ဘဏ်ထုတ်] ${esc(w.userName)} — <span style="color:#FDE047;">${Number(w.netMmk).toLocaleString()} K</span></strong> (${esc(w.bankName)} • ${esc(w.accountNumber)}) • ${esc(w.status)}
+          ${w.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm f-wd" data-id="${esc(w.id)}" data-ok="1">PAID</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm f-wd" data-id="${esc(w.id)}" data-ok="0">Reject</button></div>` : ''}
+        </div>`).join('') || (!st.exchanges.length ? '<div style="color:#94A3B8;font-size:12px;">လဲလှယ်/ဘဏ်ထုတ်လွှာ မရှိသေးပါ။</div>' : '')}
       </div>`;
+      wireSubTabs(slotOrd, 'ord');
       slotOrd.querySelector('#fSaveBtn').onclick = async () => {
-        await admFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
+        const r = await (await admFetch('/api/suite/admin/settings', { method: 'POST', body: JSON.stringify({
           autoApproveGiftBankSlip: slotOrd.querySelector('#fAutoG').checked,
           autoApproveGiftExchange: slotOrd.querySelector('#fAutoE').checked,
           autoApproveBankWithdraw: slotOrd.querySelector('#fAutoW').checked,
@@ -231,55 +247,66 @@
           giftExchangeMinMmk: Number(slotOrd.querySelector('#fExMin').value || 1000),
           withdrawMinMmk: Number(slotOrd.querySelector('#fWdMin').value || 10000),
           withdrawFeePercent: Number(slotOrd.querySelector('#fWdFee').value || 5),
-        }) });
-        toast('ငွေစနစ် Settings သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
+        }) })).json();
+        toast(r.ok ? 'ငွေစနစ် Settings သိမ်းပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
+        if (r.ok) loadAdminSuite();
       };
-      slotOrd.querySelectorAll('.f-go').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/gift-order/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
-      slotOrd.querySelectorAll('.f-ex').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/exchange/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
-      slotOrd.querySelectorAll('.f-wd').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/withdraw/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
+      slotOrd.querySelectorAll('.f-go').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/gift-order/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
+      slotOrd.querySelectorAll('.f-ex').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/exchange/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
+      slotOrd.querySelectorAll('.f-wd').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/withdraw/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
     }
 
-    // 2. IN #panel-studio-accounts -> Blue Mark 3-Step Face Scan Review + TV-ID/ST-ID Search & Direct Grant
+    // 2. IN #panel-studio-accounts -> 3 Separate Sub-Screens (ID Direct Grant | Blue Mark Settings | Applications)
     const slotBm = ensureInPlaceSlot('panel-studio-accounts', 'tsSlotBlueMark');
     if (slotBm) {
+      const bt = subTabs.bm;
       slotBm.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">Blue Mark စီမံခန့်ခွဲမှု (User TV-ID &amp; Studio ST-ID ရှာဖွေပေး/ဖြုတ် + 3-Step Face Scan)</strong>
+        <strong style="font-size:15px;">Blue Mark စီမံခန့်ခွဲမှု (Shop &amp; Studio)</strong>
         <span class="ts-pill ts-pill-gold">Pending: ${sm.pendingBlueMarks || 0}</span>
       </div>
-      <div class="ts-card" style="margin-bottom:10px;border-color:rgba(56,189,248,0.35);">
-        <strong style="font-size:13px;display:block;margin-bottom:7px;">Blue Mark စနစ် ထိန်းချုပ်မှုများ</strong>
+      <div class="ts-adm-subtabs">
+        <button type="button" class="ts-adm-subtab ${bt === 'search' ? 'active' : ''}" data-st="search">ID ရှာဖွေ ပေး/ဖြုတ်</button>
+        <button type="button" class="ts-adm-subtab ${bt === 'cfg' ? 'active' : ''}" data-st="cfg">Blue Mark Settings</button>
+        <button type="button" class="ts-adm-subtab ${bt === 'apps' ? 'active' : ''}" data-st="apps">လျှောက်လွှာများ (${st.blueMarkApps.length})</button>
+      </div>
+      <div class="ts-adm-pane ${bt === 'search' ? 'active' : ''}" data-sp="search">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <input id="bmSearchQ" class="ts-input" style="flex:1;min-width:170px;" placeholder="အကောင့် ID၊ အမည် သို့မဟုတ် Gmail ရှာပါ"/>
+          <select id="bmDirectMo" class="ts-select" style="width:95px;"><option value="1">၁ လ</option><option value="2">၂ လ</option><option value="3">၃ လ</option></select>
+          <button type="button" id="bmSearchBtn" class="ts-btn ts-btn-primary ts-btn-sm">ရှာမည်</button>
+        </div>
+        <div id="bmSearchOut"></div>
+      </div>
+      <div class="ts-adm-pane ${bt === 'cfg' ? 'active' : ''}" data-sp="cfg">
         <div class="ts-perm-grid">
-          <label class="ts-perm-row"><span>TIVO SHOP Blue Mark ဖွင့်မည်</span><input type="checkbox" id="bmShopEn" ${s.blueMarkShopEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>TIVO STUDIO Blue Mark ဖွင့်မည်</span><input type="checkbox" id="bmStudEn" ${s.blueMarkStudioEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>၁ လ အခမဲ့ အစမ်းသုံး ခွင့်ပြုမည်</span><input type="checkbox" id="bmFreeEn" ${s.blueMarkFreeTrialEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>မျက်နှာစကန်အောင်လျှင် ၁ လ အခမဲ့ ချက်ချင်းဖွင့်ပေးမည်</span><input type="checkbox" id="bmAutoTr" ${s.blueMarkAutoApproveTrial !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>၁ လ — ၃ လ ငွေပေးချေသက်တမ်းတိုး ခွင့်ပြုမည်</span><input type="checkbox" id="bmPaidEn" ${s.blueMarkPaidEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>TIVO SHOP Blue Mark</span><input type="checkbox" id="bmShopEn" ${s.blueMarkShopEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>TIVO STUDIO Blue Mark</span><input type="checkbox" id="bmStudEn" ${s.blueMarkStudioEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>၁ လ အခမဲ့ အစမ်းသုံး</span><input type="checkbox" id="bmFreeEn" ${s.blueMarkFreeTrialEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>မျက်နှာစကန်အောင်လျှင် ချက်ချင်းဖွင့်</span><input type="checkbox" id="bmAutoTr" ${s.blueMarkAutoApproveTrial !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>၁–၃ လ ငွေပေးချေသက်တမ်းတိုး</span><input type="checkbox" id="bmPaidEn" ${s.blueMarkPaidEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
         </div>
         <div class="ts-grid-2" style="margin-top:8px;">
           <div><label class="ts-lbl">တစ်လ ဈေးနှုန်း (MMK)</label><input id="bmPriceM" type="number" class="ts-input" value="${Number(s.blueMarkMonthlyPriceMmk || 15000)}"/></div>
           <div><label class="ts-lbl">အနည်းဆုံး အသက်</label><input id="bmAgeM" type="number" class="ts-input" value="${Number(s.blueMarkMinAge || 16)}"/></div>
         </div>
-        <button type="button" id="bmCfgSave" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:8px;">Blue Mark Settings သိမ်းမည်</button>
+        <button type="button" id="bmCfgSave" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:9px;">Blue Mark သိမ်းမည်</button>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <input id="bmSearchQ" class="ts-input" style="flex:1;min-width:170px;" placeholder="အကောင့် ID၊ အမည် သို့မဟုတ် Gmail ရှာပါ"/>
-        <select id="bmDirectMo" class="ts-select" style="width:105px;"><option value="1">၁ လ</option><option value="2">၂ လ</option><option value="3">၃ လ</option></select>
-        <button type="button" id="bmSearchBtn" class="ts-btn ts-btn-primary ts-btn-sm">ရှာမည်</button>
-      </div>
-      <div id="bmSearchOut" style="margin-bottom:10px;"></div>
-      ${st.blueMarkApps.slice(0, 12).map((a) => `<div style="padding:10px;margin-top:6px;border-radius:10px;background:#070C17;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">
-        ${a.facePhotoUrl ? `<a href="${esc(a.facePhotoUrl)}" target="_blank"><img src="${esc(a.facePhotoUrl)}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #10B981;" alt="Face"/></a>` : ''}
-        <div style="flex:1;min-width:200px;font-size:12px;">
-          <div><strong>${esc(a.fullName)} (${esc(a.actorId)})</strong> <span class="ts-pill">${esc(a.actorType.toUpperCase())}</span> <span class="ts-pill ts-pill-gold">${a.isFreeTrial ? '1-Mo Free' : `${a.planMonths} Mo`}</span></div>
-          <div style="color:#CBD5E1;margin:3px 0;">အသက်: ${esc(a.age)} • ${esc(a.phone)} • ${esc(a.gmail)}</div>
-          <div style="color:#6EE7B7;">Face Scan: <strong>${a.faceLivenessScore}%</strong> • Status: <strong>${esc(a.status)}</strong></div>
-          ${a.txId ? `<div style="color:#FDE047;">Slip: ${esc(a.bankName)} • TX: ${esc(a.txId)} ${a.slipUrl ? `<a href="${esc(a.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
-          ${a.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm bm-dec" data-id="${esc(a.id)}" data-ok="1" data-mo="${a.planMonths}">အတည်ပြု (${a.planMonths} လ)</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm bm-dec" data-id="${esc(a.id)}" data-ok="0">ပယ်ချ</button></div>` : ''}
-        </div>
-      </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">Blue Mark လျှောက်လွှာ မရှိသေးပါ။</div>'}`;
+      <div class="ts-adm-pane ${bt === 'apps' ? 'active' : ''}" data-sp="apps">
+        ${st.blueMarkApps.slice(0, 15).map((a) => `<div style="padding:10px;margin-bottom:6px;border-radius:10px;background:#070C17;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;">
+          ${a.facePhotoUrl ? `<a href="${esc(a.facePhotoUrl)}" target="_blank"><img src="${esc(a.facePhotoUrl)}" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid #10B981;" alt="Face"/></a>` : ''}
+          <div style="flex:1;min-width:190px;font-size:12px;">
+            <div><strong>${esc(a.fullName)} (${esc(a.actorId)})</strong> <span class="ts-pill">${esc(a.actorType.toUpperCase())}</span> <span class="ts-pill ts-pill-gold">${a.isFreeTrial ? '1-Mo Free' : `${a.planMonths} Mo`}</span></div>
+            <div style="color:#CBD5E1;margin:3px 0;">အသက်: ${esc(a.age)} • ${esc(a.phone)} • ${esc(a.gmail)}</div>
+            <div style="color:#6EE7B7;">Face Scan: <strong>${a.faceLivenessScore}%</strong> • <strong>${esc(a.status)}</strong></div>
+            ${a.txId ? `<div style="color:#FDE047;">Slip: ${esc(a.bankName)} • TX: ${esc(a.txId)} ${a.slipUrl ? `<a href="${esc(a.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div>` : ''}
+            ${a.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:6px;"><button type="button" class="ts-btn ts-btn-success ts-btn-sm bm-dec" data-id="${esc(a.id)}" data-ok="1" data-mo="${a.planMonths}">အတည်ပြု</button><button type="button" class="ts-btn ts-btn-danger ts-btn-sm bm-dec" data-id="${esc(a.id)}" data-ok="0">ပယ်ချ</button></div>` : ''}
+          </div>
+        </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">လျှောက်လွှာ မရှိသေးပါ။</div>'}
+      </div>`;
+      wireSubTabs(slotBm, 'bm');
       const runSearch = async () => {
         const q = slotBm.querySelector('#bmSearchQ').value.trim();
-        const res = await (await admFetch(`/api/suite/admin/accounts/search?q=${encodeURIComponent(q)}`, { headers: hdr() })).json();
+        const res = await (await admFetch(`/api/suite/admin/accounts/search?q=${encodeURIComponent(q)}`)).json();
         const out = slotBm.querySelector('#bmSearchOut');
         out.innerHTML = (res?.results || []).map((u) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;margin-top:5px;border-radius:9px;background:#070C17;font-size:12px;">
           <div><strong>${esc(u.name)}</strong> (${esc(u.id)}) <span class="ts-pill">${esc(u.type.toUpperCase())}</span> ${u.verified ? '<span class="ts-pill ts-pill-green">VERIFIED</span>' : ''}</div>
@@ -288,14 +315,14 @@
         out.querySelectorAll('.bm-dir').forEach((b) => {
           b.onclick = async () => {
             const mo = Number(slotBm.querySelector('#bmDirectMo').value || 1);
-            await admFetch('/api/suite/admin/bluemark/direct', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetId: b.dataset.id, grant: b.dataset.g === '1', months: mo }) });
+            await admFetch('/api/suite/admin/bluemark/direct', { method: 'POST', body: JSON.stringify({ targetId: b.dataset.id, grant: b.dataset.g === '1', months: mo }) });
             toast(b.dataset.g === '1' ? `Blue Mark (${mo} လ) ပေးပြီးပါပြီ` : 'Blue Mark ဖြုတ်ပြီးပါပြီ');
             runSearch(); loadAdminSuite();
           };
         });
       };
       slotBm.querySelector('#bmCfgSave').onclick = async () => {
-        await admFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
+        await admFetch('/api/suite/admin/settings', { method: 'POST', body: JSON.stringify({
           blueMarkEnabled: true,
           blueMarkShopEnabled: slotBm.querySelector('#bmShopEn').checked,
           blueMarkStudioEnabled: slotBm.querySelector('#bmStudEn').checked,
@@ -305,12 +332,12 @@
           blueMarkMonthlyPriceMmk: Number(slotBm.querySelector('#bmPriceM').value || 15000),
           blueMarkMinAge: Number(slotBm.querySelector('#bmAgeM').value || 16),
         }) });
-        toast('Blue Mark Settings သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
+        toast('Blue Mark Settings သိမ်းပြီးပါပြီ'); loadAdminSuite();
       };
       slotBm.querySelector('#bmSearchBtn').onclick = runSearch;
       slotBm.querySelectorAll('.bm-dec').forEach((b) => {
         b.onclick = async () => {
-          await admFetch(`/api/suite/admin/bluemark/decision/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1', months: Number(b.dataset.mo || 1) }) });
+          await admFetch(`/api/suite/admin/bluemark/decision/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', body: JSON.stringify({ approve: b.dataset.ok === '1', months: Number(b.dataset.mo || 1) }) });
           toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite();
         };
       });
@@ -330,7 +357,7 @@
       </div>`).join('') : ''}
       <div style="max-height:220px;overflow-y:auto;">
         ${flat.slice(0, 30).map((dv) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;margin-bottom:4px;border-radius:8px;background:#070C17;font-size:11.5px;">
-          <div><strong>${esc(dv.actorName)} (${esc(dv.actorId)})</strong> <span class="ts-pill">${esc(dv.actorType.toUpperCase())}</span><div style="color:#CBD5E1;margin-top:2px;">ဖုန်း: <strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} • ${esc(dv.country)}</div><div style="color:#94A3B8;font-size:11px;margin-top:2px;">ဝင်ချိန်: ${esc(fmtSec(dv.firstSeen))} • နောက်ဆုံး: ${esc(fmtSec(dv.lastSeen))}</div></div>
+          <div><strong>${esc(dv.actorName)} (${esc(dv.actorId)})</strong> <span class="ts-pill">${esc(dv.actorType.toUpperCase())}</span><div style="color:#CBD5E1;margin-top:2px;">ဖုန်း: <strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} • ${esc(dv.country)}${dv.loginProvider ? ` • ${esc(dv.loginProvider)}` : ''}</div><div style="color:#94A3B8;font-size:11px;margin-top:2px;">ဝင်ချိန်: ${esc(fmtSec(dv.firstSeen))} • နောက်ဆုံး: ${esc(fmtSec(dv.lastSeen))}</div></div>
           <button type="button" class="ts-btn ts-btn-sm ${dv.blocked ? 'ts-btn-success' : 'ts-btn-danger'} d-blk" data-a="${esc(dv.actorId)}" data-d="${esc(dv.deviceId)}" data-b="${dv.blocked ? '0' : '1'}">${dv.blocked ? 'Unblock' : 'Block'}</button>
         </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">ဖုန်းဝင်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။</div>'}
       </div>`;
@@ -471,7 +498,7 @@
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
       const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.8.0)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.9.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-subtabs">
@@ -487,7 +514,7 @@
             <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.8.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.9.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
@@ -495,7 +522,7 @@
             <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.8.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.9.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
@@ -575,8 +602,8 @@
       }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.8.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.8.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.9.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.9.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();

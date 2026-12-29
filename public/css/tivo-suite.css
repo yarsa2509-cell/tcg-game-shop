@@ -406,3 +406,44 @@ input[type="file"].ts-file-hidden {
 }
 .ts-adm-pane { display: none; }
 .ts-adm-pane.active { display: block; }
+
+/* === V45.9 CLASSIC UPDATE MODAL + CLEAN SUPPORT/BAN SAFEGUARDS + NON-WRAPPING BUTTONS === */
+.ts-btn, .ts-btn-sm, .ts-pill, .ts-adm-subtab { white-space: nowrap; }
+.ts-upd-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 12px; margin-bottom: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+.ts-upd-title {
+  font-size: 14.5px; font-weight: 900; color: #FFFFFF;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.ts-upd-hero {
+  display: flex; align-items: center; gap: 13px; padding: 14px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(14, 165, 233, 0.10));
+  border: 1px solid rgba(56, 189, 248, 0.36); margin-bottom: 12px;
+}
+.ts-upd-hero.latest {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.08));
+  border-color: rgba(16, 185, 129, 0.42);
+}
+.ts-upd-logo {
+  width: 52px; height: 52px; border-radius: 14px; object-fit: cover; flex-shrink: 0;
+  border: 1.5px solid rgba(56, 189, 248, 0.45); background: #070C17;
+  box-shadow: 0 6px 16px rgba(2, 6, 23, 0.45);
+}
+.ts-upd-ver-row {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px;
+}
+.ts-upd-notes {
+  padding: 11px 13px; border-radius: 12px; background: #070C17;
+  border: 1px solid rgba(148, 163, 184, 0.18); font-size: 12.5px;
+  color: #E2E8F0; line-height: 1.55; margin-bottom: 12px; white-space: pre-line;
+}
+
+/* Guarantee Ban Appeal & Support Chat native upload controls are NEVER broken or duplicated! */
+[id*="ban"] .ts-file-ui, [id*="Ban"] .ts-file-ui, [id*="appeal"] .ts-file-ui, [id*="Appeal"] .ts-file-ui,
+[id*="support"] .ts-file-ui, [id*="Support"] .ts-file-ui, [id*="chat"] .ts-file-ui, [id*="Chat"] .ts-file-ui,
+.chat-input-bar .ts-file-ui, .support-input-bar .ts-file-ui {
+  display: none !important;
+}

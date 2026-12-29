@@ -515,8 +515,7 @@ input[type="file"].ts-file-hidden {
   object-fit: contain !important; flex-shrink: 0 !important;
 }
 #stAuthGate button {
-  width: 100%; min-height: 46px !important; padding: 10px 14px !important;
-  line-height: 1.25 !important; text-align: center !important;
+  min-height: 40px; padding: 9px 14px; line-height: 1.25; text-align: center;
 }
 #stAuthGate .st-auth-tabs button, #stAuthGate [class*="auth-tab"] button {
   min-height: 38px !important; width: auto !important;
@@ -554,4 +553,44 @@ input[type="file"].ts-file-hidden {
   background: linear-gradient(135deg, #059669, #DC2626);
   border: 1px solid rgba(255, 255, 255, 0.28);
   margin-left: 6px; vertical-align: middle;
+}
+
+/* === V45.9 TIVO SHOP-GRADE POLISH FOR STUDIO LOGIN (Fixes 1000025740.jpg!) === */
+#stAuthGate .ts-auth-top-bar {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 8px !important; margin-bottom: 14px !important; flex-wrap: nowrap !important;
+}
+#stAuthGate .ts-auth-top-bar button, #stAuthGate .ts-auth-top-bar a {
+  width: auto !important; min-height: 32px !important; padding: 5px 11px !important;
+  border-radius: 999px !important; font-size: 12px !important; font-weight: 700 !important;
+  white-space: nowrap !important; flex-shrink: 0 !important;
+}
+#stAuthGate .ts-auth-seg-row {
+  display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important;
+  padding: 4px !important; border-radius: 12px !important;
+  background: #070C17 !important; border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  margin: 10px 0 12px !important;
+}
+#stAuthGate .ts-auth-seg-row button {
+  width: 100% !important; min-height: 38px !important; padding: 7px 10px !important;
+  border-radius: 9px !important; border: none !important;
+  font-size: 13px !important; font-weight: 800 !important; white-space: nowrap !important;
+}
+#stAuthGate .ts-pw-wrap {
+  position: relative !important; display: block !important; width: 100% !important;
+}
+#stAuthGate .ts-pw-wrap input {
+  padding-right: 46px !important;
+}
+#stAuthGate .ts-pw-eye-btn {
+  position: absolute !important; right: 6px !important; top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 34px !important; height: 34px !important; min-height: 34px !important;
+  padding: 0 !important; margin: 0 !important; border-radius: 9px !important;
+  background: rgba(30, 41, 59, 0.85) !important; border: 1px solid rgba(148, 163, 184, 0.24) !important;
+  color: #CBD5E1 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important;
+}
+#stAuthGate .ts-auth-full-btn {
+  width: 100% !important; min-height: 46px !important; border-radius: 12px !important;
+  font-size: 13.5px !important; font-weight: 800 !important; white-space: nowrap !important;
 }

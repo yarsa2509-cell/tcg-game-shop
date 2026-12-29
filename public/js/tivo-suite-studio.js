@@ -463,10 +463,38 @@
     if (gate && !gate.dataset.tsGatePolished) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.8.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.9.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
+      
+      // 1A. Group Login & Register buttons into a clean 2-col horizontal segmented tab bar!
+      const modeBtns = Array.from(gate.querySelectorAll('button')).filter((b) => /အကောင့်ဝင်မည်|အကောင့်သစ်ဖွင့်/.test(b.textContent || ''));
+      if (modeBtns.length === 2 && modeBtns[0].parentElement) {
+        modeBtns[0].parentElement.classList.add('ts-auth-seg-row');
+      }
+      // 1B. Tuck the password eye toggle button neatly INSIDE the right side of the password input!
+      const pwInp = gate.querySelector('input[type="password"]');
+      if (pwInp && !pwInp.closest('.ts-pw-wrap')) {
+        const nextBtn = pwInp.nextElementSibling?.tagName === 'BUTTON' ? pwInp.nextElementSibling : gate.querySelector('button[id*="Pw"], button[id*="Eye"], .pw-toggle');
+        if (nextBtn && nextBtn !== pwInp) {
+          const pwWrap = document.createElement('div');
+          pwWrap.className = 'ts-pw-wrap';
+          pwInp.parentNode.insertBefore(pwWrap, pwInp);
+          pwWrap.appendChild(pwInp);
+          nextBtn.classList.add('ts-pw-eye-btn');
+          pwWrap.appendChild(nextBtn);
+        }
+      }
+      // 1C. Mark top bar (< Live | Blue | မြန်မာ) as compact pills & main CTA buttons as full-width!
+      const liveBack = Array.from(gate.querySelectorAll('a, button')).find((el) => /^\s*<?\s*Live\s*$/i.test(el.textContent || ''));
+      if (liveBack?.parentElement) liveBack.parentElement.classList.add('ts-auth-top-bar');
+      gate.querySelectorAll('button').forEach((b) => {
+        if (/TIVO SHOP|Google|Email ဖြင့်|အကောင့်သစ်ဖွင့်မည်/.test(b.textContent || '') && !b.closest('.ts-auth-seg-row')) {
+          b.classList.add('ts-auth-full-btn');
+        }
+      });
+
       // Fix empty tiny password toggle button so it shows readable text
       gate.querySelectorAll('button').forEach((b) => {
         if (!b.textContent.trim() && b.querySelectorAll('svg').length === 0) {
@@ -528,9 +556,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=458" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=459" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.8.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.9.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>

@@ -245,6 +245,55 @@
   }
 
   
+  
+  let currentActorId = '';
+
+  function showPrimaryLoginApprovalModal(reqDev) {
+    if (!reqDev || !reqDev.deviceId || reqDev.deviceId === getDeviceId()) return;
+    if (document.getElementById('tsPrimaryApproveModal')) return;
+    playNotifChime();
+    const ov = document.createElement('div');
+    ov.id = 'tsPrimaryApproveModal';
+    ov.className = 'ts-modal-ov';
+    ov.style.zIndex = '11300';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:440px;border-color:rgba(245,158,11,0.72);">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span class="ts-ico-box gold"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+        <div style="min-width:0;flex:1;">
+          <strong style="display:block;font-size:15px;color:#FDE047;">သင်ကိုယ်တိုင် ဝင်ရောက်တာ ဟုတ်ပါသလား?</strong>
+          <small style="color:#CBD5E1;font-size:11.5px;">${esc(reqDev.loginProvider || 'Google / Gmail')} • ${esc(reqDev.email || '')}</small>
+        </div>
+      </div>
+      <div class="ts-dev-item" style="border-color:rgba(245,158,11,0.45);">
+        <strong style="display:block;font-size:14.5px;color:#FFFFFF;">${esc(reqDev.model || 'Unknown Device')}</strong>
+        <div style="font-size:12px;color:#94A3B8;margin-top:3px;">${esc(reqDev.os || '-')} • ${esc(reqDev.browser || '-')} • ${esc(reqDev.country || '-')}${reqDev.screen ? ` • ${esc(reqDev.screen)}` : ''}</div>
+        <div style="font-size:11.5px;color:#7DD3FC;margin-top:6px;">ဝင်ရောက်ချိန်: <strong>${esc(fmtDateTimeSec(reqDev.firstSeen || new Date().toISOString()))}</strong></div>
+      </div>
+      <div style="font-size:12px;color:#CBD5E1;line-height:1.5;margin-bottom:12px;">
+        သင်ကိုယ်တိုင် အခြားဖုန်းတစ်လုံးမှ ဝင်ရောက်နေခြင်းဖြစ်ပါက <strong>ဟုတ်ပါသည်</strong> ကိုနှိပ်ပါ။ မသိသောသူ ဝင်နေခြင်းဖြစ်ပါက <strong>မဟုတ်ပါ</strong> နှိပ်၍ ချက်ချင်းပိတ်ပင်နိုင်ပါသည်။
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button type="button" id="tsPaDeny" class="ts-btn ts-btn-danger">မဟုတ်ပါ (ပိတ်မည်)</button>
+        <button type="button" id="tsPaAllow" class="ts-btn ts-btn-success">ဟုတ်ပါသည် (ခွင့်ပြု)</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const decide = async (approve) => {
+      ov.querySelector('#tsPaDeny').disabled = true;
+      ov.querySelector('#tsPaAllow').disabled = true;
+      try {
+        const r = await (await fetch(api('/api/suite/device/primary-decision'), {
+          method: 'POST', headers: authHdr(), credentials: 'include',
+          body: JSON.stringify({ targetDeviceId: reqDev.deviceId, approve }),
+        })).json();
+        toast(r.message || (approve ? 'ခွင့်ပြုလိုက်ပါပြီ' : 'ပိတ်ပင်လိုက်ပါပြီ'), approve);
+      } catch (_) {}
+      ov.remove();
+    };
+    ov.querySelector('#tsPaAllow').onclick = () => decide(true);
+    ov.querySelector('#tsPaDeny').onclick = () => decide(false);
+  }
+
   function showSecondDeviceVerificationModal(primaryDev) {
     if (document.getElementById('tsVerifyDevModal')) return;
     const ov = document.createElement('div');
@@ -261,7 +310,7 @@
         </div>
       </div>
       <div class="ts-card" style="font-size:12.5px;color:#CBD5E1;line-height:1.55;">
-        ဤအကောင့်ကို နောက်ထပ်ဖုန်းတစ်လုံးဖြင့် ဝင်ရောက်နေသောကြောင့် ဆက်လက်အသုံးပြုရန် <strong>အကောင့် ID</strong> သို့မဟုတ် <strong>Gmail / ဖုန်းနံပါတ်</strong> ကို အတည်ပြုထည့်သွင်းပေးပါ။
+        မူလဖုန်းသို့ အတည်ပြုချက် သတိပေးစာ ပေးပို့ထားပါသည်။ မူလဖုန်းမှ <strong>ဟုတ်ပါသည်</strong> နှိပ်၍ ချက်ချင်းဖွင့်နိုင်သလို အောက်တွင် <strong>အကောင့် ID</strong> သို့မဟုတ် <strong>Gmail / ဖုန်းနံပါတ်</strong> ကို အတည်ပြုထည့်သွင်းပေးပါ။
       </div>
       <label class="ts-lbl">အကောင့် ID သို့မဟုတ် Gmail / ဖုန်းနံပါတ် *</label>
       <input id="tsVdInp" class="ts-input" placeholder="အကောင့် ID သို့မဟုတ် Gmail"/>
@@ -349,6 +398,10 @@
         else { localStorage.removeItem('tivo_token'); localStorage.removeItem('tcg_token'); }
         setTimeout(() => location.reload(), 1600);
         return;
+      }
+      if (d?.actorId) currentActorId = String(d.actorId);
+      if (Array.isArray(d?.pendingApprovalRequests) && d.pendingApprovalRequests.length) {
+        showPrimaryLoginApprovalModal(d.pendingApprovalRequests[0]);
       }
       if (d?.requiresVerification) {
         showSecondDeviceVerificationModal(d.primaryDevice);
@@ -690,15 +743,18 @@
   
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.8.0';
+    const CURRENT_VER = '45.9.0';
+    const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459';
+
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
-    ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
-        <strong style="font-size:15px;">${pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP'} • စနစ် အပ်ဒိတ်စစ်ဆေးရန်</strong>
-        <div style="display:flex;gap:6px;">
-          <button type="button" id="tsUpdRecheck" class="ts-btn ts-btn-sm">ပြန်စစ်ရန်</button>
-          <button type="button" id="tsUpdX" class="ts-btn ts-btn-sm">✕</button>
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:440px;">
+      <div class="ts-upd-hdr">
+        <span class="ts-upd-title">${appName} • အပ်ဒိတ်</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" id="tsUpdRecheck" class="ts-btn ts-btn-sm">ပြန်စစ်</button>
+          <button type="button" id="tsUpdX" class="ts-btn ts-btn-sm" style="min-width:34px;padding:0;" aria-label="Close">✕</button>
         </div>
       </div>
       <div id="tsUpdBody" style="font-size:13px;color:#CBD5E1;">စစ်ဆေးနေသည်...</div>
@@ -708,35 +764,49 @@
 
     const load = async () => {
       const body = ov.querySelector('#tsUpdBody');
-      body.innerHTML = '<div style="padding:14px;text-align:center;color:#94A3B8;">စစ်ဆေးနေသည်...</div>';
+      body.innerHTML = '<div style="padding:18px;text-align:center;color:#94A3B8;">ဗာရှင်း စစ်ဆေးနေသည်...</div>';
       try {
         const d = await (await fetch(api(`/api/suite/release-info?platform=${pl}&t=${Date.now()}`), { cache: 'no-store' })).json();
         const rel = d?.release;
         if (!d?.ok || !rel || !rel.enabled) {
-          body.innerHTML = `<div class="ts-card" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.10);margin:0;">
-            <strong style="color:#6EE7B7;display:block;font-size:14px;">နောက်ဆုံး တရားဝင်ဗာရှင်း ဖြစ်နေပါပြီ (v${CURRENT_VER})</strong>
-            <div style="font-size:12px;color:#CBD5E1;margin-top:5px;">ဗာရှင်းအသစ် ထုတ်ပြန်ပါက ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပြီး နှိပ်၍သွင်းယူနိုင်ပါသည်။</div>
-          </div>`;
+          body.innerHTML = `<div class="ts-upd-hero latest">
+            <img class="ts-upd-logo" src="${appLogo}" alt="${appName}"/>
+            <div style="min-width:0;flex:1;">
+              <strong style="display:block;font-size:14.5px;color:#6EE7B7;">နောက်ဆုံးဗာရှင်း ဖြစ်နေပါပြီ</strong>
+              <div class="ts-upd-ver-row">
+                <span class="ts-pill ts-pill-green">v${CURRENT_VER}</span>
+                <span class="ts-pill">Official Verified</span>
+              </div>
+            </div>
+          </div>
+          <div class="ts-upd-notes" style="margin-bottom:0;color:#94A3B8;">ဗာရှင်းအသစ် ထွက်ရှိပါက ဤနေရာတွင် အသေးစိတ် မှတ်ချက်နှင့်တကွ ပေါ်လာပါမည်။</div>`;
           return;
         }
-        body.innerHTML = `<div class="ts-card" style="border-color:rgba(56,189,248,0.5);background:rgba(37,99,235,0.16);">
-          <strong style="font-size:15px;color:#FFFFFF;display:block;">ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ — v${esc(rel.latestVersion)}</strong>
-          ${rel.notes ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#070C17;font-size:12px;color:#E2E8F0;white-space:pre-line;">${esc(rel.notes)}</div>` : ''}
+        body.innerHTML = `<div class="ts-upd-hero">
+          <img class="ts-upd-logo" src="${appLogo}" alt="${appName}"/>
+          <div style="min-width:0;flex:1;">
+            <strong style="display:block;font-size:15px;color:#FFFFFF;">ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ</strong>
+            <div class="ts-upd-ver-row">
+              <span class="ts-pill">v${CURRENT_VER}</span>
+              <span style="color:#64748B;font-weight:800;">→</span>
+              <span class="ts-pill ts-pill-green">v${esc(rel.latestVersion)}</span>
+            </div>
+          </div>
         </div>
+        ${rel.notes ? `<div class="ts-upd-notes">${esc(rel.notes)}</div>` : `<div class="ts-upd-notes">စနစ်တည်ငြိမ်မှု၊ လုံခြုံရေးနှင့် UI အဆင့်မြှင့်တင်မှုများ ပါဝင်ပါသည်။</div>`}
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <a href="${esc(rel.apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk'))}" download class="ts-btn ts-btn-primary" style="text-decoration:none;">ဒေါင်းလုဒ်</a>
+          <a href="${esc(rel.apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk'))}" download class="ts-btn ts-btn-primary" style="text-decoration:none;">APK ဒေါင်းလုဒ်</a>
           <button type="button" id="tsUpdWeb" class="ts-btn ts-btn-success">အပ်ဒိတ်လုပ်မည်</button>
         </div>`;
         body.querySelector('#tsUpdWeb').onclick = () => { location.href = `${location.pathname}?reset_cache=1&v=${Date.now()}`; };
       } catch (_) {
-        body.textContent = 'စစ်ဆေး၍ မရပါ။ ထပ်မံကြိုးစားပါ။';
+        body.innerHTML = '<div class="ts-card" style="text-align:center;color:#FCA5A5;">စစ်ဆေး၍ မရပါ — ပြန်စစ် နှိပ်ပါ</div>';
       }
     };
     ov.querySelector('#tsUpdRecheck').onclick = load;
     load();
   }
 
-  
   // =========================================================================
   // CUSTOM FILE UPLOAD UI TRANSFORMER (NEVER SHOW UGLY NATIVE FILE INPUTS!)
   // =========================================================================
@@ -744,8 +814,15 @@
     const inputs = root.querySelectorAll('input[type="file"]');
     inputs.forEach((inp) => {
       if (inp.dataset.tsFileUi) return;
-      if (/avatar|photo|pic/i.test((inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.className || '')) || inp.closest('.st-prof-av-box, [class*="avatar"], [class*="prof-av"]')) return;
-      if (getComputedStyle(inp).display === 'none') return;
+      // NEVER touch avatar pickers, Support Chat image buttons, Ban/Appeal custom upload boxes, or already-styled hidden inputs!
+      const idAll = `${inp.id || ''} ${inp.name || ''} ${inp.className || ''}`;
+      if (/avatar|photo|pic|support|chat|appeal|ban/i.test(idAll)) return;
+      if (inp.closest('.st-prof-av-box, [class*="avatar"], [class*="prof-av"], [id*="support"], [id*="Support"], [id*="chat"], [id*="Chat"], [id*="appeal"], [id*="Appeal"], [id*="ban"], [id*="Ban"], form[id*="chat"], .chat-input-bar')) return;
+      const cs = getComputedStyle(inp);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0 || inp.offsetWidth < 24 || inp.offsetHeight < 12) return;
+      // If parent <label> or sibling already has an SVG icon or custom upload button, skip!
+      const wrap = inp.closest('label') || inp.parentElement;
+      if (wrap && wrap.querySelector('svg, .ts-file-ui, [class*="upload-ico"], [class*="attach"]')) return;
       inp.dataset.tsFileUi = '1';
       inp.classList.add('ts-file-hidden');
       // If wrapped in a <label> with loose text like "Logo တင်မည်", hide duplicate loose text nodes!
@@ -818,7 +895,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=458' : '/assets/images/tivo-logo.png?v=458';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -1051,7 +1128,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=458' : '/assets/images/tivo-logo.png?v=458');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -1074,7 +1151,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.8.0</strong><small>Official</small></div>
+        <div><strong>v45.9.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <a href="${esc(apkUrl)}" download class="ts-play-install-btn">ဒေါင်းလုဒ်</a>
@@ -1102,7 +1179,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=458')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=459')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>
@@ -1189,6 +1266,16 @@
             if ((p.targetDeviceId && p.targetDeviceId === myDev) || (p.keepDeviceId && p.keepDeviceId !== myDev)) {
               sendDeviceHeartbeat();
             }
+          });
+          s.on('suite:login-approval-request', (p) => {
+            if (!p || !p.newDevice || p.newDevice.deviceId === getDeviceId()) return;
+            if (currentActorId && p.actorId && p.actorId !== currentActorId) return;
+            showPrimaryLoginApprovalModal({ ...p.newDevice, email: p.email, loginProvider: p.loginProvider });
+          });
+          s.on('suite:device-approved', (p) => {
+            if (!p || p.targetDeviceId !== getDeviceId()) return;
+            document.getElementById('tsVerifyDevModal')?.remove();
+            toast('မူလဖုန်းမှ အတည်ပြုခွင့်ပြုပြီးပါပြီ');
           });
         } catch (_) {}
       }
