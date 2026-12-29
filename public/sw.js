@@ -1,5 +1,5 @@
-// TIVO v45.6.0 — Clean Network-First SW (Zero Auto-Update + Real OS Push)
-const CACHE = 'tivo-static-v456';
+// TIVO v45.7.0 — Network-First SW (Auto-Update Disabled + Real OS Push)
+const CACHE = 'tivo-static-v457';
 self.addEventListener('install', () => {});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
@@ -9,12 +9,12 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
 self.addEventListener('push', (e) => {
-  let payload = { title: 'TIVO', body: 'အသိပေးချက်အသစ် ရရှိပါသည်', url: '/' };
+  let payload = { title: 'TIVO', body: 'အသိပေးချက်အသစ်', url: '/' };
   try { if (e.data) payload = { ...payload, ...e.data.json() }; } catch (_) {}
   e.waitUntil(self.registration.showNotification(payload.title || 'TIVO', {
     body: payload.body || '',
-    icon: '/assets/images/tivo-logo.png?v=456',
-    badge: '/assets/images/tivo-logo.png?v=456',
+    icon: '/assets/images/tivo-logo.png?v=457',
+    badge: '/assets/images/tivo-logo.png?v=457',
     tag: 'tivo-notif', renotify: true,
     data: { url: payload.url || '/' },
   }));

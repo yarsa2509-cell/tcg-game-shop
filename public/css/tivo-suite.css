@@ -311,3 +311,51 @@ input[type="file"].ts-file-hidden {
   box-shadow: 0 8px 22px rgba(16, 185, 129, 0.36);
 }
 .ts-adm-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+
+/* === V45.7 GOLDEN BLUE MARK 1-MONTH FREE BADGE + BOLD BLUE/GREEN ICON BADGES === */
+@keyframes tsGoldShimmer {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.ts-gold-free-pill {
+  display: inline-flex !important; align-items: center !important; gap: 4px !important;
+  padding: 4px 11px !important; border-radius: 999px !important;
+  background: linear-gradient(120deg, #B45309 0%, #F59E0B 35%, #FDE047 55%, #D97706 100%) !important;
+  background-size: 220% 100% !important;
+  animation: tsGoldShimmer 3.2s ease infinite !important;
+  color: #1A1000 !important; font-size: 11px !important; font-weight: 900 !important;
+  letter-spacing: 0.02em !important; white-space: nowrap !important;
+  border: 1px solid rgba(254, 240, 138, 0.85) !important;
+  box-shadow: 0 3px 12px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+.ts-gold-free-pill svg { width: 12px !important; height: 12px !important; flex-shrink: 0 !important; }
+
+/* Bold TIVO-Style Accent Icon Badges (Blue / Green / Gold / Red) */
+.ts-ico-box {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.28), rgba(14, 165, 233, 0.14));
+  color: #38BDF8;
+  box-shadow: 0 4px 10px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.ts-ico-box.green {
+  border-color: rgba(16, 185, 129, 0.48);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.14));
+  color: #34D399;
+}
+.ts-ico-box.gold {
+  border-color: rgba(250, 204, 21, 0.55);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.30), rgba(180, 83, 9, 0.16));
+  color: #FDE047;
+}
+.ts-ico-box.red {
+  border-color: rgba(239, 68, 68, 0.48);
+  background: linear-gradient(145deg, rgba(239, 68, 68, 0.28), rgba(185, 28, 28, 0.14));
+  color: #F87171;
+}
+
+/* Uniform crisp buttons across Shop / Studio / Admin */
+.ts-btn { min-height: 40px; padding: 8px 15px; font-size: 13px; border-radius: 11px; }
+.ts-btn-sm { min-height: 34px; padding: 6px 12px; font-size: 12px; border-radius: 9px; }

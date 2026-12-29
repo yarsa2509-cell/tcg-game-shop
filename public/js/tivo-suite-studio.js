@@ -118,6 +118,12 @@
       });
     }
 
+    const bmGold = document.getElementById('tsBmGoldPill');
+    if (bmGold) {
+      if (meData.verified) { bmGold.className = 'ts-pill ts-pill-green'; bmGold.textContent = 'Verified'; }
+      else if (meData.blueMarkPending) { bmGold.className = 'ts-pill ts-pill-gold'; bmGold.textContent = 'စစ်ဆေးနေဆဲ'; }
+      else { bmGold.className = 'ts-gold-free-pill'; bmGold.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 14.3 7 17.2l1.2-5.6L4 7.8l5.6-.6L12 2z"/></svg><span>1 လ အခမဲ့</span>'; }
+    }
     const bmRowSub = document.getElementById('tsBmRowSub');
     if (bmRowSub) bmRowSub.textContent = meData.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : (meData.blueMarkPending ? 'Blue Mark လျှောက်လွှာ စစ်ဆေးနေဆဲဖြစ်ပါသည်' : '1-Month Free Trial • Face Scan');
   }
@@ -525,9 +531,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=456" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=457" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.6.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.7.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>

@@ -95,8 +95,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.6.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.6.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -108,7 +108,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=456',
+        iconUrl: '/assets/images/tivo-logo.png?v=457',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -122,7 +122,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=456',
+        iconUrl: '/assets/images/studio-logo.png?v=457',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -1237,13 +1237,64 @@ function mountTivoSuiteEngine(ctx = {}) {
     }
     saveSuiteState();
 
+    const hasTrustedOther = activeDevices.some((d) => d.deviceId !== deviceId && d.verified);
+    const requiresVerification = Boolean(st.settings.strictTwoDeviceSecurity && !dev.verified && hasTrustedOther);
+    const primaryDev = activeDevices.find((d) => d.verified) || activeDevices[0] || null;
+
     res.json({
       ok: true,
       deviceBlocked: Boolean(dev.blocked),
+      requiresVerification,
+      primaryDevice: primaryDev ? { model: primaryDev.model, os: primaryDev.os, country: primaryDev.country } : null,
       strictTwoDeviceSecurity: Boolean(st.settings.strictTwoDeviceSecurity),
       multiDeviceDetected,
-      activeDevices: activeDevices.map((d) => ({ deviceId: d.deviceId, model: d.model, os: d.os, browser: d.browser, country: d.country, lastSeen: d.lastSeen, isCurrent: d.deviceId === deviceId })),
+      activeDevices: activeDevices.map((d) => ({
+        deviceId: d.deviceId, model: d.model, os: d.os, browser: d.browser, country: d.country,
+        lastSeen: d.lastSeen, verified: Boolean(d.verified), isCurrent: d.deviceId === deviceId,
+      })),
     });
+  });
+
+  // Real 2nd-Phone Verification Challenge (Verifies Gmail / Phone / Account ID before granting access)
+  app.post('/api/suite/device/verify', (req, res) => {
+    const st = loadSuiteState();
+    const sa = authStudio(req), u = authShop(req);
+    if (!sa && !u) return res.status(401).json({ ok: false, error: 'အကောင့်ဝင်ရောက်ရန် လိုအပ်ပါသည်' });
+    const actor = sa || u;
+    const actorId = sa ? String(sa.studioId || sa.id) : String(u.userId || u.id);
+    const deviceId = String(req.body?.deviceId || '').trim();
+    const confirmInput = String(req.body?.confirmInput || '').trim().toLowerCase();
+    const kickOthers = Boolean(req.body?.kickOthers);
+
+    if (!deviceId || !confirmInput) {
+      return res.status(400).json({ ok: false, error: 'အကောင့် ID သို့မဟုတ် Gmail / ဖုန်းနံပါတ် ထည့်သွင်းပါ' });
+    }
+    const validTargets = [
+      actorId.toLowerCase(),
+      String(actor.email || '').trim().toLowerCase(),
+      String(actor.phone || '').trim().toLowerCase(),
+    ].filter(Boolean);
+
+    if (!validTargets.includes(confirmInput)) {
+      return res.status(403).json({ ok: false, error: 'အချက်အလက် မကိုက်ညီပါ — မှန်ကန်သော အကောင့် ID သို့မဟုတ် Gmail ထည့်ပါ' });
+    }
+
+    const list = st.devices[actorId] || [];
+    const dev = list.find((d) => d.deviceId === deviceId);
+    if (!dev) return res.status(404).json({ ok: false, error: 'စက်အချက်အလက် မတွေ့ပါ' });
+    dev.verified = true;
+    dev.blocked = false;
+    if (kickOthers) {
+      list.forEach((d) => { if (d.deviceId !== deviceId) d.blocked = true; });
+      if (io) io.emit('suite:force-device-logout', { actorId, keepDeviceId: deviceId });
+    }
+    saveSuiteState();
+    pushAlert(io, {
+      type: 'security_verified', severity: 'info', actorId, actorName: actor.channelName || actor.name || actorId,
+      title: `စက်အသစ် အတည်ပြုပြီး (${actorId})`,
+      detail: `${dev.model} (${dev.os}) ကို ပိုင်ရှင်အတည်ပြုချက်ဖြင့် ချိတ်ဆက်ပြီးပါပြီ`,
+    });
+    res.json({ ok: true, message: 'ဖုန်းအသစ် အတည်ပြုချိတ်ဆက်ပြီးပါပြီ' });
   });
 
   app.post('/api/suite/device/logout-others', (req, res) => {
@@ -1496,8 +1547,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.6.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.6.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1509,8 +1560,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.6.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.6.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.7.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.7.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1606,7 +1657,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=456' : '/assets/images/tivo-logo.png?v=456',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=457' : '/assets/images/tivo-logo.png?v=457',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),

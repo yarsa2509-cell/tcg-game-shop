@@ -73,6 +73,12 @@
     if (bakBtn) {
       bakBtn.innerHTML = bakBtn.innerHTML.replace(/အပ်ဒိတ်နှင့်\s*Backup/gi, 'စနစ်၊ နိုင်ငံဘန်းနှင့် Backup');
     }
+    const pAds = document.getElementById('panel-ads');
+    if (pAds) {
+      Array.from(pAds.children).forEach((ch) => {
+        if (ch.id !== 'tsSlotAds') ch.style.setProperty('display', 'none', 'important');
+      });
+    }
     const pBak = document.getElementById('panel-backup');
     if (pBak) {
       ['updForceChk', 'sUpdForceChk', 'sUpdVersion', 'sUpdTitle', 'updVersion', 'appUpdVersion'].forEach((id) => {
@@ -107,7 +113,7 @@
     if (slotOv) {
       const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Master Control (v45.6.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
+        <strong style="font-size:15px;">TIVO Master Control (v45.7.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-2col" style="margin-bottom:10px;">
@@ -416,7 +422,7 @@
           <input id="adStFile" type="file" accept="image/*,video/mp4,video/webm" class="ts-input"/>
         </div>
       </div>
-      <button type="button" id="adSaveBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">Shop &amp; Studio ကြော်ငြာနှင့် APK သိမ်းမည်</button>`;
+      <button type="button" id="adSaveBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">ကြော်ငြာ သိမ်းမည်</button>`;
       slotAds.querySelector('#adShFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { shMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
       slotAds.querySelector('#adStFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { stMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
       slotAds.querySelector('#adSaveBtn').onclick = async () => {
@@ -473,7 +479,7 @@
           <label class="ts-perm-row"><span>စိန် / UC လက်ဆောင်စနစ်</span><input type="checkbox" id="cDia" ${s.allowDiamondUcGifts ? 'checked' : ''} style="width:17px;height:17px;"/></label>
           <label class="ts-perm-row"><span>Live လက်ဆောင် AI Voice TTS</span><input type="checkbox" id="cTts" ${s.allowGiftTtsVoice ? 'checked' : ''} style="width:17px;height:17px;"/></label>
         </div>
-        <button type="button" id="gSaveAll" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">၁၂ ရာသီ၊ နိုင်ငံဘန်းနှင့် AI Settings သိမ်းမည်</button>
+        <button type="button" id="gSaveAll" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">စနစ် Settings သိမ်းမည်</button>
       </div>
 
       <div class="ts-card" style="border-color:rgba(56,189,248,0.45);">
@@ -481,16 +487,16 @@
         <div class="ts-adm-2col">
           <div style="padding:10px;border-radius:10px;background:#070C17;">
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO SHOP Update ထုတ်ပြန်မည်</strong></label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.6.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.7.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <textarea id="relShNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
           <div style="padding:10px;border-radius:10px;background:#070C17;">
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO STUDIO Update ထုတ်ပြန်မည်</strong></label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.6.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.7.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <textarea id="relStNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
         </div>
-        <button type="button" id="relPubBtn" class="ts-btn ts-btn-success ts-btn-sm" style="margin-top:9px;">တရားဝင် အပ်ဒိတ် သိမ်းဆည်းထုတ်ပြန်မည်</button>
+        <button type="button" id="relPubBtn" class="ts-btn ts-btn-success ts-btn-sm" style="margin-top:9px;">အပ်ဒိတ် ထုတ်ပြန်မည်</button>
       </div>`;
 
       slotGeo.querySelector('#gSaveAll').onclick = async () => {
@@ -514,8 +520,8 @@
       };
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         await origFetch('/api/suite/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.6.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.6.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.7.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.7.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) });
         toast('တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ'); loadAdminSuite();
       };

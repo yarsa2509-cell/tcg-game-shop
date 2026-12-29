@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.6.0 • Official Verified Production';
+        aboutSub.textContent = 'TIVO SHOP • v45.7.0 • Official Verified Production';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.6.0';
+      if (aboutVal) aboutVal.textContent = 'v45.7.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.6.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.7.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -66,6 +66,10 @@
       }).observe(vpLock, { childList: true, characterData: true, subtree: true, attributes: true });
     }
 
+    document.querySelectorAll('#openApkInstallBtn, #openShopApkBtn, #installShopAppBtn').forEach((ib) => {
+      if (ib.dataset.tsApkW) return; ib.dataset.tsApkW = '1';
+      ib.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openPlayStoreApkCard({ platform: 'shop' }); }, true);
+    });
     const bmBtn = document.getElementById('openBlueMarkBtn');
     if (bmBtn && !bmBtn.dataset.tsBmWired) {
       bmBtn.dataset.tsBmWired = '1';
@@ -395,7 +399,18 @@
       const bmSub = document.getElementById('subBlueMarkVal');
       if (bmSub) bmSub.textContent = d.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : '၁ လ အခမဲ့ အစမ်းသုံး • တကယ့်မျက်နှာစကန်စနစ်';
       const bmPill = document.getElementById('profBlueMarkPill');
-      if (bmPill) bmPill.textContent = d.verified ? 'VERIFIED' : (d.blueMarkPending ? 'PENDING' : '1-MO FREE');
+      if (bmPill) {
+        if (d.verified) {
+          bmPill.className = 'ts-pill ts-pill-green';
+          bmPill.textContent = 'Verified';
+        } else if (d.blueMarkPending) {
+          bmPill.className = 'ts-pill ts-pill-gold';
+          bmPill.textContent = 'စစ်ဆေးနေဆဲ';
+        } else {
+          bmPill.className = 'ts-gold-free-pill';
+          bmPill.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 14.3 7 17.2l1.2-5.6L4 7.8l5.6-.6L12 2z"/></svg><span>1 လ အခမဲ့</span>';
+        }
+      }
 
       // Insert Social Stats Bar + Ban Notice + Devices cleanly (NO duplicate Blue Mark card!)
       // Clean up any old injected nodes
@@ -425,16 +440,7 @@
           <div class="ts-social-box"><strong>${d.stats.likes}</strong><small>Like အရေအတွက်</small></div>
           <div class="ts-social-box"><strong>${d.stats.videos}</strong><small>Video အရေအတွက်</small></div>
         </div>
-        ${(!d.verified && !d.blueMarkPending) ? `<div class="ts-bm-hero-card">
-          <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-            <span class="ts-bm-crest"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg></span>
-            <div style="min-width:0;">
-              <strong style="display:block;font-size:14.5px;color:#FFFFFF;">Blue Mark • ၁ လ အခမဲ့ အစမ်းသုံး</strong>
-              <small style="display:block;font-size:11.5px;color:#BAE6FD;margin-top:2px;">တကယ့်မျက်နှာစကန်စနစ်ဖြင့် အကောင့်လုံခြုံရေးမြှင့်တင်ပါ</small>
-            </div>
-          </div>
-          <button type="button" id="tsShopBmTrialBtn" class="ts-btn ts-btn-primary ts-btn-sm">အခမဲ့ လျှောက်မည်</button>
-        </div>` : ''}`;
+`;
 
       if (settingsAnchor && settingsAnchor.parentElement === pageMain) pageMain.insertBefore(topBox, settingsAnchor);
       else pageMain.prepend(topBox);
