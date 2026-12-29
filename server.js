@@ -1,4 +1,4 @@
-const v50Engine = require('./services/v50Engine');
+const v51Engine = require('./services/v51Engine');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '50.1.0';
+const APP_VERSION = '51.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -32,7 +32,7 @@ const SESSION_DAYS = 90;
 
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
-app.use(v50Engine.geoBlockMiddleware());
+app.use(v51Engine.geoBlockMiddleware());
 
 // === V49_DISABLE_AUTO_UPDATE ===
 app.get('/api/app-update', (req, res) => res.json({ ok: true, version: '49.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '49.0.0', apkUrl: '/api/v48/download-shop-apk' } }));
@@ -5496,7 +5496,7 @@ app.post('/api/admin/unban', requireAdmin, (req, res) => { db.bans = db.bans.fil
 const liveViewerSockets = new Set();
 let activeRecordLiveStream = null;
 
-io.use(async (socket, next) => { try { const v = await v50Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
+io.use(async (socket, next) => { try { const v = await v51Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
 io.on('connection', (socket) => {
   socket.on('live:join', () => {
     liveViewerSockets.add(socket.id);
@@ -5955,7 +5955,9 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 
 
 
-v50Engine.mountV50Routes(app, io, {
+
+
+v51Engine.mountV51Routes(app, io, {
   requireAdmin: typeof requireAdmin === 'function' ? requireAdmin : undefined,
   getDb: () => (typeof db !== 'undefined' ? db : {}),
   saveDB: () => (typeof saveDB === 'function' ? saveDB() : null),
