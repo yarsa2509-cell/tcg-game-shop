@@ -244,7 +244,7 @@
     }
 
     const liveScreen = document.getElementById('stScreen-broadcast') || document.getElementById('stScreen-live'), monitor = document.getElementById('stMonitorShell');
-    if (!liveScreen || !monitor || document.getElementById('v52ProShell')) return;
+    refreshStudioData(); return; // v54.1: keep real native Studio Live controls intact!
     if (window._stWmImg && /studio-logo\.png/i.test(window._stWmImg.src || '')) { window._stWmVisible = false; window._stWmImg = new Image(); }
 
     const shell = document.createElement('div'); shell.id = 'v52ProShell'; shell.className = 'v52-pro-shell';
