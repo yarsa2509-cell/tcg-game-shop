@@ -1036,7 +1036,7 @@
       if (d.verified) { ban.innerHTML = `<strong style="color:#FACC15;">TIVO STUDIO Official Creator Mark + Security Shield Active</strong><div style="font-size:11.5px;color:var(--st-sub);margin-top:4px;">Verified ID: ${esc(d.verifiedCode || 'OFFICIAL')} • Anti-Impersonation Lock & Real-Time Login Alerts Active</div>`; frm.style.display = 'none'; }
       else if (d.pendingRequest) { ban.innerHTML = `<div style="display:flex;align-items:center;gap:11px;"><span class="bm-spin-ring"></span><div><strong style="color:#FBBF24;">Studio Creator Mark လျှောက်ထားနေသည် (Pending Review)</strong><div style="font-size:11.5px;color:var(--st-sub);margin-top:2px;">Channel: ${esc(d.pendingRequest.channelName)} • စိစစ်အတည်ပြုပြီးမှသာ Creator Mark အမှန်ခြစ် ပေါ်လာပါမည်။</div></div></div>`; frm.style.display = 'none'; }
       else if (d.cooldownDaysLeft > 0) { ban.innerHTML = `<strong style="color:#F87171;">ပယ်ချခံထားရပါသည် (${esc(d.lastRejectionReason || '')}) — ${d.cooldownDaysLeft} ရက်အကြာ ပြန်လျှောက်နိုင်ပါမည်။</strong>`; frm.style.display = 'none'; }
-      else { ban.innerHTML = '<strong>Studio Creator Mark (18+ KYC) စည်းကမ်းချက်များ:</strong><div style="color:var(--st-sub);margin-top:3px;">အသက် ၁၈ နှစ်ပြည့်ပြီးသူဖြစ်ရမည်။ မှတ်ပုံတင် အရှေ့/အနောက် + မှတ်ပုံတင်ကိုင် Selfie + Channel ပိုင်ဆိုင်ကြောင်း Screenshot ၄ ပုံလုံး စိစစ်အတည်ပြုမှသာ ရရှိပါမည်။</div>'; frm.style.display = d.canApply ? 'flex' : 'none'; }
+      else { ban.innerHTML = '<strong>Studio Creator Mark (Zero-ID • မျက်နှာစကန် ၃ ဆင့်) စည်းကမ်းချက်များ:</strong><div style="color:var(--st-sub);margin-top:3px;">အသက် ၁၈ နှစ်ပြည့်ပြီးသူဖြစ်ရမည်။ မှတ်ပုံတင် အရှေ့/အနောက် + မှတ်ပုံတင်ကိုင် Selfie + Channel ပိုင်ဆိုင်ကြောင်း Screenshot ၄ ပုံလုံး စိစစ်အတည်ပြုမှသာ ရရှိပါမည်။</div>'; frm.style.display = d.canApply ? 'flex' : 'none'; }
       
     } catch (_) {}
   }
@@ -1067,7 +1067,7 @@
           channelProofBase64: stBmChProof,
         }),
       })).json();
-      if (d.ok) { showBanner('Studio Creator Mark (18+ KYC) လျှောက်လွှာ တင်သွင်းပြီးပါပြီ'); loadStudioBlueMark(); }
+      if (d.ok) { showBanner('Studio Creator Mark (Zero-ID • မျက်နှာစကန် ၃ ဆင့်) လျှောက်လွှာ တင်သွင်းပြီးပါပြီ'); loadStudioBlueMark(); }
       else showBanner(d.error || 'လျှောက်ထားမရပါ', false);
     } finally { btn.disabled = false; }
   };
@@ -1318,7 +1318,7 @@
   function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v || cmpVer(v, '54.0.0') < 0) { v = '54.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
-  function openStudioUpdateModal(info, hasNew) {
+  function openStudioUpdateModal(info, hasNew) { return; 
     const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
     document.getElementById('stUpdVerPill').textContent = hasNew ? `v${info.latestVersion}` : `v${curVer}`;
     document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
@@ -1360,7 +1360,7 @@
     const rSub = document.getElementById('stProfUpdStatusLbl');
     if (rSub && !_latestStudioHasNew) rSub.textContent = `လက်ရှိဗားရှင်း v${v} — Admin-Controlled`;
   }
-  async function checkStudioUpdate(manual = false) { try { const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d?.ok || !d.update || !d.eligible) return null; const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' }; const curVer = getStudioVer(), curRel = getStudioRel(); const hasNew = cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel); if (hasNew && (manual || info.forceUpdate || sessionStorage.getItem('tivo_studio_skip_' + (info.releaseId || info.latestVersion)) !== '1')) openStudioUpdateModal(info, true); return info; } catch (_) { return null; } } 
+  async function checkStudioUpdate(manual = false) { return;  try { const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d?.ok || !d.update || !d.eligible) return null; const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' }; const curVer = getStudioVer(), curRel = getStudioRel(); const hasNew = cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel); if (hasNew && (manual || info.forceUpdate || sessionStorage.getItem('tivo_studio_skip_' + (info.releaseId || info.latestVersion)) !== '1')) openStudioUpdateModal(info, true); return info; } catch (_) { return null; } } 
   
   // =========================================================================
   // v44.0 MOBILE-FIRST FULL-SCREEN PORTRAIT + ON-AIR PRO DRAWER + MODERATION

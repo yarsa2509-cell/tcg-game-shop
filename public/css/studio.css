@@ -642,3 +642,9 @@ button, input, select, textarea { font-family: inherit; }
 .st-fs-drawer{display:none;position:absolute;left:10px;right:64px;bottom:86px;z-index:16;background:rgba(7,12,24,0.94);backdrop-filter:blur(14px);border:1px solid rgba(56,189,248,0.42);border-radius:16px;padding:12px;color:#F8FAFC;pointer-events:auto;box-shadow:0 16px 40px rgba(0,0,0,0.65);}
 .st-fs-drawer.open{display:block;}
 .st-fs-drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid rgba(148,163,184,0.2);}
+
+/* === V55_NATIVE_STUDIO_SCROLL_FIX === */
+html, body { height: auto !important; min-height: 100dvh !important; max-height: none !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; }
+.st-monitor-shell, #stMonitorShell, .st-canvas-wrap, #stCanvasWrap, #studioCanvas { touch-action: pan-y !important; }
+body.v52-drag-on #studioCanvas, body.v52-drag-on #stMonitorShell { touch-action: none !important; outline: 2px dashed #38BDF8 !important; }
+#stUpdateBanner { display: none !important; }
