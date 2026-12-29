@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const CURRENT_VER = '63.0.0';
+  const CURRENT_VER = '63.1.0';
   const V = window.TIVO_V52;
   const pathLow = location.pathname.toLowerCase();
   const isAdmin = pathLow.includes('admin');

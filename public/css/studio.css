@@ -283,3 +283,67 @@ body.v52-drag-on #studioCanvas, body.v52-drag-on #stMonitorShell { touch-action:
   .st-action-dock .st-ico-tile { flex-direction: row; min-height: 38px; padding: 7px 12px; font-size: 12px; gap: 6px; }
   .st-action-dock .st-golive-3d { order: 10; margin-left: auto; min-height: 38px; padding: 7px 18px; font-size: 12.5px; border-radius: 10px; }
 }
+
+/* === V631_STUDIO_COMPLETE_LIGHT_MODE === */
+html[data-theme="light"] .st-panel-card,
+html[data-theme="light"] .st-mon-card,
+html[data-theme="light"] .st-prof-hero,
+html[data-theme="light"] .st-stat-card,
+html[data-theme="light"] .st-prof-row,
+html[data-theme="light"] .st-action-dock,
+html[data-theme="light"] .st-modal-box,
+html[data-theme="light"] .modal-card {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+html[data-theme="light"] .st-panel-hdr,
+html[data-theme="light"] .st-prof-name-row strong,
+html[data-theme="light"] .st-stat-val,
+html[data-theme="light"] .st-prof-txt strong,
+html[data-theme="light"] .st-hd-viewers {
+  color: #0F172A !important;
+}
+html[data-theme="light"] .st-prof-sub,
+html[data-theme="light"] .st-stat-lbl,
+html[data-theme="light"] .st-prof-txt small,
+html[data-theme="light"] .st-sec-title {
+  color: #475569 !important;
+}
+html[data-theme="light"] .st-ico-tile,
+html[data-theme="light"] .st-src-row,
+html[data-theme="light"] .st-chip,
+html[data-theme="light"] .st-btn,
+html[data-theme="light"] .st-hd-ico-btn,
+html[data-theme="light"] .st-sc-step,
+html[data-theme="light"] .st-q-group,
+html[data-theme="light"] .st-pc-nav {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="light"] .st-ico-tile svg,
+html[data-theme="light"] .st-prof-ico,
+html[data-theme="light"] .st-q-btn {
+  color: #334155 !important;
+}
+html[data-theme="light"] .st-q-btn.active,
+html[data-theme="light"] .st-pc-nav button.active {
+  background: #1D4ED8 !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="light"] .st-chip.shop-ok { background: #ECFDF5 !important; color: #047857 !important; border-color: #6EE7B7 !important; }
+html[data-theme="light"] .st-chip.shop-no { background: #FEF2F2 !important; color: #B91C1C !important; border-color: #FCA5A5 !important; }
+html[data-theme="light"] .st-chip.gold { background: #FEFCE8 !important; color: #A16207 !important; border-color: #FDE047 !important; }
+html[data-theme="light"] .st-ai-pill { background: #1D4ED8 !important; color: #FFFFFF !important; border-color: #1D4ED8 !important; }
+html[data-theme="light"] .st-bm-banner { background: #EFF6FF !important; border-color: #BFDBFE !important; }
+html[data-theme="light"] .st-bm-banner strong { color: #0F172A !important; }
+html[data-theme="light"] .st-bm-try-btn { background: #1D4ED8 !important; color: #FFFFFF !important; border-color: #1D4ED8 !important; }
+html[data-theme="light"] .st-pin-bar { background: #EFF6FF !important; border-color: #BFDBFE !important; color: #1E3A8A !important; }
+html[data-theme="light"] .st-chat-form { background: #F8FAFC !important; border-color: rgba(15, 23, 42, 0.16) !important; }
+html[data-theme="light"] .st-chat-form input { color: #0F172A !important; }
+html[data-theme="light"] .st-bottom-nav { background: #FFFFFF !important; border-top-color: rgba(15, 23, 42, 0.12) !important; }
+html[data-theme="light"] .st-bnav-btn.active { border-top-color: #1D4ED8 !important; color: #1D4ED8 !important; background: linear-gradient(180deg, rgba(29, 78, 216, 0.08) 0%, transparent 100%) !important; }
+html[data-theme="light"] .st-monitor-shell { background: #0B1220 !important; border-color: #1E293B !important; }

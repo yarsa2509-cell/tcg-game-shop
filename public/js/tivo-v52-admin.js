@@ -2,7 +2,7 @@
   'use strict';
 
   document.body.classList.add('v52-admin-page');
-  const CURRENT_VER = '63.0.0';
+  const CURRENT_VER = '63.1.0';
   let memPin = '', data = null, activePermTab = 'live';
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
@@ -38,13 +38,13 @@
 
   // 7 CLEAN, DEDICATED SINGLE-PURPOSE ADMIN SCREENS (Zero cramped walls!)
   const TABS = [
-    ['v52-notifs',   'နိုတီပို့ & စလစ်မှတ်တမ်း',     'global'],
-    ['v52-updates',  'Admin အပ်ဒိတ် ထိန်းချုပ်မှု',    'global'],
-    ['v52-perms',    'Master ခွင့်ပြုချက်များ',       'global'],
-    ['v52-bluemark', 'Blue Mark (Face Scan)',       'global'],
-    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio'],
-    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'global'],
-    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',         'global'],
+    ['v52-notifs',   'နိုတီပို့ & စလစ်မှတ်တမ်း',     'shop,studio,global'],
+    ['v52-updates',  'Admin အပ်ဒိတ် ထိန်းချုပ်မှု',    'shop,studio,global'],
+    ['v52-perms',    'Master ခွင့်ပြုချက်များ',       'shop,studio,global'],
+    ['v52-bluemark', 'Blue Mark (Face Scan)',       'shop,studio,global'],
+    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio,global'],
+    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'shop,studio,global'],
+    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',         'shop,studio,global'],
   ];
 
   const getPanelParent = () => document.getElementById('panel-overview')?.parentElement || document.querySelector('.admin-content, .adm-content, .admin-main, .adm-main, main') || document.body;
@@ -74,7 +74,7 @@
     if (!sidebar) return;
     sidebar.querySelectorAll('.v52-side-btn').forEach((b) => {
       const bws = b.getAttribute('data-ws') || 'global';
-      b.style.display = (ws === 'all' || ws === bws) ? 'flex' : 'none';
+      const tags = bws.split(','); b.style.display = (ws === 'all' || tags.includes(ws)) ? 'flex' : 'none';
     });
   }
 

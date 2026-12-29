@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '63.0.0';
+  const VERSION = '63.1.0';
   const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
   const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
   const pathLow = location.pathname.toLowerCase();
@@ -599,7 +599,7 @@
       const tx = (el.textContent || '').trim();
       if (!tx || tx.length > 180) return;
       if (/TIVO STUDIO|Live Studio APK/i.test(tx) && /APK|ဒေါင်းလုဒ်|လမ်းညွှန်|download/i.test(tx)) { el.remove(); return; }
-      if (/အက်ပ် အပ်ဒိတ်|App Update/i.test(tx)) { el.remove(); return; }
+      if (el.id !== 'v63ShopUpdBtn' && el.id !== 'opt1RowUpd' && /အက်ပ် အပ်ဒိတ်|App Update/i.test(tx)) { el.remove(); return; }
       if (el.id === 'openLanguageBtn' || (/ဘာသာစကား|Language|ภาษา/i.test(tx) && !/Push|အသိပေး|การแจ้งเตือน/i.test(tx))) {
         el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openLanguagePickerModal(); };
       }
@@ -753,7 +753,7 @@
     if (isAdmin) return;
     try { window.checkAppUpdate = () => {}; window.checkStudioUpdate = () => {}; window.showOfficialAd = () => {}; } catch (_) {}
     document.querySelectorAll('#appUpdateModal, #studioUpdateModal, #forceUpdateOverlay, #userAppUpdateBtn, #stCheckUpdateBtn, #userStudioGuideBtn, #userStudioApkBtn, #userStudioGuideModal, #tivoOfficialAdOverlay').forEach((el) => el.remove());
-    document.querySelectorAll('button, a').forEach((el) => { const tx = (el.textContent || '').trim(); if (tx.length < 180 && /Studio APK နှင့် လမ်းညွှန်|Check Studio Update|အက်ပ် အပ်ဒိတ်/i.test(tx)) el.remove(); });
+    document.querySelectorAll('button, a').forEach((el) => { const tx = (el.textContent || '').trim(); if (el.id !== 'v63ShopUpdBtn' && el.id !== 'opt1RowUpd' && tx.length < 180 && /Studio APK နှင့် လမ်းညွှန်|Check Studio Update|အက်ပ် အပ်ဒိတ်/i.test(tx)) el.remove(); });
     if (isStudio) {
       document.querySelectorAll('a[href*="/api/app-apk"], a[href*="TIVO-SHOP.apk"]').forEach((el) => el.remove());
       if (isNativeApp) document.querySelectorAll('#stInstallPwaBtn, a[href*="/api/studio-apk"], a[href*="TIVO-STUDIO.apk"]').forEach((el) => { el.style.display = 'none'; });

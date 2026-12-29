@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '63.0.0';
+const APP_VERSION = '63.1.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -1814,7 +1814,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
 app.get('/api/about', (req, res) => {
   const pubVer = db.appUpdate?.enabled ? String(db.appUpdate.latestVersion || APP_VERSION) : String(db.appUpdate?.lastPublishedVersion || APP_VERSION);
   res.json({
-    ok: true, appName: 'TIVO SHOP', version: APP_VERSION, publishedVersion: pubVer,
+    ok: true, appName: 'TIVO SHOP', version: APP_VERSION, publishedVersion: APP_VERSION,
     releaseChannel: 'Official Verified Production', schemaVersion: db.schemaVersion || 12,
     storageMode: dbStore.getStorageMode(), uptimeSec: Math.floor((Date.now() - STARTED_AT) / 1000),
   });

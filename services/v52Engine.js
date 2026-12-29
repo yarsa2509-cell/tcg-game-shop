@@ -64,7 +64,7 @@ function detectActiveTheme(overrideId) {
 }
 
 const DEFAULT_STATE = () => ({
-  version: '63.0.0',
+  version: '63.1.0',
   adminPermissions: {
     blueMarkTrialEnabled: true,
     blueMarkPromoBannerEnabled: true,
@@ -163,7 +163,7 @@ function loadState() {
       const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw, version: '63.0.0',
+        ...def, ...raw, version: '63.1.0',
         adminPermissions: { ...def.adminPermissions, ...(raw.adminPermissions || {}) },
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
@@ -557,8 +557,8 @@ function mountV52Routes(app, io, hooks = {}) {
   app.get('/api/v52/release-info', (req, res) => {
     const st = getState();
     st.manualReleases = st.manualReleases || {
-      shop:   { enabled: false, releaseId: '', latestVersion: '63.0.0', title: 'TIVO SHOP v63.0.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
-      studio: { enabled: false, releaseId: '', latestVersion: '63.0.0', title: 'TIVO STUDIO v63.0.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
+      shop:   { enabled: false, releaseId: '', latestVersion: '63.1.0', title: 'TIVO SHOP v63.1.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
+      studio: { enabled: false, releaseId: '', latestVersion: '63.1.0', title: 'TIVO STUDIO v63.1.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -568,8 +568,8 @@ function mountV52Routes(app, io, hooks = {}) {
 
   app.post('/api/v52/admin/release-info', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {}, rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '63.0.0').slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '63.0.0').slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '63.1.0').slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '63.1.0').slice(0, 24);
     st.manualReleases = {
       shop:   { enabled: Boolean(b.shop?.enabled), releaseId: b.shop?.enabled ? rid : '', latestVersion: shVer, title: 'TIVO SHOP v' + shVer, notes: String(b.shop?.notes || '').slice(0, 240), apkUrl: String(b.shop?.apkUrl || '/api/v48/download-shop-apk').trim(), updatedAt: new Date().toISOString() },
       studio: { enabled: Boolean(b.studio?.enabled), releaseId: b.studio?.enabled ? rid : '', latestVersion: stVer, title: 'TIVO STUDIO v' + stVer, notes: String(b.studio?.notes || '').slice(0, 240), apkUrl: String(b.studio?.apkUrl || '/api/v48/download-studio-apk').trim(), updatedAt: new Date().toISOString() },
@@ -1038,6 +1038,7 @@ function mountV52Routes(app, io, hooks = {}) {
 
   app.post('/api/v52/reports', (req, res) => {
     const u = getAuthUser(req), sa = getAuthStudioAccount(req), b = req.body || {}, db = getDb() || {}, st = getState();
+    if (st.adminPermissions.reportsEnabled === false) return res.status(403).json({ ok: false, error: 'တိုင်ကြားမှုစနစ်ကို Admin မှ ယာယီပိတ်ထားပါသည်' });
     const roomId = String(b.roomId || '').trim(), rm = (db.liveRooms || []).find((r) => r.id === roomId);
     const rep = { id: `REP-${Date.now()}`, reporterId: sa?.studioId || u?.userId || 'guest', reporterName: sa?.channelName || u?.name || 'Guest', targetId: String(b.targetId || rm?.ownerUserId || ''), targetName: String(b.targetName || rm?.channelName || b.roomTitle || 'Unknown'), roomId, roomTitle: String(b.roomTitle || rm?.title || ''), category: String(b.category || 'Violation').slice(0, 60), customText: String(b.customText || '').slice(0, 320), status: 'OPEN', adminAction: '', createdAt: new Date().toISOString() };
     st.reports.unshift(rep); saveState();
@@ -1047,6 +1048,7 @@ function mountV52Routes(app, io, hooks = {}) {
 
   app.post('/api/v52/appeals', (req, res) => {
     const u = getAuthUser(req), sa = getAuthStudioAccount(req), b = req.body || {}, db = getDb() || {}, st = getState();
+    if (st.adminPermissions.appealsEnabled === false) return res.status(403).json({ ok: false, error: 'အယူခံတင်ခွင့်ကို Admin မှ ယာယီပိတ်ထားပါသည်' });
     const accountId = String(b.accountId || sa?.studioId || u?.userId || '').trim().slice(0, 48), message = String(b.message || '').trim().slice(0, 400);
     if (!accountId || message.length < 6) return res.status(400).json({ ok: false, error: 'အကောင့် ID နှင့် အယူခံစာ အပြည့်အစုံ ရေးပါ' });
     const acc = accountId.startsWith('ST-') ? (db.studioAccounts || []).find((a) => a.studioId === accountId) : (db.users || []).find((x) => x.userId === accountId || x.email === accountId);
