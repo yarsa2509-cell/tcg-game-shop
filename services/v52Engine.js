@@ -496,28 +496,6 @@ function mountV52Routes(app, io, hooks = {}) {
     res.status(401).json({ ok: false, error: 'Not logged in' });
   });
 
-  
-  app.get('/api/v52/release-info', (req, res) => {
-    const st = getState();
-    st.manualReleases = st.manualReleases || {
-      shop:   { enabled: false, latestVersion: '57.0.0', title: 'TIVO SHOP v57.0.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
-      studio: { enabled: false, latestVersion: '57.0.0', title: 'TIVO STUDIO v57.0.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
-    };
-    const pl = String(req.query.platform || 'shop').toLowerCase();
-    res.setHeader('Cache-Control', 'no-store');
-    if (pl === 'all') return res.json({ ok: true, releases: st.manualReleases });
-    res.json({ ok: true, release: pl === 'studio' ? st.manualReleases.studio : st.manualReleases.shop });
-  });
-  app.post('/api/v52/admin/release-info', requireAdmin, (req, res) => {
-    const st = getState(), b = req.body || {};
-    st.manualReleases = {
-      shop:   { enabled: Boolean(b.shop?.enabled), latestVersion: String(b.shop?.latestVersion || '57.0.0').slice(0, 24), title: 'TIVO SHOP v' + String(b.shop?.latestVersion || '57.0.0').slice(0, 24), notes: String(b.shop?.notes || '').slice(0, 240), apkUrl: String(b.shop?.apkUrl || '/api/v48/download-shop-apk').trim(), updatedAt: new Date().toISOString() },
-      studio: { enabled: Boolean(b.studio?.enabled), latestVersion: String(b.studio?.latestVersion || '57.0.0').slice(0, 24), title: 'TIVO STUDIO v' + String(b.studio?.latestVersion || '57.0.0').slice(0, 24), notes: String(b.studio?.notes || '').slice(0, 240), apkUrl: String(b.studio?.apkUrl || '/api/v48/download-studio-apk').trim(), updatedAt: new Date().toISOString() },
-    };
-    saveState();
-    res.json({ ok: true, releases: st.manualReleases });
-  });
-
   app.get('/api/v52/theme', (req, res) => {
     const st = getState();
     res.setHeader('Cache-Control', 'no-store');
