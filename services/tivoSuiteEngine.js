@@ -1,6 +1,6 @@
-import fs from 'fs';
-import path from 'path';
-import crypto from 'crypto';
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const SUITE_FILE = path.join(DATA_DIR, 'tivo-suite-v452.json');
@@ -240,7 +240,7 @@ function getActiveBan(actorId) {
   return b;
 }
 
-export function createGeoBlockMiddleware() {
+function createGeoBlockMiddleware() {
   return async (req, res, next) => {
     try {
       const p = String(req.path || '');
@@ -277,7 +277,7 @@ export function createGeoBlockMiddleware() {
   };
 }
 
-export function mountTivoSuiteEngine(ctx = {}) {
+function mountTivoSuiteEngine(ctx = {}) {
   const { app, io, getCoreState, saveCoreState, verifyAdminPin, resolveShopUser, resolveStudioAccount } = ctx;
   if (!app || app._tivoSuiteMounted) return;
   app._tivoSuiteMounted = true;
@@ -1347,3 +1347,5 @@ export function mountTivoSuiteEngine(ctx = {}) {
     res.json({ ok: true });
   });
 }
+
+module.exports = { createGeoBlockMiddleware, mountTivoSuiteEngine };

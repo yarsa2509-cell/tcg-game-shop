@@ -1,4 +1,4 @@
-import { createGeoBlockMiddleware, mountTivoSuiteEngine } from './services/tivoSuiteEngine.js';
+const { createGeoBlockMiddleware, mountTivoSuiteEngine } = require('./services/tivoSuiteEngine.js');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
