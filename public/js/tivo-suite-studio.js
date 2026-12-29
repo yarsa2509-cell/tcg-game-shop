@@ -1,0 +1,433 @@
+(function () {
+  'use strict';
+  if (!location.pathname.toLowerCase().includes('studio')) return;
+  const S = window.TIVO_SUITE;
+  if (!S) return;
+  const { api, esc, toast, getStudioToken, getShopToken, authHdr, speakGiftVoice } = S;
+
+  const PRESETS = {
+    '480p':    { label: '480p  1.2 Mbps',    fps: 24, bitrate: 1200000 },
+    '720p':    { label: '720p  2.5 Mbps',    fps: 30, bitrate: 2500000 },
+    '1080p':   { label: '1080p  4.5 Mbps',   fps: 30, bitrate: 4500000 },
+    '1080p60': { label: '1080p60  6.0 Mbps', fps: 60, bitrate: 6000000 },
+  };
+  let activeQ = localStorage.getItem('tivo_st_quality') || '1080p60';
+  if (!PRESETS[activeQ]) activeQ = '1080p60';
+  let meData = null, micMuted = false, camMirrored = false, liveSec = 0, liveTick = null, giftPopTimer = null;
+  const activeAudioTracks = new Set();
+
+  if (navigator.mediaDevices?.getUserMedia) {
+    const origGum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      const stream = await origGum(constraints);
+      stream.getAudioTracks().forEach((tr) => { tr.enabled = !micMuted; activeAudioTracks.add(tr); });
+      return stream;
+    };
+  }
+
+  const origOffer = RTCPeerConnection.prototype.createOffer;
+  RTCPeerConnection.prototype.createOffer = async function (...args) {
+    try {
+      const q = PRESETS[activeQ] || PRESETS['1080p60'];
+      this.getSenders().forEach((s) => {
+        if (s.track?.kind === 'video' && s.getParameters && s.setParameters) {
+          const p = s.getParameters() || {};
+          if (!Array.isArray(p.encodings) || !p.encodings.length) p.encodings = [{}];
+          p.encodings[0].maxBitrate = q.bitrate; p.encodings[0].maxFramerate = q.fps;
+          s.setParameters(p).catch(() => {});
+        }
+      });
+    } catch (_) {}
+    return origOffer.apply(this, args);
+  };
+
+  const fmtHMS = (s) => [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map((n) => String(n).padStart(2, '0')).join(':');
+
+  function enforceActiveTab(tabName) {
+    const screens = Array.from(document.querySelectorAll('.st-screen'));
+    const targetId = tabName ? `stScreen-${tabName}` : null;
+    let active = targetId ? document.getElementById(targetId) : screens.find((s) => s.classList.contains('active'));
+    if (!active && screens.length) active = document.getElementById('stScreen-broadcast') || screens[0];
+    screens.forEach((s) => {
+      const on = s === active;
+      s.classList.toggle('active', on);
+      if (on) s.style.removeProperty('display'); else s.style.setProperty('display', 'none', 'important');
+    });
+    const activeKey = active ? active.id.replace('stScreen-', '') : 'broadcast';
+    document.querySelectorAll('.st-bottom-nav [data-st-nav], .st-pc-nav [data-st-nav]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-st-nav') === activeKey);
+    });
+  }
+
+  function paintStudioData() {
+    if (!meData) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    const amtTxt = `${Number(meData.wallet?.availableMmk || 0).toLocaleString()} MMK`;
+    const shopTxt = meData.linkedShop ? `SHOP: ${meData.linkedShop.userId}` : 'Link SHOP';
+    const shopCls = `st-chip ${meData.linkedShop ? 'shop-ok' : 'shop-no'}`;
+
+    ['tsGiftBal', 'tsPcGiftBal'].forEach((id) => set(id, amtTxt));
+    ['tsShopPill', 'tsPcShopPill'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = shopTxt; el.className = id === 'tsPcShopPill' ? `${shopCls} st-pc-only-pill` : `${shopCls} st-mob-only`; }
+    });
+
+    set('stStatLives',     meData.stats?.videoHearts || 0);
+    set('stStatFollowers', meData.stats?.followers || 0);
+    set('stStatBlue',      meData.stats?.following || 0);
+    set('stStatVer',       meData.stats?.videos || 0);
+    set('stProfNameLbl',   meData.channelName || 'TIVO Creator');
+    set('stProfUidPill',   meData.studioId || 'ST-000000');
+    set('stProfEmailLbl',  meData.linkedShop ? `Linked: ${meData.linkedShop.userId}` : 'TIVO SHOP မချိတ်ဆက်ရသေးပါ');
+    set('tsProfLkSub',     meData.linkedShop ? `Connected: ${meData.linkedShop.userId}` : 'Link your TIVO SHOP account');
+    set('tsProfExSub',     `${amtTxt} • Wallet -> KBZPay / WavePay`);
+
+    const tick = document.getElementById('stProfBlueTick');
+    if (tick) tick.classList.toggle('hidden', !meData.verified);
+    const bmBan = document.getElementById('tsBmBanner');
+    if (bmBan && meData.verified) bmBan.style.display = 'none';
+  }
+
+  async function refreshStudioMe() {
+    if (!getStudioToken()) return;
+    try {
+      const d = await (await fetch(api('/api/suite/studio/me'), { headers: authHdr(), cache: 'no-store' })).json();
+      if (d?.ok) { meData = d; paintStudioData(); }
+    } catch (_) {}
+  }
+
+  function showStageGiftAlert(g) {
+    if (!g) return;
+    const amt = `+${Number(g.amountMmk || 0).toLocaleString()} MMK`;
+    const bar = document.getElementById('tsGiftAlertBar');
+    if (bar) {
+      bar.style.display = 'block';
+      bar.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span>${esc(g.giftName)} (${esc(g.senderName)})</span><strong>${amt}</strong></div>${g.message ? `<div style="font-size:11.5px;color:#FEF9C3;margin-top:3px;">"${esc(g.message)}"</div>` : ''}`;
+    }
+    const pop = document.getElementById('stStageGiftPop');
+    if (pop) {
+      pop.innerHTML = `<img src="${esc(g.senderAvatar || '/assets/images/tivo-logo.png')}" alt=""/>
+        <div style="min-width:0;flex:1;">
+          <strong style="display:block;font-size:13px;color:#FACC15;">${esc(g.senderName)} → ${esc(g.giftName)}</strong>
+          <div style="font-size:12px;color:#F8FAFC;">${g.message ? esc(g.message) : amt}</div>
+        </div>`;
+      pop.classList.add('show');
+      clearTimeout(giftPopTimer);
+      giftPopTimer = setTimeout(() => pop.classList.remove('show'), Math.max(4500, Number(g.durationSec || 6) * 1000));
+    }
+    speakGiftVoice(g.ttsText);
+  }
+
+  // Decorate viewer chat lines with PIN & BAN buttons (matching Mockup 1 & 2!)
+  function enhanceChatLines() {
+    const feed = document.getElementById('stInlineCmFeed');
+    if (!feed) return;
+    Array.from(feed.children).forEach((row) => {
+      if (row.dataset.tsWired || !row.textContent.trim() || row.textContent.includes('Live စတင်လိုက်သည်နှင့်')) return;
+      row.dataset.tsWired = '1';
+      row.classList.add('st-chat-line');
+      const txt = row.textContent.trim();
+      const actorId = row.getAttribute('data-uid') || txt.split(':')[0]?.trim() || '';
+      const acts = document.createElement('span');
+      acts.className = 'st-chat-acts';
+      acts.innerHTML = `<button type="button" class="st-chat-act-btn pin">PIN</button><button type="button" class="st-chat-act-btn ban">BAN</button>`;
+      acts.querySelector('.pin').onclick = () => {
+        const pb = document.getElementById('tsPinBox');
+        if (pb) pb.textContent = `Pinned: ${txt}`;
+        toast('မှတ်ချက်ကို ထိပ်ဆုံးတွင် Pin တင်ပြီးပါပြီ');
+      };
+      acts.querySelector('.ban').onclick = async () => {
+        if (!actorId) return;
+        const r = await (await fetch(api('/api/suite/studio/block-viewer'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ userId: actorId, userName: actorId }) })).json();
+        if (r.ok) { toast(`${actorId} ကို Live ခန်းမှ Block လုပ်ပြီးပါပြီ`); refreshStudioMe(); }
+      };
+      row.appendChild(acts);
+    });
+  }
+
+  function openLinkShopModal() {
+    document.getElementById('tsLinkModal')?.remove();
+    const ov = document.createElement('div'); ov.id = 'tsLinkModal'; ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15.5px;">TIVO SHOP အကောင့် ချိတ်ဆက်ရန်</strong>
+        <button type="button" id="tsLkX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <div class="ts-card" style="font-size:12.5px;color:#CBD5E1;line-height:1.55;">
+        TIVO SHOP အသုံးပြုသူများ သင့်တိုက်ရိုက်ထုတ်လွှင့်မှုကို မြင်တွေ့နိုင်ရန်နှင့် လက်ဆောင်ဝင်ငွေများကို ဘဏ်သို့ထုတ်ယူနိုင်ရန် TIVO SHOP အကောင့် (TV-ID သို့မဟုတ် Gmail) ကို ချိတ်ဆက်ပါ။
+      </div>
+      <label class="ts-lbl">TIVO SHOP TV-ID သို့မဟုတ် Gmail *</label>
+      <input id="tsLkInp" class="ts-input" placeholder="TV-123456 သို့မဟုတ် you@gmail.com"/>
+      <button type="button" id="tsLkGo" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">TIVO SHOP နှင့် ချိတ်ဆက်မည်</button>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsLkX').onclick = () => ov.remove();
+    ov.querySelector('#tsLkGo').onclick = async () => {
+      const val = ov.querySelector('#tsLkInp').value.trim();
+      const r = await (await fetch(api('/api/suite/studio/link-shop'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ shopIdentifier: val }) })).json();
+      if (r.ok) { toast(r.message || 'ချိတ်ဆက်ပြီးပါပြီ'); ov.remove(); refreshStudioMe(); }
+      else toast(r.error || 'မအောင်မြင်ပါ', false);
+    };
+  }
+
+  async function openCreatorHub(initialTab = 'exchange') {
+    await refreshStudioMe();
+    const w = meData?.wallet || { availableMmk: 0, totalGiftMmk: 0 };
+    const shop = meData?.linkedShop || null;
+    const cfg = meData?.giftConfig || { acceptGameGifts: false, game: 'MLBB', gameId: '', serverId: '' };
+    const stg = meData?.settings || { giftExchangeRatePercent: 90, withdrawMinMmk: 10000, withdrawFeePercent: 5 };
+    let tab = initialTab, vidB64 = '', thB64 = '';
+
+    document.getElementById('tsHubModal')?.remove();
+    const ov = document.createElement('div'); ov.id = 'tsHubModal'; ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15.5px;">TIVO STUDIO Creator Tools</strong>
+        <button type="button" id="tsHbX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <div class="ts-tabs">
+        <button type="button" class="ts-tab ${tab === 'exchange' ? 'active' : ''}" data-ht="exchange">လက်ဆောင်→SHOP</button>
+        <button type="button" class="ts-tab ${tab === 'withdraw' ? 'active' : ''}" data-ht="withdraw">ဘဏ်ထုတ်</button>
+        <button type="button" class="ts-tab ${tab === 'videos' ? 'active' : ''}" data-ht="videos">Videos</button>
+        <button type="button" class="ts-tab ${tab === 'followers' ? 'active' : ''}" data-ht="followers">Followers</button>
+        <button type="button" class="ts-tab ${tab === 'tools' ? 'active' : ''}" data-ht="tools">စိန်ID / Block / Report</button>
+      </div>
+      <div id="tsHbBody"></div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsHbX').onclick = () => ov.remove();
+
+    const draw = async () => {
+      const b = ov.querySelector('#tsHbBody');
+      if (tab === 'exchange') {
+        b.innerHTML = `<div class="ts-card" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+          <div><small style="color:#94A3B8;font-size:11px;">လက်ဆောင်လက်ကျန်</small><strong style="display:block;color:#FACC15;font-size:16px;">${Number(w.availableMmk).toLocaleString()} MMK</strong></div>
+          <div><small style="color:#94A3B8;font-size:11px;">TIVO SHOP Wallet</small><strong style="display:block;color:#6EE7B7;font-size:16px;">${Number(shop?.walletBalanceMmk || 0).toLocaleString()} MMK</strong></div>
+        </div>
+        ${!shop ? '<div class="ts-card" style="font-size:12px;">TIVO SHOP အကောင့် မချိတ်ဆက်ရသေးပါ။ <button type="button" id="tsNeedLk" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:6px;">အခုချိတ်ဆက်မည်</button></div>' : ''}
+        <input id="tsExAmt" type="number" class="ts-input" placeholder="လဲလှယ်မည့် ပမာဏ (MMK)"/>
+        <button type="button" id="tsExGo" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:10px;">TIVO SHOP Wallet သို့ လဲလှယ်မည် (${stg.giftExchangeRatePercent}%)</button>
+        ${(meData?.exchanges || []).slice(0, 6).map((x) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:12px;"><span>${Number(x.grossMmk).toLocaleString()} → ${Number(x.netMmk).toLocaleString()} K</span><strong>${esc(x.status)}</strong></div>`).join('')}`;
+        b.querySelector('#tsNeedLk')?.addEventListener('click', openLinkShopModal);
+        b.querySelector('#tsExGo').onclick = async () => {
+          const r = await (await fetch(api('/api/suite/studio/exchange'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ amountMmk: Number(b.querySelector('#tsExAmt').value || 0) }) })).json();
+          if (r.ok) { toast(r.message || 'လဲလှယ်ပြီးပါပြီ'); openCreatorHub('exchange'); } else toast(r.error || 'မအောင်မြင်ပါ', false);
+        };
+      } else if (tab === 'withdraw') {
+        b.innerHTML = `<div class="ts-card" style="font-size:12px;color:#CBD5E1;"><strong>TIVO SHOP Wallet (${Number(shop?.walletBalanceMmk || 0).toLocaleString()} MMK) → ဘဏ်ငွေထုတ်</strong><br/>အနည်းဆုံး ${Number(stg.withdrawMinMmk).toLocaleString()} K • ဝန်ဆောင်ခ ${stg.withdrawFeePercent}%</div>
+          <input id="tsWdA" type="number" class="ts-input" placeholder="ထုတ်ယူမည့် ပမာဏ (MMK)"/>
+          <select id="tsWdB" class="ts-select" style="margin-top:7px;"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYA Pay">AYA Pay</option><option value="CB Pay">CB Pay</option><option value="uab Pay">uab Pay</option></select>
+          <input id="tsWdN" class="ts-input" style="margin-top:7px;" placeholder="ဘဏ်အကောင့်ပိုင်ရှင် အမည် *"/>
+          <input id="tsWdNo" class="ts-input" style="margin-top:7px;" placeholder="ဖုန်း / ဘဏ်အကောင့်နံပါတ် *"/>
+          <button type="button" id="tsWdGo" class="ts-btn ts-btn-success ts-btn-block" style="margin-top:10px;">ဘဏ်သို့ ငွေထုတ်လွှာ တင်သွင်းမည်</button>
+          ${(meData?.withdrawals || []).slice(0, 6).map((x) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:12px;"><span>${esc(x.bankName)} (${esc(x.accountNumber)}) — ${Number(x.netMmk).toLocaleString()} K</span><strong>${esc(x.status)}</strong></div>`).join('')}`;
+        b.querySelector('#tsWdGo').onclick = async () => {
+          const r = await (await fetch(api('/api/suite/wallet/withdraw'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ amountMmk: Number(b.querySelector('#tsWdA').value || 0), bankName: b.querySelector('#tsWdB').value, accountName: b.querySelector('#tsWdN').value.trim(), accountNumber: b.querySelector('#tsWdNo').value.trim() }) })).json();
+          if (r.ok) { toast(r.message || 'ငွေထုတ်လွှာ တင်သွင်းပြီးပါပြီ'); openCreatorHub('withdraw'); } else toast(r.error || 'မအောင်မြင်ပါ', false);
+        };
+      } else if (tab === 'videos') {
+        b.innerHTML = `<select id="tsVk" class="ts-select"><option value="highlight">Live Highlight</option><option value="video">YouTube Style Video</option></select>
+          <label class="ts-lbl">ခေါင်းစဉ် *</label><input id="tsVt" class="ts-input" placeholder="MLBB Epic Match Highlight"/>
+          <label class="ts-lbl">ဂိမ်း</label><input id="tsVg" class="ts-input" value="MLBB"/>
+          <label class="ts-lbl">ဗီဒီယိုဖိုင် (MP4/WebM) *</label><input id="tsVf" type="file" accept="video/mp4,video/webm" class="ts-input"/>
+          <label class="ts-lbl">Thumbnail ပုံ (Optional)</label><input id="tsVth" type="file" accept="image/*" class="ts-input"/>
+          <button type="button" id="tsVup" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:10px;">YouTube ပုံစံ Highlight တင်မည်</button>
+          <div id="tsMyVids" style="margin-top:10px;font-size:12px;"></div>`;
+        b.querySelector('#tsVf').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { vidB64 = String(r.result || ''); }; r.readAsDataURL(f); };
+        b.querySelector('#tsVth').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { thB64 = String(r.result || ''); }; r.readAsDataURL(f); };
+        b.querySelector('#tsVup').onclick = async () => {
+          const btn = b.querySelector('#tsVup'); btn.disabled = true; btn.textContent = 'တင်နေသည်...';
+          try {
+            const r = await (await fetch(api('/api/suite/studio/videos'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ kind: b.querySelector('#tsVk').value, title: b.querySelector('#tsVt').value.trim(), game: b.querySelector('#tsVg').value.trim(), videoBase64: vidB64, thumbBase64: thB64 }) })).json();
+            if (r.ok) { toast('Highlight တင်ပြီးပါပြီ (TIVO SHOP တွင် YouTube ပုံစံ ပေါ်ပါမည်)'); vidB64 = ''; thB64 = ''; refreshStudioMe(); draw(); }
+            else toast(r.error || 'မအောင်မြင်ပါ', false);
+          } finally { btn.disabled = false; btn.textContent = 'YouTube ပုံစံ Highlight တင်မည်'; }
+        };
+        const vd = await (await fetch(api('/api/suite/videos'), { headers: authHdr(), cache: 'no-store' })).json();
+        const mine = (vd?.videos || []).filter((v) => v.studioId === meData?.studioId);
+        b.querySelector('#tsMyVids').innerHTML = mine.length ? `<strong>တင်ထားသော ဗီဒီယိုများ (${mine.length})</strong>` + mine.map((v) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><span>${esc(v.title)} • ${v.views} views • ${v.likesCount} likes</span><button type="button" class="ts-btn ts-btn-danger ts-btn-sm ts-vdel" data-id="${esc(v.id)}">ဖျက်</button></div>`).join('') : '';
+        b.querySelectorAll('.ts-vdel').forEach((db) => { db.onclick = async () => { await fetch(api(`/api/suite/studio/videos/${encodeURIComponent(db.dataset.id)}`), { method: 'DELETE', headers: authHdr() }); toast('ဖျက်ပြီးပါပြီ'); refreshStudioMe(); draw(); }; });
+      } else if (tab === 'followers') {
+        const list = meData?.followersList || [];
+        b.innerHTML = `<div class="ts-card" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;">
+          <div><small style="color:#94A3B8;font-size:10.5px;">Likes</small><strong style="display:block;color:#FB7185;">${meData?.stats?.videoHearts || 0}</strong></div>
+          <div><small style="color:#94A3B8;font-size:10.5px;">စောင့်ကြည့်သူ</small><strong style="display:block;color:#38BDF8;">${meData?.stats?.followers || 0}</strong></div>
+          <div><small style="color:#94A3B8;font-size:10.5px;">စောင့်ကြည့်နေ</small><strong style="display:block;color:#6EE7B7;">${meData?.stats?.following || 0}</strong></div>
+          <div><small style="color:#94A3B8;font-size:10.5px;">Videos</small><strong style="display:block;color:#FACC15;">${meData?.stats?.videos || 0}</strong></div>
+        </div>
+        ${list.length ? list.map((f) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px;margin-bottom:6px;border-radius:10px;background:#070C17;"><div style="display:flex;align-items:center;gap:8px;"><img src="${esc(f.followerAvatar || '/assets/images/tivo-logo.png')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt=""/><div><strong style="font-size:12.5px;display:block;">${esc(f.followerName)}</strong><small style="font-size:11px;color:#94A3B8;">${esc(f.followerId)}</small></div></div><button type="button" class="ts-btn ts-btn-sm ${f.followedBack ? 'ts-btn-success' : 'ts-btn-primary'} ts-fb" data-id="${esc(f.followerId)}">${f.followedBack ? 'Followed Back' : 'Follow Back'}</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12.5px;">စောင့်ကြည့်သူ မရှိသေးပါ။</div>'}`;
+        b.querySelectorAll('.ts-fb').forEach((fb) => { fb.onclick = async () => { const r = await (await fetch(api('/api/suite/follow'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ targetId: fb.dataset.id }) })).json(); if (r.ok) { toast(r.following ? 'ပြန်လည် Follow လုပ်ပြီးပါပြီ' : 'Unfollowed'); openCreatorHub('followers'); } }; });
+      } else {
+        const blk = meData?.blockedViewers || [];
+        b.innerHTML = `<div class="ts-card">
+          <strong style="font-size:13px;color:#38BDF8;">စိန် / UC လက်ဆောင် Game ID (ထည့်ထားမှသာ ကြည့်ရှုသူဘက်၌ စိန်ပေးစနစ်ပေါ်မည်)</strong>
+          <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin:8px 0;cursor:pointer;"><input type="checkbox" id="tsGgOn" ${cfg.acceptGameGifts ? 'checked' : ''} style="width:17px;height:17px;"/><span>Live တွင် စိန် / UC လက်ဆောင် လက်ခံမည်</span></label>
+          <select id="tsGgGm" class="ts-select"><option value="MLBB" ${cfg.game === 'MLBB' ? 'selected' : ''}>MLBB</option><option value="PUBG" ${cfg.game === 'PUBG' ? 'selected' : ''}>PUBG</option><option value="Free Fire" ${cfg.game === 'Free Fire' ? 'selected' : ''}>Free Fire</option></select>
+          <div class="ts-grid-2" style="margin-top:6px;"><input id="tsGgId" class="ts-input" value="${esc(cfg.gameId || '')}" placeholder="Game ID *"/><input id="tsGgSv" class="ts-input" value="${esc(cfg.serverId || '')}" placeholder="Server ID (MLBB)"/></div>
+          <button type="button" id="tsGgSvBtn" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:8px;">Game ID သိမ်းဆည်းမည်</button>
+        </div>
+        <div class="ts-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:13px;color:#FCA5A5;">Block ထားသော အကောင့်စာရင်း (${blk.length})</strong>
+            <button type="button" id="tsRptViewer" class="ts-btn ts-btn-danger ts-btn-sm">အကောင့် တိုင်ကြားမည်</button>
+          </div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="tsBlkInp" class="ts-input" placeholder="Block လုပ်မည့် TV-XXXXXX"/><button type="button" id="tsBlkBtn" class="ts-btn ts-btn-danger ts-btn-sm">Block</button></div>
+          ${blk.length ? blk.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);font-size:12px;"><span>${esc(x.userName)} (${esc(x.userId)})</span><button type="button" class="ts-btn ts-btn-sm ts-unblk" data-u="${esc(x.userId)}">ပြန်ဖြည်မည်</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12px;">Block ထားသူ မရှိသေးပါ။</div>'}
+        </div>`;
+        b.querySelector('#tsGgSvBtn').onclick = async () => {
+          const gid = b.querySelector('#tsGgId').value.trim(), on = b.querySelector('#tsGgOn').checked;
+          if (on && !gid) return toast('စိန်လက်ခံရန် Game ID ထည့်ပါ', false);
+          await fetch(api('/api/suite/studio/gift-config'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ acceptGameGifts: on && Boolean(gid), game: b.querySelector('#tsGgGm').value, gameId: gid, serverId: b.querySelector('#tsGgSv').value.trim() }) });
+          toast('Game ID သိမ်းဆည်းပြီးပါပြီ');
+          refreshStudioMe();
+        };
+        b.querySelector('#tsRptViewer').onclick = () => S.openReportModal();
+        b.querySelector('#tsBlkBtn').onclick = async () => {
+          const u = b.querySelector('#tsBlkInp').value.trim(); if (!u) return;
+          await fetch(api('/api/suite/studio/block-viewer'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ userId: u }) });
+          toast('Block လုပ်ပြီးပါပြီ'); openCreatorHub('tools');
+        };
+        b.querySelectorAll('.ts-unblk').forEach((ub) => {
+          ub.onclick = async () => {
+            await fetch(api('/api/suite/studio/block-viewer'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ userId: ub.dataset.u, unblock: true }) });
+            toast('Block ပြန်ဖြည်ပြီးပါပြီ'); openCreatorHub('tools');
+          };
+        });
+      }
+    };
+    ov.querySelectorAll('[data-ht]').forEach((tb) => {
+      tb.onclick = () => { tab = tb.dataset.ht; ov.querySelectorAll('[data-ht]').forEach((x) => x.classList.toggle('active', x === tb)); draw(); };
+    });
+    draw();
+  }
+
+  function wireStudioUI() {
+    document.getElementById('tsBmTryBtn')?.addEventListener('click', () => S.openBlueMarkWizard());
+    document.getElementById('tsBmCloseBtn')?.addEventListener('click', () => { sessionStorage.setItem('ts_bm_x', '1'); const b = document.getElementById('tsBmBanner'); if (b) b.style.display = 'none'; });
+    if (sessionStorage.getItem('ts_bm_x') === '1') { const b = document.getElementById('tsBmBanner'); if (b) b.style.display = 'none'; }
+
+    // Strict TIVO SHOP Account Link Gate on GO LIVE!
+    const realGo = document.getElementById('stGoLiveBtn'), realStop = document.getElementById('stStopLiveBtn');
+    const pcPill = document.getElementById('tsPcLivePill'), pcTxt = document.getElementById('tsPcLiveTxt'), monTag = document.getElementById('stLiveBadge');
+    if (realGo && !realGo.dataset.tsGate) {
+      realGo.dataset.tsGate = '1';
+      realGo.addEventListener('click', (e) => {
+        if (meData && !meData.canGoLivePublicly) {
+          e.preventDefault(); e.stopImmediatePropagation();
+          toast('TIVO SHOP အသုံးပြုသူများ Live မြင်နိုင်ရန် TIVO SHOP အကောင့် ချိတ်ဆက်ပါ', false);
+          openLinkShopModal();
+        }
+      }, true);
+    }
+
+    const syncLiveHud = () => {
+      const badgeTxt = (monTag?.textContent || '').trim().toUpperCase();
+      const stopVis = realStop && getComputedStyle(realStop).display !== 'none' && !realStop.classList.contains('hidden');
+      const liveNow = Boolean(stopVis || (/ON AIR|LIVE/.test(badgeTxt) && !/STANDBY|OFFLINE/.test(badgeTxt)));
+      if (monTag) monTag.classList.toggle('standby', !liveNow);
+      if (pcPill && pcTxt) {
+        pcPill.classList.toggle('onair', liveNow);
+        if (liveNow && !liveTick) { liveSec = 0; liveTick = setInterval(() => { liveSec += 1; pcTxt.textContent = `LIVE ${fmtHMS(liveSec)}`; }, 1000); }
+        if (!liveNow) { clearInterval(liveTick); liveTick = null; pcTxt.textContent = 'STANDBY 00:00:00'; }
+      }
+    };
+    if (monTag) new MutationObserver(syncLiveHud).observe(monTag, { childList: true, characterData: true, subtree: true, attributes: true });
+    if (realStop) new MutationObserver(syncLiveHud).observe(realStop, { attributes: true });
+
+    // Quality bar & Drag toggle
+    document.querySelectorAll('#tsQBar [data-q]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.q === activeQ);
+      b.onclick = () => {
+        activeQ = b.dataset.q; localStorage.setItem('tivo_st_quality', activeQ);
+        document.querySelectorAll('#tsQBar [data-q]').forEach((x) => x.classList.toggle('active', x === b));
+        const sp = document.getElementById('tsPcSpec'); if (sp) sp.textContent = PRESETS[activeQ].label;
+        toast(`Quality: ${PRESETS[activeQ].label}`);
+      };
+    });
+    const dragBtn = document.getElementById('tsDragBtn');
+    if (dragBtn) dragBtn.onclick = () => { const on = document.body.classList.toggle('ts-drag-on'); dragBtn.textContent = on ? 'Drag: ON' : 'Drag: OFF'; dragBtn.classList.toggle('on', on); };
+
+    // Action Dock controls
+    document.getElementById('tsFlipBtn')?.addEventListener('click', () => { (document.getElementById('stFlipCamBtn') || document.getElementById('stPickCamBtn'))?.click(); });
+    document.getElementById('tsMuteBtn')?.addEventListener('click', () => {
+      micMuted = !micMuted;
+      document.getElementById('tsMuteBtn')?.classList.toggle('muted', micMuted);
+      activeAudioTracks.forEach((tr) => { try { tr.enabled = !micMuted; } catch (_) {} });
+      const mc = document.getElementById('stMicAudToggle');
+      if (mc) { mc.checked = !micMuted; mc.dispatchEvent(new Event('change')); }
+      toast(micMuted ? 'Mic အသံပိတ်ပြီးပါပြီ' : 'Mic အသံဖွင့်ပြီးပါပြီ');
+    });
+    document.getElementById('tsScreenBtn')?.addEventListener('click', () => { (document.getElementById('stPickScreenBtn') || document.getElementById('stQuickScreenBtn'))?.click(); });
+    document.getElementById('tsMirrorBtn')?.addEventListener('click', () => {
+      camMirrored = !camMirrored;
+      const cv = document.getElementById('studioCanvas');
+      if (cv) cv.style.transform = camMirrored ? 'scaleX(-1)' : '';
+      document.getElementById('tsMirrorBtn')?.classList.toggle('active', camMirrored);
+    });
+    document.getElementById('stFullScreenLiveBtn')?.addEventListener('click', () => {
+      const m = document.getElementById('stMonitorShell');
+      setTimeout(() => { if (m && !m.classList.contains('is-fullscreen') && !document.fullscreenElement) m.requestFullscreen?.().catch(() => {}); }, 100);
+    });
+
+    // PC Left Sources & Audio + Scoreboard
+    ['tsShopPill', 'tsPcShopPill'].forEach((id) => document.getElementById(id)?.addEventListener('click', openLinkShopModal));
+    ['tsGiftBtn', 'tsPcGiftBtn'].forEach((id) => document.getElementById(id)?.addEventListener('click', () => openCreatorHub('exchange')));
+    document.getElementById('tsSrcCam')?.addEventListener('click', () => document.getElementById('stPickCamBtn')?.click());
+    document.getElementById('tsSrcScr')?.addEventListener('click', () => document.getElementById('stPickScreenBtn')?.click());
+    document.getElementById('tsSrcDual')?.addEventListener('click', () => { enforceActiveTab('sources'); });
+    document.getElementById('tsSrcBlur')?.addEventListener('click', () => { const bg = document.getElementById('stCamBgModeSel'); if (bg) { bg.value = bg.value === 'blur' ? 'none' : 'blur'; bg.dispatchEvent(new Event('change')); toast(`Background: ${bg.value}`); } });
+    document.getElementById('tsMicSlider')?.addEventListener('input', (e) => { const v = Number(e.target.value || 100), pct = Math.min(100, Math.round(v / 2)); const b1 = document.getElementById('tsMicBar1'), b2 = document.getElementById('tsMicBar2'); if (b1) b1.style.width = `${pct}%`; if (b2) b2.style.width = `${Math.max(5, pct - 6)}%`; const o = document.getElementById('stMicAudVol'); if (o) { o.value = String(v / 100); o.dispatchEvent(new Event('input')); } });
+    document.getElementById('tsGameSlider')?.addEventListener('input', (e) => { const v = Number(e.target.value || 100), pct = Math.min(100, Math.round((v / 150) * 100)); const b1 = document.getElementById('tsGameBar1'), b2 = document.getElementById('tsGameBar2'); if (b1) b1.style.width = `${pct}%`; if (b2) b2.style.width = `${Math.max(5, pct - 6)}%`; const o = document.getElementById('stIntAudVol'); if (o) { o.value = String(v / 100); o.dispatchEvent(new Event('input')); } });
+
+    const pullSc = () => {
+      const sv = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      sv('tsScAV', document.getElementById('stScoreAVal')?.textContent || '0');
+      sv('tsScBV', document.getElementById('stScoreBVal')?.textContent || '0');
+      sv('tsTeamALbl', document.getElementById('stTeamAName')?.value || 'TEAM ALPHA');
+      sv('tsTeamBLbl', document.getElementById('stTeamBName')?.value || 'TEAM OMEGA');
+    };
+    document.getElementById('tsScAM')?.addEventListener('click', () => { document.getElementById('stScoreAMinus')?.click(); setTimeout(pullSc, 40); });
+    document.getElementById('tsScAP')?.addEventListener('click', () => { document.getElementById('stScoreAPlus')?.click(); setTimeout(pullSc, 40); });
+    document.getElementById('tsScBM')?.addEventListener('click', () => { document.getElementById('stScoreBMinus')?.click(); setTimeout(pullSc, 40); });
+    document.getElementById('tsScBP')?.addEventListener('click', () => { document.getElementById('stScoreBPlus')?.click(); setTimeout(pullSc, 40); });
+    document.getElementById('tsWinBtn')?.addEventListener('click', () => { document.getElementById('stLiveWinABtn')?.click(); toast('Winner Banner ပြသပြီးပါပြီ'); });
+    document.getElementById('tsSyncBtn')?.addEventListener('click', () => { document.getElementById('stSyncOverlayBtn')?.click(); pullSc(); toast('Live Scoreboard ချိတ်ပြီးပါပြီ'); });
+
+    // Profile Rows (Mockup 3)
+    document.getElementById('tsRowEx')?.addEventListener('click', () => openCreatorHub('exchange'));
+    document.getElementById('tsRowVid')?.addEventListener('click', () => openCreatorHub('videos'));
+    document.getElementById('tsRowFol')?.addEventListener('click', () => openCreatorHub('followers'));
+    document.getElementById('tsRowLk')?.addEventListener('click', openLinkShopModal);
+    document.getElementById('stOpenBlueMarkBtn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openBlueMarkWizard(); }, true);
+
+    // Theme toggle
+    document.getElementById('stThemeCycleBtn')?.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('tivo_theme', next);
+    });
+    const savedTh = localStorage.getItem('tivo_theme');
+    if (savedTh) document.documentElement.setAttribute('data-theme', savedTh);
+
+    // Nav tabs & chat observer
+    document.addEventListener('click', (e) => {
+      const nav = e.target.closest('[data-st-nav]');
+      if (nav) setTimeout(() => enforceActiveTab(nav.getAttribute('data-st-nav')), 25);
+    }, true);
+    const feed = document.getElementById('stInlineCmFeed');
+    if (feed) new MutationObserver(enhanceChatLines).observe(feed, { childList: true });
+
+    if (typeof io === 'function' && !window._tsStudioSock) {
+      window._tsStudioSock = true;
+      try {
+        const s = io(api('') || undefined);
+        s.on('suite:live-gift', (g) => { showStageGiftAlert(g); refreshStudioMe(); });
+      } catch (_) {}
+    }
+
+    enforceActiveTab(); pullSc(); syncLiveHud(); enhanceChatLines(); refreshStudioMe();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireStudioUI, 180));
+  else setTimeout(wireStudioUI, 180);
+})();

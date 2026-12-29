@@ -1,0 +1,177 @@
+/* TIVO v45.2.0 Official Suite — High-Craft UI (Shop + Studio + Admin) */
+.ts-toast {
+  position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  z-index: 10900; display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-radius: 12px; background: rgba(11, 19, 36, 0.96);
+  color: #F8FAFC; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  max-width: min(92vw, 460px); overflow: hidden; text-overflow: ellipsis;
+  border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(12px);
+}
+.ts-toast.err { border-color: rgba(239, 68, 68, 0.6); }
+.ts-toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; flex-shrink: 0; }
+.ts-toast.err .ts-toast-dot { background: #EF4444; }
+
+.ts-modal-ov {
+  position: fixed; inset: 0; z-index: 10500;
+  background: rgba(3, 7, 18, 0.84); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.ts-modal-box {
+  width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto;
+  background: linear-gradient(180deg, #101B33 0%, #0A1121 100%);
+  border: 1px solid rgba(56, 189, 248, 0.34); border-radius: 18px; padding: 18px;
+  color: #F8FAFC; box-shadow: 0 22px 48px rgba(0, 0, 0, 0.62);
+}
+.ts-card {
+  background: linear-gradient(180deg, #111D36 0%, #0B1324 100%);
+  border: 1px solid rgba(148, 163, 184, 0.20); border-radius: 14px;
+  padding: 13px; margin-bottom: 10px; color: #F8FAFC;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.ts-lbl { display: block; font-size: 12px; font-weight: 700; color: #94A3B8; margin: 8px 0 4px; }
+.ts-input, .ts-select, .ts-textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  background: #070C17; color: #F8FAFC; border: 1px solid rgba(148, 163, 184, 0.24);
+  font-size: 13px; outline: none; box-sizing: border-box;
+}
+.ts-input:focus, .ts-select:focus, .ts-textarea:focus { border-color: #38BDF8; }
+.ts-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 38px; padding: 8px 14px; border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.24); background: #162542; color: #F8FAFC;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 0 rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+.ts-btn:active { transform: translateY(1px); }
+.ts-btn-primary { background: linear-gradient(135deg, #2563EB, #0EA5E9); border-color: rgba(125, 211, 252, 0.45); color: #FFFFFF; }
+.ts-btn-success { background: linear-gradient(135deg, #10B981, #059669); border-color: rgba(110, 231, 183, 0.45); color: #FFFFFF; }
+.ts-btn-danger  { background: linear-gradient(135deg, #EF4444, #B91C1C); border-color: rgba(252, 165, 165, 0.45); color: #FFFFFF; }
+.ts-btn-gold    { background: linear-gradient(135deg, #D97706, #F59E0B); border-color: rgba(253, 224, 71, 0.5); color: #FFFFFF; }
+.ts-btn-sm { min-height: 31px; padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+.ts-btn-block { width: 100%; }
+
+.ts-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 800; background: rgba(56, 189, 248, 0.16); color: #7DD3FC;
+  border: 1px solid rgba(56, 189, 248, 0.34);
+}
+.ts-pill-green { background: rgba(16, 185, 129, 0.18); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.45); }
+.ts-pill-red   { background: rgba(239, 68, 68, 0.20); color: #FCA5A5; border-color: rgba(239, 68, 68, 0.50); }
+.ts-pill-gold  { background: rgba(245, 158, 11, 0.20); color: #FDE047; border-color: rgba(250, 204, 21, 0.50); }
+
+.ts-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+.ts-tab { flex: 0 0 auto; padding: 7px 13px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.22); background: #0C1527; color: #94A3B8; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.ts-tab.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); border-color: rgba(125, 211, 252, 0.45); color: #FFFFFF; }
+.ts-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 9px; }
+.ts-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+
+/* Gift Picker Tile */
+.ts-gift-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.20);
+  background: #0A1222; color: #F8FAFC; cursor: pointer; text-align: center;
+}
+.ts-gift-tile.selected { border-color: #FACC15; background: rgba(245, 158, 11, 0.16); box-shadow: 0 0 0 1px #FACC15; }
+.ts-gift-tile strong { font-size: 11.5px; color: #FFFFFF; }
+.ts-gift-tile small { font-size: 10.5px; color: #FDE047; font-weight: 800; }
+.ts-gift-tile em { font-style: normal; font-size: 9.5px; color: #94A3B8; }
+
+/* Tap-to-Heart Floating Hearts */
+.ts-float-heart {
+  position: fixed; z-index: 10400; pointer-events: none;
+  width: 28px; height: 28px; transform: translate(-50%, -50%);
+  animation: tsHeartRise 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes tsHeartRise {
+  0%   { opacity: 0.96; transform: translate(-50%, -50%) scale(0.7); }
+  35%  { opacity: 1;    transform: translate(-50%, -115%) scale(1.22); }
+  100% { opacity: 0;    transform: translate(-50%, -240%) scale(0.85); }
+}
+
+/* YouTube-Style Highlights & Video Cards */
+.ts-yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+.ts-yt-card {
+  background: linear-gradient(180deg, #101A30 0%, #0A1222 100%);
+  border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.42);
+}
+.ts-yt-media { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #03060E; cursor: pointer; overflow: hidden; }
+.ts-yt-media video, .ts-yt-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ts-yt-play {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(2, 6, 23, 0.34); color: #FFFFFF;
+}
+.ts-yt-body { padding: 11px 12px; }
+.ts-yt-row { display: flex; align-items: flex-start; gap: 10px; }
+.ts-yt-av { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1.5px solid rgba(56, 189, 248, 0.5); flex-shrink: 0; }
+.ts-yt-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.12); }
+
+/* Real Face Scan Live Camera Ring */
+.ts-face-ring {
+  position: relative; width: 224px; height: 224px; margin: 10px auto; border-radius: 50%;
+  overflow: hidden; border: 3.5px solid #38BDF8; background: #030712;
+  box-shadow: 0 0 28px rgba(56, 189, 248, 0.34);
+}
+.ts-face-ring.verified { border-color: #10B981; box-shadow: 0 0 28px rgba(16, 185, 129, 0.45); }
+.ts-face-ring video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.ts-face-guide {
+  position: absolute; inset: 14px; border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.55); pointer-events: none;
+}
+
+/* Social Stats Bar on User Profile */
+.ts-social-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.ts-social-box {
+  padding: 11px 6px; border-radius: 12px; text-align: center;
+  background: linear-gradient(180deg, #13203A 0%, #0C1527 100%);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.ts-social-box strong { display: block; font-size: 16px; font-weight: 900; color: #FFFFFF; }
+.ts-social-box small { display: block; font-size: 10.5px; color: #94A3B8; margin-top: 2px; }
+
+/* Live Watch Dock on TIVO SHOP live.html */
+.ts-live-dock {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 10px 12px; margin: 10px 0; border-radius: 14px;
+  background: linear-gradient(180deg, #111D36 0%, #0B1324 100%);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+}
+.ts-live-gift-pop {
+  position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 10450;
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(37, 99, 235, 0.92));
+  border: 1.5px solid #FACC15; color: #FFFFFF; max-width: min(94vw, 440px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+.ts-live-gift-pop img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; border: 2px solid #FACC15; flex-shrink: 0; }
+
+/* Admin Suite Sidebar Integration */
+.ts-adm-btn {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid transparent;
+  background: transparent; color: #CBD5E1; font-size: 12.5px; font-weight: 700;
+  cursor: pointer; text-align: left;
+}
+.ts-adm-btn:hover { background: rgba(56, 189, 248, 0.12); color: #FFFFFF; }
+.ts-adm-btn.active { background: linear-gradient(135deg, rgba(37, 99, 235, 0.32), rgba(14, 165, 233, 0.18)); border-color: rgba(56, 189, 248, 0.45); color: #FFFFFF; }
+.ts-adm-left { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.ts-perm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.ts-perm-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; background: #070C17;
+  border: 1px solid rgba(148, 163, 184, 0.16); font-size: 12.5px; color: #E2E8F0; cursor: pointer;
+}
+
+/* Light Mode Support */
+html[data-theme="light"] .ts-modal-box, html[data-theme="light"] .ts-card,
+html[data-theme="light"] .ts-yt-card, html[data-theme="light"] .ts-social-box,
+html[data-theme="light"] .ts-live-dock {
+  background: #FFFFFF !important; color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .ts-social-box strong { color: #0F172A !important; }
+html[data-theme="light"] .ts-input, html[data-theme="light"] .ts-select, html[data-theme="light"] .ts-textarea,
+html[data-theme="light"] .ts-gift-tile, html[data-theme="light"] .ts-tab {
+  background: #F8FAFC !important; color: #0F172A !important; border-color: rgba(15, 23, 42, 0.16) !important;
+}

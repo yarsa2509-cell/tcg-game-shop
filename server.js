@@ -1,3 +1,4 @@
+import { createGeoBlockMiddleware, mountTivoSuiteEngine } from './services/tivoSuiteEngine.js';
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
@@ -20,10 +21,11 @@ const multistreamRelay = require('./services/multistreamRelay');
 const { syncAllOfficialAssets, loadManifest, loadMlbbHeroCatalog, saveManifest, downloadImageToFile, OFFICIAL_ITEMS } = require('./scripts/sync-official-assets');
 
 const app = express();
+app.use(createGeoBlockMiddleware());
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '45.1.0';
+const APP_VERSION = '45.2.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -5888,6 +5890,17 @@ app.get('/profile', (req, res) => res.sendFile(path.join(__dirname, 'public', 'p
 app.get('/support', (req, res) => res.sendFile(path.join(__dirname, 'public', 'support.html')));
 app.get('/auth', (req, res) => res.sendFile(path.join(__dirname, 'public', 'auth.html')));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+
+
+// === TIVO_V452_SUITE_MOUNT ===
+mountTivoSuiteEngine({
+  app,
+  io: typeof io !== 'undefined' ? io : null,
+  getCoreState: () => (db),
+  saveCoreState: () => { ; },
+  resolveShopUser: getAuthUser,
+  resolveStudioAccount: getAuthStudioAccount,
+});
 
 server.listen(PORT, () => {
   console.log(`TIVO SHOP v${APP_VERSION} running on port ${PORT} (storage: ${dbStore.getStorageMode()})`);

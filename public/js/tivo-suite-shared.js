@@ -1,0 +1,487 @@
+(function () {
+  'use strict';
+
+  const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
+  const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const isStudio = location.pathname.toLowerCase().includes('studio');
+  const isAdmin = location.pathname.toLowerCase().includes('admin');
+
+  function getShopToken() {
+    for (const k of ['tivo_token', 'tcg_token', 'tcg_user_token', 'auth_token']) {
+      const v = localStorage.getItem(k);
+      if (v && v.length > 8) return v;
+    }
+    return '';
+  }
+  function getStudioToken() {
+    return localStorage.getItem('tivo_studio_token') || localStorage.getItem('studio_token') || '';
+  }
+  function getToken() { return isStudio ? getStudioToken() : getShopToken(); }
+  function authHdr() {
+    const tk = getToken();
+    return tk ? { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` } : { 'Content-Type': 'application/json' };
+  }
+
+  function toast(msg, ok = true) {
+    document.querySelector('.ts-toast')?.remove();
+    const d = document.createElement('div');
+    d.className = `ts-toast ${ok ? '' : 'err'}`;
+    d.innerHTML = `<span class="ts-toast-dot"></span><span>${esc(msg)}</span>`;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 3600);
+  }
+
+  // Real Browser TTS Voice Announcer (Supports Myanmar / English fallback smoothly)
+  function speakGiftVoice(text) {
+    try {
+      if (!text || typeof window.speechSynthesis === 'undefined') return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      const voices = window.speechSynthesis.getVoices() || [];
+      const myV = voices.find((v) => /my|burm/i.test(v.lang)) || voices.find((v) => /en/i.test(v.lang));
+      if (myV) u.voice = myV;
+      u.lang = myV?.lang || 'my-MM';
+      u.rate = 0.96;
+      u.pitch = 1.04;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  // Persistent Device Fingerprint + Real Model Hint (navigator.userAgentData when supported)
+  function getDeviceId() {
+    let id = localStorage.getItem('tivo_device_uid');
+    if (!id) {
+      id = 'DEV-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem('tivo_device_uid', id);
+    }
+    return id;
+  }
+
+  async function detectModelHint() {
+    try {
+      if (navigator.userAgentData?.getHighEntropyValues) {
+        const hv = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+        if (hv?.model) return `${hv.model} (${hv.platform || ''})`.trim();
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function showTwoDeviceSecurityModal(devices) {
+    if (document.getElementById('tsTwoDevModal') || sessionStorage.getItem('ts_2dev_ack') === '1') return;
+    const ov = document.createElement('div');
+    ov.id = 'tsTwoDevModal';
+    ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:440px;border-color:rgba(239,68,68,0.55);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15.5px;color:#FCA5A5;">အကောင့်လုံခြုံရေး သတိပေးချက်</strong>
+        <button type="button" id="ts2dX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <div class="ts-card" style="font-size:12.5px;color:#E2E8F0;line-height:1.55;">
+        သင့်အကောင့်ကို လက်ရှိတွင် <strong>စက် ${devices.length} လုံး</strong> ဖြင့် တစ်ပြိုင်တည်း ဝင်ရောက်အသုံးပြုနေပါသည်။ အကောင့်လုံခြုံရေးအတွက် သင်မသိသော စက်များမှ ချက်ချင်းထွက်ခိုင်းနိုင်ပါသည်။
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+        ${devices.map((d) => `<div style="padding:8px 10px;border-radius:10px;background:#070C17;border:1px solid rgba(148,163,184,0.18);font-size:12px;">
+          <div style="display:flex;justify-content:space-between;gap:6px;">
+            <strong>${esc(d.model)} (${esc(d.os)})</strong>
+            ${d.isCurrent ? '<span class="ts-pill ts-pill-green">လက်ရှိဖုန်း</span>' : '<span class="ts-pill ts-pill-red">အခြားစက်</span>'}
+          </div>
+          <small style="color:#94A3B8;">${esc(d.browser)} • ${esc(d.country || '-')} • ${new Date(d.lastSeen).toLocaleString()}</small>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="ts2dKill" class="ts-btn ts-btn-danger" style="flex:1;">အခြားစက်အားလုံး ထွက်ခိုင်းမည်</button>
+        <button type="button" id="ts2dOk" class="ts-btn">နားလည်ပါပြီ</button>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#ts2dX').onclick = () => { sessionStorage.setItem('ts_2dev_ack', '1'); ov.remove(); };
+    ov.querySelector('#ts2dOk').onclick = () => { sessionStorage.setItem('ts_2dev_ack', '1'); ov.remove(); };
+    ov.querySelector('#ts2dKill').onclick = async () => {
+      const r = await (await fetch(api('/api/suite/device/logout-others'), {
+        method: 'POST', headers: authHdr(), body: JSON.stringify({ deviceId: getDeviceId() }),
+      })).json();
+      toast(r.message || 'အခြားစက်များမှ ထွက်ခိုင်းပြီးပါပြီ', r.ok);
+      ov.remove();
+    };
+  }
+
+  async function sendDeviceHeartbeat() {
+    if (isAdmin || !getToken()) return;
+    try {
+      const modelHint = await detectModelHint();
+      const d = await (await fetch(api('/api/suite/device/heartbeat'), {
+        method: 'POST', headers: authHdr(),
+        body: JSON.stringify({ deviceId: getDeviceId(), modelHint }),
+      })).json();
+      if (d?.deviceBlocked) {
+        toast('လုံခြုံရေးအရ ဤစက်မှ အကောင့်ထွက်ခိုင်းထားပါသည်။ ပြန်လည်ဝင်ရောက်ပါ။', false);
+        if (isStudio) localStorage.removeItem('tivo_studio_token');
+        else { localStorage.removeItem('tivo_token'); localStorage.removeItem('tcg_token'); }
+        setTimeout(() => location.reload(), 1600);
+        return;
+      }
+      if (d?.strictTwoDeviceSecurity && d?.multiDeviceDetected && Array.isArray(d.activeDevices)) {
+        showTwoDeviceSecurityModal(d.activeDevices);
+      }
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 3-STEP BLUE MARK VERIFICATION WIZARD (REAL CAMERA FACE SCAN + 1-MO FREE + 1-3 MO PAID)
+  // =========================================================================
+  async function openBlueMarkWizard() {
+    if (!getToken()) return toast('Blue Mark လျှောက်ထားရန် အကောင့်အရင်ဝင်ပါ', false);
+    document.getElementById('tsBlueMarkModal')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'tsBlueMarkModal';
+    ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15.5px;">တရားဝင် Blue Mark အတည်ပြုစနစ်</strong>
+        <button type="button" id="tsBmX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <div id="tsBmBody" style="font-size:13px;color:#CBD5E1;padding:10px 0;">အချက်အလက် စစ်ဆေးနေသည်...</div>
+    </div>`;
+    document.body.appendChild(ov);
+
+    let camStream = null;
+    const stopCam = () => { try { camStream?.getTracks?.().forEach((tr) => tr.stop()); } catch (_) {} camStream = null; };
+    const closeAll = () => { stopCam(); ov.remove(); };
+    ov.querySelector('#tsBmX').onclick = closeAll;
+
+    try {
+      const [stRes, cfgRes] = await Promise.all([
+        fetch(api('/api/suite/bluemark/status'), { headers: authHdr(), cache: 'no-store' }).then((r) => r.json()),
+        fetch(api('/api/suite/public-config'), { cache: 'no-store' }).then((r) => r.json()),
+      ]);
+      const body = ov.querySelector('#tsBmBody');
+      if (!stRes.ok) { body.textContent = stRes.error || 'အချက်အလက် ရယူမရပါ'; return; }
+
+      if (stRes.active) {
+        const exp = stRes.record?.expiresAt ? new Date(stRes.record.expiresAt).toLocaleDateString() : '-';
+        body.innerHTML = `<div class="ts-card" style="border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.12);">
+          <strong style="color:#6EE7B7;display:block;font-size:14.5px;">သင့်အကောင့်သည် တရားဝင် Blue Mark ရရှိထားပြီးဖြစ်ပါသည်</strong>
+          <div style="font-size:12.5px;color:#E2E8F0;margin-top:6px;">သက်တမ်းကုန်ဆုံးရက်: <strong>${esc(exp)}</strong></div>
+          <div style="font-size:12px;color:#94A3B8;margin-top:6px;">အကောင့်တစ်ခုလျှင် Blue Mark တစ်ခုသာ ရရှိမည်ဖြစ်ပြီး သက်တမ်းကုန်ဆုံးပြီးမှသာ ၁ လ မှ ၃ လ အထိ ထပ်မံသက်တမ်းတိုးနိုင်ပါမည်။</div>
+        </div>`;
+        return;
+      }
+
+      if (stRes.pendingApp) {
+        body.innerHTML = `<div class="ts-card" style="border-color:rgba(56,189,248,0.5);">
+          <strong style="color:#38BDF8;display:block;font-size:14px;">လျှောက်လွှာ စစ်ဆေးနေဆဲဖြစ်ပါသည်</strong>
+          <div style="font-size:12.5px;color:#CBD5E1;margin-top:6px;line-height:1.55;">သင့် Blue Mark လျှောက်လွှာ (${esc(stRes.pendingApp.id)}) ကို လက်ခံရရှိထားပြီး ၃ ရက်အတွင်း စစ်ဆေးအကြောင်းပြန်ပေးပါမည်။</div>
+        </div>`;
+        return;
+      }
+
+      const banks = cfgRes?.banks || [];
+      const form = { fullName: '', age: '', phone: '', gmail: '', securityPin: '', facePhotoBase64: '', faceLivenessScore: 0, faceSharpnessScore: 0, isFreeTrial: Boolean(stRes.trialEligible), planMonths: 1, paymentMethod: 'bank', bankName: banks[0]?.name || 'KBZPay', txId: '', slipBase64: '' };
+      let step = 1;
+
+      const renderStep = () => {
+        stopCam();
+        const stepBar = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
+          <div class="ts-pill ${step === 1 ? 'ts-pill-gold' : step > 1 ? 'ts-pill-green' : ''}" style="justify-content:center;">၁. ကိုယ်ရေးအချက်</div>
+          <div class="ts-pill ${step === 2 ? 'ts-pill-gold' : step > 2 ? 'ts-pill-green' : ''}" style="justify-content:center;">၂. မျက်နှာစကန်</div>
+          <div class="ts-pill ${step === 3 ? 'ts-pill-gold' : ''}" style="justify-content:center;">၃. အတည်ပြု/ငွေချေ</div>
+        </div>`;
+
+        if (step === 1) {
+          body.innerHTML = `${stepBar}
+            <div class="ts-card" style="font-size:12px;color:#CBD5E1;">
+              တရားဝင် Blue Mark ရရှိခြင်းဖြင့် သင့်အကောင့်လုံခြုံရေးကို ပိုမိုမြှင့်တင်ပေးမည်ဖြစ်ပြီး အကောင့်တစ်ခုလျှင် တစ်ခုသာ လျှောက်ထားနိုင်ပါသည်။
+            </div>
+            <label class="ts-lbl">အမည်အပြည့်အစုံ *</label>
+            <input id="bmName" class="ts-input" value="${esc(form.fullName)}" placeholder="ဥပမာ — ကျော်ဇင်"/>
+            <div class="ts-grid-2">
+              <div><label class="ts-lbl">အသက် (${stRes.minAge}+) *</label><input id="bmAge" type="number" class="ts-input" value="${esc(form.age)}" placeholder="22"/></div>
+              <div><label class="ts-lbl">ဖုန်းနံပါတ် *</label><input id="bmPhone" class="ts-input" value="${esc(form.phone)}" placeholder="09xxxxxxxxx"/></div>
+            </div>
+            <label class="ts-lbl">Gmail လိပ်စာ *</label>
+            <input id="bmGmail" type="email" class="ts-input" value="${esc(form.gmail)}" placeholder="you@gmail.com"/>
+            <label class="ts-lbl">အကောင့်လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး) *</label>
+            <input id="bmPin" type="password" maxlength="6" class="ts-input" value="${esc(form.securityPin)}" placeholder="6-digit PIN"/>
+            <button type="button" id="bmNext1" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">အဆင့် ၂ — မျက်နှာစကန်ဖတ်ရန် ဆက်သွားမည်</button>`;
+          body.querySelector('#bmNext1').onclick = () => {
+            form.fullName = body.querySelector('#bmName').value.trim();
+            form.age = body.querySelector('#bmAge').value.trim();
+            form.phone = body.querySelector('#bmPhone').value.trim();
+            form.gmail = body.querySelector('#bmGmail').value.trim();
+            form.securityPin = body.querySelector('#bmPin').value.trim();
+            if (!form.fullName || Number(form.age) < Number(stRes.minAge || 16)) return toast(`အမည်နှင့် အသက် (${stRes.minAge}+) အမှန်ထည့်ပါ`, false);
+            if (form.phone.length < 7 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.gmail)) return toast('ဖုန်းနံပါတ်နှင့် Gmail အမှန်ထည့်ပါ', false);
+            if (!/^\d{6}$/.test(form.securityPin)) return toast('လုံခြုံရေး PIN ဂဏန်း ၆ လုံး ထည့်ပါ', false);
+            step = 2; renderStep();
+          };
+        } else if (step === 2) {
+          body.innerHTML = `${stepBar}
+            <div class="ts-card" style="text-align:center;">
+              <strong style="display:block;font-size:13.5px;color:#38BDF8;">တကယ့်ကင်မရာဖြင့် မျက်နှာစကန်ဖတ်ခြင်း (Live Face Scan)</strong>
+              <small id="bmScanHint" style="display:block;color:#CBD5E1;margin-top:4px;">ကင်မရာဖွင့်ပြီး စက်ဝိုင်းအတွင်း မျက်နှာတည့်တည့်ကြည့်၍ ဘယ်/ညာ အနည်းငယ်လှည့်ပေးပါ။</small>
+              <div id="bmRing" class="ts-face-ring">
+                <video id="bmVid" autoplay playsinline muted></video>
+                <div class="ts-face-guide"></div>
+              </div>
+              <div id="bmProgTxt" style="font-size:12px;color:#FDE047;font-weight:700;margin-bottom:8px;">ကင်မရာ မဖွင့်ရသေးပါ</div>
+              <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" id="bmStartCam" class="ts-btn ts-btn-primary">ကင်မရာဖွင့်၍ စကန်စမည်</button>
+                <button type="button" id="bmBack1" class="ts-btn">နောက်ပြန်</button>
+              </div>
+            </div>`;
+          body.querySelector('#bmBack1').onclick = () => { step = 1; renderStep(); };
+          body.querySelector('#bmStartCam').onclick = async () => {
+            const btn = body.querySelector('#bmStartCam');
+            const vid = body.querySelector('#bmVid');
+            const hint = body.querySelector('#bmScanHint');
+            const prog = body.querySelector('#bmProgTxt');
+            btn.disabled = true;
+            try {
+              camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+              vid.srcObject = camStream;
+              await vid.play();
+              const cv = document.createElement('canvas'); cv.width = 160; cv.height = 120;
+              const cx = cv.getContext('2d', { willReadFrequently: true });
+              let prevFrame = null, motionHits = 0, sharpSum = 0, ticks = 0;
+
+              prog.textContent = 'အဆင့် ၁/၃ — မျက်နှာတည့်တည့် ကြည့်နေပါ...';
+              const iv = setInterval(() => {
+                if (!camStream || vid.readyState < 2) return;
+                cx.drawImage(vid, 0, 0, 160, 120);
+                const img = cx.getImageData(0, 0, 160, 120).data;
+                // Compute brightness & edge sharpness in center face region
+                let lum = 0, edges = 0, cnt = 0;
+                for (let y = 24; y < 96; y += 2) {
+                  for (let x = 40; x < 120; x += 2) {
+                    const p = (y * 160 + x) * 4;
+                    const g = (img[p] * 0.3 + img[p + 1] * 0.59 + img[p + 2] * 0.11);
+                    lum += g; cnt += 1;
+                    const gR = (img[p + 4] * 0.3 + img[p + 5] * 0.59 + img[p + 6] * 0.11);
+                    edges += Math.abs(g - gR);
+                  }
+                }
+                const avgLum = lum / Math.max(1, cnt);
+                const avgEdge = edges / Math.max(1, cnt);
+                let diff = 0;
+                if (prevFrame) {
+                  for (let i = 0; i < img.length; i += 16) diff += Math.abs(img[i] - prevFrame[i]);
+                  diff /= (img.length / 16);
+                }
+                prevFrame = new Uint8ClampedArray(img);
+
+                if (avgLum < 25) {
+                  prog.textContent = 'အလင်းရောင် နည်းနေပါသည်။ အလင်းရှိသောနေရာတွင် စကန်ဖတ်ပါ။';
+                  return;
+                }
+                ticks += 1;
+                if (diff > 2.2) motionHits += 1;
+                sharpSum += avgEdge;
+
+                if (ticks === 4) {
+                  hint.textContent = 'အဆင့် ၂/၃ — ခေါင်းကို ဘယ်/ညာ အနည်းငယ် လှည့်ပေးပါ...';
+                  prog.textContent = 'Live မျက်နှာလှုပ်ရှားမှု စစ်ဆေးနေသည် (45%)...';
+                } else if (ticks === 8) {
+                  hint.textContent = 'အဆင့် ၃/၃ — ရှေ့တည့်တည့် ပြန်ကြည့်၍ ငြိမ်နေပါ...';
+                  prog.textContent = 'မျက်နှာကြည်လင်မှု စစ်ဆေးနေသည် (80%)...';
+                } else if (ticks >= 11) {
+                  clearInterval(iv);
+                  const liveness = Math.min(99, Math.max(65, Math.round(55 + motionHits * 7)));
+                  const sharpness = Math.min(99, Math.round((sharpSum / ticks) * 5.2));
+                  if (motionHits < 2) {
+                    btn.disabled = false;
+                    prog.textContent = 'လှုပ်ရှားမှု မတွေ့ရပါ (ပုံအသေမရပါ)။ ခေါင်းအနည်းငယ်လှည့်၍ ပြန်စကန်ပါ။';
+                    return;
+                  }
+                  const cap = document.createElement('canvas'); cap.width = 480; cap.height = 480;
+                  const cctx = cap.getContext('2d');
+                  const side = Math.min(vid.videoWidth || 480, vid.videoHeight || 480);
+                  const sx = ((vid.videoWidth || 480) - side) / 2, sy = ((vid.videoHeight || 480) - side) / 2;
+                  cctx.drawImage(vid, sx, sy, side, side, 0, 0, 480, 480);
+                  form.facePhotoBase64 = cap.toDataURL('image/jpeg', 0.85);
+                  form.faceLivenessScore = liveness;
+                  form.faceSharpnessScore = sharpness;
+                  body.querySelector('#bmRing')?.classList.add('verified');
+                  prog.textContent = `မျက်နှာစကန် အောင်မြင်ပါပြီ (Liveness: ${liveness}%)`;
+                  stopCam();
+                  setTimeout(() => { step = 3; renderStep(); }, 750);
+                }
+              }, 420);
+            } catch (err) {
+              btn.disabled = false;
+              prog.textContent = 'ကင်မရာ ခွင့်ပြုချက် မရရှိပါ။ Browser Settings တွင် Camera ဖွင့်ပေးပါ။';
+            }
+          };
+        } else {
+          const pricePerMonth = Number(stRes.monthlyPriceMmk || 15000);
+          const totalMmk = form.isFreeTrial ? 0 : (form.planMonths * pricePerMonth);
+          body.innerHTML = `${stepBar}
+            <div class="ts-card" style="display:flex;align-items:center;gap:12px;">
+              <img src="${form.facePhotoBase64}" style="width:62px;height:62px;border-radius:50%;object-fit:cover;border:2px solid #10B981;" alt="Face"/>
+              <div style="font-size:12px;">
+                <strong style="color:#6EE7B7;display:block;">Live Face Scan အောင်မြင်ပြီး (${form.faceLivenessScore}%)</strong>
+                <span style="color:#CBD5E1;">${esc(form.fullName)} • အသက် ${esc(form.age)} • ${esc(form.phone)}</span>
+              </div>
+            </div>
+            <div class="ts-card">
+              <strong style="font-size:13px;display:block;margin-bottom:8px;">သက်တမ်း ရွေးချယ်ပါ</strong>
+              ${stRes.trialEligible ? `<label style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:#070C17;margin-bottom:8px;cursor:pointer;font-size:12.5px;">
+                <input type="radio" name="bmMode" value="free" ${form.isFreeTrial ? 'checked' : ''} style="width:17px;height:17px;"/>
+                <span><strong>၁ လ အခမဲ့ အစမ်းသုံး (0 MMK)</strong> — တစ်ကြိမ်သာ ခံစားခွင့်ရှိသည်</span>
+              </label>` : `<div style="font-size:12px;color:#FDE047;margin-bottom:8px;">၁ လ အခမဲ့ အစမ်းသုံးခွင့်ကို အသုံးပြုပြီးဖြစ်၍ ငွေပေးချေမှုဖြင့် ဆက်လက်သက်တမ်းတိုးပါ။</div>`}
+              <label style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:#070C17;cursor:pointer;font-size:12.5px;">
+                <input type="radio" name="bmMode" value="paid" ${!form.isFreeTrial ? 'checked' : ''} style="width:17px;height:17px;"/>
+                <span><strong>ငွေပေးချေ၍ လျှောက်ထားမည် (၁ လ မှ ၃ လ)</strong></span>
+              </label>
+              <div id="bmPaidBox" style="margin-top:10px;${form.isFreeTrial ? 'display:none;' : ''}">
+                <label class="ts-lbl">လအရေအတွက် (၁ လ — ၃ လ)</label>
+                <select id="bmMonths" class="ts-select">
+                  <option value="1" ${form.planMonths === 1 ? 'selected' : ''}>၁ လ — ${(pricePerMonth).toLocaleString()} MMK</option>
+                  <option value="2" ${form.planMonths === 2 ? 'selected' : ''}>၂ လ — ${(pricePerMonth * 2).toLocaleString()} MMK</option>
+                  <option value="3" ${form.planMonths === 3 ? 'selected' : ''}>၃ လ — ${(pricePerMonth * 3).toLocaleString()} MMK</option>
+                </select>
+                <label class="ts-lbl">ငွေပေးချေမှု နည်းလမ်း</label>
+                <select id="bmPayM" class="ts-select">
+                  <option value="bank" ${form.paymentMethod === 'bank' ? 'selected' : ''}>ဘဏ်မှ တိုက်ရိုက်ငွေလွှဲ (Slip တင်မည်)</option>
+                  <option value="wallet" ${form.paymentMethod === 'wallet' ? 'selected' : ''}>TIVO SHOP Wallet မှ ပေးချေမည်</option>
+                </select>
+                <div id="bmBankFields" style="${form.paymentMethod === 'wallet' ? 'display:none;' : ''}">
+                  <label class="ts-lbl">ဘဏ်အမည် *</label>
+                  <input id="bmBank" class="ts-input" value="${esc(form.bankName)}" placeholder="KBZPay / WavePay"/>
+                  <label class="ts-lbl">ငွေလွှဲနံပါတ် (TX ID) *</label>
+                  <input id="bmTx" class="ts-input" value="${esc(form.txId)}" placeholder="Transaction ID"/>
+                  <label class="ts-lbl">ငွေလွှဲစလစ်ပုံ (Slip)</label>
+                  <input id="bmSlip" type="file" accept="image/*" class="ts-input"/>
+                </div>
+              </div>
+            </div>
+            <div class="ts-card" style="border-color:rgba(56,189,248,0.4);font-size:12px;color:#BAE6FD;line-height:1.55;">
+              <strong>အရေးကြီးအသိပေးချက်:</strong> ငွေပေးချေပြီး/လျှောက်ထားပြီး <strong>၃ ရက်အတွင်း</strong> စစ်ဆေးအကြောင်းပြန်ပေးပါမည်။ အတည်ပြုပြီးပါက သင့်အကောင့်လုံခြုံရေးကို ပိုမိုမြှင့်တင်ကာကွယ်ပေးမည်ဖြစ်ပါသည်။
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" id="bmBack2" class="ts-btn">နောက်ပြန်</button>
+              <button type="button" id="bmSubmit" class="ts-btn ts-btn-success" style="flex:1;">Blue Mark လျှောက်လွှာ တင်သွင်းမည် (${totalMmk ? totalMmk.toLocaleString() + ' MMK' : 'အခမဲ့'})</button>
+            </div>`;
+          body.querySelectorAll('input[name="bmMode"]').forEach((r) => {
+            r.onchange = () => { form.isFreeTrial = r.value === 'free'; renderStep(); };
+          });
+          body.querySelector('#bmMonths')?.addEventListener('change', (e) => { form.planMonths = Number(e.target.value || 1); renderStep(); });
+          body.querySelector('#bmPayM')?.addEventListener('change', (e) => { form.paymentMethod = e.target.value; renderStep(); });
+          body.querySelector('#bmSlip')?.addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { form.slipBase64 = String(rd.result || ''); }; rd.readAsDataURL(f); });
+          body.querySelector('#bmBack2').onclick = () => { step = 2; renderStep(); };
+          body.querySelector('#bmSubmit').onclick = async () => {
+            if (!form.isFreeTrial && form.paymentMethod === 'bank') {
+              form.bankName = body.querySelector('#bmBank').value.trim();
+              form.txId = body.querySelector('#bmTx').value.trim();
+              if (!form.bankName || !form.txId) return toast('ဘဏ်အမည်နှင့် TX ID ထည့်ပါ', false);
+            }
+            const btn = body.querySelector('#bmSubmit');
+            btn.disabled = true; btn.textContent = 'တင်သွင်းနေသည်...';
+            try {
+              const r = await (await fetch(api('/api/suite/bluemark/apply'), { method: 'POST', headers: authHdr(), body: JSON.stringify(form) })).json();
+              if (r.ok) { toast(r.message || 'လျှောက်ထားမှု အောင်မြင်ပါသည်'); closeAll(); }
+              else { toast(r.error || 'အမှားဖြစ်ပွားနေပါသည်', false); btn.disabled = false; btn.textContent = 'ပြန်လည်တင်သွင်းမည်'; }
+            } catch (e) { toast('ချိတ်ဆက်မှု အမှား', false); btn.disabled = false; }
+          };
+        }
+      };
+      renderStep();
+    } catch (e) {
+      ov.querySelector('#tsBmBody').textContent = 'ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်။';
+    }
+  }
+
+  // Clean Report Modal (Works for Shop & Studio)
+  function openReportModal({ targetId = '', targetName = '' } = {}) {
+    if (!getToken()) return toast('တိုင်ကြားရန် အကောင့်အရင်ဝင်ပါ', false);
+    document.getElementById('tsRptModal')?.remove();
+    const ov = document.createElement('div'); ov.id = 'tsRptModal'; ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;">အကောင့် / ထုတ်လွှင့်မှု တိုင်ကြားရန်</strong>
+        <button type="button" id="tsRpX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <label class="ts-lbl">တိုင်ကြားလိုသော အကောင့် ID *</label>
+      <input id="tsRpId" class="ts-input" value="${esc(targetId)}" placeholder="TV-XXXXXX သို့မဟုတ် ST-XXXXXX"/>
+      <label class="ts-lbl">တိုင်ကြားသည့် အမျိုးအစား</label>
+      <select id="tsRpCat" class="ts-select">
+        <option value="ဆဲဆိုနှောင့်ယှက်မှု">ဆဲဆိုနှောင့်ယှက်မှု</option>
+        <option value="လိမ်လည်မှု">လိမ်လည်မှု (Scam)</option>
+        <option value="မသင့်လျော်သောအကြောင်းအရာ">မသင့်လျော်သော အကြောင်းအရာ</option>
+        <option value="စည်းကမ်းချိုးဖောက်မှု">စည်းကမ်းချိုးဖောက်မှု</option>
+      </select>
+      <label class="ts-lbl">အသေးစိတ် အကြောင်းအရာ *</label>
+      <textarea id="tsRpTxt" class="ts-textarea" rows="3" placeholder="ဖြစ်စဉ်အသေးစိတ်ကို ရေးသားပါ..."></textarea>
+      <button type="button" id="tsRpGo" class="ts-btn ts-btn-danger ts-btn-block" style="margin-top:12px;">တိုင်ကြားစာ ပေးပို့မည်</button>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsRpX').onclick = () => ov.remove();
+    ov.querySelector('#tsRpGo').onclick = async () => {
+      const tid = ov.querySelector('#tsRpId').value.trim();
+      const reason = ov.querySelector('#tsRpTxt').value.trim();
+      if (!tid || !reason) return toast('အကောင့် ID နှင့် အကြောင်းအရာ အပြည့်အစုံ ထည့်ပါ', false);
+      const r = await (await fetch(api('/api/suite/reports'), {
+        method: 'POST', headers: authHdr(),
+        body: JSON.stringify({ targetId: tid, targetName: targetName || tid, category: ov.querySelector('#tsRpCat').value, reason }),
+      })).json();
+      if (r.ok) { toast(r.message || 'တိုင်ကြားမှု ပေးပို့ပြီးပါပြီ'); ov.remove(); }
+      else toast(r.error || 'မအောင်မြင်ပါ', false);
+    };
+  }
+
+  function openAppealModal(actorId = '') {
+    document.getElementById('tsAplModal')?.remove();
+    const ov = document.createElement('div'); ov.id = 'tsAplModal'; ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:430px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;">အကောင့်ပြန်ဖွင့်ရန် အယူခံတင်မည်</strong>
+        <button type="button" id="tsApX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <label class="ts-lbl">သင့်အကောင့် ID *</label>
+      <input id="tsApId" class="ts-input" value="${esc(actorId)}" placeholder="TV-XXXXXX / ST-XXXXXX"/>
+      <label class="ts-lbl">ရှင်းလင်းချက် *</label>
+      <textarea id="tsApTxt" class="ts-textarea" rows="3" placeholder="အယူခံတင်လိုသည့် အကြောင်းပြချက် ရေးပါ..."></textarea>
+      <button type="button" id="tsApGo" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">အယူခံလွှာ တင်သွင်းမည်</button>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsApX').onclick = () => ov.remove();
+    ov.querySelector('#tsApGo').onclick = async () => {
+      const r = await (await fetch(api('/api/suite/appeals'), {
+        method: 'POST', headers: authHdr(),
+        body: JSON.stringify({ actorId: ov.querySelector('#tsApId').value.trim(), message: ov.querySelector('#tsApTxt').value.trim() }),
+      })).json();
+      if (r.ok) { toast(r.message || 'အယူခံလွှာ တင်သွင်းပြီးပါပြီ'); ov.remove(); }
+      else toast(r.error || 'မအောင်မြင်ပါ', false);
+    };
+  }
+
+  window.TIVO_SUITE = {
+    api, esc, toast, getToken, getShopToken, getStudioToken, authHdr,
+    speakGiftVoice, getDeviceId, sendDeviceHeartbeat,
+    openBlueMarkWizard, openReportModal, openAppealModal,
+  };
+
+  // Start real device heartbeat on Shop & Studio
+  if (!isAdmin) {
+    const startHb = () => {
+      sendDeviceHeartbeat();
+      setInterval(sendDeviceHeartbeat, 60000);
+      if (typeof io === 'function' && !window._tsSecSock) {
+        window._tsSecSock = true;
+        try {
+          const s = io(API_BASE || undefined);
+          s.on('suite:force-device-logout', (p) => {
+            if (!p) return;
+            const myDev = getDeviceId();
+            if ((p.targetDeviceId && p.targetDeviceId === myDev) || (p.keepDeviceId && p.keepDeviceId !== myDev)) {
+              sendDeviceHeartbeat();
+            }
+          });
+        } catch (_) {}
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(startHb, 700));
+    else setTimeout(startHb, 700);
+  }
+})();
