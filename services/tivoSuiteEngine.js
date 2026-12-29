@@ -83,9 +83,10 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.5.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.5.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
+    userNotifications: [],
     securityAlerts: [],       // { id, type, severity, actorId, actorName, title, detail, read, createdAt }
   };
 }
@@ -337,7 +338,11 @@ function mountTivoSuiteEngine(ctx = {}) {
 
   const authShop = (req) => {
     try { if (typeof resolveShopUser === 'function') { const u = resolveShopUser(req); if (u) return u; } } catch (_) {}
-    const auth = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    let auth = String(req.headers.authorization || req.headers['x-auth-token'] || req.headers['x-user-token'] || '').replace(/^Bearer\s+/i, '').trim();
+    if (!auth && req.headers.cookie) {
+      const cm = String(req.headers.cookie).match(/(?:^|;\s*)(?:tivo_token|tcg_token|token|session)=([^;]+)/i);
+      if (cm) auth = decodeURIComponent(cm[1]);
+    }
     if (!auth) return null;
     const c = core();
     if (c.sessions && c.sessions[auth]) {
@@ -392,6 +397,27 @@ function mountTivoSuiteEngine(ctx = {}) {
       if (u) return u;
     }
     return null;
+  };
+
+  
+  const pushUserNotification = ({ targetPlatform = 'all', targetActorId = '', type = 'system', severity = 'info', title, message }) => {
+    const st = loadSuiteState();
+    st.userNotifications = Array.isArray(st.userNotifications) ? st.userNotifications : [];
+    const item = {
+      id: 'NTF-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex'),
+      targetPlatform: ['shop', 'studio', 'all'].includes(targetPlatform) ? targetPlatform : 'all',
+      targetActorId: String(targetActorId || '').trim(),
+      type, severity: ['info', 'success', 'danger'].includes(severity) ? severity : 'info',
+      title: String(title || '').slice(0, 110),
+      message: String(message || '').slice(0, 340),
+      readBy: [],
+      createdAt: new Date().toISOString(),
+    };
+    st.userNotifications.unshift(item);
+    st.userNotifications = st.userNotifications.slice(0, 250);
+    saveSuiteState();
+    if (io) io.emit('suite:notification', item);
+    return item;
   };
 
   const creditGiftToCreator = (order) => {
@@ -1265,6 +1291,12 @@ function mountTivoSuiteEngine(ctx = {}) {
       if (u) setUserBalance(u, getUserBalance(u) + Number(wd.grossMmk || 0));
     }
     saveSuiteState();
+    pushUserNotification({
+      targetPlatform: 'all', targetActorId: wd.shopUserId || wd.actorId, type: 'finance',
+      severity: wd.status === 'PAID' ? 'success' : 'danger',
+      title: wd.status === 'PAID' ? 'ဘဏ်ငွေထုတ်မှု အောင်မြင်ပါသည်' : 'ဘဏ်ငွေထုတ်လွှာ ပယ်ချခံရပါသည်',
+      message: wd.status === 'PAID' ? `${wd.bankName} (${wd.accountNumber}) သို့ ${Number(wd.netMmk).toLocaleString()} MMK လွှဲပြီးပါပြီ။` : `${Number(wd.grossMmk).toLocaleString()} MMK ကို Wallet ထဲ ပြန်ထည့်ပေးထားပါသည်။`,
+    });
     res.json({ ok: true, withdrawal: wd });
   });
 
@@ -1288,6 +1320,12 @@ function mountTivoSuiteEngine(ctx = {}) {
       };
     }
     saveSuiteState();
+    pushUserNotification({
+      targetPlatform: appRec.actorType, targetActorId: appRec.actorId, type: 'bluemark',
+      severity: approve ? 'success' : 'danger',
+      title: approve ? 'တရားဝင် Blue Mark အတည်ပြုပြီးပါပြီ' : 'Blue Mark လျှောက်လွှာ ပယ်ချခံရပါသည်',
+      message: approve ? `သင့်အကောင့်တွင် Blue Mark (${months} လ) ဖွင့်ပေးပြီးပါပြီ။` : (appRec.note || 'အချက်အလက် ပြန်လည်စစ်ဆေးပြီး ထပ်မံလျှောက်ထားနိုင်ပါသည်။'),
+    });
     res.json({ ok: true, application: appRec });
   });
 
@@ -1387,8 +1425,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.5.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.5.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1400,8 +1438,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.4.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.4.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.5.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.5.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1421,8 +1459,60 @@ function mountTivoSuiteEngine(ctx = {}) {
       },
     };
     saveSuiteState();
+    if (st.manualReleases.shop.enabled) {
+      pushUserNotification({ targetPlatform: 'shop', type: 'update', severity: 'info', title: `TIVO SHOP ဗာရှင်းအသစ် (v${shVer})`, message: st.manualReleases.shop.notes || 'ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ။ ပရိုဖိုင်မှတစ်ဆင့် အပ်ဒိတ်သွင်းနိုင်ပါသည်။' });
+    }
+    if (st.manualReleases.studio.enabled) {
+      pushUserNotification({ targetPlatform: 'studio', type: 'update', severity: 'info', title: `TIVO STUDIO ဗာရှင်းအသစ် (v${stVer})`, message: st.manualReleases.studio.notes || 'Studio ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ။ ပရိုဖိုင်မှတစ်ဆင့် အပ်ဒိတ်သွင်းနိုင်ပါသည်။' });
+    }
     if (io) io.emit('suite:manual-release', st.manualReleases);
     res.json({ ok: true, releases: st.manualReleases });
+  });
+
+  // =========================================================================
+  // 10. UNIFIED REAL-TIME NOTIFICATION CENTER (SHOP + STUDIO + ADMIN BROADCAST)
+  // =========================================================================
+  app.get('/api/suite/notifications', (req, res) => {
+    const st = loadSuiteState();
+    const u = authShop(req), sa = authStudio(req);
+    const pl = String(req.query.platform || (sa ? 'studio' : 'shop')).toLowerCase();
+    const actorId = sa ? String(sa.studioId || sa.id || '') : (u ? String(u.userId || u.id || '') : 'guest');
+    const list = (st.userNotifications || [])
+      .filter((n) => (n.targetPlatform === 'all' || n.targetPlatform === pl) && (!n.targetActorId || n.targetActorId === actorId))
+      .slice(0, 40)
+      .map((n) => ({
+        id: n.id, type: n.type, severity: n.severity, title: n.title, message: n.message,
+        createdAt: n.createdAt, read: Array.isArray(n.readBy) && n.readBy.includes(actorId),
+      }));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, notifications: list, unreadCount: list.filter((x) => !x.read).length });
+  });
+
+  app.post('/api/suite/notifications/read-all', (req, res) => {
+    const st = loadSuiteState();
+    const u = authShop(req), sa = authStudio(req);
+    const actorId = sa ? String(sa.studioId || sa.id || '') : (u ? String(u.userId || u.id || '') : 'guest');
+    (st.userNotifications || []).forEach((n) => {
+      n.readBy = Array.isArray(n.readBy) ? n.readBy : [];
+      if (!n.readBy.includes(actorId)) n.readBy.push(actorId);
+    });
+    saveSuiteState();
+    res.json({ ok: true });
+  });
+
+  app.post('/api/suite/admin/notifications/broadcast', requireAdmin, (req, res) => {
+    const b = req.body || {};
+    const title = String(b.title || '').trim();
+    const message = String(b.message || '').trim();
+    if (!title || !message) return res.status(400).json({ ok: false, error: 'ခေါင်းစဉ်နှင့် စာသား အပြည့်အစုံ ထည့်ပါ' });
+    const item = pushUserNotification({
+      targetPlatform: ['shop', 'studio', 'all'].includes(b.targetPlatform) ? b.targetPlatform : 'all',
+      targetActorId: String(b.targetActorId || '').trim(),
+      type: 'broadcast',
+      severity: ['info', 'success', 'danger'].includes(b.severity) ? b.severity : 'info',
+      title, message,
+    });
+    res.json({ ok: true, notification: item });
   });
 }
 

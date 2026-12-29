@@ -312,3 +312,82 @@ html[data-theme="light"] .st-hd-ico-btn, html[data-theme="light"] .st-q-group {
   background: linear-gradient(180deg, rgba(127, 29, 29, 0.24) 0%, #0D1628 100%) !important;
 }
 .st-prof-row.danger strong, .st-prof-row.danger .st-prof-ico { color: #FCA5A5 !important; }
+
+/* === V45.5 COMPLETE STUDIO MODAL, MATCH TAB & CUSTOM FILE UPLOAD UI === */
+/* 1. Prevent giant SVGs inside ALL Studio Modals (Fixes #stAiModal giant white star!) */
+.st-modal-ov svg, .modal-backdrop svg,
+#stAiModal svg, #stInboxModal svg, #stToolsModal svg, #stEditProfModal svg,
+#stPwModal svg, #stLogoutModal svg, #stLangModal svg, #stThemeModal svg,
+#stStreamSettingsModal svg, #stTivoOauthModal svg {
+  width: 20px !important; height: 20px !important;
+  max-width: 24px !important; max-height: 24px !important;
+  flex-shrink: 0 !important;
+}
+#stAiModal .st-modal-box, #stAiModal .modal-card, #stAiModal > div {
+  display: flex !important; flex-direction: column !important; gap: 10px !important;
+  max-height: 86dvh !important; overflow-y: auto !important;
+  padding: 16px !important;
+}
+#stAiModal button, #stInboxModal button, #stEditProfModal button, #stPwModal button, #stLogoutModal button {
+  min-height: 36px; padding: 7px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: #162542; color: #F8FAFC;
+  font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+#stAiModal button[id*="Close"], #stAiModal .close-btn,
+#stInboxModal button[id*="Close"], #stLogoutModal button[id*="Close"] {
+  min-width: 34px !important; width: 34px !important; height: 34px !important; padding: 0 !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  background: rgba(239, 68, 68, 0.18) !important; border-color: rgba(239, 68, 68, 0.45) !important; color: #FCA5A5 !important;
+}
+
+/* 2. Fix Match Tab (#stScreen-match) stacked fields, clean Team A/B Scoreboard & zero overlap */
+#stScreen-match, #stScreen-sources, #stScreen-help {
+  padding-top: 8px !important;
+}
+#stScreen-match label, #stScreen-sources label {
+  display: flex !important; flex-direction: column !important; gap: 6px !important;
+  width: 100% !important; margin: 8px 0 !important;
+  font-size: 12.5px !important; font-weight: 700 !important; color: var(--sub) !important;
+}
+#stScreen-match input[type="text"], #stScreen-match input[type="number"],
+#stScreen-match select, #stScreen-match textarea {
+  display: block !important; width: 100% !important; min-height: 42px !important;
+  padding: 10px 12px !important; border-radius: 10px !important;
+  background: var(--input) !important; color: var(--text) !important;
+  border: 1px solid var(--border) !important; font-size: 13.5px !important;
+}
+#stScreen-match .st-score-row, #stScreen-match [class*="score-ctrl"], #stScreen-match [class*="score-row"] {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 8px !important; flex-wrap: nowrap !important;
+}
+#stScreen-match button { white-space: nowrap !important; }
+
+/* 3. Hide ugly native file inputs everywhere and show sleek Custom Upload UI! */
+input[type="file"].ts-file-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  opacity: 0 !important; pointer-events: none !important; overflow: hidden !important;
+}
+.ts-file-ui {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 10px !important; width: 100% !important; min-height: 46px !important;
+  padding: 9px 13px !important; margin: 6px 0 !important; border-radius: 12px !important;
+  border: 1.5px dashed rgba(56, 189, 248, 0.48) !important;
+  background: linear-gradient(180deg, #13203A 0%, #0C1527 100%) !important;
+  color: #E0F2FE !important; cursor: pointer !important;
+  transition: border-color 0.16s ease, background 0.16s ease !important;
+}
+.ts-file-ui:hover { border-color: #38BDF8 !important; background: #162645 !important; }
+.ts-file-ui-left { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.ts-file-ui-ico {
+  width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(37, 99, 235, 0.24); color: #38BDF8;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ts-file-ui-txt { font-size: 12.5px; font-weight: 800; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-file-ui-pill {
+  padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.18); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.36);
+}
+.ts-file-ui.has-file .ts-file-ui-pill {
+  background: rgba(16, 185, 129, 0.22); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.48);
+}

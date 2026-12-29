@@ -7,20 +7,85 @@
   const isStudio = location.pathname.toLowerCase().includes('studio');
   const isAdmin = location.pathname.toLowerCase().includes('admin');
 
+  let capturedShopToken = '';
+  let capturedStudioToken = '';
+  if (!isAdmin && !window._tsTokenSniffed) {
+    window._tsTokenSniffed = true;
+    const origF = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      try {
+        const h = init?.headers;
+        const auth = h ? (typeof h.get === 'function' ? h.get('authorization') : (h.Authorization || h.authorization)) : '';
+        if (auth && /^Bearer\s+.{8,}/i.test(String(auth))) {
+          const tk = String(auth).replace(/^Bearer\s+/i, '').trim();
+          const u = typeof input === 'string' ? input : (input?.url || '');
+          if (u.includes('studio')) capturedStudioToken = tk;
+          else if (!u.includes('admin')) capturedShopToken = tk;
+        }
+      } catch (_) {}
+      return origF(input, init);
+    };
+  }
+
+  function extractTokenVal(raw) {
+    if (!raw || typeof raw !== 'string') return '';
+    const s = raw.trim();
+    if (s.startsWith('{')) {
+      try {
+        const o = JSON.parse(s);
+        const cand = o.token || o.accessToken || o.sessionToken || o.authToken || o.user?.token || '';
+        if (typeof cand === 'string' && cand.length > 8) return cand.trim();
+      } catch (_) {}
+      return '';
+    }
+    if (s.length > 8 && s.length < 600 && !s.includes(' ')) return s;
+    return '';
+  }
+
   function getShopToken() {
-    for (const k of ['tivo_token', 'tcg_token', 'tcg_user_token', 'auth_token']) {
-      const v = localStorage.getItem(k);
-      if (v && v.length > 8) return v;
+    if (capturedShopToken) return capturedShopToken;
+    try {
+      for (const g of [window.TIVO_API, window.TIVO, window.TCG, window.tivoConfig, window.AppConfig]) {
+        if (!g) continue;
+        const t = (typeof g.getToken === 'function' ? g.getToken() : (g.token || g.userToken || ''));
+        if (typeof t === 'string' && t.length > 8) return t.trim();
+      }
+    } catch (_) {}
+    const priorityKeys = [
+      'tivo_token', 'tcg_token', 'tcg_user_token', 'tcg_auth_token', 'tivo_user_token',
+      'tivo_auth_token', 'tivo_session_token', 'tcg_session_token', 'auth_token', 'user_token', 'token',
+      'tivo_auth', 'tcg_auth', 'tivo_user', 'tcg_user',
+    ];
+    for (const store of [localStorage, sessionStorage]) {
+      for (const k of priorityKeys) {
+        const tk = extractTokenVal(store.getItem(k));
+        if (tk) return tk;
+      }
+      for (let i = 0; i < store.length; i++) {
+        const k = store.key(i) || '';
+        if (/studio|admin|device|upd|theme|lang/i.test(k)) continue;
+        if (/token|session|auth/i.test(k)) {
+          const tk = extractTokenVal(store.getItem(k));
+          if (tk) return tk;
+        }
+      }
     }
     return '';
   }
+
   function getStudioToken() {
-    return localStorage.getItem('tivo_studio_token') || localStorage.getItem('studio_token') || '';
+    if (capturedStudioToken) return capturedStudioToken;
+    for (const k of ['tivo_studio_token', 'studio_token', 'tivo_creator_token']) {
+      const tk = extractTokenVal(localStorage.getItem(k) || sessionStorage.getItem(k));
+      if (tk) return tk;
+    }
+    return '';
   }
+
   function getToken() { return isStudio ? getStudioToken() : getShopToken(); }
   function authHdr() {
     const tk = getToken();
-    return tk ? { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}` } : { 'Content-Type': 'application/json' };
+    return tk ? { 'Content-Type': 'application/json', Authorization: `Bearer ${tk}`, 'x-auth-token': tk } : { 'Content-Type': 'application/json' };
   }
 
   function toast(msg, ok = true) {
@@ -132,7 +197,7 @@
   // 3-STEP BLUE MARK VERIFICATION WIZARD (REAL CAMERA FACE SCAN + 1-MO FREE + 1-3 MO PAID)
   // =========================================================================
   async function openBlueMarkWizard() {
-    if (!getToken()) return toast('Blue Mark လျှောက်ထားရန် အကောင့်အရင်ဝင်ပါ', false);
+    // Let server verify token or session cookie directly so logged-in users are never falsely blocked
     document.getElementById('tsBlueMarkModal')?.remove();
     const ov = document.createElement('div');
     ov.id = 'tsBlueMarkModal';
@@ -153,7 +218,7 @@
 
     try {
       const [stRes, cfgRes] = await Promise.all([
-        fetch(api('/api/suite/bluemark/status'), { headers: authHdr(), cache: 'no-store' }).then((r) => r.json()),
+        fetch(api('/api/suite/bluemark/status'), { headers: authHdr(), credentials: 'include', cache: 'no-store' }).then((r) => r.json()),
         fetch(api('/api/suite/public-config'), { cache: 'no-store' }).then((r) => r.json()),
       ]);
       const body = ov.querySelector('#tsBmBody');
@@ -380,7 +445,7 @@
             const btn = body.querySelector('#bmSubmit');
             btn.disabled = true; btn.textContent = 'တင်သွင်းနေသည်...';
             try {
-              const r = await (await fetch(api('/api/suite/bluemark/apply'), { method: 'POST', headers: authHdr(), body: JSON.stringify(form) })).json();
+              const r = await (await fetch(api('/api/suite/bluemark/apply'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify(form) })).json();
               if (r.ok) { toast(r.message || 'လျှောက်ထားမှု အောင်မြင်ပါသည်'); window.dispatchEvent(new CustomEvent('tivo:bluemark-updated', { detail: r })); closeAll(); }
               else { toast(r.error || 'အမှားဖြစ်ပွားနေပါသည်', false); btn.disabled = false; btn.textContent = 'ပြန်လည်တင်သွင်းမည်'; }
             } catch (e) { toast('ချိတ်ဆက်မှု အမှား', false); btn.disabled = false; }
@@ -460,7 +525,7 @@
   
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.4.0';
+    const CURRENT_VER = '45.5.0';
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
     ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
@@ -506,7 +571,213 @@
     load();
   }
 
+  
+  // =========================================================================
+  // CUSTOM FILE UPLOAD UI TRANSFORMER (NEVER SHOW UGLY NATIVE FILE INPUTS!)
+  // =========================================================================
+  function upgradeAllFileInputs(root = document) {
+    const inputs = root.querySelectorAll('input[type="file"]');
+    inputs.forEach((inp) => {
+      if (inp.dataset.tsFileUi || inp.id === 'stProfAvatarFile' || inp.closest('.st-prof-av-box')) return;
+      if (getComputedStyle(inp).display === 'none') return;
+      inp.dataset.tsFileUi = '1';
+      inp.classList.add('ts-file-hidden');
+
+      const accept = String(inp.getAttribute('accept') || '');
+      const idLow = String(inp.id || '').toLowerCase();
+      let labelTxt = 'ပုံဖိုင် ရွေးချယ်မည်';
+      if (accept.includes('video')) labelTxt = 'ဗီဒီယိုဖိုင် (MP4 / WebM) ရွေးချယ်မည်';
+      else if (idLow.includes('slip')) labelTxt = 'ငွေလွှဲစလစ်ပုံ တင်မည်';
+      else if (idLow.includes('teama')) labelTxt = 'Team A Logo ပုံတင်မည်';
+      else if (idLow.includes('teamb')) labelTxt = 'Team B Logo ပုံတင်မည်';
+      else if (idLow.includes('gfx') || idLow.includes('banner') || idLow.includes('sponsor')) labelTxt = 'Banner / Logo ပုံတင်မည်';
+      else if (idLow.includes('thumb') || idLow.includes('th')) labelTxt = 'Thumbnail ပုံရွေးချယ်မည်';
+
+      const ui = document.createElement('button');
+      ui.type = 'button';
+      ui.className = 'ts-file-ui';
+      ui.innerHTML = `<span class="ts-file-ui-left">
+        <span class="ts-file-ui-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+        <span class="ts-file-ui-txt">${esc(labelTxt)}</span>
+      </span>
+      <span class="ts-file-ui-pill">ရွေးချယ်မည်</span>`;
+
+      inp.parentNode?.insertBefore(ui, inp.nextSibling);
+      ui.onclick = () => inp.click();
+      inp.addEventListener('change', () => {
+        const f = inp.files?.[0];
+        const pill = ui.querySelector('.ts-file-ui-pill');
+        const txt = ui.querySelector('.ts-file-ui-txt');
+        if (f) {
+          ui.classList.add('has-file');
+          if (txt) txt.textContent = f.name;
+          if (pill) pill.textContent = 'ရွေးပြီး ✓';
+        } else {
+          ui.classList.remove('has-file');
+          if (txt) txt.textContent = labelTxt;
+          if (pill) pill.textContent = 'ရွေးချယ်မည်';
+        }
+      });
+    });
+  }
+
+  // =========================================================================
+  // UNIFIED REAL-TIME NOTIFICATION CENTER (BELL + OS PUSH + CHIME + LIVE-SAFE UPDATE)
+  // =========================================================================
+  let cachedNotifs = [];
+  const platformName = isAdmin ? 'admin' : (isStudio ? 'studio' : 'shop');
+
+  function playNotifChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.29);
+    } catch (_) {}
+  }
+
+  async function sendOsPush(title, body) {
+    try {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=455' : '/assets/images/tivo-logo.png?v=455';
+      const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+      if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
+      else new Notification(title, { body, icon });
+    } catch (_) {}
+  }
+
+  function isLiveWatchOrBroadcastActive() {
+    const low = location.pathname.toLowerCase();
+    if (low.includes('live')) return true;
+    if (isStudio) {
+      const badge = (document.getElementById('stLiveBadge')?.textContent || '').trim().toUpperCase();
+      const stopBtn = document.getElementById('stStopLiveBtn');
+      const stopVis = stopBtn && !stopBtn.classList.contains('hidden') && getComputedStyle(stopBtn).display !== 'none';
+      if (stopVis || (/ON AIR|LIVE/.test(badge) && !/STANDBY|OFFLINE/.test(badge))) return true;
+    }
+    return false;
+  }
+
+  async function fetchNotifications() {
+    if (isAdmin) return;
+    try {
+      const d = await (await fetch(api(`/api/suite/notifications?platform=${platformName}`), { headers: authHdr(), credentials: 'include', cache: 'no-store' })).json();
+      if (!d?.ok) return;
+      cachedNotifs = d.notifications || [];
+      const unread = Number(d.unreadCount || 0);
+      const badge = document.getElementById(isStudio ? 'stInboxBadge' : 'headerInboxBadge');
+      if (badge) {
+        badge.textContent = unread > 9 ? '9+' : String(unread);
+        badge.classList.toggle('hidden', unread <= 0);
+        badge.style.display = unread > 0 ? 'inline-flex' : 'none';
+      }
+    } catch (_) {}
+  }
+
+  async function openNotificationCenter() {
+    await fetchNotifications();
+    const canAskOs = typeof Notification !== 'undefined' && Notification.permission !== 'granted';
+    document.getElementById('tsNotifCenter')?.remove();
+    const ov = document.createElement('div'); ov.id = 'tsNotifCenter'; ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <strong style="font-size:15.5px;">အသိပေးချက်များ (Notifications)</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${canAskOs ? '<button type="button" id="tsNfPush" class="ts-btn ts-btn-primary ts-btn-sm">ဖုန်းနိုတီ ဖွင့်မည်</button>' : ''}
+          <button type="button" id="tsNfRead" class="ts-btn ts-btn-sm">အားလုံးဖတ်ပြီး</button>
+          <button type="button" id="tsNfX" class="ts-btn ts-btn-sm">✕</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:62dvh;overflow-y:auto;">
+        ${cachedNotifs.length ? cachedNotifs.map((n) => `<div class="ts-card" style="margin:0;padding:11px;border-left:3.5px solid ${n.type === 'update' ? '#38BDF8' : n.severity === 'danger' ? '#EF4444' : n.severity === 'success' ? '#10B981' : '#FACC15'};">
+          <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+            <strong style="font-size:13px;">${esc(n.title)}</strong>
+            ${!n.read ? '<span class="ts-pill ts-pill-red">NEW</span>' : ''}
+          </div>
+          <div style="font-size:12px;color:#CBD5E1;margin-top:4px;line-height:1.45;">${esc(n.message)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+            <small style="font-size:10.5px;color:#64748B;">${new Date(n.createdAt).toLocaleString()}</small>
+            ${n.type === 'update' ? '<button type="button" class="ts-btn ts-btn-primary ts-btn-sm ts-nf-upd">အပ်ဒိတ်ဖွင့်မည်</button>' : ''}
+          </div>
+        </div>`).join('') : '<div style="text-align:center;color:#94A3B8;padding:28px 10px;font-size:13px;">လက်ရှိ အသိပေးချက် မရှိသေးပါ။</div>'}
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsNfX').onclick = () => ov.remove();
+    ov.querySelector('#tsNfPush')?.addEventListener('click', async () => {
+      try {
+        const res = await Notification.requestPermission();
+        toast(res === 'granted' ? 'ဖုန်းနိုတီ ဖွင့်ပြီးပါပြီ' : 'Browser Settings တွင် Notification ခွင့်ပြုပေးပါ', res === 'granted');
+        if (res === 'granted') ov.querySelector('#tsNfPush')?.remove();
+      } catch (_) {}
+    });
+    ov.querySelector('#tsNfRead').onclick = async () => {
+      await fetch(api('/api/suite/notifications/read-all'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ platform: platformName }) });
+      await fetchNotifications();
+      toast('အားလုံးဖတ်ပြီးမှတ်လိုက်ပါပြီ');
+      ov.remove();
+    };
+    ov.querySelectorAll('.ts-nf-upd').forEach((b) => { b.onclick = () => { ov.remove(); openOfficialUpdateModal(platformName); }; });
+  }
+
+  async function checkAdminPublishedUpdateQuietly() {
+    if (isAdmin || isLiveWatchOrBroadcastActive()) return;
+    try {
+      const d = await (await fetch(api(`/api/suite/release-info?platform=${platformName}`), { cache: 'no-store' })).json();
+      const rel = d?.release;
+      if (!d?.ok || !rel || !rel.enabled) return;
+      const key = String(rel.releaseId || rel.latestVersion || '');
+      if (sessionStorage.getItem(`ts_upd_seen_${platformName}_${key}`) === '1') return;
+      sessionStorage.setItem(`ts_upd_seen_${platformName}_${key}`, '1');
+      if (!isLiveWatchOrBroadcastActive()) openOfficialUpdateModal(platformName);
+    } catch (_) {}
+  }
+
+  function bootSharedUi() {
+    upgradeAllFileInputs(document);
+    new MutationObserver(() => upgradeAllFileInputs(document)).observe(document.body, { childList: true, subtree: true });
+    if (!isAdmin) {
+      const bell = document.getElementById(isStudio ? 'stInboxBtn' : 'headerInboxBtn');
+      if (bell && !bell.dataset.tsBellWired) {
+        bell.dataset.tsBellWired = '1';
+        bell.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); openNotificationCenter(); }, true);
+      }
+      fetchNotifications();
+      setTimeout(checkAdminPublishedUpdateQuietly, 1800);
+      if (typeof io === 'function' && !window._tsNotifSock) {
+        window._tsNotifSock = true;
+        try {
+          const s = io(API_BASE || undefined);
+          s.on('suite:notification', (n) => {
+            if (!n) return;
+            if (n.targetPlatform !== 'all' && n.targetPlatform !== platformName) return;
+            playNotifChime();
+            toast(n.title, n.severity !== 'danger');
+            sendOsPush(n.title, n.message);
+            fetchNotifications();
+          });
+          s.on('suite:manual-release', (rels) => {
+            const rel = rels?.[platformName];
+            if (rel && rel.enabled) {
+              fetchNotifications();
+              if (!isLiveWatchOrBroadcastActive()) checkAdminPublishedUpdateQuietly();
+            }
+          });
+        } catch (_) {}
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(bootSharedUi, 260));
+  else setTimeout(bootSharedUi, 260);
+
   window.TIVO_SUITE = {
+    upgradeAllFileInputs, openNotificationCenter, fetchNotifications, isLiveWatchOrBroadcastActive,
     openOfficialUpdateModal,
     api, esc, toast, getToken, getShopToken, getStudioToken, authHdr,
     speakGiftVoice, getDeviceId, sendDeviceHeartbeat,

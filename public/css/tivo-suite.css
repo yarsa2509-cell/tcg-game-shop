@@ -1,6 +1,6 @@
 /* TIVO v45.2.0 Official Suite — High-Craft UI (Shop + Studio + Admin) */
 .ts-toast {
-  position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(68px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
   z-index: 10900; display: inline-flex; align-items: center; gap: 8px;
   padding: 10px 16px; border-radius: 12px; background: rgba(11, 19, 36, 0.96);
   color: #F8FAFC; font-size: 12.5px; font-weight: 700; white-space: nowrap;
@@ -202,4 +202,32 @@ html[data-theme="light"] .ts-gift-tile, html[data-theme="light"] .ts-tab {
 }
 #openStudioGuideRowBtn, #appUpdateModal, #forceUpdateOverlay {
   display: none !important;
+}
+
+/* Shared Custom File Upload UI across Shop & Admin */
+input[type="file"].ts-file-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  opacity: 0 !important; pointer-events: none !important; overflow: hidden !important;
+}
+.ts-file-ui {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 10px !important; width: 100% !important; min-height: 44px !important;
+  padding: 8px 12px !important; margin: 6px 0 !important; border-radius: 11px !important;
+  border: 1.5px dashed rgba(56, 189, 248, 0.46) !important;
+  background: linear-gradient(180deg, #13203A 0%, #0C1527 100%) !important;
+  color: #E0F2FE !important; cursor: pointer !important; box-sizing: border-box !important;
+}
+.ts-file-ui-left { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.ts-file-ui-ico {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  background: rgba(37, 99, 235, 0.24); color: #38BDF8;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ts-file-ui-txt { font-size: 12.5px; font-weight: 700; color: #F8FAFC; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ts-file-ui-pill {
+  padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; flex-shrink: 0;
+  background: rgba(56, 189, 248, 0.18); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.36);
+}
+.ts-file-ui.has-file .ts-file-ui-pill {
+  background: rgba(16, 185, 129, 0.22); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.48);
 }

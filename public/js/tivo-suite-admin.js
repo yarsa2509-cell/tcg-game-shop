@@ -3,14 +3,27 @@
   if (!location.pathname.toLowerCase().includes('admin')) return;
 
   let memPin = '', stateData = null;
+  function getAdminPin() {
+    if (memPin) return memPin;
+    for (const k of ['tivo_admin_pin', 'admin_pin', 'tcg_admin_pin', 'adm_pin']) {
+      const v = sessionStorage.getItem(k) || localStorage.getItem(k);
+      if (v && v.trim().length >= 4) { memPin = v.trim(); return memPin; }
+    }
+    const pi = document.querySelector('#admPinInput, #adminPinInput');
+    if (pi && pi.value && pi.value.trim().length >= 4) { memPin = pi.value.trim(); return memPin; }
+    return '';
+  }
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
     const u = typeof input === 'string' ? input : (input?.url || '');
     try {
       const h = init?.headers;
       if (h) {
-        const hp = typeof h.get === 'function' ? h.get('x-admin-pin') : (h['x-admin-pin'] || h['X-Admin-Pin']);
-        if (hp && !memPin) memPin = String(hp);
+        const hp = typeof h.get === 'function' ? (h.get('x-admin-pin') || h.get('X-Admin-Pin')) : (h['x-admin-pin'] || h['X-Admin-Pin']);
+        if (hp && String(hp).trim().length >= 4 && !memPin) {
+          memPin = String(hp).trim();
+          setTimeout(loadAdminSuite, 150);
+        }
       }
     } catch (_) {}
     const res = await origFetch(input, init);
@@ -19,7 +32,7 @@
         const j = await res.clone().json();
         if (j?.ok && init?.body) {
           const p = JSON.parse(String(init.body));
-          if (p.pin) { memPin = String(p.pin); setTimeout(loadAdminSuite, 200); }
+          if (p.pin) { memPin = String(p.pin).trim(); setTimeout(loadAdminSuite, 200); }
         }
       } catch (_) {}
     }
@@ -31,7 +44,7 @@
   }, true);
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const hdr = () => ({ 'Content-Type': 'application/json', 'x-admin-pin': memPin });
+  const hdr = () => ({ 'Content-Type': 'application/json', 'x-admin-pin': getAdminPin() });
   const toast = (m, ok = true) => {
     document.querySelector('.ts-toast')?.remove();
     const d = document.createElement('div'); d.className = `ts-toast ${ok ? '' : 'err'}`;
@@ -74,7 +87,7 @@
 
   async function loadAdminSuite() {
     cleanExistingAdminLabels();
-    if (!memPin) return;
+    if (!getAdminPin()) return;
     try {
       const r = await origFetch('/api/suite/admin/state', { headers: hdr(), cache: 'no-store' });
       const d = await r.json();
@@ -87,6 +100,29 @@
   function renderInPlaceUpgrades() {
     if (!stateData) return;
     const st = stateData.state, s = st.settings || {}, sm = stateData.summary || {};
+
+    
+    // 0. IN #panel-overview -> 1-Tap Master Quick-Access Bar (Update, Notif, Blue Mark, Money, 2-Device!)
+    const slotOv = ensureInPlaceSlot('panel-overview', 'tsSlotOverview');
+    if (slotOv) {
+      const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
+      slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
+        <strong style="font-size:15px;">TIVO Master Control (v45.5.0) — တိုက်ရိုက်ထိန်းချုပ်ရန်</strong>
+        <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="tsQUpd" class="ts-btn ts-btn-primary ts-btn-sm">အပ်ဒိတ် ထုတ်ပြန်ရန်</button>
+        <button type="button" id="tsQNtf" class="ts-btn ts-btn-success ts-btn-sm">နိုတီပို့ရန် (Shop + Studio)</button>
+        <button type="button" id="tsQBm" class="ts-btn ts-btn-gold ts-btn-sm">Blue Mark (${sm.pendingBlueMarks || 0})</button>
+        <button type="button" id="tsQFin" class="ts-btn ts-btn-sm">ငွေစနစ် (${(sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0)})</button>
+        <button type="button" id="tsQDev" class="ts-btn ts-btn-danger ts-btn-sm">ဖုန်း ၂ လုံးလုံခြုံရေး (${sm.multiDeviceCount || 0})</button>
+      </div>`;
+      slotOv.querySelector('#tsQUpd').onclick = () => jump('backup');
+      slotOv.querySelector('#tsQNtf').onclick = () => jump('support');
+      slotOv.querySelector('#tsQBm').onclick = () => jump('studio-accounts');
+      slotOv.querySelector('#tsQFin').onclick = () => jump('orders');
+      slotOv.querySelector('#tsQDev').onclick = () => jump('users');
+    }
 
     // 1. IN #panel-orders -> Auto/Manual Money Switches + Gift Slips + Creator Gift Exchanges + Bank Withdrawals
     const slotOrd = ensureInPlaceSlot('panel-orders', 'tsSlotOrders');
@@ -259,6 +295,17 @@
         <strong style="font-size:15px;">တိုင်ကြားမှုများ (Temp/Perm Ban) နှင့် အယူခံလွှာများ</strong>
         <span class="ts-pill ts-pill-red">Open: ${(sm.openReports || 0) + (sm.pendingAppeals || 0)}</span>
       </div>
+      <div class="ts-card" style="margin-bottom:12px;border-color:rgba(56,189,248,0.4);">
+        <strong style="font-size:14.5px;display:block;margin-bottom:8px;">User နှင့် Studio သို့ နိုတီ တိုက်ရိုက်ပေးပို့ရန် (Real-Time + ဖုန်းနိုတီ)</strong>
+        <div class="ts-grid-2">
+          <select id="admNfPl" class="ts-select"><option value="all">TIVO SHOP + TIVO STUDIO (၂ ခုလုံး)</option><option value="shop">TIVO SHOP Users သီးသန့်</option><option value="studio">TIVO STUDIO Creators သီးသန့်</option></select>
+          <select id="admNfSv" class="ts-select"><option value="info">သတင်းအချက်အလက်</option><option value="success">အောင်မြင်မှု / ပရိုမိုးရှင်း</option><option value="danger">အရေးကြီး သတိပေးချက်</option></select>
+          <input id="admNfTi" class="ts-input" placeholder="နိုတီ ခေါင်းစဉ်"/>
+          <input id="admNfId" class="ts-input" placeholder="သီးသန့်ပို့လိုသော အကောင့် ID (ချန်ထားလျှင် အားလုံး)"/>
+        </div>
+        <textarea id="admNfMsg" class="ts-textarea" rows="2" style="margin-top:7px;" placeholder="ပေးပို့လိုသော အသိပေးစာသား"></textarea>
+        <button type="button" id="admNfSend" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:8px;">နိုတီ ချက်ချင်းပေးပို့မည်</button>
+      </div>
       <div class="ts-grid-2">
         <div><strong style="font-size:13px;">တိုင်ကြားမှုများ (${st.reports.length})</strong>
           ${st.reports.slice(0, 12).map((r) => `<div style="padding:8px;margin-top:6px;border-radius:9px;background:#070C17;font-size:11.5px;">
@@ -280,6 +327,22 @@
           </div>`).join('') || '<div style="color:#94A3B8;font-size:11.5px;margin-top:4px;">မရှိသေးပါ</div>'}
         </div>
       </div>`;
+      slotRep.querySelector('#admNfSend').onclick = async () => {
+        const title = slotRep.querySelector('#admNfTi').value.trim();
+        const message = slotRep.querySelector('#admNfMsg').value.trim();
+        if (!title || !message) return toast('ခေါင်းစဉ်နှင့် စာသား အပြည့်အစုံ ရေးပါ', false);
+        const r = await (await origFetch('/api/suite/admin/notifications/broadcast', {
+          method: 'POST', headers: hdr(),
+          body: JSON.stringify({
+            targetPlatform: slotRep.querySelector('#admNfPl').value,
+            severity: slotRep.querySelector('#admNfSv').value,
+            targetActorId: slotRep.querySelector('#admNfId').value.trim(),
+            title, message,
+          }),
+        })).json();
+        if (r.ok) { toast('နိုတီ ချက်ချင်းပေးပို့ပြီးပါပြီ'); slotRep.querySelector('#admNfTi').value = ''; slotRep.querySelector('#admNfMsg').value = ''; }
+        else toast(r.error || 'မအောင်မြင်ပါ', false);
+      };
       slotRep.querySelectorAll('.r-act').forEach((b) => {
         b.onclick = async () => {
           const hrs = Number(slotRep.querySelector(`.r-hrs[data-id="${b.dataset.id}"]`)?.value || 24);
@@ -319,12 +382,12 @@
         <div class="ts-grid-2">
           <div style="padding:10px;border-radius:10px;background:#070C17;">
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO SHOP Update ဖွင့်မည်</strong></label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.4.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.5.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <textarea id="relShNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
           <div style="padding:10px;border-radius:10px;background:#070C17;">
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO STUDIO Update ဖွင့်မည်</strong></label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.4.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.5.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <textarea id="relStNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
         </div>
@@ -345,14 +408,15 @@
       };
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         await origFetch('/api/suite/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.4.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.4.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.5.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.5.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) });
         toast('တရားဝင် အပ်ဒိတ် သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
       };
     }
   }
 
+  document.addEventListener('click', (e) => { if (e.target.closest('button[data-panel]')) setTimeout(loadAdminSuite, 120); }, true);
   setTimeout(loadAdminSuite, 450);
   setTimeout(cleanExistingAdminLabels, 1500);
 })();

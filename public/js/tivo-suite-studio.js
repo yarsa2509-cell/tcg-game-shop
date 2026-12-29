@@ -428,6 +428,58 @@
     document.getElementById('tsRowLk')?.addEventListener('click', openLinkShopModal);
     document.getElementById('stOpenBlueMarkBtn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openBlueMarkWizard(); }, true);
     document.getElementById('tsStudioUpdBtn')?.addEventListener('click', () => S.openOfficialUpdateModal('studio'));
+    document.getElementById('tsStudioAboutBtn')?.addEventListener('click', () => {
+      document.getElementById('tsAboutStModal')?.remove();
+      const ov = document.createElement('div'); ov.id = 'tsAboutStModal'; ov.className = 'ts-modal-ov';
+      ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15.5px;">TIVO STUDIO အကြောင်း</strong>
+          <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
+        </div>
+        <div class="ts-card" style="text-align:center;">
+          <img src="/assets/images/studio-logo.png?v=455" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.5.0</div>
+          <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
+        </div>
+        <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
+      </div>`;
+      document.body.appendChild(ov);
+      ov.querySelector('#tsAbX').onclick = () => ov.remove();
+      ov.querySelector('#tsAbUpd').onclick = () => { ov.remove(); S.openOfficialUpdateModal('studio'); };
+    });
+
+    document.getElementById('tsStudioHelpBtn')?.addEventListener('click', () => {
+      document.getElementById('tsHelpStModal')?.remove();
+      const ov = document.createElement('div'); ov.id = 'tsHelpStModal'; ov.className = 'ts-modal-ov';
+      ov.innerHTML = `<div class="ts-modal-box" style="max-width:450px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:15.5px;">အကူအညီနှင့် ဆက်သွယ်ရန်</strong>
+          <button type="button" id="tsHlX" class="ts-btn ts-btn-sm">✕</button>
+        </div>
+        <div class="ts-card" style="font-size:12.5px;color:#CBD5E1;line-height:1.6;">
+          <strong style="color:#FFFFFF;display:block;margin-bottom:4px;">TIVO STUDIO အသုံးပြုနည်း အကျဉ်း</strong>
+          ၁။ Sources တွင် ကင်မရာ သို့မဟုတ် စခရင်ဖမ်းစနစ် ဖွင့်ပါ။<br/>
+          ၂။ Match တွင် Live ခေါင်းစဉ်၊ Team Logo နှင့် Scoreboard ချိန်ညှိပါ။<br/>
+          ၃။ TIVO SHOP အကောင့် ချိတ်ဆက်ပြီး GO LIVE နှိပ်၍ စတင်ထုတ်လွှင့်နိုင်ပါသည်။
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" id="tsHlRpt" class="ts-btn ts-btn-danger">တိုင်ကြားစာပို့မည်</button>
+          <button type="button" id="tsHlApl" class="ts-btn ts-btn-primary">အယူခံတင်မည်</button>
+        </div>
+        <a href="/support.html" class="ts-btn ts-btn-block" style="margin-top:8px;text-decoration:none;">တရားဝင် Customer Support ဖွင့်မည်</a>
+      </div>`;
+      document.body.appendChild(ov);
+      ov.querySelector('#tsHlX').onclick = () => ov.remove();
+      ov.querySelector('#tsHlRpt').onclick = () => { ov.remove(); S.openReportModal(); };
+      ov.querySelector('#tsHlApl').onclick = () => { ov.remove(); S.openAppealModal(meData?.studioId || ''); };
+    });
+
+    // Fix empty/tiny close buttons inside #stAiModal and other legacy modals
+    document.querySelectorAll('#stAiModal button[id*="Close"], #stAiModal .close-btn, #stEditProfModal button[id*="Close"], #stPwModal button[id*="Close"]').forEach((cb) => {
+      if (!cb.textContent.trim()) cb.textContent = '✕';
+    });
+
     document.getElementById('stSignOutBtn')?.addEventListener('click', () => {
       const m = document.getElementById('stLogoutModal');
       if (m) { m.classList.add('open'); m.style.display = 'flex'; return; }

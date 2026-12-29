@@ -30,6 +30,28 @@
         S.openOfficialUpdateModal('shop');
       }, true);
     }
+    
+    // Scrub any dynamic 45.5.0 / 45.5.0 strings written by legacy profile.js
+    const scrubProfileVersions = () => {
+      const aboutSub = document.getElementById('subAboutVal');
+      if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
+        aboutSub.textContent = 'TIVO SHOP • v45.5.0 • Official Verified Production';
+      }
+      const aboutVal = document.getElementById('aboutVersionVal');
+      if (aboutVal) aboutVal.textContent = 'v45.5.0';
+      const uBtn = document.getElementById('openAppUpdateBtn');
+      if (uBtn) {
+        uBtn.querySelectorAll('small, span, div').forEach((el) => {
+          if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.5.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+          }
+        });
+      }
+    };
+    scrubProfileVersions();
+    setTimeout(scrubProfileVersions, 700);
+    setTimeout(scrubProfileVersions, 1800);
+
     const updBadge = document.getElementById('profUpdateBadge');
     if (updBadge) updBadge.textContent = 'စစ်ဆေးရန်';
     // Lock #profHeroVerPill against profile.js/config.js overwriting it with version text!
@@ -164,7 +186,7 @@
       const btn = ov.querySelector('#tsGfSend'); btn.disabled = true;
       try {
         const r = await (await fetch(api('/api/suite/live/send-gift'), {
-          method: 'POST', headers: authHdr(),
+          method: 'POST', headers: authHdr(), credentials: 'include',
           body: JSON.stringify({
             kind, studioId: studioId || 'main', roomId: studioId || 'main',
             giftId: selected.id, message: msgInp.value.trim(),
@@ -194,7 +216,7 @@
       clearTimeout(heartFlushTimer);
       heartFlushTimer = setTimeout(() => {
         const c = pendingHearts; pendingHearts = 0;
-        fetch(api('/api/suite/live/heart'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ roomId: getActiveStudioId(), count: c }) }).catch(() => {});
+        fetch(api('/api/suite/live/heart'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ roomId: getActiveStudioId(), count: c }) }).catch(() => {});
       }, 360);
     };
 
@@ -292,7 +314,7 @@
     const grid = document.getElementById('tsYtGrid');
     if (!grid) return;
     try {
-      const d = await (await fetch(api('/api/suite/videos'), { headers: authHdr(), cache: 'no-store' })).json();
+      const d = await (await fetch(api('/api/suite/videos'), { headers: authHdr(), credentials: 'include', cache: 'no-store' })).json();
       const vids = d?.videos || [];
       if (!vids.length) { grid.innerHTML = ''; return; }
       grid.innerHTML = vids.map((v) => `<article class="ts-yt-card" data-vid="${esc(v.id)}">
@@ -323,17 +345,17 @@
         vEl?.addEventListener('play', () => {
           if (vEl.dataset.vwDone) return;
           vEl.dataset.vwDone = '1';
-          fetch(api(`/api/suite/videos/${encodeURIComponent(vid)}/interact`), { method: 'POST', headers: authHdr(), body: JSON.stringify({ action: 'view' }) })
+          fetch(api(`/api/suite/videos/${encodeURIComponent(vid)}/interact`), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ action: 'view' }) })
             .then((r) => r.json()).then((res) => { if (res.ok) card.querySelector('.yt-vw').textContent = String(res.views); }).catch(() => {});
         });
         card.querySelector('.yt-like').onclick = async (e) => {
-          const r = await (await fetch(api(`/api/suite/videos/${encodeURIComponent(vid)}/interact`), { method: 'POST', headers: authHdr(), body: JSON.stringify({ action: 'like' }) })).json();
+          const r = await (await fetch(api(`/api/suite/videos/${encodeURIComponent(vid)}/interact`), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ action: 'like' }) })).json();
           if (r.ok) { card.querySelector('.yt-lk').textContent = String(r.likesCount); e.currentTarget.classList.toggle('ts-btn-danger', Boolean(r.likedByMe)); }
           else toast(r.error || 'အကောင့်ဝင်ပါ', false);
         };
         card.querySelector('.yt-fol').onclick = async (e) => {
           const btn = e.currentTarget;
-          const r = await (await fetch(api('/api/suite/follow'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ targetId: btn.dataset.sid }) })).json();
+          const r = await (await fetch(api('/api/suite/follow'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ targetId: btn.dataset.sid }) })).json();
           if (r.ok) { btn.className = `ts-btn ts-btn-sm ${r.following ? 'ts-btn-success' : 'ts-btn-primary'} yt-fol`; btn.textContent = `${r.following ? 'စောင့်ကြည့်နေသည်' : 'စောင့်ကြည့်မည်'} (${r.followersCount})`; }
           else toast(r.error || 'အကောင့်ဝင်ပါ', false);
         };
@@ -344,9 +366,9 @@
 
   // 5. UPGRADE PROFILE PAGE IN PLACE (HERO BLUE MARK ONLY WHEN VERIFIED + SOCIAL STATS + DEVICES)
   async function mountProfilePageFeatures() {
-    if (!p.includes('profile') || !getToken()) return;
+    if (!p.includes('profile')) return;
     try {
-      const d = await (await fetch(api('/api/suite/shop/me'), { headers: authHdr(), cache: 'no-store' })).json();
+      const d = await (await fetch(api('/api/suite/shop/me'), { headers: authHdr(), credentials: 'include', cache: 'no-store' })).json();
       if (!d?.ok) return;
 
       // Replace #profHeroVerPill: NEVER show version! ONLY show verified Blue Mark if approved!
@@ -421,7 +443,7 @@
 
         box.querySelector('#tsProfAppealBtn')?.addEventListener('click', () => S.openAppealModal(d.userId));
         box.querySelector('#tsKillDevs')?.addEventListener('click', async () => {
-          const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
+          const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
           toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
           location.reload();
         });
@@ -431,7 +453,7 @@
 
   // 6. WALLET PAGE (BANK CASHOUT FROM TIVO SHOP WALLET)
   async function mountWalletBankCashout() {
-    if (!p.includes('wallet') || !getToken() || document.getElementById('tsWalletWdCard')) return;
+    if (!p.includes('wallet') || document.getElementById('tsWalletWdCard')) return;
     const host = document.querySelector('main, .wallet-wrap, .container') || document.body;
     const card = document.createElement('section');
     card.id = 'tsWalletWdCard';
