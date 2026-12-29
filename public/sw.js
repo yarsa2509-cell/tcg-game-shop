@@ -1,5 +1,5 @@
-// TIVO v64.0.0 — Clean Network-First Service Worker (Zero Auto-Reload + OS Push Notifications)
-const CACHE = 'tivo-static-v640';
+// TIVO v64.1.0 — Clean Network-First Service Worker (Zero Auto-Reload + OS Push Notifications)
+const CACHE = 'tivo-static-v641';
 
 self.addEventListener('install', () => {});
 

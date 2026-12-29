@@ -2,7 +2,7 @@
   'use strict';
 
   document.body.classList.add('v52-admin-page');
-  const CURRENT_VER = '64.0.0';
+  const CURRENT_VER = '64.1.0';
   let memPin = '', data = null, activePermTab = 'live';
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
@@ -38,13 +38,13 @@
 
   // 7 DEDICATED CLEAN SCREENS WITH PROPER MULTI-WORKSPACE TAGS
   const TABS = [
-    ['v52-notifs',   'နိုတီပို့ & စလစ်မှတ်တမ်း',     'shop,studio,global'],
-    ['v52-updates',  'အပ်ဒိတ် ထုတ်ပြန်ရန်',          'shop,studio,global'],
-    ['v52-perms',    'စနစ် ခွင့်ပြုချက်များ',         'shop,studio,global'],
+    ['v52-notifs',   'နိုတီပို့ & သတိပေးချက်',      'global'],
+    ['v52-updates',  'အပ်ဒိတ် ထုတ်ပြန်ရန်',          'global'],
+    ['v52-perms',    'စနစ် ခွင့်ပြုချက်များ',         'global'],
     ['v52-bluemark', 'Blue Mark (Face Scan)',       'shop,studio,global'],
-    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio,global'],
-    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'shop,studio,global'],
-    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',         'shop,studio,global'],
+    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio'],
+    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'global'],
+    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',         'global'],
   ];
 
   const getPanelParent = () => document.getElementById('panel-overview')?.parentElement || document.querySelector('.admin-content, .adm-content, .admin-main, .adm-main, main') || document.body;
@@ -201,9 +201,7 @@
       <div class="v52-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>Real-Time စနစ်သတိပေးချက်များ (${al.length})</strong><button type="button" id="rdAll" class="v52-btn v52-btn-sm">အားလုံးဖတ်ပြီးမှတ်</button></div>
         <div style="max-height:220px;overflow-y:auto;">${al.slice(0, 30).map((a) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;"><strong>${esc(a.title)}</strong> ${!a.read ? '<span class="v52-pill v52-pill-red">NEW</span>' : ''}<div style="color:#94A3B8;margin-top:2px;">${esc(a.detail)}</div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">သတိပေးချက် မရှိသေးပါ။</div>'}</div>
       </div>
-      <div class="v52-card"><strong>ဘဏ်စလစ်နှင့် ငွေလွှဲ/ငွေထုတ် မှတ်တမ်းအားလုံး (${slips.length})</strong>
-        <div style="max-height:260px;overflow-y:auto;margin-top:8px;">${slips.slice(0, 40).map((s) => `<div style="padding:8px;margin-bottom:5px;border-radius:9px;background:#070C17;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><div><span class="v52-pill ${s.direction === 'OUT' ? 'v52-pill-red' : s.direction === 'TRANSFER' ? 'v52-pill-gold' : 'v52-pill-green'}">${esc(s.source)}</span> <strong>${esc(s.userName)}</strong><div style="color:#94A3B8;">${esc(s.bankName)} • TX: ${esc(s.txId)} ${s.slipUrl ? `<a href="${esc(s.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div></div><div style="text-align:right;"><strong>${Number(s.amountMmk).toLocaleString()} MMK</strong><div style="font-size:11px;color:#38BDF8;">${esc(s.status)}</div></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">စလစ်မှတ်တမ်း မရှိသေးပါ။</div>'}</div>
-      </div>`;
+      `;
       pNf.querySelector('#nfAskOs').onclick = async () => { const ok = await window.TIVO_V64?.requestOsNotifPermission?.(); admToast(ok ? 'ဖုန်းနိုတီ ဖွင့်ပြီးပါပြီ' : 'Browser တွင် Notification ခွင့်ပြုပါ', ok); };
       pNf.querySelector('#rdAll').onclick = async () => { await origFetch('/api/v52/admin/alerts/read-all', { method: 'POST', headers: hdr() }); loadV52Admin(); };
       pNf.querySelector('#nfSendBtn').onclick = async () => {
@@ -367,4 +365,80 @@
       pTh.querySelector('#thSv').onclick = async () => { await origFetch('/api/v52/admin/theme', { method: 'POST', headers: hdr(), body: JSON.stringify({ override: pTh.querySelector('#thSel').value, enableSeasonalButtons: true }) }); admToast('Seasonal UI ပြောင်းပြီးပါပြီ'); loadV52Admin(); };
     }
   }
+
+  // === V641_UNIFIED_ADMIN_BRIDGE ===
+  function hideDuplicateLegacyAdminBoxes() {
+    const dedupIds = ['updForceChk', 'sUpdForceChk', 'sUpdVersion', 'sUpdTitle', 'updVersion', 'appUpdVersion', 'notifyUserBtn', 'broadcastNotifBtn'];
+    dedupIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const box = el.closest('.adm-card, .card, .panel-card, .section-card, form');
+      if (box && !box.id?.startsWith('panel-')) box.style.setProperty('display', 'none', 'important');
+    });
+    const WS_MAP = {
+      overview: 'shop,studio,global', users: 'shop', orders: 'shop', suspicious: 'shop',
+      tournaments: 'shop', wagers: 'shop', games: 'shop', banks: 'shop', support: 'shop',
+      'studio-accounts': 'studio', live: 'studio', highlights: 'studio',
+      ads: 'shop,studio,global', backup: 'global',
+    };
+    document.querySelectorAll('.admin-sidebar button[data-panel], #admSidebar button[data-panel], aside button[data-panel]').forEach((b) => {
+      const pid = b.getAttribute('data-panel') || '';
+      if (WS_MAP[pid]) b.setAttribute('data-ws', WS_MAP[pid]);
+      if (pid === 'support') {
+        const sp = Array.from(b.querySelectorAll('span')).find((x) => /အကူအညီ/.test(x.textContent || ''));
+        if (sp) sp.textContent = 'အကူအညီ (Support Tickets)';
+      }
+    });
+  }
+
+  // Bridge legacy User/Studio Detail Modal notify & upgrade calls directly into v64 real-time engine
+  const prevFetch = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const u = typeof input === 'string' ? input : (input?.url || '');
+    const res = await prevFetch(input, init);
+    try {
+      if (res.ok && memPin && init?.method === 'POST' && init?.body) {
+        const body = JSON.parse(String(init.body));
+        if (u.includes('/api/admin/notify-user')) {
+          const targets = Array.isArray(body.targetUserIds) ? body.targetUserIds : [];
+          const actor = targets.length === 1 ? String(targets[0]) : '';
+          await origFetch('/api/v52/admin/notifications/broadcast', {
+            method: 'POST', headers: hdr(),
+            body: JSON.stringify({
+              targetPlatform: actor.startsWith('ST-') ? 'studio' : (actor.startsWith('TV-') ? 'shop' : 'all'),
+              targetActorId: actor, severity: 'info',
+              title: String(body.title || 'TIVO အသိပေးချက်'),
+              message: String(body.message || body.body || body.text || ''),
+            }),
+          }).catch(() => {});
+        } else if (u.includes('/api/admin/app-update') || u.includes('/api/admin/studio-update')) {
+          const isSt = u.includes('studio-update');
+          const curRel = data?.state?.manualReleases || { shop: { enabled: false, latestVersion: CURRENT_VER, notes: '' }, studio: { enabled: false, latestVersion: CURRENT_VER, notes: '' } };
+          const next = {
+            shop: isSt ? curRel.shop : { enabled: body.enabled !== false, latestVersion: String(body.latestVersion || CURRENT_VER), notes: String(body.changelog || body.notes || body.title || ''), apkUrl: '/api/v48/download-shop-apk' },
+            studio: isSt ? { enabled: body.enabled !== false, latestVersion: String(body.latestVersion || CURRENT_VER), notes: String(body.changelog || body.notes || body.title || ''), apkUrl: '/api/v48/download-studio-apk' } : curRel.studio,
+          };
+          await origFetch('/api/v52/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify(next) }).catch(() => {});
+        }
+      }
+    } catch (_) {}
+    return res;
+  };
+
+  document.addEventListener('click', (e) => {
+    const wb = e.target.closest('[data-ws-filter], .ws-tab, .adm-ws-btn');
+    if (!wb) return;
+    const tx = (wb.textContent || '').toLowerCase();
+    const ws = tx.includes('shop') ? 'shop' : tx.includes('studio') ? 'studio' : tx.includes('global') ? 'global' : 'all';
+    setTimeout(() => {
+      hideDuplicateLegacyAdminBoxes();
+      document.querySelectorAll('.admin-sidebar button[data-panel], #admSidebar button[data-panel], aside button[data-panel]').forEach((b) => {
+        const tags = (b.getAttribute('data-ws') || 'global').split(',');
+        b.style.display = (ws === 'all' || tags.includes(ws)) ? 'flex' : 'none';
+      });
+    }, 35);
+  }, true);
+
+  setTimeout(hideDuplicateLegacyAdminBoxes, 400);
+  setTimeout(hideDuplicateLegacyAdminBoxes, 1500);
 })();
