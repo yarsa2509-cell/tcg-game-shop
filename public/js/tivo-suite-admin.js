@@ -155,8 +155,22 @@
         <strong style="font-size:15px;">Blue Mark စီမံခန့်ခွဲမှု (User TV-ID &amp; Studio ST-ID ရှာဖွေပေး/ဖြုတ် + 3-Step Face Scan)</strong>
         <span class="ts-pill ts-pill-gold">Pending: ${sm.pendingBlueMarks || 0}</span>
       </div>
+      <div class="ts-card" style="margin-bottom:10px;border-color:rgba(56,189,248,0.35);">
+        <strong style="font-size:13px;display:block;margin-bottom:7px;">Blue Mark စနစ် ထိန်းချုပ်မှုများ</strong>
+        <div class="ts-perm-grid">
+          <label class="ts-perm-row"><span>Blue Mark လျှောက်ထားမှု ဖွင့်မည်</span><input type="checkbox" id="bmSysEn" ${s.blueMarkEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>၁ လ အခမဲ့ အစမ်းသုံး ခွင့်ပြုမည်</span><input type="checkbox" id="bmFreeEn" ${s.blueMarkFreeTrialEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>မျက်နှာစကန်အောင်လျှင် ၁ လ အခမဲ့ ချက်ချင်းဖွင့်ပေးမည်</span><input type="checkbox" id="bmAutoTr" ${s.blueMarkAutoApproveTrial !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>၁ လ — ၃ လ ငွေပေးချေသက်တမ်းတိုး ခွင့်ပြုမည်</span><input type="checkbox" id="bmPaidEn" ${s.blueMarkPaidEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+        </div>
+        <div class="ts-grid-2" style="margin-top:8px;">
+          <div><label class="ts-lbl">တစ်လ ဈေးနှုန်း (MMK)</label><input id="bmPriceM" type="number" class="ts-input" value="${Number(s.blueMarkMonthlyPriceMmk || 15000)}"/></div>
+          <div><label class="ts-lbl">အနည်းဆုံး အသက်</label><input id="bmAgeM" type="number" class="ts-input" value="${Number(s.blueMarkMinAge || 16)}"/></div>
+        </div>
+        <button type="button" id="bmCfgSave" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:8px;">Blue Mark Settings သိမ်းမည်</button>
+      </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <input id="bmSearchQ" class="ts-input" style="flex:1;min-width:170px;" placeholder="TV-ID, ST-ID, အမည် သို့မဟုတ် Gmail ရှာပါ..."/>
+        <input id="bmSearchQ" class="ts-input" style="flex:1;min-width:170px;" placeholder="အကောင့် ID၊ အမည် သို့မဟုတ် Gmail ရှာပါ"/>
         <select id="bmDirectMo" class="ts-select" style="width:105px;"><option value="1">၁ လ</option><option value="2">၂ လ</option><option value="3">၃ လ</option></select>
         <button type="button" id="bmSearchBtn" class="ts-btn ts-btn-primary ts-btn-sm">ရှာမည်</button>
       </div>
@@ -187,6 +201,17 @@
             runSearch(); loadAdminSuite();
           };
         });
+      };
+      slotBm.querySelector('#bmCfgSave').onclick = async () => {
+        await origFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
+          blueMarkEnabled: slotBm.querySelector('#bmSysEn').checked,
+          blueMarkFreeTrialEnabled: slotBm.querySelector('#bmFreeEn').checked,
+          blueMarkAutoApproveTrial: slotBm.querySelector('#bmAutoTr').checked,
+          blueMarkPaidEnabled: slotBm.querySelector('#bmPaidEn').checked,
+          blueMarkMonthlyPriceMmk: Number(slotBm.querySelector('#bmPriceM').value || 15000),
+          blueMarkMinAge: Number(slotBm.querySelector('#bmAgeM').value || 16),
+        }) });
+        toast('Blue Mark Settings သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
       };
       slotBm.querySelector('#bmSearchBtn').onclick = runSearch;
       slotBm.querySelectorAll('.bm-dec').forEach((b) => {
@@ -279,7 +304,7 @@
       </div>
       <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="gEn" ${s.geoBlockEnabled ? 'checked' : ''} style="width:18px;height:18px;"/> နိုင်ငံအလိုက် ပိတ်ပင်မှု ဖွင့်မည် (Shop + Studio ၂ ခုလုံး)</label>
       <label class="ts-lbl">ပိတ်ပင်မည့် နိုင်ငံကုဒ်များ (ISO-2 ဥပမာ: CN, KP, RU — ကော်မာခံ၍ ရေးပါ)</label>
-      <input id="gCodes" class="ts-input" value="${esc((s.blockedCountries || []).join(', '))}" placeholder="CN, KP, RU"/>
+      <input id="gCodes" class="ts-input" value="${esc((s.blockedCountries || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ (ကော်မာခံ၍ ရေးပါ)"/>
       <div class="ts-perm-grid" style="margin-top:10px;">
         <label class="ts-perm-row"><span>TIVO SHOP ချိတ်မှ Studio Live မြင်ခွင့်ပြုမည်</span><input type="checkbox" id="cLink" ${s.requireLinkedShopForLive ? 'checked' : ''} style="width:18px;height:18px;"/></label>
         <label class="ts-perm-row"><span>TIVO STUDIO Live ထုတ်လွှင့်ခွင့်</span><input type="checkbox" id="cLive" ${s.allowLiveStreaming ? 'checked' : ''} style="width:18px;height:18px;"/></label>
@@ -288,7 +313,23 @@
         <label class="ts-perm-row"><span>YouTube Highlight Upload</span><input type="checkbox" id="cVid" ${s.allowVideoUploads ? 'checked' : ''} style="width:18px;height:18px;"/></label>
         <label class="ts-perm-row"><span>Blue Mark ၁ လ အခမဲ့ အစမ်းသုံး</span><input type="checkbox" id="cBmF" ${s.blueMarkFreeTrialEnabled ? 'checked' : ''} style="width:18px;height:18px;"/></label>
       </div>
-      <button type="button" id="gSaveAll" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">နိုင်ငံဘန်းနှင့် စနစ် Settings သိမ်းမည်</button>`;
+      <button type="button" id="gSaveAll" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">နိုင်ငံဘန်းနှင့် စနစ် Settings သိမ်းမည်</button>
+      <div class="ts-card" style="margin-top:12px;border-color:rgba(56,189,248,0.4);">
+        <strong style="font-size:14.5px;display:block;margin-bottom:6px;">တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ရန် (Auto-Update ပိတ်ထားပြီး — Admin ထုတ်ပြန်မှသာ ပေါ်မည်)</strong>
+        <div class="ts-grid-2">
+          <div style="padding:10px;border-radius:10px;background:#070C17;">
+            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO SHOP Update ဖွင့်မည်</strong></label>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.4.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <textarea id="relShNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
+          </div>
+          <div style="padding:10px;border-radius:10px;background:#070C17;">
+            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO STUDIO Update ဖွင့်မည်</strong></label>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.4.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <textarea id="relStNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
+          </div>
+        </div>
+        <button type="button" id="relPubBtn" class="ts-btn ts-btn-success ts-btn-sm" style="margin-top:9px;">တရားဝင် အပ်ဒိတ် သိမ်းဆည်းထုတ်ပြန်မည်</button>
+      </div>`;
       slotGeo.querySelector('#gSaveAll').onclick = async () => {
         await origFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
           geoBlockEnabled: slotGeo.querySelector('#gEn').checked,
@@ -301,6 +342,13 @@
           blueMarkFreeTrialEnabled: slotGeo.querySelector('#cBmF').checked,
         }) });
         toast('နိုင်ငံဘန်းနှင့် စနစ် Settings သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
+      };
+      slotGeo.querySelector('#relPubBtn').onclick = async () => {
+        await origFetch('/api/suite/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify({
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.4.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.4.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+        }) });
+        toast('တရားဝင် အပ်ဒိတ် သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
       };
     }
   }

@@ -72,10 +72,10 @@
       if (el) { el.textContent = shopTxt; el.className = id === 'tsPcShopPill' ? `${shopCls} st-pc-only-pill` : `${shopCls} st-mob-only`; }
     });
 
-    set('stStatLives',     meData.stats?.videoHearts || 0);
-    set('stStatFollowers', meData.stats?.followers || 0);
-    set('stStatBlue',      meData.stats?.following || 0);
-    set('stStatVer',       meData.stats?.videos || 0);
+    set('tsStatHearts',    meData.stats?.videoHearts || 0);
+    set('tsStatFollowers', meData.stats?.followers || 0);
+    set('tsStatFollowing', meData.stats?.following || 0);
+    set('tsStatVideos',    meData.stats?.videos || 0);
     set('stProfNameLbl',   meData.channelName || 'TIVO Creator');
     set('stProfUidPill',   meData.studioId || 'ST-000000');
     set('stProfEmailLbl',  meData.linkedShop ? `Linked: ${meData.linkedShop.userId}` : 'TIVO SHOP မချိတ်ဆက်ရသေးပါ');
@@ -85,7 +85,9 @@
     const tick = document.getElementById('stProfBlueTick');
     if (tick) tick.classList.toggle('hidden', !meData.verified);
     const bmBan = document.getElementById('tsBmBanner');
-    if (bmBan && meData.verified) bmBan.style.display = 'none';
+    if (bmBan && (meData.verified || meData.blueMarkPending)) bmBan.style.display = 'none';
+    const bmRowSub = document.getElementById('tsBmRowSub');
+    if (bmRowSub) bmRowSub.textContent = meData.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : (meData.blueMarkPending ? 'Blue Mark လျှောက်လွှာ စစ်ဆေးနေဆဲဖြစ်ပါသည်' : '1-Month Free Trial • Face Scan');
   }
 
   async function refreshStudioMe() {
@@ -157,7 +159,7 @@
         TIVO SHOP အသုံးပြုသူများ သင့်တိုက်ရိုက်ထုတ်လွှင့်မှုကို မြင်တွေ့နိုင်ရန်နှင့် လက်ဆောင်ဝင်ငွေများကို ဘဏ်သို့ထုတ်ယူနိုင်ရန် TIVO SHOP အကောင့် (TV-ID သို့မဟုတ် Gmail) ကို ချိတ်ဆက်ပါ။
       </div>
       <label class="ts-lbl">TIVO SHOP TV-ID သို့မဟုတ် Gmail *</label>
-      <input id="tsLkInp" class="ts-input" placeholder="TV-123456 သို့မဟုတ် you@gmail.com"/>
+      <input id="tsLkInp" class="ts-input" placeholder="TIVO SHOP အကောင့် ID သို့မဟုတ် Gmail"/>
       <button type="button" id="tsLkGo" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">TIVO SHOP နှင့် ချိတ်ဆက်မည်</button>
     </div>`;
     document.body.appendChild(ov);
@@ -227,7 +229,7 @@
         };
       } else if (tab === 'videos') {
         b.innerHTML = `<select id="tsVk" class="ts-select"><option value="highlight">Live Highlight</option><option value="video">YouTube Style Video</option></select>
-          <label class="ts-lbl">ခေါင်းစဉ် *</label><input id="tsVt" class="ts-input" placeholder="MLBB Epic Match Highlight"/>
+          <label class="ts-lbl">ခေါင်းစဉ် *</label><input id="tsVt" class="ts-input" placeholder="ဗီဒီယို ခေါင်းစဉ်"/>
           <label class="ts-lbl">ဂိမ်း</label><input id="tsVg" class="ts-input" value="MLBB"/>
           <label class="ts-lbl">ဗီဒီယိုဖိုင် (MP4/WebM) *</label><input id="tsVf" type="file" accept="video/mp4,video/webm" class="ts-input"/>
           <label class="ts-lbl">Thumbnail ပုံ (Optional)</label><input id="tsVth" type="file" accept="image/*" class="ts-input"/>
@@ -271,7 +273,7 @@
             <strong style="font-size:13px;color:#FCA5A5;">Block ထားသော အကောင့်စာရင်း (${blk.length})</strong>
             <button type="button" id="tsRptViewer" class="ts-btn ts-btn-danger ts-btn-sm">အကောင့် တိုင်ကြားမည်</button>
           </div>
-          <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="tsBlkInp" class="ts-input" placeholder="Block လုပ်မည့် TV-XXXXXX"/><button type="button" id="tsBlkBtn" class="ts-btn ts-btn-danger ts-btn-sm">Block</button></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="tsBlkInp" class="ts-input" placeholder="Block လုပ်မည့် အကောင့် ID"/><button type="button" id="tsBlkBtn" class="ts-btn ts-btn-danger ts-btn-sm">Block</button></div>
           ${blk.length ? blk.map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);font-size:12px;"><span>${esc(x.userName)} (${esc(x.userId)})</span><button type="button" class="ts-btn ts-btn-sm ts-unblk" data-u="${esc(x.userId)}">ပြန်ဖြည်မည်</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12px;">Block ထားသူ မရှိသေးပါ။</div>'}
         </div>`;
         b.querySelector('#tsGgSvBtn').onclick = async () => {
@@ -409,8 +411,8 @@
       const sv = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       sv('tsScAV', document.getElementById('stScoreAVal')?.textContent || '0');
       sv('tsScBV', document.getElementById('stScoreBVal')?.textContent || '0');
-      sv('tsTeamALbl', document.getElementById('stTeamAName')?.value || 'TEAM ALPHA');
-      sv('tsTeamBLbl', document.getElementById('stTeamBName')?.value || 'TEAM OMEGA');
+      sv('tsTeamALbl', document.getElementById('stTeamAName')?.value || 'Team A');
+      sv('tsTeamBLbl', document.getElementById('stTeamBName')?.value || 'Team B');
     };
     document.getElementById('tsScAM')?.addEventListener('click', () => { document.getElementById('stScoreAMinus')?.click(); setTimeout(pullSc, 40); });
     document.getElementById('tsScAP')?.addEventListener('click', () => { document.getElementById('stScoreAPlus')?.click(); setTimeout(pullSc, 40); });
@@ -425,6 +427,19 @@
     document.getElementById('tsRowFol')?.addEventListener('click', () => openCreatorHub('followers'));
     document.getElementById('tsRowLk')?.addEventListener('click', openLinkShopModal);
     document.getElementById('stOpenBlueMarkBtn')?.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openBlueMarkWizard(); }, true);
+    document.getElementById('tsStudioUpdBtn')?.addEventListener('click', () => S.openOfficialUpdateModal('studio'));
+    document.getElementById('stSignOutBtn')?.addEventListener('click', () => {
+      const m = document.getElementById('stLogoutModal');
+      if (m) { m.classList.add('open'); m.style.display = 'flex'; return; }
+      localStorage.removeItem('tivo_studio_token');
+      localStorage.removeItem('studio_token');
+      toast('TIVO STUDIO အကောင့်မှ ထွက်ခွာပြီးပါပြီ');
+      const sh = document.getElementById('stAppShell'), gt = document.getElementById('stAuthGate');
+      if (sh) sh.style.display = 'none';
+      if (gt) { gt.classList.remove('hidden'); gt.style.display = 'block'; }
+    });
+    window.addEventListener('tivo:bluemark-updated', () => refreshStudioMe());
+
 
     // Theme toggle
     document.getElementById('stThemeCycleBtn')?.addEventListener('click', () => {

@@ -177,7 +177,7 @@ html[data-theme="light"] .ts-gift-tile, html[data-theme="light"] .ts-tab {
 }
 
 /* Hide obsolete App Update row & Studio Guide row on TIVO SHOP Profile cleanly */
-#openAppUpdateBtn, #openStudioGuideRowBtn, #appUpdateModal, #forceUpdateOverlay {
+#openStudioGuideRowBtn, #appUpdateModal, #forceUpdateOverlay {
   display: none !important;
 }
 /* Hero Blue Mark Verified Badge (replaces old #profHeroVerPill version pill!) */
@@ -195,4 +195,11 @@ html[data-theme="light"] .ts-gift-tile, html[data-theme="light"] .ts-tab {
 .ts-adm-sec-hdr {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.ts-hero-bm-badge.pending {
+  background: rgba(245, 158, 11, 0.18); border-color: rgba(250, 204, 21, 0.55); color: #FDE047;
+}
+#openStudioGuideRowBtn, #appUpdateModal, #forceUpdateOverlay {
+  display: none !important;
 }

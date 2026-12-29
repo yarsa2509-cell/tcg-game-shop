@@ -9,7 +9,7 @@
 
   // 1. REMOVE STUDIO GUIDE, APP UPDATE ROW & OLD VERSION PILL FROM TIVO SHOP
   function cleanShopDom() {
-    document.querySelectorAll('#openAppUpdateBtn, #openStudioGuideRowBtn, #studioGuideCard, #openStudioGuideBtn, #studioApkDownloadCard, #apkOpenStudioBtn, #apkDownloadStudioBtn, #appUpdateModal, #forceUpdateOverlay').forEach((el) => el.remove());
+    document.querySelectorAll('#openStudioGuideRowBtn, #studioGuideCard, #openStudioGuideBtn, #studioApkDownloadCard, #apkOpenStudioBtn, #apkDownloadStudioBtn, #appUpdateModal, #forceUpdateOverlay').forEach((el) => el.remove());
     // Never show version number on profile hero pill (#profHeroVerPill) — hide until verified Blue Mark replaces it!
     const vp = document.getElementById('profHeroVerPill');
     if (vp && !vp.dataset.tsBmActive) {
@@ -18,6 +18,32 @@
     }
     // Remove old NRC-based #blueMarkModal so only the new 3-Step Real Face Scan Wizard opens
     document.getElementById('blueMarkModal')?.remove();
+    
+    const updBtn = document.getElementById('openAppUpdateBtn');
+    if (updBtn && !updBtn.dataset.tsUpdWired) {
+      updBtn.dataset.tsUpdWired = '1';
+      updBtn.style.display = '';
+      const sub = updBtn.querySelector('small, .sub, .row-sub, span:last-child');
+      if (sub && /52\.0\.7|43\.0\.0|45\./.test(sub.textContent || '')) sub.textContent = 'နောက်ဆုံးဗာရှင်း စစ်ဆေးရန် နှိပ်ပါ';
+      updBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopImmediatePropagation();
+        S.openOfficialUpdateModal('shop');
+      }, true);
+    }
+    const updBadge = document.getElementById('profUpdateBadge');
+    if (updBadge) updBadge.textContent = 'စစ်ဆေးရန်';
+    // Lock #profHeroVerPill against profile.js/config.js overwriting it with version text!
+    const vpLock = document.getElementById('profHeroVerPill');
+    if (vpLock && !vpLock.dataset.tsObs) {
+      vpLock.dataset.tsObs = '1';
+      new MutationObserver(() => {
+        if (!vpLock.dataset.tsBmMode && /v?\d+\.\d+/i.test(vpLock.textContent || '')) {
+          vpLock.style.display = 'none';
+          vpLock.textContent = '';
+        }
+      }).observe(vpLock, { childList: true, characterData: true, subtree: true, attributes: true });
+    }
+
     const bmBtn = document.getElementById('openBlueMarkBtn');
     if (bmBtn && !bmBtn.dataset.tsBmWired) {
       bmBtn.dataset.tsBmWired = '1';
@@ -70,7 +96,7 @@
           <strong id="tsGfSelLbl">-</strong>
           <small id="tsGfCharCnt" style="color:#38BDF8;">0 / 20 စာလုံး</small>
         </div>
-        <input id="tsGfMsg" class="ts-input" style="margin-top:6px;" placeholder="အသံဖြင့် ဖတ်ပြစေလိုသော မှတ်ချက် (ဥပမာ — ဘာလုပ်နေလဲ)"/>
+        <input id="tsGfMsg" class="ts-input" style="margin-top:6px;" placeholder="အသံဖြင့် ဖတ်ပြစေလိုသော မှတ်ချက်ရေးပါ"/>
       </div>
       <div class="ts-tabs" style="margin-bottom:8px;">
         <button type="button" class="ts-tab active" data-pm="wallet">TIVO SHOP Wallet</button>
@@ -327,11 +353,17 @@
       const vp = document.getElementById('profHeroVerPill');
       if (vp) {
         if (d.verified) {
-          vp.dataset.tsBmActive = '1';
+          vp.dataset.tsBmMode = 'verified';
           vp.className = 'ts-hero-bm-badge';
           vp.style.display = 'inline-flex';
           vp.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="#38BDF8"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg><span>Verified</span>';
+        } else if (d.blueMarkPending) {
+          vp.dataset.tsBmMode = 'pending';
+          vp.className = 'ts-hero-bm-badge pending';
+          vp.style.display = 'inline-flex';
+          vp.textContent = 'Blue Mark စစ်ဆေးနေဆဲ';
         } else {
+          delete vp.dataset.tsBmMode;
           vp.style.display = 'none';
           vp.textContent = '';
         }
@@ -341,7 +373,7 @@
       const bmSub = document.getElementById('subBlueMarkVal');
       if (bmSub) bmSub.textContent = d.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : '၁ လ အခမဲ့ အစမ်းသုံး • တကယ့်မျက်နှာစကန်စနစ်';
       const bmPill = document.getElementById('profBlueMarkPill');
-      if (bmPill) bmPill.textContent = d.verified ? 'VERIFIED' : '1-MO FREE';
+      if (bmPill) bmPill.textContent = d.verified ? 'VERIFIED' : (d.blueMarkPending ? 'PENDING' : '1-MO FREE');
 
       // Insert Social Stats Bar + Ban Notice + Devices cleanly (NO duplicate Blue Mark card!)
       if (!document.getElementById('tsUserSuiteCard')) {
@@ -429,6 +461,8 @@
       else toast(r.error || 'မအောင်မြင်ပါ', false);
     };
   }
+
+  window.addEventListener('tivo:bluemark-updated', () => { document.getElementById('tsUserSuiteCard')?.remove(); mountProfilePageFeatures(); });
 
   function boot() {
     cleanShopDom();

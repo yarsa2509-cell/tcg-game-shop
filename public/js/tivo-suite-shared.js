@@ -158,6 +158,7 @@
       ]);
       const body = ov.querySelector('#tsBmBody');
       if (!stRes.ok) { body.textContent = stRes.error || 'အချက်အလက် ရယူမရပါ'; return; }
+      if (stRes.blueMarkEnabled === false) { body.innerHTML = '<div class="ts-card">Blue Mark လျှောက်ထားမှုစနစ် ယာယီပိတ်ထားပါသည်။</div>'; return; }
 
       if (stRes.active) {
         const exp = stRes.record?.expiresAt ? new Date(stRes.record.expiresAt).toLocaleDateString() : '-';
@@ -195,15 +196,15 @@
               တရားဝင် Blue Mark ရရှိခြင်းဖြင့် သင့်အကောင့်လုံခြုံရေးကို ပိုမိုမြှင့်တင်ပေးမည်ဖြစ်ပြီး အကောင့်တစ်ခုလျှင် တစ်ခုသာ လျှောက်ထားနိုင်ပါသည်။
             </div>
             <label class="ts-lbl">အမည်အပြည့်အစုံ *</label>
-            <input id="bmName" class="ts-input" value="${esc(form.fullName)}" placeholder="ဥပမာ — ကျော်ဇင်"/>
+            <input id="bmName" class="ts-input" value="${esc(form.fullName)}" placeholder="အမည်အပြည့်အစုံ"/>
             <div class="ts-grid-2">
-              <div><label class="ts-lbl">အသက် (${stRes.minAge}+) *</label><input id="bmAge" type="number" class="ts-input" value="${esc(form.age)}" placeholder="22"/></div>
-              <div><label class="ts-lbl">ဖုန်းနံပါတ် *</label><input id="bmPhone" class="ts-input" value="${esc(form.phone)}" placeholder="09xxxxxxxxx"/></div>
+              <div><label class="ts-lbl">အသက် (${stRes.minAge}+) *</label><input id="bmAge" type="number" class="ts-input" value="${esc(form.age)}" placeholder="အသက်"/></div>
+              <div><label class="ts-lbl">ဖုန်းနံပါတ် *</label><input id="bmPhone" class="ts-input" value="${esc(form.phone)}" placeholder="ဖုန်းနံပါတ်"/></div>
             </div>
             <label class="ts-lbl">Gmail လိပ်စာ *</label>
-            <input id="bmGmail" type="email" class="ts-input" value="${esc(form.gmail)}" placeholder="you@gmail.com"/>
+            <input id="bmGmail" type="email" class="ts-input" value="${esc(form.gmail)}" placeholder="Gmail လိပ်စာ"/>
             <label class="ts-lbl">အကောင့်လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး) *</label>
-            <input id="bmPin" type="password" maxlength="6" class="ts-input" value="${esc(form.securityPin)}" placeholder="6-digit PIN"/>
+            <input id="bmPin" type="password" maxlength="6" class="ts-input" value="${esc(form.securityPin)}" placeholder="လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး)"/>
             <button type="button" id="bmNext1" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">အဆင့် ၂ — မျက်နှာစကန်ဖတ်ရန် ဆက်သွားမည်</button>`;
           body.querySelector('#bmNext1').onclick = () => {
             form.fullName = body.querySelector('#bmName').value.trim();
@@ -330,10 +331,10 @@
                 <input type="radio" name="bmMode" value="free" ${form.isFreeTrial ? 'checked' : ''} style="width:17px;height:17px;"/>
                 <span><strong>၁ လ အခမဲ့ အစမ်းသုံး (0 MMK)</strong> — တစ်ကြိမ်သာ ခံစားခွင့်ရှိသည်</span>
               </label>` : `<div style="font-size:12px;color:#FDE047;margin-bottom:8px;">၁ လ အခမဲ့ အစမ်းသုံးခွင့်ကို အသုံးပြုပြီးဖြစ်၍ ငွေပေးချေမှုဖြင့် ဆက်လက်သက်တမ်းတိုးပါ။</div>`}
-              <label style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:#070C17;cursor:pointer;font-size:12.5px;">
+              ${stRes.paidEnabled !== false ? `<label style="display:flex;align-items:center;gap:8px;padding:8px;border-radius:9px;background:#070C17;cursor:pointer;font-size:12.5px;">
                 <input type="radio" name="bmMode" value="paid" ${!form.isFreeTrial ? 'checked' : ''} style="width:17px;height:17px;"/>
                 <span><strong>ငွေပေးချေ၍ လျှောက်ထားမည် (၁ လ မှ ၃ လ)</strong></span>
-              </label>
+              </label>` : ""}
               <div id="bmPaidBox" style="margin-top:10px;${form.isFreeTrial ? 'display:none;' : ''}">
                 <label class="ts-lbl">လအရေအတွက် (၁ လ — ၃ လ)</label>
                 <select id="bmMonths" class="ts-select">
@@ -348,9 +349,9 @@
                 </select>
                 <div id="bmBankFields" style="${form.paymentMethod === 'wallet' ? 'display:none;' : ''}">
                   <label class="ts-lbl">ဘဏ်အမည် *</label>
-                  <input id="bmBank" class="ts-input" value="${esc(form.bankName)}" placeholder="KBZPay / WavePay"/>
+                  <input id="bmBank" class="ts-input" value="${esc(form.bankName)}" placeholder="ဘဏ်အမည်"/>
                   <label class="ts-lbl">ငွေလွှဲနံပါတ် (TX ID) *</label>
-                  <input id="bmTx" class="ts-input" value="${esc(form.txId)}" placeholder="Transaction ID"/>
+                  <input id="bmTx" class="ts-input" value="${esc(form.txId)}" placeholder="ငွေလွှဲနံပါတ် (TX ID)"/>
                   <label class="ts-lbl">ငွေလွှဲစလစ်ပုံ (Slip)</label>
                   <input id="bmSlip" type="file" accept="image/*" class="ts-input"/>
                 </div>
@@ -380,7 +381,7 @@
             btn.disabled = true; btn.textContent = 'တင်သွင်းနေသည်...';
             try {
               const r = await (await fetch(api('/api/suite/bluemark/apply'), { method: 'POST', headers: authHdr(), body: JSON.stringify(form) })).json();
-              if (r.ok) { toast(r.message || 'လျှောက်ထားမှု အောင်မြင်ပါသည်'); closeAll(); }
+              if (r.ok) { toast(r.message || 'လျှောက်ထားမှု အောင်မြင်ပါသည်'); window.dispatchEvent(new CustomEvent('tivo:bluemark-updated', { detail: r })); closeAll(); }
               else { toast(r.error || 'အမှားဖြစ်ပွားနေပါသည်', false); btn.disabled = false; btn.textContent = 'ပြန်လည်တင်သွင်းမည်'; }
             } catch (e) { toast('ချိတ်ဆက်မှု အမှား', false); btn.disabled = false; }
           };
@@ -403,7 +404,7 @@
         <button type="button" id="tsRpX" class="ts-btn ts-btn-sm">✕</button>
       </div>
       <label class="ts-lbl">တိုင်ကြားလိုသော အကောင့် ID *</label>
-      <input id="tsRpId" class="ts-input" value="${esc(targetId)}" placeholder="TV-XXXXXX သို့မဟုတ် ST-XXXXXX"/>
+      <input id="tsRpId" class="ts-input" value="${esc(targetId)}" placeholder="အကောင့် ID ထည့်ပါ"/>
       <label class="ts-lbl">တိုင်ကြားသည့် အမျိုးအစား</label>
       <select id="tsRpCat" class="ts-select">
         <option value="ဆဲဆိုနှောင့်ယှက်မှု">ဆဲဆိုနှောင့်ယှက်မှု</option>
@@ -439,7 +440,7 @@
         <button type="button" id="tsApX" class="ts-btn ts-btn-sm">✕</button>
       </div>
       <label class="ts-lbl">သင့်အကောင့် ID *</label>
-      <input id="tsApId" class="ts-input" value="${esc(actorId)}" placeholder="TV-XXXXXX / ST-XXXXXX"/>
+      <input id="tsApId" class="ts-input" value="${esc(actorId)}" placeholder="သင့်အကောင့် ID ထည့်ပါ"/>
       <label class="ts-lbl">ရှင်းလင်းချက် *</label>
       <textarea id="tsApTxt" class="ts-textarea" rows="3" placeholder="အယူခံတင်လိုသည့် အကြောင်းပြချက် ရေးပါ..."></textarea>
       <button type="button" id="tsApGo" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">အယူခံလွှာ တင်သွင်းမည်</button>
@@ -456,7 +457,57 @@
     };
   }
 
+  
+  async function openOfficialUpdateModal(targetPl) {
+    const pl = targetPl || (isStudio ? 'studio' : 'shop');
+    const CURRENT_VER = '45.4.0';
+    document.getElementById('tsUpdModal')?.remove();
+    const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <strong style="font-size:15px;">${pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP'} • စနစ် အပ်ဒိတ်စစ်ဆေးရန်</strong>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="tsUpdRecheck" class="ts-btn ts-btn-sm">ပြန်စစ်ရန်</button>
+          <button type="button" id="tsUpdX" class="ts-btn ts-btn-sm">✕</button>
+        </div>
+      </div>
+      <div id="tsUpdBody" style="font-size:13px;color:#CBD5E1;">စစ်ဆေးနေသည်...</div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsUpdX').onclick = () => ov.remove();
+
+    const load = async () => {
+      const body = ov.querySelector('#tsUpdBody');
+      body.innerHTML = '<div style="padding:14px;text-align:center;color:#94A3B8;">စစ်ဆေးနေသည်...</div>';
+      try {
+        const d = await (await fetch(api(`/api/suite/release-info?platform=${pl}&t=${Date.now()}`), { cache: 'no-store' })).json();
+        const rel = d?.release;
+        if (!d?.ok || !rel || !rel.enabled) {
+          body.innerHTML = `<div class="ts-card" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.10);margin:0;">
+            <strong style="color:#6EE7B7;display:block;font-size:14px;">နောက်ဆုံး တရားဝင်ဗာရှင်း ဖြစ်နေပါပြီ (v${CURRENT_VER})</strong>
+            <div style="font-size:12px;color:#CBD5E1;margin-top:5px;">ဗာရှင်းအသစ် ထုတ်ပြန်ပါက ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပြီး နှိပ်၍သွင်းယူနိုင်ပါသည်။</div>
+          </div>`;
+          return;
+        }
+        body.innerHTML = `<div class="ts-card" style="border-color:rgba(56,189,248,0.5);background:rgba(37,99,235,0.16);">
+          <strong style="font-size:15px;color:#FFFFFF;display:block;">ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ — v${esc(rel.latestVersion)}</strong>
+          ${rel.notes ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#070C17;font-size:12px;color:#E2E8F0;white-space:pre-line;">${esc(rel.notes)}</div>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <a href="${esc(rel.apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk'))}" class="ts-btn ts-btn-primary" style="text-decoration:none;">APK ဒေါင်းလုဒ်</a>
+          <button type="button" id="tsUpdWeb" class="ts-btn ts-btn-success">Web အပ်ဒိတ်</button>
+        </div>`;
+        body.querySelector('#tsUpdWeb').onclick = () => { location.href = `${location.pathname}?reset_cache=1&v=${Date.now()}`; };
+      } catch (_) {
+        body.textContent = 'စစ်ဆေး၍ မရပါ။ ထပ်မံကြိုးစားပါ။';
+      }
+    };
+    ov.querySelector('#tsUpdRecheck').onclick = load;
+    load();
+  }
+
   window.TIVO_SUITE = {
+    openOfficialUpdateModal,
     api, esc, toast, getToken, getShopToken, getStudioToken, authHdr,
     speakGiftVoice, getDeviceId, sendDeviceHeartbeat,
     openBlueMarkWizard, openReportModal, openAppealModal,

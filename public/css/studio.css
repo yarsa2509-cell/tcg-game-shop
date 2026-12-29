@@ -277,3 +277,38 @@ html[data-theme="light"] .st-hd-ico-btn, html[data-theme="light"] .st-q-group {
 #stTopUpdBtn, #stUpdBanGoBtn, #stCheckUpdBtn, #stUpdateBanner, #stUpdateModal, #studioUpdateModal {
   display: none !important;
 }
+
+/* === V45.4 CRITICAL STUDIO VISUAL FIXES === */
+/* 1. Ensure END STREAM & hidden studio buttons NEVER appear alongside GO LIVE! */
+.st-golive-3d.hidden, .st-ico-tile.hidden, .st-banner.hidden, .st-hd-badge.hidden,
+#stProfBlueTick.hidden, .hidden:not(#stAppShell):not(#stAuthGate) {
+  display: none !important;
+}
+
+/* 2. Constrain SVGs inside Sources & Match tabs so camera/monitor icons NEVER blow up huge! */
+#stScreen-sources svg, #stScreen-match svg, #stScreen-help svg {
+  width: 24px !important; height: 24px !important;
+  max-width: 26px !important; max-height: 26px !important;
+  flex-shrink: 0 !important;
+}
+#stScreen-sources button, #stScreen-match button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 14px; border-radius: 12px;
+  font-size: 13px; font-weight: 800;
+}
+#stScreen-sources .st-card, #stScreen-match .st-card {
+  padding: 15px !important;
+}
+#stScreen-sources h2, #stScreen-match h2 {
+  font-size: 18px !important; font-weight: 900 !important; margin: 4px 0 6px !important;
+}
+#stScreen-sources p, #stScreen-match p {
+  font-size: 12.5px !important; color: var(--sub) !important; margin: 0 0 12px !important;
+}
+
+/* 3. Clean Sign Out Danger Row on Studio Profile */
+.st-prof-row.danger {
+  border-color: rgba(239, 68, 68, 0.36) !important;
+  background: linear-gradient(180deg, rgba(127, 29, 29, 0.24) 0%, #0D1628 100%) !important;
+}
+.st-prof-row.danger strong, .st-prof-row.danger .st-prof-ico { color: #FCA5A5 !important; }

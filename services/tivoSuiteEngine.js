@@ -47,7 +47,10 @@ const DEFAULT_SETTINGS = {
   withdrawMaxDailyMmk: 1000000,
   withdrawFeePercent: 5,
   // Blue Mark controls
+  blueMarkEnabled: true,
   blueMarkFreeTrialEnabled: true,
+  blueMarkAutoApproveTrial: true,
+  blueMarkPaidEnabled: true,
   blueMarkTrialDays: 30,
   blueMarkMonthlyPriceMmk: 15000,
   blueMarkMinAge: 16,
@@ -79,6 +82,10 @@ function defaultSuiteState() {
     blueMarks: {},            // actorId -> { actorId, actorType, active, plan:'trial_1m'|'paid_1m'|'paid_2m'|'paid_3m'|'direct', trialUsed:true, grantedAt, expiresAt }
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
+    manualReleases: {
+      shop: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+    },
     securityAlerts: [],       // { id, type, severity, actorId, actorName, title, detail, read, createdAt }
   };
 }
@@ -583,6 +590,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       channelName: sa.channelName || sa.name || 'TIVO Creator',
       avatar: sa.avatar || '/assets/images/studio-logo.png',
       verified: bmActive,
+      blueMarkPending: st.blueMarkApps.some((a) => a.actorId === sid && a.status === 'PENDING'),
       blueMark: bm,
       linkedShop: linkedShop ? { userId: linkedShop.userId || linkedShop.id, name: linkedShop.name, email: linkedShop.email, walletBalanceMmk: getUserBalance(linkedShop) } : null,
       canGoLivePublicly,
@@ -759,6 +767,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       name: u.name || uid,
       walletBalanceMmk: getUserBalance(u),
       verified: bmActive,
+      blueMarkPending: st.blueMarkApps.some((a) => a.actorId === uid && a.status === 'PENDING'),
       blueMark: st.blueMarks[uid] || null,
       stats: { followers: followers.length, following: following.length, likes: myLikes, videos: myVideos },
       ban,
@@ -977,6 +986,9 @@ function mountTivoSuiteEngine(ctx = {}) {
       actorType: sa ? 'studio' : 'shop',
       active,
       canApply,
+      blueMarkEnabled: st.settings.blueMarkEnabled !== false,
+      paidEnabled: st.settings.blueMarkPaidEnabled !== false,
+      autoApproveTrial: st.settings.blueMarkAutoApproveTrial !== false,
       trialEligible: Boolean(st.settings.blueMarkFreeTrialEnabled && !trialUsed),
       trialDays: st.settings.blueMarkTrialDays,
       monthlyPriceMmk: st.settings.blueMarkMonthlyPriceMmk,
@@ -1056,19 +1068,41 @@ function mountTivoSuiteEngine(ctx = {}) {
       status: 'PENDING', note: '',
       createdAt: new Date().toISOString(),
     };
+    if (st.settings.blueMarkEnabled === false) {
+      return res.status(403).json({ ok: false, error: 'Blue Mark လျှောက်ထားမှုစနစ် ယာယီပိတ်ထားပါသည်' });
+    }
+    if (!isFreeTrial && st.settings.blueMarkPaidEnabled === false) {
+      return res.status(403).json({ ok: false, error: 'ငွေပေးချေသက်တမ်းတိုးစနစ် ယာယီပိတ်ထားပါသည်' });
+    }
+
+    const autoActivate = Boolean(isFreeTrial && st.settings.blueMarkAutoApproveTrial !== false);
+    if (autoActivate) {
+      const days = Number(st.settings.blueMarkTrialDays || 30);
+      appRec.status = 'APPROVED';
+      st.blueMarks[actorId] = {
+        actorId, actorType, active: true, plan: 'trial_1m', trialUsed: true,
+        grantedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + days * 86400000).toISOString(),
+      };
+    }
+
     st.blueMarkApps.unshift(appRec);
     saveSuiteState();
 
     pushAlert(io, {
       type: 'bluemark', severity: 'info', actorId, actorName: fullName,
-      title: `Blue Mark လျှောက်လွှာအသစ် (${isFreeTrial ? '1-Month Free' : planMonths + ' Months Paid'})`,
-      detail: `${fullName} (${actorId}) • Face Scan Score: ${faceLivenessScore}%`,
+      title: `Blue Mark ${autoActivate ? 'အတည်ပြုပြီး (1-Mo Free)' : 'လျှောက်လွှာအသစ်'}`,
+      detail: `${fullName} (${actorId}) • Face Scan: ${faceLivenessScore}%`,
     });
 
     res.json({
       ok: true,
+      activated: autoActivate,
+      blueMark: st.blueMarks[actorId] || null,
       application: appRec,
-      message: 'Blue Mark လျှောက်ထားမှု အောင်မြင်ပါသည်။ ၃ ရက်အတွင်း စစ်ဆေးအကြောင်းပြန်ပေးမည်ဖြစ်ပြီး သင့်အကောင့်လုံခြုံရေးကို ပိုမိုမြှင့်တင်ပေးပါမည်။',
+      message: autoActivate
+        ? 'မျက်နှာစကန် အောင်မြင်ပြီး ၁ လ အခမဲ့ Blue Mark ကို သင့်ပရိုဖိုင်တွင် ချက်ချင်းဖွင့်ပေးပြီးပါပြီ။'
+        : 'Blue Mark လျှောက်ထားမှု အောင်မြင်ပါသည်။ ၃ ရက်အတွင်း စစ်ဆေးအကြောင်းပြန်ပေးမည်ဖြစ်ပြီး သင့်အကောင့်လုံခြုံရေးကို ပိုမိုမြှင့်တင်ပေးပါမည်။',
     });
   });
 
@@ -1345,6 +1379,50 @@ function mountTivoSuiteEngine(ctx = {}) {
     st.securityAlerts.forEach((a) => { a.read = true; });
     saveSuiteState();
     res.json({ ok: true });
+  });
+
+  // =========================================================================
+  // 9. ADMIN-ONLY MANUAL UPDATE RELEASE (ZERO AUTO-UPDATE / ZERO AUTO-RELOAD)
+  // =========================================================================
+  app.get('/api/suite/release-info', (req, res) => {
+    const st = loadSuiteState();
+    st.manualReleases = st.manualReleases || {
+      shop: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.4.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+    };
+    const pl = String(req.query.platform || 'shop').toLowerCase();
+    res.setHeader('Cache-Control', 'no-store');
+    if (pl === 'all') return res.json({ ok: true, releases: st.manualReleases });
+    res.json({ ok: true, release: pl === 'studio' ? st.manualReleases.studio : st.manualReleases.shop });
+  });
+
+  app.post('/api/suite/admin/release-info', requireAdmin, (req, res) => {
+    const st = loadSuiteState();
+    const b = req.body || {};
+    const rid = 'REL-' + Date.now();
+    const shVer = String(b.shop?.latestVersion || '45.4.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.4.0').trim().slice(0, 24);
+    st.manualReleases = {
+      shop: {
+        enabled: Boolean(b.shop?.enabled),
+        releaseId: b.shop?.enabled ? rid : '',
+        latestVersion: shVer,
+        notes: String(b.shop?.notes || '').trim().slice(0, 260),
+        apkUrl: String(b.shop?.apkUrl || '/api/v48/download-shop-apk').trim(),
+        updatedAt: new Date().toISOString(),
+      },
+      studio: {
+        enabled: Boolean(b.studio?.enabled),
+        releaseId: b.studio?.enabled ? rid : '',
+        latestVersion: stVer,
+        notes: String(b.studio?.notes || '').trim().slice(0, 260),
+        apkUrl: String(b.studio?.apkUrl || '/api/v48/download-studio-apk').trim(),
+        updatedAt: new Date().toISOString(),
+      },
+    };
+    saveSuiteState();
+    if (io) io.emit('suite:manual-release', st.manualReleases);
+    res.json({ ok: true, releases: st.manualReleases });
   });
 }
 
