@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="/css/admin.css?v=451" />
   <title>TIVO SHOP Admin Command Center v45.1</title>
 <link rel="icon" href="/favicon.ico?v=451" sizes="any" /><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png?v=451" />
-  <link rel="stylesheet" href="/css/tivo-v51.css?v=510" />
+  <link rel="stylesheet" href="/css/tivo-v52.css?v=520" />
 </head>
 <body>
   <!-- Dedicated Admin Command Center Login Gate -->
@@ -14,7 +14,7 @@
     <div class="adm-card" style="max-width:410px;width:100%;text-align:center;padding:24px;border-color:rgba(56,189,248,0.42);">
       <img src="/assets/images/tivo-logo.png?v=451" alt="TIVO SHOP" style="width:62px;height:62px;border-radius:16px;margin:0 auto 10px;display:block;border:1.5px solid rgba(56,189,248,0.45);" />
       <span class="slip-pill green" style="margin-bottom:8px;display:inline-block;">ADMIN PORTAL • ISOLATED ACCESS</span>
-      <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO SHOP Admin v51.0</h1>
+      <h1 style="font-size:20px;font-weight:900;margin:0 0 4px;">TIVO SHOP Admin v52.0</h1>
       <p style="font-size:12.5px;color:var(--a-sub);margin:0 0 14px;line-height:1.5;">တရားဝင် Admin PIN ဖြင့် စတိုး၊ အသုံးပြုသူ၊ Live Studio မူဝါဒနှင့် အပ်ဒိတ်များကို စီမံခန့်ခွဲပါ</p>
       <div id="pinErr" style="color:var(--a-red);font-size:12.5px;font-weight:800;margin-bottom:8px;"></div>
       <div class="adm-pin-wrap">
@@ -34,7 +34,7 @@
   <div id="adminApp" style="display:none;">
     <div class="adm-mobile-bar">
       <button type="button" id="toggleSidebarBtn" class="adm-btn adm-btn-ghost"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
-      <strong style="font-size:14px;">TIVO SHOP Admin v51.0</strong>
+      <strong style="font-size:14px;">TIVO SHOP Admin v52.0</strong>
       <div style="display:flex;gap:6px;align-items:center;"><button type="button" id="admLockTopBtn" class="adm-btn adm-btn-red" style="padding:5px 9px;font-size:11px;">Lock</button><button type="button" id="admLangTopBtn" class="adm-btn adm-btn-ghost" style="padding:6px 10px;font-size:11.5px;">မြန်မာ</button><button type="button" id="admRefreshTopBtn" class="adm-btn adm-btn-primary" style="padding:6px 10px;" aria-label="Refresh"><svg class="ui-ico" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button></div>
     </div>
 
@@ -739,7 +739,7 @@
 
             <div class="adm-form-grid">
               <div><label class="adm-field-lbl">ဗားရှင်းနံပါတ် *</label><input id="updVersion" class="adm-input" value="45.0.0" placeholder="45.0.0" /></div>
-              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v51.0.0" placeholder="TIVO Update" /></div><div><label class="adm-field-lbl">အနိမ့်ဆုံးလက်ခံဗားရှင်း (Min Supported)</label><input id="updMinVer" class="adm-input" value="42.0.0" /></div><div style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="updBlockLegacyChk" /><span>ဗားရှင်းဟောင်းများ မဖြစ်မနေ Upgrade လုပ်ခိုင်းမည်</span></label></div>
+              <div><label class="adm-field-lbl">အပ်ဒိတ် ခေါင်းစဉ်</label><input id="updTitle" class="adm-input" value="TIVO v52.0.0" placeholder="TIVO Update" /></div><div><label class="adm-field-lbl">အနိမ့်ဆုံးလက်ခံဗားရှင်း (Min Supported)</label><input id="updMinVer" class="adm-input" value="42.0.0" /></div><div style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="updBlockLegacyChk" /><span>ဗားရှင်းဟောင်းများ မဖြစ်မနေ Upgrade လုပ်ခိုင်းမည်</span></label></div>
             </div>
 
             <div style="margin-bottom:10px;">
@@ -787,7 +787,7 @@
               </div>
               <div class="adm-form-grid">
                 <div><label class="adm-field-lbl">Studio ဗားရှင်း *</label><input id="sUpdVersion" class="adm-input" value="45.0.0" placeholder="45.0.0" /></div>
-                <div><label class="adm-field-lbl">ခေါင်းစဉ်</label><input id="sUpdTitle" class="adm-input" value="TIVO STUDIO v51.0.0" placeholder="Studio Update Title" /></div><div><label class="adm-field-lbl">အနိမ့်ဆုံးလက်ခံ Studio ဗားရှင်း</label><input id="sUpdMinVer" class="adm-input" value="42.0.0" /></div><div style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="sUpdBlockLegacyChk" /><span>Studio ဗားရှင်းဟောင်းများ မဖြစ်မနေ Upgrade လုပ်ခိုင်းမည်</span></label></div>
+                <div><label class="adm-field-lbl">ခေါင်းစဉ်</label><input id="sUpdTitle" class="adm-input" value="TIVO STUDIO v52.0.0" placeholder="Studio Update Title" /></div><div><label class="adm-field-lbl">အနိမ့်ဆုံးလက်ခံ Studio ဗားရှင်း</label><input id="sUpdMinVer" class="adm-input" value="42.0.0" /></div><div style="display:flex;align-items:flex-end;padding-bottom:6px;"><label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;"><input type="checkbox" id="sUpdBlockLegacyChk" /><span>Studio ဗားရှင်းဟောင်းများ မဖြစ်မနေ Upgrade လုပ်ခိုင်းမည်</span></label></div>
               </div>
               <div style="margin-bottom:10px;"><label class="adm-field-lbl">အသစ်ပြင်ဆင်ချက်များ</label><textarea id="sUpdChangelog" rows="2" class="adm-textarea" placeholder="Release notes..."></textarea></div>
               <div class="adm-upd-target-box">
@@ -1180,6 +1180,6 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/js/gameCatalog.js?v=451"></script><script src="/js/admin.js?v=451"></script>
-  <script src="/js/tivo-v51-admin.js?v=510"></script>
+  <script src="/js/tivo-v52-admin.js?v=520"></script>
 </body>
 </html>

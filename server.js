@@ -1,4 +1,4 @@
-const v51Engine = require('./services/v51Engine');
+const v52Engine = require('./services/v52Engine');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '51.0.0';
+const APP_VERSION = '52.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -32,11 +32,11 @@ const SESSION_DAYS = 90;
 
 app.use(cors());
 app.use(express.json({ limit: '65mb' }));
-app.use(v51Engine.geoBlockMiddleware());
+app.use(v52Engine.geoBlockMiddleware());
 
 // === V49_DISABLE_AUTO_UPDATE ===
-app.get('/api/app-update', (req, res) => res.json({ ok: true, version: '49.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '49.0.0', apkUrl: '/api/v48/download-shop-apk' } }));
-app.get('/api/studio-update', (req, res) => res.json({ ok: true, version: '49.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '49.0.0', apkUrl: '/api/v48/download-studio-apk' } }));
+app.get('/api/app-update', (req, res) => res.json({ ok: true, version: '52.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '52.0.0', apkUrl: '/api/v48/download-shop-apk' } }));
+app.get('/api/studio-update', (req, res) => res.json({ ok: true, version: '52.0.0', update: { enabled: false, forceUpdate: false, blockLegacyVersions: false, latestVersion: '52.0.0', apkUrl: '/api/v48/download-studio-apk' } }));
 
 // === V481_RELIABLE_APK_STREAM ===
 async function streamOfficialApk(res, fileName, localRelPaths, fallbackUrls) {
@@ -5496,7 +5496,7 @@ app.post('/api/admin/unban', requireAdmin, (req, res) => { db.bans = db.bans.fil
 const liveViewerSockets = new Set();
 let activeRecordLiveStream = null;
 
-io.use(async (socket, next) => { try { const v = await v51Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
+io.use(async (socket, next) => { try { const v = await v52Engine.checkSocketGeo(socket); if (v && v.blocked) return next(new Error('GEO_BLOCKED: ' + v.reason)); } catch (_) {} next(); });
 io.on('connection', (socket) => {
   socket.on('live:join', () => {
     liveViewerSockets.add(socket.id);
@@ -5957,7 +5957,9 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 
 
 
-v51Engine.mountV51Routes(app, io, {
+
+
+v52Engine.mountV52Routes(app, io, {
   requireAdmin: typeof requireAdmin === 'function' ? requireAdmin : undefined,
   getDb: () => (typeof db !== 'undefined' ? db : {}),
   saveDB: () => (typeof saveDB === 'function' ? saveDB() : null),
