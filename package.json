@@ -1,6 +1,6 @@
 {
   "name": "tivo-gaming-shop",
-  "version": "64.1.0",
+  "version": "65.0.0",
   "description": "TIVO SHOP, TIVO STUDIO & ADMIN v42.0 — Full Granular Admin Studio Inspector (Permissions, Telemetry, Live Control, Edit/PW), TikTok/Play Store Countdown Video Ads with Direct File Download for Store & Studio, Always-Visible Frozen Versions + Persistent Upgrade Banners, Official Stream Quality Settings & 12-Month Holiday Button UI",
   "main": "server.js",
   "scripts": {

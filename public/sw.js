@@ -1,5 +1,5 @@
-// TIVO v64.1.0 — Clean Network-First Service Worker (Zero Auto-Reload + OS Push Notifications)
-const CACHE = 'tivo-static-v641';
+// TIVO v65.0.0 — Clean Network-First Service Worker (Zero Auto-Reload + OS Push Notifications)
+const CACHE = 'tivo-static-v650';
 
 self.addEventListener('install', () => {});
 
@@ -22,8 +22,8 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification(payload.title || 'TIVO', {
       body: payload.body || '',
-      icon: payload.icon || '/assets/images/tivo-logo.png?v=640',
-      badge: '/assets/images/tivo-logo.png?v=640',
+      icon: payload.icon || '/assets/images/tivo-logo.png?v=650',
+      badge: '/assets/images/tivo-logo.png?v=650',
       tag: payload.tag || 'tivo-notif',
       renotify: true,
       data: { url: payload.url || '/' },

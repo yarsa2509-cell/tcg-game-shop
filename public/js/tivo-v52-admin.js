@@ -2,7 +2,7 @@
   'use strict';
 
   document.body.classList.add('v52-admin-page');
-  const CURRENT_VER = '64.1.0';
+  const CURRENT_VER = '65.0.0';
   let memPin = '', data = null, activePermTab = 'live';
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
@@ -38,13 +38,13 @@
 
   // 7 DEDICATED CLEAN SCREENS WITH PROPER MULTI-WORKSPACE TAGS
   const TABS = [
-    ['v52-notifs',   'နိုတီပို့ & သတိပေးချက်',      'global'],
-    ['v52-updates',  'အပ်ဒိတ် ထုတ်ပြန်ရန်',          'global'],
-    ['v52-perms',    'စနစ် ခွင့်ပြုချက်များ',         'global'],
-    ['v52-bluemark', 'Blue Mark (Face Scan)',       'shop,studio,global'],
-    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio'],
-    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'global'],
-    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',         'global'],
+    ['v52-notifs',   'နိုတီပို့ & သတိပေးချက်',  'shop,studio,global'],
+    ['v52-updates',  'အပ်ဒိတ် ထုတ်ပြန်ရန်',      'shop,studio,global'],
+    ['v52-perms',    'စနစ် ခွင့်ပြုချက်များ',     'shop,studio,global'],
+    ['v52-bluemark', 'Blue Mark (Face Scan)',   'shop,studio,global'],
+    ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်', 'studio'],
+    ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',    'shop,studio,global'],
+    ['v52-theme',    '၁၂ ရာသီ/ပွဲတော် UI',     'global'],
   ];
 
   const getPanelParent = () => document.getElementById('panel-overview')?.parentElement || document.querySelector('.admin-content, .adm-content, .admin-main, .adm-main, main') || document.body;
@@ -84,13 +84,13 @@
     if (!sidebar || !parent) return;
 
     const topBar = document.querySelector('.adm-topbar, header');
-    if (topBar && !document.getElementById('v64AdmBellBtn')) {
+    if (topBar && !document.getElementById('v65AdmBellBtn')) {
       document.getElementById('v63AdmBellBtn')?.remove();
       const bell = document.createElement('button');
-      bell.type = 'button'; bell.id = 'v64AdmBellBtn'; bell.className = 'v52-btn v52-btn-sm';
+      bell.type = 'button'; bell.id = 'v65AdmBellBtn'; bell.className = 'v52-btn v52-btn-sm';
       bell.style.cssText = 'position:relative;min-height:34px;padding:5px 10px;';
-      bell.innerHTML = `${ICONS['v52-notifs']}<span id="v64AdmBellCnt" class="v52-pill v52-pill-red" style="display:none;margin-left:3px;">0</span>`;
-      bell.onclick = () => { window.TIVO_V64?.requestOsNotifPermission?.(); activatePanel('v52-notifs'); };
+      bell.innerHTML = `${ICONS['v52-notifs']}<span id="v65AdmBellCnt" class="v52-pill v52-pill-red" style="display:none;margin-left:3px;">0</span>`;
+      bell.onclick = () => { window.TIVO_V65?.requestOsNotifPermission?.(); activatePanel('v52-notifs'); };
       const rightAnchor = topBar.querySelector('#admLockTopBtn');
       if (rightAnchor && rightAnchor.parentElement) rightAnchor.parentElement.insertBefore(bell, rightAnchor);
       else topBar.appendChild(bell);
@@ -116,12 +116,13 @@
       if (!b.dataset.v52Bound) { b.dataset.v52Bound = '1'; b.addEventListener('click', () => setTimeout(() => { activatePanel(pid); if (pid === 'ads') renderAds(); }, 20)); }
     });
 
-    document.getElementById('v52SidebarGrp')?.remove();
+    sidebar.querySelectorAll('.v52-side-btn, #v52SidebarGrp').forEach((el) => el.remove());
     const grp = document.createElement('div'); grp.id = 'v52SidebarGrp'; grp.className = 'v52-side-grp';
     grp.innerHTML = `<div class="v52-side-hdr">MASTER CONTROLS</div>` + TABS.map(([id, lbl, ws]) => `<button type="button" class="v52-side-btn" data-panel="${id}" data-ws="${ws}"><span class="v52-side-left">${ICONS[id] || ''}<span>${lbl}</span></span><span id="bd-${id}" class="v52-pill v52-pill-red" style="display:none;">0</span></button>`).join('');
     const lock = sidebar.querySelector('#admLockSideBtn')?.parentElement;
     if (lock && lock.parentElement === sidebar) sidebar.insertBefore(grp, lock); else sidebar.appendChild(grp);
     grp.querySelectorAll('.v52-side-btn').forEach((btn) => { btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); activatePanel(btn.dataset.panel); }; });
+    if (typeof window._v65UnifySidebar === 'function') window._v65UnifySidebar();
 
     for (const [id, lbl] of TABS) {
       let sec = document.getElementById(`panel-${id}`);
@@ -135,8 +136,8 @@
         const s = io();
         s.on('admin:v52-alert', (al) => {
           if (!memPin || !al) return;
-          window.TIVO_V64?.playNotifChime?.();
-          window.TIVO_V64?.sendOsNotification?.(al.title || 'TIVO Alert', al.detail || '', '/admin.html');
+          window.TIVO_V65?.playNotifChime?.();
+          window.TIVO_V65?.sendOsNotification?.(al.title || 'TIVO Alert', al.detail || '', '/admin.html');
           admToast(al.title || 'New Alert', al.severity !== 'danger');
           loadV52Admin();
         });
@@ -155,7 +156,7 @@
       sb('v52-bluemark', c.pendingBlueMarks);
       sb('v52-finance', (c.pendingExchanges || 0) + (c.pendingWithdrawals || 0) + (c.pendingGiftSlips || 0));
       sb('v52-reports', (c.openReports || 0) + (c.pendingAppeals || 0));
-      const bellCnt = document.getElementById('v64AdmBellCnt');
+      const bellCnt = document.getElementById('v65AdmBellCnt');
       if (bellCnt) { bellCnt.textContent = String(c.unreadAlerts || 0); bellCnt.style.display = (c.unreadAlerts || 0) > 0 ? 'inline-flex' : 'none'; }
       renderAll();
     } catch (_) {}
@@ -183,7 +184,7 @@
     // SCREEN 1: UNIFIED NOTIFICATION BROADCAST + REAL-TIME ALERTS + UNIFIED SLIP LEDGER
     const pNf = document.getElementById('panel-v52-notifs');
     if (pNf) {
-      const al = st.adminAlerts || [], slips = data.unifiedSlips || [];
+      const al = st.adminAlerts || [];
       pNf.innerHTML = `<div class="v52-card" style="border-color:rgba(56,189,248,0.38);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <strong style="font-size:15px;">User နှင့် Studio သို့ နိုတီ တိုက်ရိုက်ပို့မည် (Real-Time + OS Push)</strong>
@@ -202,7 +203,7 @@
         <div style="max-height:220px;overflow-y:auto;">${al.slice(0, 30).map((a) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;"><strong>${esc(a.title)}</strong> ${!a.read ? '<span class="v52-pill v52-pill-red">NEW</span>' : ''}<div style="color:#94A3B8;margin-top:2px;">${esc(a.detail)}</div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">သတိပေးချက် မရှိသေးပါ။</div>'}</div>
       </div>
       `;
-      pNf.querySelector('#nfAskOs').onclick = async () => { const ok = await window.TIVO_V64?.requestOsNotifPermission?.(); admToast(ok ? 'ဖုန်းနိုတီ ဖွင့်ပြီးပါပြီ' : 'Browser တွင် Notification ခွင့်ပြုပါ', ok); };
+      pNf.querySelector('#nfAskOs').onclick = async () => { const ok = await window.TIVO_V65?.requestOsNotifPermission?.(); admToast(ok ? 'ဖုန်းနိုတီ ဖွင့်ပြီးပါပြီ' : 'Browser တွင် Notification ခွင့်ပြုပါ', ok); };
       pNf.querySelector('#rdAll').onclick = async () => { await origFetch('/api/v52/admin/alerts/read-all', { method: 'POST', headers: hdr() }); loadV52Admin(); };
       pNf.querySelector('#nfSendBtn').onclick = async () => {
         const title = pNf.querySelector('#nfTitle').value.trim(), message = pNf.querySelector('#nfMsg').value.trim();
@@ -235,7 +236,7 @@
         </div>
         <button type="button" id="relSaveBtn" class="v52-btn v52-btn-primary" style="margin-top:12px;">အပ်ဒိတ် ထုတ်ပြန်ပြီး နိုတီပို့မည်</button>
       </div>`;
-      const bump = (inp) => { const ps = String(inp.value || CURRENT_VER).split('.').map(Number); ps[2] = (ps[2] || 0) + 1; inp.value = `${ps[0] || 64}.${ps[1] || 0}.${ps[2]}`; };
+      const bump = (inp) => { const ps = String(inp.value || CURRENT_VER).split('.').map(Number); ps[2] = (ps[2] || 0) + 1; inp.value = `${ps[0] || 65}.${ps[1] || 0}.${ps[2]}`; };
       pUp.querySelector('#relShBump').onclick = () => bump(pUp.querySelector('#relShVer'));
       pUp.querySelector('#relStBump').onclick = () => bump(pUp.querySelector('#relStVer'));
       pUp.querySelector('#relSaveBtn').onclick = async () => {
@@ -366,79 +367,164 @@
     }
   }
 
-  // === V641_UNIFIED_ADMIN_BRIDGE ===
-  function hideDuplicateLegacyAdminBoxes() {
-    const dedupIds = ['updForceChk', 'sUpdForceChk', 'sUpdVersion', 'sUpdTitle', 'updVersion', 'appUpdVersion', 'notifyUserBtn', 'broadcastNotifBtn'];
-    dedupIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const box = el.closest('.adm-card, .card, .panel-card, .section-card, form');
-      if (box && !box.id?.startsWith('panel-')) box.style.setProperty('display', 'none', 'important');
-    });
+  // === V65_SINGLE_UNIFIED_ADMIN_ENGINE ===
+  function unifyAdminSidebarAndDedupe() {
+    const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside');
+    if (!sidebar) return;
+
     const WS_MAP = {
       overview: 'shop,studio,global', users: 'shop', orders: 'shop', suspicious: 'shop',
       tournaments: 'shop', wagers: 'shop', games: 'shop', banks: 'shop', support: 'shop',
       'studio-accounts': 'studio', live: 'studio', highlights: 'studio',
       ads: 'shop,studio,global', backup: 'global',
     };
-    document.querySelectorAll('.admin-sidebar button[data-panel], #admSidebar button[data-panel], aside button[data-panel]').forEach((b) => {
+    sidebar.querySelectorAll('button[data-panel]').forEach((b) => {
       const pid = b.getAttribute('data-panel') || '';
       if (WS_MAP[pid]) b.setAttribute('data-ws', WS_MAP[pid]);
       if (pid === 'support') {
-        const sp = Array.from(b.querySelectorAll('span')).find((x) => /အကူအညီ/.test(x.textContent || ''));
-        if (sp) sp.textContent = 'အကူအညီ (Support Tickets)';
+        const sp = Array.from(b.querySelectorAll('span')).find((x) => x.children.length === 0 && /အကူအညီ|Support/i.test(x.textContent || ''));
+        if (sp) sp.textContent = 'Customer Support (စကားပြော)';
+      }
+      if (pid === 'backup') {
+        const sp = Array.from(b.querySelectorAll('span')).find((x) => x.children.length === 0 && /Backup|အပ်ဒိတ်|TIVO AI/i.test(x.textContent || ''));
+        if (sp) sp.textContent = 'TIVO AI & Backup';
       }
     });
+
+    // MERGE bottom MASTER CONTROLS directly into matching top sidebar groups (0 split!)
+    const grp = document.getElementById('v52SidebarGrp');
+    if (grp) {
+      const moveAfter = (targetPanel, masterPanel) => {
+        const btn = grp.querySelector(`[data-panel="${masterPanel}"]`);
+        const anchor = sidebar.querySelector(`button[data-panel="${targetPanel}"]:not(.v52-side-btn)`);
+        if (btn && anchor && anchor.parentNode) {
+          btn.classList.add('adm-nav-btn');
+          anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+        }
+      };
+      moveAfter('highlights', 'v52-finance');
+      moveAfter('backup', 'v52-theme');
+      moveAfter('backup', 'v52-reports');
+      moveAfter('backup', 'v52-bluemark');
+      moveAfter('backup', 'v52-perms');
+      moveAfter('backup', 'v52-updates');
+      moveAfter('backup', 'v52-notifs');
+      if (!grp.querySelector('[data-panel]')) grp.remove();
+      else grp.querySelector('.v52-side-hdr')?.remove();
+    }
+
+    // Hide duplicate legacy notification sender card inside #panel-support (KEEP Customer Support Messages!)
+    const pSup = document.getElementById('panel-support');
+    if (pSup) {
+      Array.from(pSup.querySelectorAll('.adm-card, .card, .panel-card, .section-card, section, > div')).forEach((c) => {
+        if (c === pSup || c.id === 'v65NotifHint') return;
+        const txt = c.textContent || '';
+        const hasInbox = /Customer Support Messages/i.test(txt);
+        const isOldSender = (/အလိုအလျောက်\s*ဘာသာပြန်ပို့|နိုတီ\s*အကူအညီစာ\s*ပို့မည်|Support Chat ထဲသို့ တစ်ခါတည်း ပို့မည်/.test(txt)) ||
+          (/အားလုံးဆီ\s*ပို့မည်/.test(txt) && /နိုတီ\s*ပေးပို့မည်/.test(txt));
+        if (isOldSender && !hasInbox) {
+          c.setAttribute('data-v65-dedup', 'old-notif-sender');
+          c.style.setProperty('display', 'none', 'important');
+        }
+      });
+      if (!document.getElementById('v65NotifHint')) {
+        const hint = document.createElement('div');
+        hint.id = 'v65NotifHint';
+        hint.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:rgba(37,99,235,0.14);border:1px solid rgba(56,189,248,0.32);font-size:12.5px;color:#E0F2FE;';
+        hint.innerHTML = '<span>User နှင့် Studio နိုတီပို့စနစ်ကို တစ်နေရာတည်း စုစည်းထားပါသည်။</span><button type="button" id="v65GoNotifBtn" class="v52-btn v52-btn-primary v52-btn-sm">နိုတီပို့ရန် သွားမည်</button>';
+        pSup.prepend(hint);
+        hint.querySelector('#v65GoNotifBtn').onclick = () => activatePanel('v52-notifs');
+      }
+    }
+
+    // Hide duplicate legacy Update boxes inside #panel-backup (KEEP TIVO AI, Country Ban & Backup!)
+    const pBak = document.getElementById('panel-backup');
+    if (pBak) {
+      ['updForceChk', 'sUpdForceChk', 'sUpdVersion', 'sUpdTitle', 'updVersion', 'appUpdVersion'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const box = el.closest('.adm-card, .card, .panel-card, .section-card, form');
+        if (!box || box === pBak) return;
+        const txt = box.textContent || '';
+        if (/TIVO AI|နိုင်ငံအလိုက်|Database Backup|JSON Backup/i.test(txt)) return;
+        box.setAttribute('data-v65-dedup', 'old-update-box');
+        box.style.setProperty('display', 'none', 'important');
+      });
+      if (!document.getElementById('v65UpdHint')) {
+        const hint = document.createElement('div');
+        hint.id = 'v65UpdHint';
+        hint.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;margin-bottom:12px;border-radius:12px;background:rgba(37,99,235,0.14);border:1px solid rgba(56,189,248,0.32);font-size:12.5px;color:#E0F2FE;';
+        hint.innerHTML = '<span>အပ်ဒိတ် ထုတ်ပြန်ရန် စနစ်ကို တစ်နေရာတည်း စုစည်းထားပါသည်။</span><button type="button" id="v65GoUpdBtn" class="v52-btn v52-btn-primary v52-btn-sm">အပ်ဒိတ်ထုတ်ပြန်ရန်</button>';
+        pBak.prepend(hint);
+        hint.querySelector('#v65GoUpdBtn').onclick = () => activatePanel('v52-updates');
+      }
+    }
+  }
+  window._v65UnifySidebar = unifyAdminSidebarAndDedupe;
+
+  // Bridge User/Studio Detail Modal one-to-one notify & upgrade buttons into v65 real-time engine
+  if (!window._v65FetchBridged) {
+    window._v65FetchBridged = true;
+    const prevFetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const u = typeof input === 'string' ? input : (input?.url || '');
+      const res = await prevFetch(input, init);
+      try {
+        if (res.ok && memPin && init?.method === 'POST' && init?.body) {
+          const body = JSON.parse(String(init.body));
+          if (u.includes('/api/admin/notify-user')) {
+            const targets = Array.isArray(body.targetUserIds) ? body.targetUserIds : [];
+            const actor = targets.length === 1 ? String(targets[0]) : '';
+            await origFetch('/api/v52/admin/notifications/broadcast', {
+              method: 'POST', headers: hdr(),
+              body: JSON.stringify({
+                targetPlatform: actor.startsWith('ST-') ? 'studio' : (actor.startsWith('TV-') ? 'shop' : 'all'),
+                targetActorId: actor, severity: 'info',
+                title: String(body.title || 'TIVO အသိပေးချက်'),
+                message: String(body.message || body.body || body.text || ''),
+              }),
+            }).catch(() => {});
+          } else if (u.includes('/api/admin/app-update') || u.includes('/api/admin/studio-update')) {
+            const isSt = u.includes('studio-update');
+            const curRel = data?.state?.manualReleases || { shop: { enabled: false, latestVersion: CURRENT_VER, notes: '' }, studio: { enabled: false, latestVersion: CURRENT_VER, notes: '' } };
+            const next = {
+              shop: isSt ? curRel.shop : { enabled: body.enabled !== false, latestVersion: String(body.latestVersion || CURRENT_VER), notes: String(body.changelog || body.notes || body.title || ''), apkUrl: '/api/v48/download-shop-apk' },
+              studio: isSt ? { enabled: body.enabled !== false, latestVersion: String(body.latestVersion || CURRENT_VER), notes: String(body.changelog || body.notes || body.title || ''), apkUrl: '/api/v48/download-studio-apk' } : curRel.studio,
+            };
+            await origFetch('/api/v52/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify(next) }).catch(() => {});
+          }
+        }
+      } catch (_) {}
+      return res;
+    };
   }
 
-  // Bridge legacy User/Studio Detail Modal notify & upgrade calls directly into v64 real-time engine
-  const prevFetch = window.fetch.bind(window);
-  window.fetch = async (input, init) => {
-    const u = typeof input === 'string' ? input : (input?.url || '');
-    const res = await prevFetch(input, init);
-    try {
-      if (res.ok && memPin && init?.method === 'POST' && init?.body) {
-        const body = JSON.parse(String(init.body));
-        if (u.includes('/api/admin/notify-user')) {
-          const targets = Array.isArray(body.targetUserIds) ? body.targetUserIds : [];
-          const actor = targets.length === 1 ? String(targets[0]) : '';
-          await origFetch('/api/v52/admin/notifications/broadcast', {
-            method: 'POST', headers: hdr(),
-            body: JSON.stringify({
-              targetPlatform: actor.startsWith('ST-') ? 'studio' : (actor.startsWith('TV-') ? 'shop' : 'all'),
-              targetActorId: actor, severity: 'info',
-              title: String(body.title || 'TIVO အသိပေးချက်'),
-              message: String(body.message || body.body || body.text || ''),
-            }),
-          }).catch(() => {});
-        } else if (u.includes('/api/admin/app-update') || u.includes('/api/admin/studio-update')) {
-          const isSt = u.includes('studio-update');
-          const curRel = data?.state?.manualReleases || { shop: { enabled: false, latestVersion: CURRENT_VER, notes: '' }, studio: { enabled: false, latestVersion: CURRENT_VER, notes: '' } };
-          const next = {
-            shop: isSt ? curRel.shop : { enabled: body.enabled !== false, latestVersion: String(body.latestVersion || CURRENT_VER), notes: String(body.changelog || body.notes || body.title || ''), apkUrl: '/api/v48/download-shop-apk' },
-            studio: isSt ? { enabled: body.enabled !== false, latestVersion: String(body.latestVersion || CURRENT_VER), notes: String(body.changelog || body.notes || body.title || ''), apkUrl: '/api/v48/download-studio-apk' } : curRel.studio,
-          };
-          await origFetch('/api/v52/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify(next) }).catch(() => {});
-        }
-      }
-    } catch (_) {}
-    return res;
-  };
-
+  // Real ALL | SHOP | STUDIO | GLOBAL filter across EVERY button + section heading in Admin Sidebar!
   document.addEventListener('click', (e) => {
     const wb = e.target.closest('[data-ws-filter], .ws-tab, .adm-ws-btn');
     if (!wb) return;
     const tx = (wb.textContent || '').toLowerCase();
     const ws = tx.includes('shop') ? 'shop' : tx.includes('studio') ? 'studio' : tx.includes('global') ? 'global' : 'all';
     setTimeout(() => {
-      hideDuplicateLegacyAdminBoxes();
-      document.querySelectorAll('.admin-sidebar button[data-panel], #admSidebar button[data-panel], aside button[data-panel]').forEach((b) => {
+      unifyAdminSidebarAndDedupe();
+      const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside');
+      if (!sidebar) return;
+      sidebar.querySelectorAll('button[data-panel]').forEach((b) => {
         const tags = (b.getAttribute('data-ws') || 'global').split(',');
         b.style.display = (ws === 'all' || tags.includes(ws)) ? 'flex' : 'none';
       });
-    }, 35);
+      // Hide section headings whose group does not match selected workspace
+      sidebar.querySelectorAll('.adm-nav-sec, .nav-section-title, .sidebar-section-title, .adm-sec-lbl').forEach((hdrEl) => {
+        const ht = (hdrEl.textContent || '').toLowerCase();
+        const show = ws === 'all' ||
+          (ws === 'shop' && ht.includes('shop')) ||
+          (ws === 'studio' && ht.includes('studio')) ||
+          (ws === 'global' && ht.includes('global'));
+        hdrEl.style.display = show ? '' : 'none';
+      });
+    }, 45);
   }, true);
 
-  setTimeout(hideDuplicateLegacyAdminBoxes, 400);
-  setTimeout(hideDuplicateLegacyAdminBoxes, 1500);
+  setTimeout(unifyAdminSidebarAndDedupe, 350);
+  setTimeout(unifyAdminSidebarAndDedupe, 1200);
 })();

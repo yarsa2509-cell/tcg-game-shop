@@ -325,6 +325,7 @@ body.v52-studio-page #motionCanvas, body.v52-studio-page #seasonFxLayer {
 @media (min-width: 768px) { .v52-toast { top: 18px !important; right: 20px !important; left: auto !important; transform: none !important; } }
 
 
+
 /* === V64_UNIFIED_GLOBAL_POLISH === */
 .v52-toast {
   top: calc(14px + env(safe-area-inset-top, 0px)) !important;
@@ -353,3 +354,5 @@ body.v52-studio-page #motionCanvas, body.v52-studio-page #seasonFxLayer {
 body:not(.v52-admin-page):not(.v52-studio-page) { padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px)) !important; }
 .st-upd-badge { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #6EE7B7; flex-shrink: 0; white-space: nowrap; }
 .st-upd-badge.has-new { background: #2563EB; border-color: #7DD3FC; color: #FFFFFF; }
+
+#v63UpdBanner, #v64UpdBanner { display: none !important; }

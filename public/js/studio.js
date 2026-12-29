@@ -1315,7 +1315,7 @@
   });
 
   // Admin-Gated Manual Studio Update Checker (0% -> 100%, ZERO Silent Auto-Update!)
-  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v || cmpVer(v, '62.0.0') < 0) { v = '62.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
+  function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v || cmpVer(v, '65.0.0') < 0) { v = '65.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
   function openStudioUpdateModal(info, hasNew) { return; const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
@@ -1616,7 +1616,7 @@
   initV44OnAirProControls();
   initV45ProLiveStage();
   paintAllStudioVersions();
-  // Auto-update check removed in v64.0.0
+  // Auto-update check removed in v65.0.0
   document.getElementById('stTopUpdBtn')?.addEventListener('click', () => { if (_latestStudioUpdInfo) openStudioUpdateModal(_latestStudioUpdInfo, true); else checkStudioUpdate(true); });
   document.getElementById('stUpdBanGoBtn')?.addEventListener('click', () => { if (_latestStudioUpdInfo) openStudioUpdateModal(_latestStudioUpdInfo, true); else checkStudioUpdate(true); });
   document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));

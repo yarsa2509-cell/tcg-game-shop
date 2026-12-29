@@ -1,5 +1,5 @@
 /* =========================================================================
-   TIVO STUDIO v64.0.0 — UNIFIED OPTION 1 OBSIDIAN 3D + FULL LIGHT MODE
+   TIVO STUDIO v65.0.0 — UNIFIED OPTION 1 OBSIDIAN 3D + FULL LIGHT MODE
    Phone 1-Col + Tablet + PC 3-Col | Live Gift Avatar Overlay | Zero Auto-Update
 ========================================================================= */
 :root {
@@ -315,4 +315,49 @@ html[data-theme="light"] .st-monitor-shell { background: #0B1220 !important; bor
   .st-action-dock { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; background: #0D1628; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; padding: 8px 10px; }
   .st-action-dock .st-ico-tile { flex-direction: row; min-height: 38px; padding: 7px 12px; font-size: 12px; gap: 6px; }
   .st-action-dock .st-golive-3d { order: 10; margin-left: auto; min-height: 38px; padding: 7px 18px; font-size: 12.5px; border-radius: 10px; }
+}
+
+/* === V65_MODAL_AND_AUTHGATE_POLISH (Fixes video_1.mp4 01:20 & 01:53) === */
+#stAuthGate img, #stAuthGate .st-auth-logo, #stAuthGate .st-logo-circle {
+  max-width: 118px !important; max-height: 118px !important;
+  width: 118px !important; height: 118px !important;
+  object-fit: contain !important; margin: 0 auto 12px !important; display: block !important;
+}
+#stAuthGate .st-auth-card { padding: 18px 16px !important; }
+#stAuthGate .st-btn, #stAuthGate button { width: 100%; margin-top: 8px; }
+
+/* Fix #stEditProfModal, #stPwModal & all Studio Modals so labels & inputs NEVER mash inline! */
+#stEditProfModal .st-modal-box, #stEditProfModal .modal-card,
+#stPwModal .st-modal-box, #stPwModal .modal-card,
+#stLogoutModal .st-modal-box, #stLogoutModal .modal-card,
+#stToolsModal .st-modal-box, #stToolsModal .modal-card {
+  display: flex !important; flex-direction: column !important; gap: 10px !important;
+}
+#stEditProfModal form, #stPwModal form {
+  display: flex !important; flex-direction: column !important; gap: 10px !important; width: 100% !important;
+}
+#stEditProfModal label, #stPwModal label {
+  display: flex !important; flex-direction: column !important; gap: 6px !important;
+  width: 100% !important; margin: 2px 0 !important;
+  font-size: 12.5px !important; font-weight: 700 !important; color: var(--sub) !important;
+}
+#stEditProfModal input, #stEditProfModal textarea, #stEditProfModal select,
+#stPwModal input {
+  display: block !important; width: 100% !important; min-height: 42px !important;
+  padding: 10px 12px !important; border-radius: 10px !important;
+  background: var(--input) !important; color: var(--text) !important;
+  border: 1px solid var(--border) !important; font-size: 13.5px !important;
+}
+#stEditProfModal .st-modal-hdr, #stEditProfModal .modal-header,
+#stPwModal .st-modal-hdr, #stPwModal .modal-header {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 8px !important; width: 100% !important; margin-bottom: 4px !important;
+}
+#stEditProfModal button[id*="Close"], #stEditProfModal .close-btn,
+#stPwModal button[id*="Close"], #stPwModal .close-btn {
+  width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important;
+  border-radius: 9px !important; border: 1px solid var(--border) !important;
+  background: var(--btn) !important; color: var(--text) !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  cursor: pointer !important; flex-shrink: 0 !important;
 }

@@ -235,7 +235,7 @@
 
     const pop = document.getElementById('stStageGiftPop');
     if (pop) {
-      pop.innerHTML = `<img src="${esc(g.senderAvatar || '/assets/images/tivo-logo.png?v=640')}" alt=""/>
+      pop.innerHTML = `<img src="${esc(g.senderAvatar || '/assets/images/tivo-logo.png?v=650')}" alt=""/>
         <div style="min-width:0;flex:1;">
           <strong style="display:block;font-size:13px;color:#FACC15;">${esc(g.senderName)}</strong>
           <div style="font-size:12px;color:#F8FAFC;">${esc(amtTxt)}${g.message ? ` — "${esc(g.message)}"` : ''}</div>
@@ -347,7 +347,7 @@
             <div><small style="color:#94A3B8;font-size:10.5px;">Following</small><strong style="display:block;color:#6EE7B7;">${fd.followingCount || 0}</strong></div>
             <div><small style="color:#94A3B8;font-size:10.5px;">Videos</small><strong style="display:block;color:#FACC15;">${fd.videosCount || 0}</strong></div>
           </div>
-          ${list.length ? list.map((f) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin-bottom:6px;border-radius:10px;background:#070C17;"><div style="display:flex;align-items:center;gap:8px;"><img src="${esc(f.avatar || '/assets/images/tivo-logo.png?v=640')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt=""/><div><strong style="font-size:12.5px;display:block;">${esc(f.name)}</strong><small style="font-size:11px;color:#94A3B8;">${esc(f.userId)}</small></div></div><button type="button" class="v52-btn v52-btn-sm ${f.followedBack ? 'v52-btn-success' : 'v52-btn-primary'} opt1-fb" data-uid="${esc(f.userId)}">${f.followedBack ? 'Followed Back' : 'Follow Back'}</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12.5px;">လက်ရှိ Follow လုပ်ထားသူ မရှိသေးပါ။</div>'}`;
+          ${list.length ? list.map((f) => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;margin-bottom:6px;border-radius:10px;background:#070C17;"><div style="display:flex;align-items:center;gap:8px;"><img src="${esc(f.avatar || '/assets/images/tivo-logo.png?v=650')}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt=""/><div><strong style="font-size:12.5px;display:block;">${esc(f.name)}</strong><small style="font-size:11px;color:#94A3B8;">${esc(f.userId)}</small></div></div><button type="button" class="v52-btn v52-btn-sm ${f.followedBack ? 'v52-btn-success' : 'v52-btn-primary'} opt1-fb" data-uid="${esc(f.userId)}">${f.followedBack ? 'Followed Back' : 'Follow Back'}</button></div>`).join('') : '<div style="color:#94A3B8;font-size:12.5px;">လက်ရှိ Follow လုပ်ထားသူ မရှိသေးပါ။</div>'}`;
           b.querySelectorAll('.opt1-fb').forEach((fb) => { fb.onclick = async () => { const r = await (await fetch(api('/api/v52/studio/follow-back'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ userId: fb.dataset.uid }) })).json(); if (r.ok) { toast(r.followedBack ? 'ပြန်လည် Follow လုပ်ပြီးပါပြီ' : 'Unfollowed'); refreshStudioData(); draw(); } }; });
         } catch (_) {}
       } else {
@@ -466,7 +466,7 @@
     document.getElementById('opt1RowVid')?.addEventListener('click', () => openCreatorHub('videos'));
     document.getElementById('opt1RowFol')?.addEventListener('click', () => openCreatorHub('followers'));
     document.getElementById('opt1RowLk')?.addEventListener('click', openLinkShopModal);
-    document.getElementById('opt1RowUpd')?.addEventListener('click', () => window.TIVO_V64?.openOfficialUpdateModal('studio'));
+    document.getElementById('opt1RowUpd')?.addEventListener('click', () => window.TIVO_V65?.openOfficialUpdateModal('studio'));
 
     const bmBtn = document.getElementById('stOpenBlueMarkBtn');
     if (bmBtn && !bmBtn.dataset.opt1Bm) { bmBtn.dataset.opt1Bm = '1'; bmBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); V?.openBlueMarkWizard?.(); }, true); }
