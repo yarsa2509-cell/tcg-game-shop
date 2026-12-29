@@ -301,7 +301,33 @@
     draw();
   }
 
+  
+  // Bulletproof visibility guard: NEVER allow both #stAuthGate and #stAppShell to stay hidden!
+  function ensureStudioVisible() {
+    const shell = document.getElementById('stAppShell');
+    const gate = document.getElementById('stAuthGate');
+    const blocked = document.getElementById('stBlockedScreen');
+    const p2 = document.getElementById('stPhone2Pane');
+    if (shell && shell.style.display === 'block') shell.classList.remove('hidden');
+    if (gate && gate.style.display === 'block') gate.classList.remove('hidden');
+    const isVis = (el) => el && getComputedStyle(el).display !== 'none';
+    if (isVis(shell) || isVis(gate) || isVis(blocked) || isVis(p2)) return;
+    if (getStudioToken() && shell) {
+      shell.classList.remove('hidden');
+      shell.style.display = 'block';
+    } else if (gate) {
+      gate.classList.remove('hidden');
+      gate.style.display = 'block';
+    } else if (shell) {
+      shell.classList.remove('hidden');
+      shell.style.display = 'block';
+    }
+  }
+
   function wireStudioUI() {
+    ensureStudioVisible();
+    setTimeout(ensureStudioVisible, 500);
+    setTimeout(ensureStudioVisible, 1600);
     document.getElementById('tsBmTryBtn')?.addEventListener('click', () => S.openBlueMarkWizard());
     document.getElementById('tsBmCloseBtn')?.addEventListener('click', () => { sessionStorage.setItem('ts_bm_x', '1'); const b = document.getElementById('tsBmBanner'); if (b) b.style.display = 'none'; });
     if (sessionStorage.getItem('ts_bm_x') === '1') { const b = document.getElementById('tsBmBanner'); if (b) b.style.display = 'none'; }
@@ -425,7 +451,10 @@
       } catch (_) {}
     }
 
-    enforceActiveTab(); pullSc(); syncLiveHud(); enhanceChatLines(); refreshStudioMe();
+    const _sh = document.getElementById('stAppShell'), _gt = document.getElementById('stAuthGate');
+    if (_sh) new MutationObserver(() => { if (_sh.style.display === 'block') _sh.classList.remove('hidden'); }).observe(_sh, { attributes: true, attributeFilter: ['style', 'class'] });
+    if (_gt) new MutationObserver(() => { if (_gt.style.display === 'block') _gt.classList.remove('hidden'); }).observe(_gt, { attributes: true, attributeFilter: ['style', 'class'] });
+    enforceActiveTab(); pullSc(); syncLiveHud(); enhanceChatLines(); refreshStudioMe(); ensureStudioVisible();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(wireStudioUI, 180));

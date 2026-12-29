@@ -7,31 +7,39 @@
   if (!S) return;
   const { api, esc, toast, getToken, authHdr, speakGiftVoice } = S;
 
-  // 1. REMOVE STUDIO GUIDE / STUDIO APK CARDS FROM TIVO SHOP (per user requirement!)
-  function purgeStudioGuideFromShop() {
-    document.querySelectorAll('#studioGuideCard, #openStudioGuideBtn, #studioApkDownloadCard, [data-studio-guide]').forEach((el) => el.remove());
-    document.querySelectorAll('section, article, .card, .profile-row, button, a, div').forEach((el) => {
-      if (el.children.length > 6) return;
-      const tx = (el.textContent || '').trim();
-      if (tx.length > 0 && tx.length < 180 && /Studio\s*APK\s*နှင့်\s*လမ်းညွှန်|TIVO\s*STUDIO\s*လမ်းညွှန်|Studio\s*လမ်းညွှန်/i.test(tx)) {
-        el.remove();
-      }
-    });
+  // 1. REMOVE STUDIO GUIDE, APP UPDATE ROW & OLD VERSION PILL FROM TIVO SHOP
+  function cleanShopDom() {
+    document.querySelectorAll('#openAppUpdateBtn, #openStudioGuideRowBtn, #studioGuideCard, #openStudioGuideBtn, #studioApkDownloadCard, #apkOpenStudioBtn, #apkDownloadStudioBtn, #appUpdateModal, #forceUpdateOverlay').forEach((el) => el.remove());
+    // Never show version number on profile hero pill (#profHeroVerPill) — hide until verified Blue Mark replaces it!
+    const vp = document.getElementById('profHeroVerPill');
+    if (vp && !vp.dataset.tsBmActive) {
+      vp.style.display = 'none';
+      vp.textContent = '';
+    }
+    // Remove old NRC-based #blueMarkModal so only the new 3-Step Real Face Scan Wizard opens
+    document.getElementById('blueMarkModal')?.remove();
+    const bmBtn = document.getElementById('openBlueMarkBtn');
+    if (bmBtn && !bmBtn.dataset.tsBmWired) {
+      bmBtn.dataset.tsBmWired = '1';
+      bmBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopImmediatePropagation();
+        S.openBlueMarkWizard();
+      }, true);
+    }
   }
 
   // 2. FLOATING SVG HEART ON SCREEN TAP
   function spawnFloatingHeart(x, y) {
     const h = document.createElement('div');
     h.className = 'ts-float-heart';
-    h.style.left = `${x}px`;
-    h.style.top = `${y}px`;
+    h.style.left = `${x}px`; h.style.top = `${y}px`;
     const hue = ['#EF4444', '#F43F5E', '#EC4899', '#FB7185'][Math.floor(Math.random() * 4)];
     h.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="${hue}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
     document.body.appendChild(h);
     setTimeout(() => h.remove(), 1100);
   }
 
-  // 3. LIVE GIFT & CONDITIONAL DIAMOND/UC MODAL (WALLET OR DIRECT BANK SLIP + CHAR LIMIT)
+  // 3. TIERED GIFT & CONDITIONAL DIAMOND/UC MODAL (WALLET OR DIRECT BANK SLIP + CHAR LIMIT + TTS)
   async function openGiftModal(studioId, initialKind = 'gift') {
     if (!getToken()) return toast('လက်ဆောင်ပေးရန် TIVO SHOP အကောင့် ဝင်ပါ', false);
     const cfg = await (await fetch(api(`/api/suite/public-config?studioId=${encodeURIComponent(studioId || '')}`), { cache: 'no-store' })).json();
@@ -147,71 +155,75 @@
     renderGrid();
   }
 
-  // 4. LIVE WATCH PAGE (TAP-TO-HEART + GIFT DOCK + YOUTUBE-STYLE HIGHLIGHTS)
+  // 4. UPGRADE EXISTING LIVE.HTML CONTROLS IN PLACE (ZERO DUPLICATE BARS!)
   async function mountLivePageFeatures() {
     if (!p.includes('live')) return;
-    const main = document.querySelector('main, .live-container, .container') || document.body;
     const getActiveStudioId = () => document.querySelector('[data-studio-id]')?.getAttribute('data-studio-id') || window.currentLiveStudioId || 'main';
 
-    // Tap anywhere on the live video stage to send hearts!
-    const stage = document.querySelector('#liveVideoWrap, .live-player-wrap, .live-video-box, video')?.parentElement;
+    // Tap anywhere on existing #regVideoStage or #ttVideoHost to burst hearts!
     let pendingHearts = 0, heartFlushTimer = null;
     const sendTapHeart = (x, y) => {
       spawnFloatingHeart(x, y);
       pendingHearts += 1;
-      const cntEl = document.getElementById('tsLiveHeartCnt');
-      if (cntEl) cntEl.textContent = String(Number(cntEl.textContent || 0) + 1);
       clearTimeout(heartFlushTimer);
       heartFlushTimer = setTimeout(() => {
         const c = pendingHearts; pendingHearts = 0;
         fetch(api('/api/suite/live/heart'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ roomId: getActiveStudioId(), count: c }) }).catch(() => {});
-      }, 380);
+      }, 360);
     };
-    if (stage && !stage.dataset.tsHeartBound) {
-      stage.dataset.tsHeartBound = '1';
-      stage.addEventListener('click', (e) => {
-        if (e.target.closest('button, input, select, a')) return;
-        sendTapHeart(e.clientX, e.clientY);
-      });
-    }
 
-    // Live Interaction Bar (Hearts, Gift, Conditional Diamond, Follow, Report)
-    if (!document.getElementById('tsLiveDock')) {
-      const dock = document.createElement('div');
-      dock.id = 'tsLiveDock';
-      dock.className = 'ts-live-dock';
-      dock.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="tsBtnHeart" class="ts-btn ts-btn-danger ts-btn-sm">အသဲပေး (<span id="tsLiveHeartCnt">0</span>)</button>
-        <button type="button" id="tsBtnGift" class="ts-btn ts-btn-gold ts-btn-sm">လက်ဆောင်ပေး</button>
-        <button type="button" id="tsBtnDia" class="ts-btn ts-btn-primary ts-btn-sm" style="display:none;">စိန် / UC ပေး</button>
-      </div>
-      <div style="display:flex;align-items:center;gap:6px;">
-        <button type="button" id="tsBtnFollow" class="ts-btn ts-btn-sm">စောင့်ကြည့်မည်</button>
-        <button type="button" id="tsBtnRpt" class="ts-btn ts-btn-sm">တိုင်ကြား</button>
-      </div>`;
-      if (stage?.parentElement) stage.parentElement.insertBefore(dock, stage.nextSibling);
-      else main.prepend(dock);
+    ['regVideoStage', 'ttVideoHost'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && !el.dataset.tsHeart) {
+        el.dataset.tsHeart = '1';
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('button, input, select, a')) return;
+          sendTapHeart(e.clientX, e.clientY);
+        });
+      }
+    });
 
-      dock.querySelector('#tsBtnHeart').onclick = (e) => {
+    // Wire existing #regHeartBurstBtn, #regOpenGiftBtn & #ttGiftReactBtn cleanly!
+    const hBtn = document.getElementById('regHeartBurstBtn');
+    if (hBtn && !hBtn.dataset.tsWired) {
+      hBtn.dataset.tsWired = '1';
+      hBtn.addEventListener('click', (e) => {
         const r = e.currentTarget.getBoundingClientRect();
         sendTapHeart(r.left + r.width / 2, r.top);
-      };
-      dock.querySelector('#tsBtnGift').onclick = () => openGiftModal(getActiveStudioId(), 'gift');
-      dock.querySelector('#tsBtnDia').onclick = () => openGiftModal(getActiveStudioId(), 'diamond');
-      dock.querySelector('#tsBtnFollow').onclick = async () => {
-        const r = await (await fetch(api('/api/suite/follow'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ targetId: getActiveStudioId() }) })).json();
-        if (r.ok) { dock.querySelector('#tsBtnFollow').textContent = r.following ? 'စောင့်ကြည့်နေသည်' : 'စောင့်ကြည့်မည်'; toast(r.following ? 'စောင့်ကြည့်စာရင်း ထည့်ပြီးပါပြီ' : 'ပယ်ဖျက်ပြီးပါပြီ'); }
-        else toast(r.error || 'အကောင့်ဝင်ပါ', false);
-      };
-      dock.querySelector('#tsBtnRpt').onclick = () => S.openReportModal({ targetId: getActiveStudioId() });
+      });
+    }
+    ['regOpenGiftBtn', 'ttGiftReactBtn'].forEach((id) => {
+      const gb = document.getElementById(id);
+      if (gb && !gb.dataset.tsWired) {
+        gb.dataset.tsWired = '1';
+        gb.addEventListener('click', (e) => {
+          e.preventDefault(); e.stopImmediatePropagation();
+          openGiftModal(getActiveStudioId(), 'gift');
+        }, true);
+      }
+    });
 
-      // Check whether streamer entered Game ID so Diamond button ONLY appears if set!
+    // Add conditional Diamond/UC button & Follow/Report next to #regOpenGiftBtn ONLY if not already added
+    const giftBtn = document.getElementById('regOpenGiftBtn');
+    if (giftBtn?.parentElement && !document.getElementById('tsBtnDia')) {
+      const wrap = giftBtn.parentElement;
+      const diaBtn = document.createElement('button');
+      diaBtn.type = 'button'; diaBtn.id = 'tsBtnDia'; diaBtn.className = 'ts-btn ts-btn-primary ts-btn-sm';
+      diaBtn.style.display = 'none'; diaBtn.textContent = 'စိန် / UC ပေး';
+      diaBtn.onclick = () => openGiftModal(getActiveStudioId(), 'diamond');
+      wrap.insertBefore(diaBtn, giftBtn.nextSibling);
+
+      const rptBtn = document.createElement('button');
+      rptBtn.type = 'button'; rptBtn.id = 'tsBtnLiveRpt'; rptBtn.className = 'ts-btn ts-btn-sm';
+      rptBtn.textContent = 'တိုင်ကြား';
+      rptBtn.onclick = () => S.openReportModal({ targetId: getActiveStudioId() });
+      wrap.appendChild(rptBtn);
+
       try {
         const cfg = await (await fetch(api(`/api/suite/public-config?studioId=${encodeURIComponent(getActiveStudioId())}`), { cache: 'no-store' })).json();
         if (cfg?.diamondEnabled) {
-          const db = dock.querySelector('#tsBtnDia');
-          db.style.display = 'inline-flex';
-          db.textContent = `${cfg.diamondGame} စိန် / UC ပေး`;
+          diaBtn.style.display = 'inline-flex';
+          diaBtn.textContent = `${cfg.diamondGame} စိန် / UC`;
         }
       } catch (_) {}
     }
@@ -221,10 +233,6 @@
       window._tsLiveSock = true;
       try {
         const sock = io(API_BASE || undefined);
-        sock.on('suite:live-heart', (d) => {
-          const el = document.getElementById('tsLiveHeartCnt');
-          if (el && d?.totalHearts) el.textContent = String(d.totalHearts);
-        });
         sock.on('suite:live-gift', (g) => {
           if (!g) return;
           document.getElementById('tsLiveGiftPop')?.remove();
@@ -242,17 +250,14 @@
       } catch (_) {}
     }
 
-    // YouTube-Style Highlights & Videos Section
-    if (!document.getElementById('tsYtFeedWrap')) {
-      const wrap = document.createElement('section');
-      wrap.id = 'tsYtFeedWrap';
-      wrap.style.cssText = 'margin:18px auto;max-width:1280px;padding:0 12px;';
-      wrap.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-        <strong style="font-size:16px;">Highlights နှင့် Creator ဗီဒီယိုများ</strong>
-        <span class="ts-pill">YouTube Style Player</span>
-      </div>
-      <div id="tsYtGrid" class="ts-yt-grid"></div>`;
-      main.appendChild(wrap);
+    // Mount YouTube-style Creator Videos INSIDE existing #paneHighlights (no duplicate section!)
+    const hlPane = document.getElementById('paneHighlights');
+    if (hlPane && !document.getElementById('tsYtCreatorWrap')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'tsYtCreatorWrap';
+      wrap.style.cssText = 'margin:14px 0;';
+      wrap.innerHTML = `<div id="tsYtGrid" class="ts-yt-grid"></div>`;
+      hlPane.prepend(wrap);
       loadYoutubeHighlights();
     }
   }
@@ -263,10 +268,7 @@
     try {
       const d = await (await fetch(api('/api/suite/videos'), { headers: authHdr(), cache: 'no-store' })).json();
       const vids = d?.videos || [];
-      if (!vids.length) {
-        grid.innerHTML = '<div class="ts-card" style="grid-column:1/-1;text-align:center;color:#94A3B8;">လက်ရှိ Creator ဗီဒီယိုနှင့် Highlight မတင်ရသေးပါ။</div>';
-        return;
-      }
+      if (!vids.length) { grid.innerHTML = ''; return; }
       grid.innerHTML = vids.map((v) => `<article class="ts-yt-card" data-vid="${esc(v.id)}">
         <div class="ts-yt-media">
           <video src="${esc(v.videoUrl)}" ${v.thumbUrl ? `poster="${esc(v.thumbUrl)}"` : ''} controls playsinline preload="metadata"></video>
@@ -300,36 +302,53 @@
         });
         card.querySelector('.yt-like').onclick = async (e) => {
           const r = await (await fetch(api(`/api/suite/videos/${encodeURIComponent(vid)}/interact`), { method: 'POST', headers: authHdr(), body: JSON.stringify({ action: 'like' }) })).json();
-          if (r.ok) {
-            card.querySelector('.yt-lk').textContent = String(r.likesCount);
-            e.currentTarget.classList.toggle('ts-btn-danger', Boolean(r.likedByMe));
-          } else toast(r.error || 'အကောင့်ဝင်ပါ', false);
+          if (r.ok) { card.querySelector('.yt-lk').textContent = String(r.likesCount); e.currentTarget.classList.toggle('ts-btn-danger', Boolean(r.likedByMe)); }
+          else toast(r.error || 'အကောင့်ဝင်ပါ', false);
         };
         card.querySelector('.yt-fol').onclick = async (e) => {
           const btn = e.currentTarget;
           const r = await (await fetch(api('/api/suite/follow'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ targetId: btn.dataset.sid }) })).json();
-          if (r.ok) {
-            btn.className = `ts-btn ts-btn-sm ${r.following ? 'ts-btn-success' : 'ts-btn-primary'} yt-fol`;
-            btn.textContent = `${r.following ? 'စောင့်ကြည့်နေသည်' : 'စောင့်ကြည့်မည်'} (${r.followersCount})`;
-          } else toast(r.error || 'အကောင့်ဝင်ပါ', false);
+          if (r.ok) { btn.className = `ts-btn ts-btn-sm ${r.following ? 'ts-btn-success' : 'ts-btn-primary'} yt-fol`; btn.textContent = `${r.following ? 'စောင့်ကြည့်နေသည်' : 'စောင့်ကြည့်မည်'} (${r.followersCount})`; }
+          else toast(r.error || 'အကောင့်ဝင်ပါ', false);
         };
         card.querySelector('.yt-rpt').onclick = (e) => S.openReportModal({ targetId: e.currentTarget.dataset.sid, targetName: e.currentTarget.dataset.sn });
       });
     } catch (_) {}
   }
 
-  // 5. USER PROFILE PAGE (SOCIAL STATS + BLUE MARK 3-STEP + DEVICES + BAN/REPORT DETAILS)
+  // 5. UPGRADE PROFILE PAGE IN PLACE (HERO BLUE MARK ONLY WHEN VERIFIED + SOCIAL STATS + DEVICES)
   async function mountProfilePageFeatures() {
     if (!p.includes('profile') || !getToken()) return;
     try {
       const d = await (await fetch(api('/api/suite/shop/me'), { headers: authHdr(), cache: 'no-store' })).json();
       if (!d?.ok) return;
-      const host = document.querySelector('main, .profile-wrap, .container') || document.body;
 
+      // Replace #profHeroVerPill: NEVER show version! ONLY show verified Blue Mark if approved!
+      const vp = document.getElementById('profHeroVerPill');
+      if (vp) {
+        if (d.verified) {
+          vp.dataset.tsBmActive = '1';
+          vp.className = 'ts-hero-bm-badge';
+          vp.style.display = 'inline-flex';
+          vp.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="#38BDF8"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg><span>Verified</span>';
+        } else {
+          vp.style.display = 'none';
+          vp.textContent = '';
+        }
+      }
+
+      // Update EXISTING Blue Mark row subtitle & pill (NO duplicate card!)
+      const bmSub = document.getElementById('subBlueMarkVal');
+      if (bmSub) bmSub.textContent = d.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : '၁ လ အခမဲ့ အစမ်းသုံး • တကယ့်မျက်နှာစကန်စနစ်';
+      const bmPill = document.getElementById('profBlueMarkPill');
+      if (bmPill) bmPill.textContent = d.verified ? 'VERIFIED' : '1-MO FREE';
+
+      // Insert Social Stats Bar + Ban Notice + Devices cleanly (NO duplicate Blue Mark card!)
       if (!document.getElementById('tsUserSuiteCard')) {
+        const hero = vp?.closest('.card, .profile-hero, section, div[class*="hero"]') || document.querySelector('main > *');
         const box = document.createElement('section');
         box.id = 'tsUserSuiteCard';
-        box.style.cssText = 'max-width:680px;margin:12px auto;padding:0 12px;';
+        box.style.cssText = 'max-width:680px;margin:10px auto;padding:0 12px;';
         box.innerHTML = `
           ${d.ban ? `<div class="ts-card" style="border-color:rgba(239,68,68,0.6);background:rgba(239,68,68,0.12);">
             <strong style="color:#FCA5A5;display:block;font-size:14px;">အကောင့် ကန့်သတ်ခံထားရပါသည်</strong>
@@ -344,26 +363,17 @@
             <div class="ts-social-box"><strong>${d.stats.videos}</strong><small>Video အရေအတွက်</small></div>
           </div>
           <div class="ts-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <div>
-                <strong style="font-size:14px;">တရားဝင် Blue Mark အတည်ပြုစနစ်</strong>
-                <div style="font-size:12px;color:#94A3B8;margin-top:2px;">${d.verified ? 'Blue Mark သက်တမ်းရှိနေပါသည် ✓' : '၁ လ အခမဲ့ အစမ်းသုံး • တကယ့်မျက်နှာစကန်စနစ်'}</div>
-              </div>
-              <button type="button" id="tsOpenBmShop" class="ts-btn ts-btn-primary ts-btn-sm">${d.verified ? 'အခြေအနေကြည့်' : 'လျှောက်ထားမည်'}</button>
-            </div>
-          </div>
-          <div class="ts-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
               <div>
                 <strong style="font-size:13.5px;">ဝင်ရောက်ထားသော ဖုန်း/စက်များ (${d.activeDeviceCount})</strong>
                 <div style="font-size:11.5px;color:${d.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">
-                  ${d.twoDeviceWarning ? 'သတိပေးချက်: စက် ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
+                  ${d.twoDeviceWarning ? 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
                 </div>
               </div>
               ${d.activeDeviceCount >= 2 ? '<button type="button" id="tsKillDevs" class="ts-btn ts-btn-danger ts-btn-sm">အခြားစက် ထွက်ခိုင်း</button>' : ''}
             </div>
-            <div style="margin-top:8px;font-size:12px;color:#CBD5E1;">
-              ${(d.devices || []).map((dv) => `<div style="padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);">${esc(dv.model)} (${esc(dv.os)} • ${esc(dv.browser)}) — ${esc(dv.country || '-')}</div>`).join('')}
+            <div style="margin-top:6px;font-size:12px;color:#CBD5E1;">
+              ${(d.devices || []).map((dv) => `<div style="padding:4px 0;border-top:1px solid rgba(148,163,184,0.12);">${esc(dv.model)} (${esc(dv.os)} • ${esc(dv.browser)}) — ${esc(dv.country || '-')}</div>`).join('')}
             </div>
           </div>
           ${(d.reports || []).length ? `<div class="ts-card">
@@ -374,8 +384,9 @@
               ${r.adminAction ? `<div style="color:#FDE047;margin-top:2px;">အရေးယူမှု: ${esc(r.adminAction)}</div>` : ''}
             </div>`).join('')}
           </div>` : ''}`;
-        host.appendChild(box);
-        box.querySelector('#tsOpenBmShop').onclick = () => S.openBlueMarkWizard();
+        if (hero?.parentElement) hero.parentElement.insertBefore(box, hero.nextSibling);
+        else (document.querySelector('main') || document.body).appendChild(box);
+
         box.querySelector('#tsProfAppealBtn')?.addEventListener('click', () => S.openAppealModal(d.userId));
         box.querySelector('#tsKillDevs')?.addEventListener('click', async () => {
           const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
@@ -420,11 +431,11 @@
   }
 
   function boot() {
-    purgeStudioGuideFromShop();
+    cleanShopDom();
     mountLivePageFeatures();
     mountProfilePageFeatures();
     mountWalletBankCashout();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { setTimeout(boot, 350); setTimeout(purgeStudioGuideFromShop, 1200); });
-  else { setTimeout(boot, 350); setTimeout(purgeStudioGuideFromShop, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { setTimeout(boot, 320); setTimeout(cleanShopDom, 1100); });
+  else { setTimeout(boot, 320); setTimeout(cleanShopDom, 1100); }
 })();

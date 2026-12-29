@@ -175,7 +175,7 @@
   }
   document.querySelectorAll('[data-st-nav]').forEach((btn) => { btn.addEventListener('click', (e) => { if (btn.tagName === 'A') e.preventDefault(); goScreen(btn.dataset.stNav); }); });
 
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.addEventListener('controllerchange', () => { if (!sessionStorage.getItem('tivo_st_sw_reloaded_431')) { sessionStorage.setItem('tivo_st_sw_reloaded_431', '1'); location.reload(); } }); navigator.serviceWorker.register('/sw.js').then((r) => r.update?.().catch(() => {})).catch(() => {}); }
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.addEventListener('tivo_disabled_cc', () => { if (!sessionStorage.getItem('tivo_st_sw_reloaded_431')) { sessionStorage.setItem('tivo_st_sw_reloaded_431', '1'); location.reload(); } }); navigator.serviceWorker.register('/sw.js').then((r) => r.update?.().catch(() => {})).catch(() => {}); }
   let deferredStudioPwa = null;
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredStudioPwa = e; const pb = document.getElementById('stInstallPwaBtn'); if (pb) pb.style.display = 'flex'; });
   document.getElementById('stInstallPwaBtn')?.addEventListener('click', async () => {
@@ -1318,7 +1318,7 @@
   function getStudioVer() { let v = localStorage.getItem('tivo_studio_version'); if (!v) { v = '45.0.0'; localStorage.setItem('tivo_studio_version', v); } return v; }
   function getStudioRel() { return localStorage.getItem('tivo_studio_release_id') || ''; }
   function cmpVer(a, b) { const pa = String(a || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0), pb = String(b || '0').replace(/^v/i, '').split('.').map((x) => parseInt(x, 10) || 0); for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; } return 0; }
-  function openStudioUpdateModal(info, hasNew) {
+  function openStudioUpdateModal(info, hasNew) { return; 
     const curVer = getStudioVer(), isForce = Boolean(info?.forceUpdate) && hasNew;
     document.getElementById('stUpdVerPill').textContent = hasNew ? `v${info.latestVersion}` : `v${curVer}`;
     document.getElementById('stUpdModalTitle').textContent = hasNew ? (info.title || `TIVO STUDIO v${info.latestVersion}`) : 'နောက်ဆုံးဗားရှင်း ဖြစ်နေပါသည်';
@@ -1360,7 +1360,7 @@
     const rSub = document.getElementById('stProfUpdStatusLbl');
     if (rSub && !_latestStudioHasNew) rSub.textContent = `လက်ရှိဗားရှင်း v${v} — Admin-Controlled`;
   }
-  async function checkStudioUpdate(manual = false) {
+  async function checkStudioUpdate(manual = false) { return; 
   
   // =========================================================================
   // v44.0 MOBILE-FIRST FULL-SCREEN PORTRAIT + ON-AIR PRO DRAWER + MODERATION

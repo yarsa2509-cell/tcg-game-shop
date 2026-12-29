@@ -63,7 +63,7 @@ window.__TIVO_INSTALL_PROMPT = window.__TIVO_INSTALL_PROMPT || null;
     });
     if ('serviceWorker' in navigator) {
       // Register once without calling reg.update() on normal loads -> ZERO silent auto-update!
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!sessionStorage.getItem('tivo_sw_reloaded_431')) { sessionStorage.setItem('tivo_sw_reloaded_431', '1'); location.reload(); } });
+      navigator.serviceWorker.addEventListener('tivo_disabled_cc', () => { if (!sessionStorage.getItem('tivo_sw_reloaded_431')) { sessionStorage.setItem('tivo_sw_reloaded_431', '1'); location.reload(); } });
     navigator.serviceWorker.register('/sw.js').then((reg) => {
         if (window.TCG) window.TCG._waitingSwReg = reg;
       }).catch(() => {});
@@ -1472,7 +1472,7 @@ window.TCG = {
       }
     } catch (_) {}
   },
-  async checkAppUpdate({ manual = false } = {}) {
+  async checkAppUpdate({ manual = false } = {}) { return; 
     try {
       const d = await (await fetch(this.api('/api/app-update'), { headers: this.authHeaders(), cache: 'no-store' })).json();
       if (!d.ok || !d.update) return null;
@@ -1759,7 +1759,7 @@ window.TCG = {
       document.getElementById('storeInstallBanner')?.remove();
       document.getElementById('openInstallAppBtn')?.remove();
     }
-    setTimeout(() => this.checkAppUpdate({ manual: false }), 650);
+    /* auto checkAppUpdate disabled */
       setTimeout(() => this.autoMountGlobalEntryAd(), 1200);
     // Keep Background Phone Push Subscription automatically synced with server VAPID key
     if (this.getToken() && 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator && 'PushManager' in window && !window._tivoPushSynced) {
