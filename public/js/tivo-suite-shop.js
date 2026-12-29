@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.9.0 • Official Verified Production';
+        aboutSub.textContent = 'TIVO SHOP • v45.10.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.9.0';
+      if (aboutVal) aboutVal.textContent = 'v45.10.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.9.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.10.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -70,6 +70,23 @@
       if (ib.dataset.tsApkW) return; ib.dataset.tsApkW = '1';
       ib.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); S.openPlayStoreApkCard({ platform: 'shop' }); }, true);
     });
+    
+    if (p.includes('auth')) {
+      document.querySelectorAll('button, a').forEach((b) => {
+        if (/Google\s*\(Gmail\)\s*ဖြင့်/i.test(b.textContent || '')) {
+          b.childNodes.forEach((n) => { if (n.nodeType === 3 && /Google/i.test(n.textContent)) n.textContent = ' Google အကောင့်ဖြင့် ဝင်ရန်'; });
+        }
+      });
+      document.querySelectorAll('input[placeholder*="example@gmail"]').forEach((i) => { i.placeholder = 'Gmail လိပ်စာ'; });
+    }
+    if (p.includes('profile')) {
+      document.querySelectorAll('small, span, div').forEach((el) => {
+        if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.10.0').replace(/\s*•\s*Official Verified Production/gi, '');
+        }
+      });
+    }
+
     const bmBtn = document.getElementById('openBlueMarkBtn');
     if (bmBtn && !bmBtn.dataset.tsBmWired) {
       bmBtn.dataset.tsBmWired = '1';

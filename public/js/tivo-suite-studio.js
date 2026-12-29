@@ -380,8 +380,17 @@
 
     const syncLiveHud = () => {
       const badgeTxt = (monTag?.textContent || '').trim().toUpperCase();
-      const stopVis = realStop && getComputedStyle(realStop).display !== 'none' && !realStop.classList.contains('hidden');
-      const liveNow = Boolean(stopVis || (/ON AIR|LIVE/.test(badgeTxt) && !/STANDBY|OFFLINE/.test(badgeTxt)));
+      const goHidden = realGo && (realGo.style.display === 'none' || realGo.classList.contains('hidden'));
+      const stopStyledOn = realStop && realStop.style.display && realStop.style.display !== 'none';
+      const liveNow = Boolean(goHidden || stopStyledOn || (/ON AIR|LIVE/.test(badgeTxt) && !/STANDBY|OFFLINE/.test(badgeTxt)));
+      if (realStop) {
+        if (liveNow) { realStop.classList.remove('hidden'); realStop.style.display = 'inline-flex'; }
+        else { realStop.classList.add('hidden'); realStop.style.display = 'none'; }
+      }
+      if (realGo) {
+        if (liveNow) { realGo.classList.add('hidden'); realGo.style.display = 'none'; }
+        else { realGo.classList.remove('hidden'); realGo.style.display = 'inline-flex'; }
+      }
       if (monTag) monTag.classList.toggle('standby', !liveNow);
       if (pcPill && pcTxt) {
         pcPill.classList.toggle('onair', liveNow);
@@ -391,6 +400,7 @@
     };
     if (monTag) new MutationObserver(syncLiveHud).observe(monTag, { childList: true, characterData: true, subtree: true, attributes: true });
     if (realStop) new MutationObserver(syncLiveHud).observe(realStop, { attributes: true });
+    if (realGo) new MutationObserver(syncLiveHud).observe(realGo, { attributes: true });
 
     // Quality bar & Drag toggle
     document.querySelectorAll('#tsQBar [data-q]').forEach((b) => {
@@ -463,11 +473,26 @@
     if (gate && !gate.dataset.tsGatePolished) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.9.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.10.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
       
+      
+      // Clean verbose labels to simple, crisp, official Burmese text (zero jargon / zero repetition)
+      gate.querySelectorAll('button').forEach((b) => {
+        const tx = (b.textContent || '').trim();
+        if (/TIVO SHOP.*OAuth|TIVO SHOP.*ချိတ်ဆက်/i.test(tx)) {
+          const img = b.querySelector('img');
+          b.innerHTML = (img ? img.outerHTML : '') + '<span>TIVO SHOP အကောင့်ဖြင့် ဝင်ရန်</span>';
+        } else if (/Google\s*\(Gmail\)/i.test(tx)) {
+          const svg = b.querySelector('svg');
+          b.innerHTML = (svg ? svg.outerHTML : '') + '<span>Google အကောင့်ဖြင့် ဝင်ရန်</span>';
+        } else if (/Email\s*ဖြင့်\s*Studio\s*ဝင်မည်/i.test(tx)) {
+          b.textContent = 'Email ဖြင့် ဝင်ရန်';
+        }
+      });
+
       // 1A. Group Login & Register buttons into a clean 2-col horizontal segmented tab bar!
       const modeBtns = Array.from(gate.querySelectorAll('button')).filter((b) => /အကောင့်ဝင်မည်|အကောင့်သစ်ဖွင့်/.test(b.textContent || ''));
       if (modeBtns.length === 2 && modeBtns[0].parentElement) {
@@ -556,9 +581,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=459" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4510" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.9.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.10.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>

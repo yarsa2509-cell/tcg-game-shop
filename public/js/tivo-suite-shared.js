@@ -117,7 +117,10 @@
   
   function getLang() {
     const raw = String(localStorage.getItem('tivo_lang') || localStorage.getItem('tcg_lang') || localStorage.getItem('studio_lang') || document.documentElement.lang || 'my').toLowerCase();
-    return raw.startsWith('en') ? 'en' : 'my';
+    if (raw.startsWith('en')) return 'en';
+    if (raw.startsWith('zh')) return 'zh';
+    if (raw.startsWith('th')) return 'th';
+    return 'my';
   }
   const I18N = {
     my: {
@@ -161,6 +164,48 @@
       pickVideo: 'Select Video',
       picked: 'Selected ✓',
       choose: 'Choose',
+    },
+    zh: {
+      devicesTitle: '已登录设备',
+      devicesSubOk: '查看设备型号和登录时间',
+      devicesSubWarn: '警告：检测到 2 台以上设备登录',
+      currentPhone: '当前设备',
+      otherDevice: '其他设备',
+      trusted: '已验证',
+      firstLogin: '首次登录',
+      lastActive: '最后活跃',
+      kickOthers: '退出其他设备',
+      freeOneMonth: '免费 1 个月',
+      verified: '已认证',
+      pending: '审核中',
+      download: '下载',
+      updateNow: '立即更新',
+      close: '关闭',
+      pickFile: '选择图片',
+      pickVideo: '选择视频',
+      picked: '已选择 ✓',
+      choose: '选择',
+    },
+    th: {
+      devicesTitle: 'อุปกรณ์ที่เข้าสู่ระบบ',
+      devicesSubOk: 'ดูรุ่นอุปกรณ์และเวลาเข้าสู่ระบบ',
+      devicesSubWarn: 'แจ้งเตือน: เข้าสู่ระบบมากกว่า 2 เครื่อง',
+      currentPhone: 'เครื่องนี้',
+      otherDevice: 'เครื่องอื่น',
+      trusted: 'ยืนยันแล้ว',
+      firstLogin: 'เข้าครั้งแรก',
+      lastActive: 'ใช้งานล่าสุด',
+      kickOthers: 'ออกจากระบบเครื่องอื่น',
+      freeOneMonth: 'ฟรี 1 เดือน',
+      verified: 'ยืนยันแล้ว',
+      pending: 'รอตรวจสอบ',
+      download: 'ดาวน์โหลด',
+      updateNow: 'อัปเดตตอนนี้',
+      close: 'ปิด',
+      pickFile: 'เลือกรูปภาพ',
+      pickVideo: 'เลือกวิดีโอ',
+      picked: 'เลือกแล้ว ✓',
+      choose: 'เลือก',
     },
   };
   const tr = (k) => (I18N[getLang()]?.[k] || I18N.my[k] || k);
@@ -294,53 +339,74 @@
     ov.querySelector('#tsPaDeny').onclick = () => decide(false);
   }
 
-  function showSecondDeviceVerificationModal(primaryDev) {
+  
+  function forceLogoutToLogin(reasonMsg) {
+    try {
+      const clearKeys = isStudio
+        ? ['tivo_studio_token', 'studio_token', 'tivo_creator_token', 'tivo_studio_user']
+        : ['tivo_token', 'tcg_token', 'tcg_user_token', 'tcg_auth_token', 'tivo_user_token', 'tivo_auth_token', 'tivo_session_token', 'tcg_session_token', 'auth_token', 'user_token', 'token', 'tivo_auth', 'tcg_auth', 'tivo_user', 'tcg_user'];
+      clearKeys.forEach((k) => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+      sessionStorage.removeItem('ts_hb_sent_login');
+    } catch (_) {}
+    toast(reasonMsg || 'လုံခြုံရေးအရ အကောင့်မှ ထွက်ခိုင်းလိုက်ပါပြီ — ပြန်လည်ဝင်ရောက်ပါ', false);
+    setTimeout(() => {
+      if (isStudio) {
+        const shEl = document.getElementById('stAppShell'), gtEl = document.getElementById('stAuthGate');
+        if (shEl) shEl.style.display = 'none';
+        if (gtEl) { gtEl.classList.remove('hidden'); gtEl.style.display = 'block'; }
+        location.replace('/studio.html');
+      } else {
+        location.replace('/auth.html');
+      }
+    }, 900);
+  }
+
+  function showSecondDeviceVerificationModal(primaryDev, hasLocalPassword = true) {
     if (document.getElementById('tsVerifyDevModal')) return;
     const ov = document.createElement('div');
     ov.id = 'tsVerifyDevModal';
     ov.className = 'ts-modal-ov';
     ov.style.zIndex = '11200';
     const pm = primaryDev ? `${esc(primaryDev.model)} (${esc(primaryDev.os)})` : 'မူလဖုန်း';
-    ov.innerHTML = `<div class="ts-modal-box" style="max-width:430px;border-color:rgba(239,68,68,0.65);">
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:430px;border-color:rgba(239,68,68,0.68);">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
         <span class="ts-ico-box red"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
         <div>
           <strong style="display:block;font-size:15px;color:#FCA5A5;">ဖုန်းအသစ် လုံခြုံရေး အတည်ပြုရန်</strong>
-          <small style="color:#94A3B8;font-size:11.5px;">မူလဖုန်း (${pm}) တွင် ဝင်ရောက်ထားပြီးဖြစ်သည်</small>
+          <small style="color:#94A3B8;font-size:11.5px;">မူလဖုန်း (${pm}) သို့ သတိပေးချက် ပို့ထားသည်</small>
         </div>
       </div>
       <div class="ts-card" style="font-size:12.5px;color:#CBD5E1;line-height:1.55;">
-        မူလဖုန်းသို့ အတည်ပြုချက် သတိပေးစာ ပေးပို့ထားပါသည်။ မူလဖုန်းမှ <strong>ဟုတ်ပါသည်</strong> နှိပ်၍ ချက်ချင်းဖွင့်နိုင်သလို အောက်တွင် <strong>အကောင့် ID</strong> သို့မဟုတ် <strong>Gmail / ဖုန်းနံပါတ်</strong> ကို အတည်ပြုထည့်သွင်းပေးပါ။
+        မူလဖုန်းမှ <strong>ဟုတ်ပါသည်</strong> နှိပ်၍ ခွင့်ပြုနိုင်သလို၊ ဤဖုန်းမှ <strong>Gmail</strong> နှင့် <strong>${hasLocalPassword ? 'Password' : 'အကောင့် ID'}</strong> ကို ထည့်သွင်းအတည်ပြုပါ။ ခွင့်မပြုပါက Login စခရင်သို့ ပြန်ထွက်သွားပါမည်။
       </div>
-      <label class="ts-lbl">အကောင့် ID သို့မဟုတ် Gmail / ဖုန်းနံပါတ် *</label>
-      <input id="tsVdInp" class="ts-input" placeholder="အကောင့် ID သို့မဟုတ် Gmail"/>
+      <label class="ts-lbl">အကောင့် Gmail လိပ်စာ *</label>
+      <input id="tsVdGmail" type="email" class="ts-input" autocomplete="off" placeholder="Gmail လိပ်စာ"/>
+      <label class="ts-lbl">${hasLocalPassword ? 'အကောင့် Password *' : 'အကောင့် ID *'}</label>
+      <input id="tsVdPw" type="${hasLocalPassword ? 'password' : 'text'}" class="ts-input" autocomplete="off" placeholder="${hasLocalPassword ? 'Password' : 'အကောင့် ID'}"/>
       <label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:#E2E8F0;cursor:pointer;">
         <input type="checkbox" id="tsVdKick" checked style="width:16px;height:16px;"/>
-        <span>အခြားဖုန်းများမှ အကောင့်ထွက်ခိုင်းပြီး ဤဖုန်းကို မူလဖုန်းထားမည်</span>
+        <span>အခြားဖုန်းများမှ အကောင့်ထွက်ခိုင်းမည်</span>
       </label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
-        <button type="button" id="tsVdOut" class="ts-btn">အကောင့်ထွက်မည်</button>
+        <button type="button" id="tsVdOut" class="ts-btn ts-btn-danger">ထွက်မည်</button>
         <button type="button" id="tsVdOk" class="ts-btn ts-btn-primary">အတည်ပြုမည်</button>
       </div>
     </div>`;
     document.body.appendChild(ov);
-    ov.querySelector('#tsVdOut').onclick = () => {
-      if (isStudio) { localStorage.removeItem('tivo_studio_token'); localStorage.removeItem('studio_token'); }
-      else { localStorage.removeItem('tivo_token'); localStorage.removeItem('tcg_token'); }
-      location.reload();
-    };
+    ov.querySelector('#tsVdOut').onclick = () => forceLogoutToLogin('အကောင့်မှ ထွက်ခွာပြီးပါပြီ');
     ov.querySelector('#tsVdOk').onclick = async () => {
-      const val = ov.querySelector('#tsVdInp').value.trim();
+      const gmail = ov.querySelector('#tsVdGmail').value.trim();
+      const password = ov.querySelector('#tsVdPw').value.trim();
       const kick = ov.querySelector('#tsVdKick').checked;
-      if (!val) return toast('အကောင့် ID သို့မဟုတ် Gmail ထည့်သွင်းပါ', false);
+      if (!gmail || !password) return toast('Gmail နှင့် Password အပြည့်အစုံ ထည့်သွင်းပါ', false);
       const btn = ov.querySelector('#tsVdOk'); btn.disabled = true;
       try {
         const r = await (await fetch(api('/api/suite/device/verify'), {
           method: 'POST', headers: authHdr(), credentials: 'include',
-          body: JSON.stringify({ deviceId: getDeviceId(), confirmInput: val, kickOthers: kick }),
+          body: JSON.stringify({ deviceId: getDeviceId(), gmail, password, kickOthers: kick }),
         })).json();
         if (r.ok) { toast(r.message || 'အတည်ပြုပြီးပါပြီ'); ov.remove(); }
-        else { toast(r.error || 'အချက်အလက် မမှန်ပါ', false); btn.disabled = false; }
+        else { toast(r.error || 'Gmail သို့မဟုတ် Password မမှန်ပါ', false); btn.disabled = false; }
       } catch (_) { toast('ချိတ်ဆက်မှု အမှား', false); btn.disabled = false; }
     };
   }
@@ -390,13 +456,11 @@
       const modelHint = await detectModelHint();
       const d = await (await fetch(api('/api/suite/device/heartbeat'), {
         method: 'POST', headers: authHdr(), credentials: 'include',
-        body: JSON.stringify({ deviceId: getDeviceId(), modelHint, screenHint: `${window.screen?.width || 0}x${window.screen?.height || 0}` }),
+        body: JSON.stringify({ deviceId: getDeviceId(), modelHint, screenHint: `${window.screen?.width || 0}x${window.screen?.height || 0}`, freshLogin: sessionStorage.getItem('ts_hb_sent_login') !== '1' }),
       })).json();
+      sessionStorage.setItem('ts_hb_sent_login', '1');
       if (d?.deviceBlocked) {
-        toast('လုံခြုံရေးအရ ဤစက်မှ အကောင့်ထွက်ခိုင်းထားပါသည်။ ပြန်လည်ဝင်ရောက်ပါ။', false);
-        if (isStudio) localStorage.removeItem('tivo_studio_token');
-        else { localStorage.removeItem('tivo_token'); localStorage.removeItem('tcg_token'); }
-        setTimeout(() => location.reload(), 1600);
+        forceLogoutToLogin('မူလဖုန်းမှ ဝင်ရောက်ခွင့် မပြုသဖြင့် Login စခရင်သို့ ပြန်ထွက်လိုက်ပါပြီ');
         return;
       }
       if (d?.actorId) currentActorId = String(d.actorId);
@@ -404,7 +468,7 @@
         showPrimaryLoginApprovalModal(d.pendingApprovalRequests[0]);
       }
       if (d?.requiresVerification) {
-        showSecondDeviceVerificationModal(d.primaryDevice);
+        showSecondDeviceVerificationModal(d.primaryDevice, d.hasLocalPassword !== false);
       } else if (d?.strictTwoDeviceSecurity && d?.multiDeviceDetected && Array.isArray(d.activeDevices)) {
         showTwoDeviceSecurityModal(d.activeDevices);
       }
@@ -741,11 +805,101 @@
   }
 
   
+  
+  async function downloadApkWithProgress(apkUrl, filename, progWrap) {
+    if (!progWrap) { location.href = apkUrl; return; }
+    progWrap.style.display = 'block';
+    const setP = (pct, label, subLeft = '', subRight = '') => {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      progWrap.innerHTML = `<div class="ts-prog-box">
+        <div class="ts-prog-top"><span>${esc(label)}</span><span class="ts-prog-pct">${clamped}%</span></div>
+        <div class="ts-prog-track"><div class="ts-prog-fill" style="width:${clamped}%;"></div></div>
+        ${(subLeft || subRight) ? `<div class="ts-prog-sub"><span>${esc(subLeft)}</span><span>${esc(subRight)}</span></div>` : ''}
+      </div>`;
+    };
+    setP(2, 'APK ဖိုင် ချိတ်ဆက်နေသည်...', '0.0 MB', '');
+    try {
+      const res = await fetch(api(apkUrl), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const total = Number(res.headers.get('content-length') || 0);
+      if (res.body && typeof res.body.getReader === 'function') {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let loaded = 0;
+        let simPct = 5;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          loaded += value.byteLength;
+          const mbLoaded = (loaded / 1048576).toFixed(2);
+          if (total > 0) {
+            const pct = (loaded / total) * 100;
+            setP(pct, 'APK ဒေါင်းလုဒ်ဆွဲနေသည်...', `${mbLoaded} MB / ${(total / 1048576).toFixed(2)} MB`, filename);
+          } else {
+            simPct = Math.min(94, simPct + 4);
+            setP(simPct, 'APK ဒေါင်းလုဒ်ဆွဲနေသည်...', `${mbLoaded} MB`, filename);
+          }
+        }
+        setP(100, 'APK ဒေါင်းလုဒ် ပြီးစီးပါပြီ', `${(loaded / 1048576).toFixed(2)} MB`, 'ဖိုင်သိမ်းဆည်းနေသည်...');
+        const blob = new Blob(chunks, { type: 'application/vnd.android.package-archive' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename || 'TIVO-App.apk';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+        toast('APK ဒေါင်းလုဒ် 100% ပြီးစီးပါပြီ');
+        return;
+      }
+      setP(100, 'APK ဒေါင်းလုဒ် စတင်နေသည်...', '', filename);
+      location.href = api(apkUrl);
+    } catch (_) {
+      setP(100, 'Browser မှတစ်ဆင့် တိုက်ရိုက်ဒေါင်းလုဒ် စတင်နေသည်...', '', filename);
+      location.href = api(apkUrl);
+    }
+  }
+
+  async function runWebUpdateWithProgress(progWrap, targetVer) {
+    if (!progWrap) { location.href = `${location.pathname}?reset_cache=1&v=${Date.now()}`; return; }
+    progWrap.style.display = 'block';
+    const setP = (pct, label, sub = '') => {
+      const c = Math.max(0, Math.min(100, Math.round(pct)));
+      progWrap.innerHTML = `<div class="ts-prog-box">
+        <div class="ts-prog-top"><span>${esc(label)}</span><span class="ts-prog-pct">${c}%</span></div>
+        <div class="ts-prog-track"><div class="ts-prog-fill" style="width:${c}%;"></div></div>
+        ${sub ? `<div class="ts-prog-sub"><span>${esc(sub)}</span><span>v${esc(targetVer)}</span></div>` : ''}
+      </div>`;
+    };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    setP(12, 'အပ်ဒိတ် စတင်နေသည်...', 'စနစ်ဖိုင်များ စစ်ဆေးနေသည်');
+    await wait(240);
+    setP(35, 'Cache အဟောင်းများ ရှင်းလင်းနေသည်...', 'Browser Cache');
+    try {
+      if ('caches' in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map((k) => caches.delete(k)));
+      }
+    } catch (_) {}
+    await wait(260);
+    setP(68, 'ဗာရှင်းအသစ် ဖိုင်များ ရယူနေသည်...', 'Service Worker & Assets');
+    try {
+      if (navigator.serviceWorker?.getRegistrations) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((rg) => rg.update().catch(() => {})));
+      }
+      await fetch(api('/api/about?t=' + Date.now()), { cache: 'no-store' }).catch(() => {});
+    } catch (_) {}
+    await wait(280);
+    setP(100, 'အပ်ဒိတ် 100% ပြီးစီးပါပြီ', 'ပြန်လည်ဖွင့်နေသည်...');
+    await wait(450);
+    location.href = `${location.pathname}?reset_cache=1&v=${Date.now()}`;
+  }
+
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.9.0';
+    const CURRENT_VER = '45.10.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -794,11 +948,24 @@
           </div>
         </div>
         ${rel.notes ? `<div class="ts-upd-notes">${esc(rel.notes)}</div>` : `<div class="ts-upd-notes">စနစ်တည်ငြိမ်မှု၊ လုံခြုံရေးနှင့် UI အဆင့်မြှင့်တင်မှုများ ပါဝင်ပါသည်။</div>`}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <a href="${esc(rel.apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk'))}" download class="ts-btn ts-btn-primary" style="text-decoration:none;">APK ဒေါင်းလုဒ်</a>
+        <div id="tsUpdProg" style="display:none;"></div>
+        <div id="tsUpdActRow" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" id="tsUpdApkBtn" class="ts-btn ts-btn-primary">APK ဒေါင်းလုဒ်</button>
           <button type="button" id="tsUpdWeb" class="ts-btn ts-btn-success">အပ်ဒိတ်လုပ်မည်</button>
         </div>`;
-        body.querySelector('#tsUpdWeb').onclick = () => { location.href = `${location.pathname}?reset_cache=1&v=${Date.now()}`; };
+        const apkHref = rel.apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
+        const apkFile = pl === 'studio' ? `TIVO-STUDIO-v${rel.latestVersion}.apk` : `TIVO-SHOP-v${rel.latestVersion}.apk`;
+        body.querySelector('#tsUpdApkBtn').onclick = () => {
+          body.querySelector('#tsUpdApkBtn').disabled = true;
+          downloadApkWithProgress(apkHref, apkFile, body.querySelector('#tsUpdProg')).finally(() => {
+            const b = body.querySelector('#tsUpdApkBtn'); if (b) b.disabled = false;
+          });
+        };
+        body.querySelector('#tsUpdWeb').onclick = () => {
+          body.querySelector('#tsUpdWeb').disabled = true;
+          body.querySelector('#tsUpdApkBtn').disabled = true;
+          runWebUpdateWithProgress(body.querySelector('#tsUpdProg'), rel.latestVersion);
+        };
       } catch (_) {
         body.innerHTML = '<div class="ts-card" style="text-align:center;color:#FCA5A5;">စစ်ဆေး၍ မရပါ — ပြန်စစ် နှိပ်ပါ</div>';
       }
@@ -895,7 +1062,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -1128,7 +1295,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -1151,13 +1318,22 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.9.0</strong><small>Official</small></div>
+        <div><strong>v45.10.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
-      <a href="${esc(apkUrl)}" download class="ts-play-install-btn">ဒေါင်းလုဒ်</a>
+      <div id="tsPlayProg" style="display:none;"></div>
+      <button type="button" id="tsPlayDlBtn" class="ts-play-install-btn">ဒေါင်းလုဒ်</button>
     </div>`;
     document.body.appendChild(ov);
     ov.querySelector('#tsPlayClose').onclick = () => ov.remove();
+    ov.querySelector('#tsPlayDlBtn').onclick = () => {
+      const btn = ov.querySelector('#tsPlayDlBtn');
+      btn.disabled = true; btn.textContent = 'ဒေါင်းလုဒ်ဆွဲနေသည်...';
+      const fn = isSt ? 'TIVO-STUDIO.apk' : 'TIVO-SHOP.apk';
+      downloadApkWithProgress(apkUrl, fn, ov.querySelector('#tsPlayProg')).finally(() => {
+        btn.disabled = false; btn.textContent = 'ဒေါင်းလုဒ်';
+      });
+    };
   }
 
   function showGoogleStyleInterstitialAd(ad) {
@@ -1179,7 +1355,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=459')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4510')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>

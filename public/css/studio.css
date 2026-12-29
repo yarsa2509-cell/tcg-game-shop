@@ -594,3 +594,27 @@ input[type="file"].ts-file-hidden {
   width: 100% !important; min-height: 46px !important; border-radius: 12px !important;
   font-size: 13.5px !important; font-weight: 800 !important; white-space: nowrap !important;
 }
+
+/* === V45.10 FIX END STREAM ON AIR + TABLET RESPONSIVE POLISH === */
+/* Ensure studio.js setting style="display:inline-flex" or "block" ALWAYS reveals #stStopLiveBtn! */
+#stStopLiveBtn[style*="display: inline"], #stStopLiveBtn[style*="display:inline"],
+#stStopLiveBtn[style*="display: block"], #stStopLiveBtn[style*="display:block"],
+#stStopLiveBtn[style*="display: flex"], #stStopLiveBtn[style*="display:flex"] {
+  display: inline-flex !important;
+}
+#stGoLiveBtn[style*="display: none"], #stGoLiveBtn[style*="display:none"],
+#stStopLiveBtn[style*="display: none"], #stStopLiveBtn[style*="display:none"] {
+  display: none !important;
+}
+
+/* Tablet (600px - 1023px) Crisp Layout Polish (HONOR Pad / iPad) */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .st-main { max-width: 820px; padding: 10px 18px 20px; }
+  .st-monitor-shell { max-height: 360px !important; }
+  .st-action-dock { grid-template-columns: 1.6fr repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .st-golive-3d, .st-ico-tile { min-height: 58px; font-size: 12px; }
+  .st-prof-wrap { max-width: 740px; }
+  .st-stats-4 { gap: 12px; }
+  .st-stat-card { padding: 14px 10px; }
+  .st-stat-val { font-size: 19px; }
+}

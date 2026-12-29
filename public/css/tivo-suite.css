@@ -447,3 +447,30 @@ input[type="file"].ts-file-hidden {
 .chat-input-bar .ts-file-ui, .support-input-bar .ts-file-ui {
   display: none !important;
 }
+
+/* === V45.10 REAL PERCENTAGE PROGRESS BAR (WEB UPDATE & APK DOWNLOAD) === */
+.ts-prog-box {
+  margin: 12px 0; padding: 12px 13px; border-radius: 12px;
+  background: #070C17; border: 1px solid rgba(56, 189, 248, 0.36);
+}
+.ts-prog-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; font-size: 12px; font-weight: 800; color: #E0F2FE;
+}
+.ts-prog-pct {
+  font-size: 13.5px; font-weight: 900; color: #38BDF8; font-variant-numeric: tabular-nums;
+}
+.ts-prog-track {
+  width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
+  background: rgba(148, 163, 184, 0.16); border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.ts-prog-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, #2563EB 0%, #38BDF8 55%, #10B981 100%);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  transition: width 0.22s ease;
+}
+.ts-prog-sub {
+  margin-top: 6px; font-size: 11px; color: #94A3B8;
+  display: flex; justify-content: space-between; gap: 6px;
+}

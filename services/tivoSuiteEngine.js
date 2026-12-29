@@ -1,6 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+let bcrypt = null;
+try { bcrypt = require('bcryptjs'); } catch (_) { try { bcrypt = require('bcrypt'); } catch (_) {} }
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
 const SUITE_FILE = path.join(DATA_DIR, 'tivo-suite-v452.json');
@@ -95,8 +97,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.9.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.9.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -108,7 +110,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=459',
+        iconUrl: '/assets/images/tivo-logo.png?v=4510',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -122,7 +124,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=459',
+        iconUrl: '/assets/images/studio-logo.png?v=4510',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -174,26 +176,46 @@ function saveBase64File(dataUrl, prefix = 'file') {
   return `/uploads/suite/${fname}`;
 }
 
-function parseUserAgentDevice(ua = '') {
+function normalizeDeviceBrand(rawM = '') {
+  const m = String(rawM || '').replace(/^"+|"+$/g, '').trim();
+  if (!m || /^K$/i.test(m) || /^wv$/i.test(m)) return '';
+  if (/HONOR|^(HEY|ELN|AGM|RMO|ALI|BKL|REA|MGA|ANY|TFY|VNE|CMA|CLK|FNE|CRT|WKG)-/i.test(m)) {
+    return /HONOR/i.test(m) ? m : `HONOR ${m}`;
+  }
+  if (/HUAWEI|^(ELS|ANA|NOH|ABR|JAD|CET|FOA|BAH|AGS|BTV|KOB|MED)-/i.test(m)) {
+    return /HUAWEI/i.test(m) ? m : `HUAWEI ${m}`;
+  }
+  if (/^SM-/i.test(m)) return `Samsung ${m}`;
+  if (/^CPH|^P[A-Z]{2}M/i.test(m)) return `OPPO ${m}`;
+  if (/^V\d{4}|^PD\d{4}/i.test(m)) return `vivo ${m}`;
+  if (/^RMX/i.test(m)) return `realme ${m}`;
+  if (/^(2\d{5}|M\d{4})|Redmi|POCO|Xiaomi|Mi /i.test(m)) {
+    return /Redmi|POCO|Xiaomi|Mi /i.test(m) ? m : `Xiaomi / Redmi ${m}`;
+  }
+  if (/^Pixel/i.test(m)) return `Google ${m}`;
+  if (/^IN\d{4}|^LE\d{4}|^NE\d{4}|^CPH24|OnePlus/i.test(m)) return /OnePlus/i.test(m) ? m : `OnePlus ${m}`;
+  return m;
+}
+
+function parseUserAgentDevice(ua = '', reqHeaders = {}) {
   const s = String(ua || '');
-  let os = 'Unknown OS';
-  let model = 'Web Device';
+  const chModel = normalizeDeviceBrand(reqHeaders['sec-ch-ua-model'] || '');
+  const chPlat = String(reqHeaders['sec-ch-ua-platform'] || '').replace(/^"+|"+$/g, '').trim();
+  const chPlatVer = String(reqHeaders['sec-ch-ua-platform-version'] || '').replace(/^"+|"+$/g, '').trim();
+  const chMobile = String(reqHeaders['sec-ch-ua-mobile'] || '').trim();
+
+  let os = chPlat || 'Unknown OS';
+  let model = chModel || 'Web Device';
   let browser = 'Browser';
 
-  if (/Android/i.test(s)) {
-    const v = (s.match(/Android\s+([0-9.]+)/i) || [])[1] || '';
+  if (/Android/i.test(s) || /^Android$/i.test(chPlat)) {
+    const v = (chPlatVer && chPlatVer !== '0.0.0' ? chPlatVer.split('.')[0] : '') || (s.match(/Android\s+([0-9.]+)/i) || [])[1] || '';
     os = v ? `Android ${v}` : 'Android';
-    const dm = s.match(/Android[^;]*;\s*(?:[a-z]{2}(?:-[A-Z]{2})?;\s*)?([^;)]+?)(?:\s+Build\/|\))/i);
-    if (dm && dm[1] && !/^K$/i.test(dm[1].trim()) && !/^wv$/i.test(dm[1].trim())) {
-      const rawM = dm[1].trim();
-      if (/^SM-/i.test(rawM)) model = `Samsung ${rawM}`;
-      else if (/^CPH|^P[A-Z]{2}M/i.test(rawM)) model = `OPPO ${rawM}`;
-      else if (/^V\d{4}/i.test(rawM)) model = `vivo ${rawM}`;
-      else if (/^RMX/i.test(rawM)) model = `realme ${rawM}`;
-      else if (/^2\d{5}|^M\d{4}|Redmi|POCO|Mi /i.test(rawM)) model = /Redmi|POCO|Xiaomi|Mi /i.test(rawM) ? rawM : `Xiaomi / Redmi ${rawM}`;
-      else model = rawM;
-    } else {
-      model = 'Android Phone';
+    if (!chModel) {
+      const dm = s.match(/Android[^;]*;\s*(?:[a-z]{2}(?:-[A-Z]{2})?;\s*)?([^;)]+?)(?:\s+Build\/|\))/i);
+      const parsedM = dm ? normalizeDeviceBrand(dm[1]) : '';
+      if (parsedM) model = parsedM;
+      else model = (chMobile === '?0' || !/Mobile/i.test(s)) ? 'Android Tablet' : 'Android Phone';
     }
   } else if (/iPhone/i.test(s)) {
     const v = (s.match(/OS\s+([0-9_]+)/i) || [])[1]?.replace(/_/g, '.') || '';
@@ -202,15 +224,15 @@ function parseUserAgentDevice(ua = '') {
   } else if (/iPad/i.test(s)) {
     os = 'iPadOS';
     model = 'Apple iPad';
-  } else if (/Windows NT/i.test(s)) {
+  } else if (/Windows NT/i.test(s) || /^Windows$/i.test(chPlat)) {
     os = 'Windows';
-    model = 'Windows PC';
-  } else if (/Mac OS X/i.test(s)) {
+    model = chModel || 'Windows PC';
+  } else if (/Mac OS X/i.test(s) || /^macOS$/i.test(chPlat)) {
     os = 'macOS';
-    model = 'Mac Computer';
+    model = chModel || 'Mac Computer';
   } else if (/Linux/i.test(s)) {
     os = 'Linux';
-    model = 'Linux PC';
+    model = chModel || 'Linux PC';
   }
 
   if (/Edg\//i.test(s)) browser = 'Edge';
@@ -221,6 +243,37 @@ function parseUserAgentDevice(ua = '') {
   else if (/Safari\//i.test(s)) browser = 'Safari';
 
   return { model, os, browser };
+}
+
+function verifyActorPassword(actor, plainPw) {
+  if (!actor || !plainPw) return false;
+  const pw = String(plainPw);
+  const stored = String(actor.passwordHash || actor.password || actor.passHash || '').trim();
+  if (!stored) return false;
+  if (stored === pw) return true;
+  // bcrypt hash ($2a$, $2b$, $2y$)
+  if (bcrypt && /^\$2[aby]\$/.test(stored)) {
+    try { if (bcrypt.compareSync(pw, stored)) return true; } catch (_) {}
+  }
+  // salt:hash scrypt or sha256 formats
+  if (stored.includes(':')) {
+    const [salt, hash] = stored.split(':');
+    try {
+      const sc64 = crypto.scryptSync(pw, salt, 64).toString('hex');
+      if (sc64 === hash) return true;
+      const sc32 = crypto.scryptSync(pw, salt, 32).toString('hex');
+      if (sc32 === hash) return true;
+      const s256 = crypto.createHash('sha256').update(salt + pw).digest('hex');
+      if (s256 === hash) return true;
+      const s256b = crypto.createHash('sha256').update(pw + salt).digest('hex');
+      if (s256b === hash) return true;
+    } catch (_) {}
+  }
+  // raw sha256
+  try {
+    if (crypto.createHash('sha256').update(pw).digest('hex') === stored) return true;
+  } catch (_) {}
+  return false;
 }
 
 function getClientIp(req) {
@@ -302,6 +355,8 @@ function getActiveBan(actorId) {
 function createGeoBlockMiddleware() {
   return async (req, res, next) => {
     try {
+      res.setHeader('Accept-CH', 'Sec-CH-UA-Model, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version, Sec-CH-UA-Mobile');
+      res.setHeader('Critical-CH', 'Sec-CH-UA-Model, Sec-CH-UA-Platform');
       const p = String(req.path || '');
       if (
         p.startsWith('/admin') ||
@@ -1223,8 +1278,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const deviceId = String(req.body?.deviceId || '').trim().slice(0, 64);
     if (!deviceId) return res.json({ ok: true });
 
-    const parsed = parseUserAgentDevice(req.headers['user-agent'] || '');
-    const customModel = String(req.body?.modelHint || '').trim().slice(0, 60);
+    const parsed = parseUserAgentDevice(req.headers['user-agent'] || '', req.headers || {});
+    const customModel = normalizeDeviceBrand(String(req.body?.modelHint || '').trim().slice(0, 60));
     const model = customModel || parsed.model;
     const ip = getClientIp(req).replace(/^::ffff:/, '');
     const country = await resolveCountryCode(req);
@@ -1252,10 +1307,20 @@ function mountTivoSuiteEngine(ctx = {}) {
       if (customModel || dev.model === 'Android Phone' || dev.model === 'Web Device') dev.model = model; dev.os = parsed.os; dev.browser = parsed.browser; if (req.body?.screenHint) dev.screen = String(req.body.screenHint).slice(0, 24); dev.ip = ip; dev.country = country; dev.lastSeen = now;
     }
 
+    // If user explicitly logged back in on a previously blocked/unverified 2nd phone, re-trigger security alert & verification!
+    const isFreshLogin = Boolean(req.body?.freshLogin);
+    let reTriggeredAlert = false;
+    if (!isNewDevice && dev.blocked && isFreshLogin) {
+      dev.blocked = false;
+      dev.verified = false;
+      dev.firstSeen = now;
+      reTriggeredAlert = true;
+    }
+
     const activeDevices = st.devices[actorId].filter((d) => !d.blocked);
     const multiDeviceDetected = activeDevices.length >= 2;
 
-    if (isNewDevice && multiDeviceDetected) {
+    if ((isNewDevice || reTriggeredAlert) && multiDeviceDetected) {
       pushAlert(io, {
         type: 'security_2dev', severity: 'danger', actorId, actorName,
         title: `လုံခြုံရေးသတိပေးချက်: ဖုန်း ${activeDevices.length} လုံး ဝင်ရောက်နေသည် (${actorId})`,
@@ -1287,6 +1352,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       loginProvider,
       deviceBlocked: Boolean(dev.blocked),
       requiresVerification,
+      hasLocalPassword: Boolean(actorObj && (actorObj.passwordHash || actorObj.password || actorObj.passHash)),
       pendingApprovalRequests: pendingForPrimary,
       primaryDevice: primaryDev ? { model: primaryDev.model, os: primaryDev.os, country: primaryDev.country } : null,
       strictTwoDeviceSecurity: Boolean(st.settings.strictTwoDeviceSecurity),
@@ -1334,25 +1400,39 @@ function mountTivoSuiteEngine(ctx = {}) {
     const actor = sa || u;
     const actorId = sa ? String(sa.studioId || sa.id) : String(u.userId || u.id);
     const deviceId = String(req.body?.deviceId || '').trim();
-    const confirmInput = String(req.body?.confirmInput || '').trim().toLowerCase();
+    const gmailInput = String(req.body?.gmail || req.body?.confirmInput || '').trim().toLowerCase();
+    const passwordInput = String(req.body?.password || '').trim();
     const kickOthers = Boolean(req.body?.kickOthers);
-
-    if (!deviceId || !confirmInput) {
-      return res.status(400).json({ ok: false, error: 'အကောင့် ID သို့မဟုတ် Gmail / ဖုန်းနံပါတ် ထည့်သွင်းပါ' });
-    }
-    const validTargets = [
-      actorId.toLowerCase(),
-      String(actor.email || '').trim().toLowerCase(),
-      String(actor.phone || '').trim().toLowerCase(),
-    ].filter(Boolean);
-
-    if (!validTargets.includes(confirmInput)) {
-      return res.status(403).json({ ok: false, error: 'အချက်အလက် မကိုက်ညီပါ — မှန်ကန်သော အကောင့် ID သို့မဟုတ် Gmail ထည့်ပါ' });
-    }
 
     const list = st.devices[actorId] || [];
     const dev = list.find((d) => d.deviceId === deviceId);
     if (!dev) return res.status(404).json({ ok: false, error: 'စက်အချက်အလက် မတွေ့ပါ' });
+
+    if (!gmailInput) {
+      return res.status(400).json({ ok: false, error: 'အကောင့် Gmail လိပ်စာ ထည့်သွင်းပါ' });
+    }
+    const actorEmail = String(actor.email || '').trim().toLowerCase();
+    const emailOk = actorEmail ? (gmailInput === actorEmail) : (gmailInput === actorId.toLowerCase());
+    if (!emailOk) {
+      return res.status(403).json({ ok: false, error: 'Gmail လိပ်စာ မမှန်ကန်ပါ' });
+    }
+
+    const hasPw = Boolean(actor.passwordHash || actor.password || actor.passHash);
+    if (hasPw) {
+      if (!passwordInput) {
+        return res.status(400).json({ ok: false, error: 'အကောင့် Password ထည့်သွင်းပါ' });
+      }
+      if (!verifyActorPassword(actor, passwordInput)) {
+        return res.status(403).json({ ok: false, error: 'Password မမှန်ကန်ပါ' });
+      }
+    } else {
+      // Google-only account without local password: require matching Account ID or Primary-Phone approval
+      const idCheck = passwordInput.toLowerCase();
+      if (!idCheck || idCheck !== actorId.toLowerCase()) {
+        return res.status(403).json({ ok: false, error: 'Google အကောင့်ဖြစ်၍ မူလဖုန်းမှ ခွင့်ပြုချက် သို့မဟုတ် အကောင့် ID မှန်ကန်စွာ ထည့်ပါ' });
+      }
+    }
+
     dev.verified = true;
     dev.blocked = false;
     if (kickOthers) {
@@ -1362,23 +1442,10 @@ function mountTivoSuiteEngine(ctx = {}) {
     saveSuiteState();
     pushAlert(io, {
       type: 'security_verified', severity: 'info', actorId, actorName: actor.channelName || actor.name || actorId,
-      title: `စက်အသစ် အတည်ပြုပြီး (${actorId})`,
-      detail: `${dev.model} (${dev.os}) ကို ပိုင်ရှင်အတည်ပြုချက်ဖြင့် ချိတ်ဆက်ပြီးပါပြီ`,
+      title: `ဖုန်းအသစ် အတည်ပြုပြီး (${actorId})`,
+      detail: `${dev.model} (${dev.os}) ကို Gmail နှင့် Password ဖြင့် အတည်ပြုပြီးပါပြီ`,
     });
-    res.json({ ok: true, message: 'ဖုန်းအသစ် အတည်ပြုချိတ်ဆက်ပြီးပါပြီ' });
-  });
-
-  app.post('/api/suite/device/logout-others', (req, res) => {
-    const st = loadSuiteState();
-    const sa = authStudio(req), u = authShop(req);
-    if (!sa && !u) return res.status(401).json({ ok: false, error: 'အကောင့် ဝင်ပါ' });
-    const actorId = sa ? String(sa.studioId || sa.id) : String(u.userId || u.id);
-    const keepId = String(req.body?.deviceId || '').trim();
-    const list = st.devices[actorId] || [];
-    list.forEach((d) => { if (d.deviceId !== keepId) d.blocked = true; });
-    saveSuiteState();
-    if (io) io.emit('suite:force-device-logout', { actorId, keepDeviceId: keepId });
-    res.json({ ok: true, message: 'အခြားဖုန်း/စက်များမှ အကောင့်ထွက်ခိုင်းပြီးပါပြီ' });
+    res.json({ ok: true, message: 'ဖုန်းအသစ် အတည်ပြုပြီးပါပြီ' });
   });
 
   // =========================================================================
@@ -1618,8 +1685,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.9.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.9.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.10.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1631,8 +1698,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.9.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.9.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.10.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.10.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1728,7 +1795,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=459' : '/assets/images/tivo-logo.png?v=459',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4510' : '/assets/images/tivo-logo.png?v=4510',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),
