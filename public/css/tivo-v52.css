@@ -231,3 +231,90 @@ body.v52-studio-page #stScreen-broadcast > .st-card:not(#stPostLiveCard) {
 
 /* === V55_ADMIN_1COL_CLEAN === */
 body.v52-admin-page .admin-sidebar button, body.v52-admin-page .admin-sidebar a, body.v52-admin-page #admSidebar button, body.v52-admin-page #admSidebar a { width: 100% !important; max-width: 100% !important; white-space: normal !important; line-height: 1.3 !important; position: static !important; box-sizing: border-box !important; }
+
+/* === V56_SLEEK_STUDIO_AND_TOP_TOAST === */
+.v52-toast {
+  top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  padding: 9px 16px !important;
+  border-radius: 12px !important;
+  border: none !important;
+  background: rgba(11, 18, 34, 0.94) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42) !important;
+  color: #F8FAFC !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  max-width: min(92vw, 420px) !important;
+  z-index: 10350 !important;
+  pointer-events: none !important;
+}
+@media (min-width: 768px) {
+  .v52-toast {
+    top: 18px !important;
+    right: 20px !important;
+    left: auto !important;
+    transform: none !important;
+    max-width: 390px !important;
+    text-align: left !important;
+  }
+}
+
+body.v52-studio-page .st-screen { display: none !important; }
+body.v52-studio-page .st-screen.active { display: block !important; }
+body.v52-studio-page canvas:not(#studioCanvas):not(#p2OutCanvas):not(.st-meter-canvas),
+body.v52-studio-page .sparkle, body.v52-studio-page .star-fx,
+body.v52-studio-page #motionCanvas, body.v52-studio-page #seasonFxLayer {
+  display: none !important;
+  pointer-events: none !important;
+}
+#stInstallPwaBtn, #stOpenStreamCfgBtn, #stOpenAboutBtn, #stUpdateBanner {
+  display: none !important;
+}
+
+.v56-br-strip {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px 12px; margin: 10px 0 12px; border-radius: 14px;
+  background: #0D1628; border: 1px solid rgba(148, 163, 184, 0.18); color: #F8FAFC;
+}
+.v56-br-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.v56-br-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.v56-br-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; }
+.v56-act-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 37px; padding: 6px 10px; border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.20); background: #13203A; color: #E2E8F0;
+  font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.v56-act-btn:hover { border-color: #38BDF8; background: #18294A; color: #FFFFFF; }
+.v56-act-btn.accent { background: rgba(37, 99, 235, 0.22); border-color: rgba(56, 189, 248, 0.42); color: #E0F2FE; }
+.v56-act-btn svg { flex-shrink: 0; color: #38BDF8; }
+
+.v56-prof-group { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.v56-prof-sec-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.05em; color: #64748B; text-transform: uppercase; padding: 2px 4px; }
+.v56-prof-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: 14px; border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #0E1729; color: #F8FAFC; text-align: left; cursor: pointer;
+}
+.v56-prof-row:hover { border-color: rgba(56, 189, 248, 0.45); background: #13203A; }
+.v56-prof-ico {
+  width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(37, 99, 235, 0.18); color: #38BDF8;
+}
+.v56-prof-ico.gold { background: rgba(250, 204, 21, 0.14); color: #FACC15; }
+.v56-prof-ico.green { background: rgba(16, 185, 129, 0.15); color: #34D399; }
+.v56-prof-txt { flex: 1; min-width: 0; }
+.v56-prof-txt strong { display: block; font-size: 13.5px; font-weight: 800; color: #F8FAFC; line-height: 1.3; }
+.v56-prof-txt small { display: block; font-size: 11.5px; color: #94A3B8; margin-top: 2px; line-height: 1.35; }
+.v56-prof-chev { color: #64748B; font-size: 16px; font-weight: 800; flex-shrink: 0; }
+
+@media (min-width: 1024px) {
+  body.v52-studio-page #stScreen-broadcast.active { max-width: 1380px; margin: 0 auto; }
+}
