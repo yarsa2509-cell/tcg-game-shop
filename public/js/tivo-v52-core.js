@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '52.0.0';
+  const VERSION = '53.0.0';
   const API_BASE = /(web\.app|firebaseapp\.com)$/i.test(location.hostname) ? 'https://tcg-game-shop.onrender.com' : '';
   const api = (p) => (p && p.startsWith('http') ? p : `${API_BASE}${p}`);
   const pathLow = location.pathname.toLowerCase();
@@ -25,7 +25,7 @@
       const fromTcg = window.TCG?.getToken?.();
       if (fromTcg) return fromTcg;
     } catch (_) {}
-    const keys = ['tivo_token', 'tcg_token', 'tcg_user_token', 'tivo_user_token', 'auth_token', 'user_token', 'token'];
+    const keys = ['tcg_auth_token', 'tivo_token', 'tcg_token', 'tcg_user_token', 'tivo_user_token', 'auth_token', 'user_token', 'token'];
     for (const k of keys) {
       const v = localStorage.getItem(k);
       if (v && v.length > 8) return v;
@@ -34,7 +34,7 @@
   }
   function getCachedUser() {
     try { const u = window.TCG?.getUser?.(); if (u && (u.userId || u.name)) return u; } catch (_) {}
-    for (const k of ['tivo_user', 'tcg_user', 'user', 'currentUser']) {
+    for (const k of ['tcg_user_profile', 'tivo_user', 'tcg_user', 'user', 'currentUser']) {
       try { const j = JSON.parse(localStorage.getItem(k) || 'null'); if (j && (j.userId || j.id || j.name)) return j; } catch (_) {}
     }
     return null;
@@ -94,7 +94,7 @@
   ];
 
   const getLang = () => {
-    const l = localStorage.getItem('tivo_lang') || localStorage.getItem('tcg_lang') || localStorage.getItem('studio_lang') || 'my';
+    const l = (window.TCG_I18N ? window.TCG_I18N.detectLang() : null) || localStorage.getItem('tcg_lang_manual') || localStorage.getItem('tivo_lang') || 'my';
     return LANG_LIST.some((x) => x.code === l) ? l : 'my';
   };
   const getLangLabel = (code) => (LANG_LIST.find((x) => x.code === code) || LANG_LIST[0]).label;
@@ -106,7 +106,7 @@
     localStorage.setItem('studio_lang', code);
     localStorage.setItem('lang', code);
     document.documentElement.lang = code;
-    if (typeof window.setLang === 'function') { try { window.setLang(code); } catch (_) {} }
+    if (window.TCG_I18N && typeof window.TCG_I18N.setLang === 'function') { try { window.TCG_I18N.setLang(code, false); } catch (_) {} } localStorage.setItem('tivo_studio_lang', code); localStorage.setItem('tivo_studio_lang_manual', code);
 
     // 1. Translate Bottom/Top Nav Labels ONLY (NEVER touch XMAS/Seasonal badge pills!)
     document.querySelectorAll('nav a, .bottom-nav a, .bnav-item, .nav-link').forEach((a) => {
@@ -600,7 +600,7 @@
       if (!tx || tx.length > 180) return;
       if (/TIVO STUDIO|Live Studio APK/i.test(tx) && /APK|ဒေါင်းလုဒ်|လမ်းညွှန်|download/i.test(tx)) { el.remove(); return; }
       if (/အက်ပ် အပ်ဒိတ်|App Update/i.test(tx)) { el.remove(); return; }
-      if (/ဘာသာစကား|Language|ภาษา/i.test(tx) && !/Push|အသိပေး|การแจ้งเตือน/i.test(tx)) {
+      if (el.id === 'openLanguageBtn' || (/ဘာသာစကား|Language|ภาษา/i.test(tx) && !/Push|အသိပေး|การแจ้งเตือน/i.test(tx))) {
         el.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openLanguagePickerModal(); };
       }
       if (/Blue Mark/i.test(tx)) {

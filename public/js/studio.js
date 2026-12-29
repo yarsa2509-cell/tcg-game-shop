@@ -92,8 +92,8 @@
   document.getElementById('stOpenThemeBtn')?.addEventListener('click', openThemeScreen);
 
   const ST_DICT = {
-    my: { lang_lbl: 'မြန်မာ (Myanmar)', lang_short: 'မြန်မာ', back_live: 'Live', gate_sub: 'TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် Creator Live Studio သို့ ဝင်ရောက်ပါ', btn_tivo_login: 'TIVO SHOP အကောင့်ဖြင့် ဝင်မည်', btn_google_login: 'Google (Gmail) ဖြင့် ဆက်လုပ်ရန်', or_email: 'သို့မဟုတ် Email နှင့် Password', auth_tab_in: 'အကောင့်ဝင်မည်', auth_tab_up: 'အကောင့်သစ်ဖွင့်မည်', lbl_ch_name: 'Channel / Creator အမည် *', lbl_phone: 'ဖုန်းနံပါတ်', lbl_email: 'Gmail / Email လိပ်စာ *', lbl_pass: 'Password *', lbl_pass2: 'Password အတည်ပြုပါ *', btn_email_in: 'Email ဖြင့် Studio ဝင်မည်', btn_email_up: 'အကောင့်သစ်ဖွင့်ပြီး Studio ဝင်မည်', caster_opt_lbl: 'Caster Key သို့မဟုတ် Phone 2 ချိတ်ဆက်ရန်', btn_key_go: 'ဝင်မည်', btn_p2_go: 'ချိတ်မည်', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'အကူအညီ', nav_profile: 'ပရိုဖိုင်', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'အကူအညီနှင့် Support စင်တာ', stage_hint: 'ကင်မရာအကွက် / ပုံကို လက်ဖြင့်ဆွဲရွှေ့ပြီး ညာအောက်ထောင့်မှ ချဲ့/ကျုံ့နိုင်သည်', btn_go_live: 'HD Live စမည်', btn_stop_live: 'ရပ်မည်', btn_swap: 'ဖုန်း ၁ နှင့် ၂ လဲမည်', btn_flip_cam: 'ရှေ့/နောက်', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Mixer ညှိမည်', quick_links_lbl: 'အမြန်ဖွင့်ရန်', stat_lives: 'ပြီးစီးသော Live', stat_followers: 'Followers', stat_status: 'အဆင့်', stat_ver: 'Studio Version', m_edit_prof: 'ပရိုဖိုင်နှင့် Bio ပြင်ဆင်ရန်', m_theme: 'မျက်နှာပြင် အလင်း/အမှောင် (Theme)', m_lang: 'ဘာသာစကား (Language)', m_bluemark: 'Official Blue Mark လျှောက်ထားရန်', m_update: 'Studio အပ်ဒိတ် စစ်ဆေးရန်', m_pw: 'Password ပြောင်းရန် / သတ်မှတ်ရန်', m_help: 'အကူအညီနှင့် Support', m_logout: 'အကောင့်မှ ထွက်မည်' },
-    en: { lang_lbl: 'English', lang_short: 'EN', back_live: 'Live', gate_sub: 'Sign in with your TIVO SHOP account, Google (Gmail), or Email & Password to open Creator Live Studio', btn_tivo_login: 'Continue with TIVO SHOP Account', btn_google_login: 'Continue with Google (Gmail)', or_email: 'or Email & Password', auth_tab_in: 'Sign In', auth_tab_up: 'Create Account', lbl_ch_name: 'Channel / Creator Name *', lbl_phone: 'Phone Number', lbl_email: 'Gmail / Email *', lbl_pass: 'Password *', lbl_pass2: 'Confirm Password *', btn_email_in: 'Sign In to Studio', btn_email_up: 'Create Account & Enter', caster_opt_lbl: 'Caster Invite Key or Phone 2 Pair Code', btn_key_go: 'Enter', btn_p2_go: 'Link', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'Help', nav_profile: 'Profile', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'Help & Support Center', stage_hint: 'Drag camera box or banner to move; drag bottom-right corner to resize', btn_go_live: 'Go Live HD', btn_stop_live: 'Stop', btn_swap: 'Swap Phone 1 & 2', btn_flip_cam: 'Flip Cam', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Open Mixer', quick_links_lbl: 'Quick Links', stat_lives: 'Lives Done', stat_followers: 'Followers', stat_status: 'Badge Tier', stat_ver: 'Studio Version', m_edit_prof: 'Edit Profile & Bio', m_theme: 'Appearance Theme', m_lang: 'Language', m_bluemark: 'Apply for Official Blue Mark', m_update: 'Check Studio Update', m_pw: 'Change / Set Password', m_help: 'Help & Support', m_logout: 'Sign Out' },
+    my: { lang_lbl: 'မြန်မာ (Myanmar)', lang_short: 'မြန်မာ', back_live: 'Live', gate_sub: 'TIVO SHOP အကောင့်၊ Google (Gmail) သို့မဟုတ် Email/Password ဖြင့် Creator Live Studio သို့ ဝင်ရောက်ပါ', btn_tivo_login: 'TIVO SHOP အကောင့်ဖြင့် ဝင်မည်', btn_google_login: 'Google (Gmail) ဖြင့် ဆက်လုပ်ရန်', or_email: 'သို့မဟုတ် Email နှင့် Password', auth_tab_in: 'အကောင့်ဝင်မည်', auth_tab_up: 'အကောင့်သစ်ဖွင့်မည်', lbl_ch_name: 'Channel / Creator အမည် *', lbl_phone: 'ဖုန်းနံပါတ်', lbl_email: 'Gmail / Email လိပ်စာ *', lbl_pass: 'Password *', lbl_pass2: 'Password အတည်ပြုပါ *', btn_email_in: 'Email ဖြင့် Studio ဝင်မည်', btn_email_up: 'အကောင့်သစ်ဖွင့်ပြီး Studio ဝင်မည်', caster_opt_lbl: 'Caster Key သို့မဟုတ် Phone 2 ချိတ်ဆက်ရန်', btn_key_go: 'ဝင်မည်', btn_p2_go: 'ချိတ်မည်', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'အကူအညီ', nav_profile: 'ပရိုဖိုင်', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'အကူအညီနှင့် Support စင်တာ', stage_hint: 'ကင်မရာအကွက် / ပုံကို လက်ဖြင့်ဆွဲရွှေ့ပြီး ညာအောက်ထောင့်မှ ချဲ့/ကျုံ့နိုင်သည်', btn_go_live: 'HD Live စမည်', btn_stop_live: 'ရပ်မည်', btn_swap: 'ဖုန်း ၁ နှင့် ၂ လဲမည်', btn_flip_cam: 'ရှေ့/နောက်', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Mixer ညှိမည်', quick_links_lbl: 'အမြန်ဖွင့်ရန်', stat_lives: 'Video Hearts', stat_followers: 'စောင့်ကြည့်သူ', stat_status: 'စောင့်နေသူ', stat_ver: 'Videos', m_edit_prof: 'ပရိုဖိုင်နှင့် Bio ပြင်ဆင်ရန်', m_theme: 'မျက်နှာပြင် အလင်း/အမှောင် (Theme)', m_lang: 'ဘာသာစကား (Language)', m_bluemark: 'Official Blue Mark လျှောက်ထားရန်', m_update: 'Studio အပ်ဒိတ် စစ်ဆေးရန်', m_pw: 'Password ပြောင်းရန် / သတ်မှတ်ရန်', m_help: 'အကူအညီနှင့် Support', m_logout: 'အကောင့်မှ ထွက်မည်' },
+    en: { lang_lbl: 'English', lang_short: 'EN', back_live: 'Live', gate_sub: 'Sign in with your TIVO SHOP account, Google (Gmail), or Email & Password to open Creator Live Studio', btn_tivo_login: 'Continue with TIVO SHOP Account', btn_google_login: 'Continue with Google (Gmail)', or_email: 'or Email & Password', auth_tab_in: 'Sign In', auth_tab_up: 'Create Account', lbl_ch_name: 'Channel / Creator Name *', lbl_phone: 'Phone Number', lbl_email: 'Gmail / Email *', lbl_pass: 'Password *', lbl_pass2: 'Confirm Password *', btn_email_in: 'Sign In to Studio', btn_email_up: 'Create Account & Enter', caster_opt_lbl: 'Caster Invite Key or Phone 2 Pair Code', btn_key_go: 'Enter', btn_p2_go: 'Link', nav_broadcast: 'Live', nav_sources: 'Sources', nav_match: 'Match', nav_chat: 'Live CM', nav_help: 'Help', nav_profile: 'Profile', sc_bcast_title: 'Live Broadcast Monitor', sc_sources_title: 'Camera, Screen & Audio Mixer', sc_match_title: 'Match Scoreboard & Overlays', sc_chat_title: 'Live Comments & Active Streams', sc_help_title: 'Help & Support Center', stage_hint: 'Drag camera box or banner to move; drag bottom-right corner to resize', btn_go_live: 'Go Live HD', btn_stop_live: 'Stop', btn_swap: 'Swap Phone 1 & 2', btn_flip_cam: 'Flip Cam', audio_live_lbl: 'Live Audio Signal', btn_open_mixer: 'Open Mixer', quick_links_lbl: 'Quick Links', stat_lives: 'Video Hearts', stat_followers: 'Followers', stat_status: 'Following', stat_ver: 'Videos', m_edit_prof: 'Edit Profile & Bio', m_theme: 'Appearance Theme', m_lang: 'Language', m_bluemark: 'Apply for Official Blue Mark', m_update: 'Check Studio Update', m_pw: 'Change / Set Password', m_help: 'Help & Support', m_logout: 'Sign Out' },
     th: { lang_lbl: 'ไทย (Thai)', lang_short: 'ไทย', back_live: 'ไลฟ์', gate_sub: 'เข้าสู่ระบบด้วยบัญชี TIVO SHOP, Google (Gmail) หรืออีเมลและรหัสผ่านเพื่อใช้งาน Creator Live Studio', btn_tivo_login: 'เข้าสู่ระบบด้วยบัญชี TIVO SHOP', btn_google_login: 'ดำเนินการต่อด้วย Google (Gmail)', or_email: 'หรืออีเมลและรหัสผ่าน', auth_tab_in: 'เข้าสู่ระบบ', auth_tab_up: 'สร้างบัญชีใหม่', lbl_ch_name: 'ชื่อช่อง / ครีเอเตอร์ *', lbl_phone: 'เบอร์โทรศัพท์', lbl_email: 'Gmail / อีเมล *', lbl_pass: 'รหัสผ่าน *', lbl_pass2: 'ยืนยันรหัสผ่าน *', btn_email_in: 'เข้าสู่ Studio ด้วยอีเมล', btn_email_up: 'สร้างบัญชีและเข้าสู่ Studio', caster_opt_lbl: 'รหัส Caster Key หรือ Pair Code เครื่องที่ 2', btn_key_go: 'เข้า', btn_p2_go: 'เชื่อม', nav_broadcast: 'ไลฟ์', nav_sources: 'แหล่งภาพ', nav_match: 'สกอร์', nav_chat: 'แชทสด', nav_help: 'ช่วยเหลือ', nav_profile: 'โปรไฟล์', sc_bcast_title: 'จอควบคุมไลฟ์สด', sc_sources_title: 'กล้อง, หน้าจอ และมิกเซอร์เสียง', sc_match_title: 'สกอร์บอร์ดและโอเวอร์เลย์', sc_chat_title: 'คอมเมนต์สดและห้องที่กำลังไลฟ์', sc_help_title: 'ศูนย์ช่วยเหลือและติดต่อทีมงาน', stage_hint: 'ลากกล่องกล้องหรือแบนเนอร์เพื่อย้าย ลากมุมขวาล่างเพื่อย่อ/ขยาย', btn_go_live: 'เริ่มไลฟ์ HD', btn_stop_live: 'หยุด', btn_swap: 'สลับเครื่อง 1 และ 2', btn_flip_cam: 'สลับกล้อง', audio_live_lbl: 'สัญญาณเสียงสด', btn_open_mixer: 'ตั้งค่าเสียง', quick_links_lbl: 'ลิงก์ด่วน', stat_lives: 'ไลฟ์ที่เสร็จ', stat_followers: 'ผู้ติดตาม', stat_status: 'สถานะ', stat_ver: 'เวอร์ชัน', m_edit_prof: 'แก้ไขโปรไฟล์และคำอธิบาย', m_theme: 'ธีมการแสดงผล', m_lang: 'ภาษา (Language)', m_bluemark: 'ขอเครื่องหมาย Blue Mark', m_update: 'ตรวจสอบอัปเดต Studio', m_pw: 'เปลี่ยน / ตั้งรหัสผ่าน', m_help: 'ช่วยเหลือและติดต่อ', m_logout: 'ออกจากระบบ' },
   };
   const ST_LANG_LIST = ['my', 'en', 'th', 'zh', 'ja', 'ko', 'vi', 'id', 'ms', 'hi', 'es', 'fr'];
@@ -108,7 +108,7 @@
     for (const l of ls) { const c = l.split('-')[0]; if (ST_LANG_LIST.includes(c)) return c; }
     return 'en';
   }
-  let studioLang = localStorage.getItem('tivo_studio_lang') || localStorage.getItem('tcg_lang_manual') || detectPhoneLang();
+  let studioLang = localStorage.getItem('tcg_lang_manual') || localStorage.getItem('tivo_lang') || (localStorage.getItem('tivo_studio_lang_manual') ? localStorage.getItem('tivo_studio_lang') : '') || 'my';
   function applyStudioLang(lang) {
     studioLang = ST_LANG_LIST.includes(lang) ? lang : detectPhoneLang();
     localStorage.setItem('tivo_studio_lang', studioLang);
@@ -983,16 +983,16 @@
     document.getElementById('stProfMlbbInp').value = p.mlbbId || '';
     document.getElementById('stProfBioInp').value = p.studioBio || '';
     if (p.lang && ST_DICT[p.lang]) applyStudioLang(p.lang);
-    document.getElementById('stStatLives').textContent = String(p.completedLives || 0);
+    // Video Hearts set by v52 studio sync
     document.getElementById('stStatFollowers').textContent = String(res.followersCount || 0);
-    document.getElementById('stStatBlue').textContent = (p.verified || res.verified) ? 'Verified' : 'Standard';
-    document.getElementById('stStatVer').textContent = 'v' + getStudioVer();
+    // Following count set by v52 studio sync
+    // Videos count set by v52 studio sync
     loadStudioBlueMark();
   }
 
   document.getElementById('stOpenEditProfBtn').onclick = () => openModal('stEditProfModal');
   document.getElementById('stOpenPwBtn').onclick = () => openModal('stPwModal');
-  document.getElementById('stOpenBlueMarkBtn').onclick = () => { openModal('stBlueMarkModal'); loadStudioBlueMark(); };
+  document.getElementById('stOpenBlueMarkBtn').onclick = () => { if (window.TIVO_V52?.openBlueMarkWizard) window.TIVO_V52.openBlueMarkWizard(); else { openModal('stBlueMarkModal'); loadStudioBlueMark(); } };
   document.getElementById('stProfAvatarFile').onchange = async (e) => {
     const f = e.target.files?.[0]; if (!f || !userToken) return;
     const d = await (await fetch(api('/api/studio/profile'), { method: 'POST', headers: hdr(), body: JSON.stringify({ avatarBase64: await compressLogoToDataUrl(f, 320) }) })).json();
@@ -1354,13 +1354,13 @@
   let _latestStudioUpdInfo = null, _latestStudioHasNew = false;
   function paintAllStudioVersions() {
     const v = getStudioVer();
-    ['stGateVerBadge', 'stTopVerPill', 'stStatVer', 'stAboutVerVal'].forEach((id) => {
+    ['stAboutVerVal'].forEach((id) => {
       const el = document.getElementById(id); if (el) el.textContent = `v${v}`;
     });
     const rSub = document.getElementById('stProfUpdStatusLbl');
     if (rSub && !_latestStudioHasNew) rSub.textContent = `လက်ရှိဗားရှင်း v${v} — Admin-Controlled`;
   }
-  async function checkStudioUpdate(manual = false) { return; 
+  async function checkStudioUpdate() { return null; } 
   
   // =========================================================================
   // v44.0 MOBILE-FIRST FULL-SCREEN PORTRAIT + ON-AIR PRO DRAWER + MODERATION
@@ -1617,37 +1617,7 @@
   initV44OnAirProControls();
   initV45ProLiveStage();
   paintAllStudioVersions();
-    try {
-      const d = await (await fetch(api('/api/studio-update'), { headers: hdr(), cache: 'no-store' })).json(); if (!d.ok || !d.update) return;
-      const info = { ...d.update, apkAvailable: Boolean(d.apkAvailable), apkSizeMb: d.apkSizeMb || '' };
-      const curVer = getStudioVer(), curRel = getStudioRel();
-      const hasNew = Boolean(d.eligible) && (cmpVer(info.latestVersion, curVer) > 0 || (Boolean(info.releaseId) && info.releaseId !== curRel));
-      _latestStudioUpdInfo = info; _latestStudioHasNew = hasNew;
-
-      paintAllStudioVersions();
-      const rSub = document.getElementById('stProfUpdStatusLbl');
-      if (rSub) rSub.textContent = hasNew ? `အပ်ဒိတ်အသစ် v${info.latestVersion} ယူရန် အသင့်ရှိသည်` : `လက်ရှိဗားရှင်း v${curVer} — Admin-Controlled`;
-      const dot = document.getElementById('stProfUpdDot'); if (dot) dot.style.display = hasNew ? 'inline-flex' : 'none';
-
-      const topBtn = document.getElementById('stTopUpdBtn');
-      const topLbl = document.getElementById('stTopUpdLbl');
-      const ban = document.getElementById('stUpdateBanner');
-      if (topBtn) topBtn.style.display = hasNew ? 'inline-flex' : 'none';
-      if (topLbl && hasNew) topLbl.textContent = `v${info.latestVersion} ယူမည်`;
-      if (ban) {
-        ban.style.display = hasNew ? 'flex' : 'none';
-        if (hasNew) {
-          document.getElementById('stUpdBanTitle').textContent = info.title || `TIVO STUDIO v${info.latestVersion} အပ်ဒိတ်အသစ်`;
-          document.getElementById('stUpdBanVerPill').textContent = `v${curVer} → v${info.latestVersion}`;
-          document.getElementById('stUpdBanSub').textContent = info.changelog ? String(info.changelog).split('\n')[0] : 'Admin မှ ဗားရှင်းအသစ် ဖွင့်ပေးလိုက်ပါပြီ — နှိပ်၍ မြှင့်တင်ပါ';
-        }
-      }
-
-      const skipKey = `tivo_studio_skip_${info.releaseId || info.latestVersion}`;
-      if (manual) openStudioUpdateModal(info, hasNew);
-      else if (hasNew && (info.forceUpdate || sessionStorage.getItem(skipKey) !== '1')) openStudioUpdateModal(info, true);
-    } catch (_) {}
-  }
+  // Auto-update check removed in v53.0.0
   document.getElementById('stTopUpdBtn')?.addEventListener('click', () => { if (_latestStudioUpdInfo) openStudioUpdateModal(_latestStudioUpdInfo, true); else checkStudioUpdate(true); });
   document.getElementById('stUpdBanGoBtn')?.addEventListener('click', () => { if (_latestStudioUpdInfo) openStudioUpdateModal(_latestStudioUpdInfo, true); else checkStudioUpdate(true); });
   document.getElementById('stCheckUpdBtn')?.addEventListener('click', () => checkStudioUpdate(true));

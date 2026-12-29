@@ -38,24 +38,13 @@
 
   // Replace Top 4 Studio Profile Stat Cards -> Video Hearts / Followers (စောင့်ကြည့်သူ) / Following (စောင့်နေသူ) / Videos (NO Version Number & NO Lives Done!)
   function syncStudioProfileStats() {
-    const hearts = Number(finData?.totalVideoHearts || 0);
-    const followers = Number(finData?.followersCount || 0);
-    const following = Number(finData?.followingCount || 0);
-    const videos = Number(finData?.videosCount || 0);
-
-    document.querySelectorAll('#stScreen-profile div, #stScreen-profile span, #stScreen-profile small').forEach((el) => {
-      if (el.children.length > 2) return;
-      const tx = (el.textContent || '').trim();
-      const setVal = (val) => {
-        const prev = el.previousElementSibling || el.parentElement?.querySelector('strong, .stat-val, .st-stat-val');
-        if (prev && prev !== el) prev.textContent = String(val);
-      };
-      if (/^(?:Lives\s*Done|Video\s*Hearts)$/i.test(tx)) { el.textContent = 'Video Hearts'; setVal(hearts); }
-      else if (/^Followers$/i.test(tx)) { el.textContent = 'စောင့်ကြည့်သူ (Followers)'; setVal(followers); }
-      else if (/^(?:Badge\s*Tier|Following|စောင့်နေသူ.*)$/i.test(tx)) { el.textContent = 'စောင့်နေသူ (Following)'; setVal(following); }
-      else if (/^(?:Studio\s*Version|Videos|တင်ထားသော Video)$/i.test(tx)) { el.textContent = 'Videos'; setVal(videos); }
-      else if (/^v4\d\.\d\.\d$/i.test(tx)) { el.textContent = String(videos); }
-    });
+    const setEl = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
+    setEl('stStatLives', Number(finData?.totalVideoHearts || 0));
+    setEl('stStatFollowers', Number(finData?.followersCount || 0));
+    setEl('stStatBlue', Number(finData?.followingCount || 0));
+    setEl('stStatVer', Number(finData?.videosCount || 0));
+    const ls = document.getElementById('stLangSubLbl');
+    if (ls) ls.textContent = V.getLangLabel(V.getLang());
   }
 
   async function refreshStudioData() {
@@ -254,7 +243,7 @@
       }).observe(profEl, { childList: true, subtree: true });
     }
 
-    const liveScreen = document.getElementById('stScreen-live'), monitor = document.getElementById('stMonitorShell');
+    const liveScreen = document.getElementById('stScreen-broadcast') || document.getElementById('stScreen-live'), monitor = document.getElementById('stMonitorShell');
     if (!liveScreen || !monitor || document.getElementById('v52ProShell')) return;
     if (window._stWmImg && /studio-logo\.png/i.test(window._stWmImg.src || '')) { window._stWmVisible = false; window._stWmImg = new Image(); }
 

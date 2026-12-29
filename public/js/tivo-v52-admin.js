@@ -36,7 +36,6 @@
 
   // Consolidated to 5 clean, zero-duplication Admin Master Tabs (No 28-button clutter!)
   const TABS = [
-    ['v52-slips',    'စလစ်အားလုံး & သတိပေးချက်'],
     ['v52-bluemark', 'Blue Mark (Face Scan)'],
     ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်'],
     ['v52-reports',  'တိုင်ကြားမှု (ယာယီ Ban) & အယူခံ'],
@@ -62,7 +61,7 @@
       else { el.classList.remove('active'); el.style.setProperty('display', 'none', 'important'); }
     });
     closeDrawer(); window.scrollTo({ top: 0, behavior: 'instant' });
-    if (pid.startsWith('v52-') || pid === 'ads') { if (data) renderAll(); loadV52Admin(); }
+    if (pid.startsWith('v52-') || pid === 'ads' || pid === 'suspicious') { if (data) renderAll(); loadV52Admin(); }
   }
 
   function mountNativeAdmin() {
@@ -135,7 +134,7 @@
     renderAds();
 
     // 1. SLIPS & ALERTS
-    const pSl = document.getElementById('panel-v52-slips');
+    let pSl = document.getElementById('v53UnifiedSlipsMount'); if (!pSl && document.getElementById('panel-suspicious')) { pSl = document.createElement('div'); pSl.id = 'v53UnifiedSlipsMount'; pSl.style.marginTop = '12px'; document.getElementById('panel-suspicious').prepend(pSl); }
     if (pSl) {
       const slips = data.unifiedSlips || [], sus = data.suspiciousSlips || [], al = st.adminAlerts || [];
       pSl.innerHTML = `<div class="v52-card"><strong style="color:#FCA5A5;">မသင်္ကာဖွယ် စလစ်စစ်ဆေးချက် (${sus.length})</strong>${sus.map((x) => `<div style="padding:8px;margin-top:6px;border-radius:9px;background:#070C17;font-size:12px;"><strong>[${esc(x.source)}] ${esc(x.userName)} — ${Number(x.amountMmk).toLocaleString()} MMK</strong><div style="color:#FCA5A5;">${esc(x.reasons.join(' • '))}</div></div>`).join('') || '<div style="color:#6EE7B7;font-size:12px;margin-top:6px;">မသင်္ကာဖွယ် စလစ် မတွေ့ပါ။</div>'}</div>

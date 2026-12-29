@@ -215,3 +215,6 @@ body.v52-admin-page .admin-sidebar > *, body.v52-admin-page .adm-nav-btn { flex-
 .v52-chip.active { background: rgba(239,68,68,0.22); border-color: #EF4444; color: #FCA5A5; }
 .v52-wallet-wd-card { max-width: 980px; margin: 14px auto; padding: 16px; border-radius: 16px; background: var(--v52-surface); border: 1px solid rgba(56, 189, 248, 0.28); color: var(--v52-text); }
 .v52-ban-banner { margin: 10px auto; max-width: 640px; padding: 14px 16px; border-radius: 16px; background: rgba(239, 68, 68, 0.14); color: var(--v52-text); display: flex; flex-direction: column; gap: 8px; }
+
+/* V53_BORDERLESS_TOASTS */
+.t4-toast, .t4-toast-pro, .st-banner, #stBanner, .v52-toast { border: none !important; outline: none !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36) !important; }
