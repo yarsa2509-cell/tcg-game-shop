@@ -2,7 +2,7 @@
   'use strict';
 
   document.body.classList.add('v52-admin-page');
-  const CURRENT_VER = '63.1.0';
+  const CURRENT_VER = '64.0.0';
   let memPin = '', data = null, activePermTab = 'live';
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
@@ -22,7 +22,7 @@
   const admToast = (msg, ok = true) => {
     document.querySelector('.v52-toast')?.remove();
     const d = document.createElement('div'); d.className = `v52-toast ${ok ? '' : 'err'}`;
-    d.innerHTML = `<span class="v52-toast-dot"></span><span>${esc(msg)}</span>`;
+    d.innerHTML = `<span class="v52-toast-dot"></span><span style="white-space:nowrap;">${esc(msg)}</span>`;
     document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
   };
 
@@ -36,11 +36,11 @@
     'v52-theme':    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>',
   };
 
-  // 7 CLEAN, DEDICATED SINGLE-PURPOSE ADMIN SCREENS (Zero cramped walls!)
+  // 7 DEDICATED CLEAN SCREENS WITH PROPER MULTI-WORKSPACE TAGS
   const TABS = [
     ['v52-notifs',   'နိုတီပို့ & စလစ်မှတ်တမ်း',     'shop,studio,global'],
-    ['v52-updates',  'Admin အပ်ဒိတ် ထိန်းချုပ်မှု',    'shop,studio,global'],
-    ['v52-perms',    'Master ခွင့်ပြုချက်များ',       'shop,studio,global'],
+    ['v52-updates',  'အပ်ဒိတ် ထုတ်ပြန်ရန်',          'shop,studio,global'],
+    ['v52-perms',    'စနစ် ခွင့်ပြုချက်များ',         'shop,studio,global'],
     ['v52-bluemark', 'Blue Mark (Face Scan)',       'shop,studio,global'],
     ['v52-finance',  'Gift/View လဲ & ဘဏ်ထုတ်',     'studio,global'],
     ['v52-reports',  'တိုင်ကြားမှု & အယူခံ',        'shop,studio,global'],
@@ -73,8 +73,8 @@
     const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside');
     if (!sidebar) return;
     sidebar.querySelectorAll('.v52-side-btn').forEach((b) => {
-      const bws = b.getAttribute('data-ws') || 'global';
-      const tags = bws.split(','); b.style.display = (ws === 'all' || tags.includes(ws)) ? 'flex' : 'none';
+      const tags = (b.getAttribute('data-ws') || 'global').split(',');
+      b.style.display = (ws === 'all' || tags.includes(ws)) ? 'flex' : 'none';
     });
   }
 
@@ -83,23 +83,22 @@
     const sidebar = document.querySelector('.admin-sidebar, #admSidebar, aside'), parent = getPanelParent();
     if (!sidebar || !parent) return;
 
-    // Add Admin Real-Time Notification Bell in top header
     const topBar = document.querySelector('.adm-topbar, header');
-    if (topBar && !document.getElementById('v63AdmBellBtn')) {
+    if (topBar && !document.getElementById('v64AdmBellBtn')) {
+      document.getElementById('v63AdmBellBtn')?.remove();
       const bell = document.createElement('button');
-      bell.type = 'button'; bell.id = 'v63AdmBellBtn'; bell.className = 'v52-btn v52-btn-sm';
+      bell.type = 'button'; bell.id = 'v64AdmBellBtn'; bell.className = 'v52-btn v52-btn-sm';
       bell.style.cssText = 'position:relative;min-height:34px;padding:5px 10px;';
-      bell.innerHTML = `${ICONS['v52-notifs']}<span id="v63AdmBellCnt" class="v52-pill v52-pill-red" style="display:none;margin-left:3px;">0</span>`;
-      bell.onclick = () => activatePanel('v52-notifs');
+      bell.innerHTML = `${ICONS['v52-notifs']}<span id="v64AdmBellCnt" class="v52-pill v52-pill-red" style="display:none;margin-left:3px;">0</span>`;
+      bell.onclick = () => { window.TIVO_V64?.requestOsNotifPermission?.(); activatePanel('v52-notifs'); };
       const rightAnchor = topBar.querySelector('#admLockTopBtn');
       if (rightAnchor && rightAnchor.parentElement) rightAnchor.parentElement.insertBefore(bell, rightAnchor);
       else topBar.appendChild(bell);
     }
 
-    // Hook existing SHOP / STUDIO / GLOBAL workspace filter pills in Admin Sidebar
     sidebar.querySelectorAll('[data-ws-filter], .ws-tab, .adm-ws-btn').forEach((wBtn) => {
-      if (wBtn.dataset.v63Ws) return;
-      wBtn.dataset.v63Ws = '1';
+      if (wBtn.dataset.v64Ws) return;
+      wBtn.dataset.v64Ws = '1';
       wBtn.addEventListener('click', () => {
         const tx = (wBtn.textContent || '').toLowerCase();
         const ws = tx.includes('shop') ? 'shop' : tx.includes('studio') ? 'studio' : tx.includes('global') ? 'global' : 'all';
@@ -119,7 +118,7 @@
 
     document.getElementById('v52SidebarGrp')?.remove();
     const grp = document.createElement('div'); grp.id = 'v52SidebarGrp'; grp.className = 'v52-side-grp';
-    grp.innerHTML = `<div class="v52-side-hdr">DEDICATED MASTER SCREENS</div>` + TABS.map(([id, lbl, ws]) => `<button type="button" class="v52-side-btn" data-panel="${id}" data-ws="${ws}"><span class="v52-side-left">${ICONS[id] || ''}<span>${lbl}</span></span><span id="bd-${id}" class="v52-pill v52-pill-red" style="display:none;">0</span></button>`).join('');
+    grp.innerHTML = `<div class="v52-side-hdr">MASTER CONTROLS</div>` + TABS.map(([id, lbl, ws]) => `<button type="button" class="v52-side-btn" data-panel="${id}" data-ws="${ws}"><span class="v52-side-left">${ICONS[id] || ''}<span>${lbl}</span></span><span id="bd-${id}" class="v52-pill v52-pill-red" style="display:none;">0</span></button>`).join('');
     const lock = sidebar.querySelector('#admLockSideBtn')?.parentElement;
     if (lock && lock.parentElement === sidebar) sidebar.insertBefore(grp, lock); else sidebar.appendChild(grp);
     grp.querySelectorAll('.v52-side-btn').forEach((btn) => { btn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); activatePanel(btn.dataset.panel); }; });
@@ -132,7 +131,16 @@
 
     if (typeof io === 'function' && !window._v52AdmSock) {
       window._v52AdmSock = true;
-      try { const s = io(); s.on('admin:v52-alert', (al) => { if (!memPin) return; admToast(`${al.title}`, al.severity !== 'danger'); loadV52Admin(); }); } catch (_) {}
+      try {
+        const s = io();
+        s.on('admin:v52-alert', (al) => {
+          if (!memPin || !al) return;
+          window.TIVO_V64?.playNotifChime?.();
+          window.TIVO_V64?.sendOsNotification?.(al.title || 'TIVO Alert', al.detail || '', '/admin.html');
+          admToast(al.title || 'New Alert', al.severity !== 'danger');
+          loadV52Admin();
+        });
+      } catch (_) {}
     }
   }
 
@@ -147,7 +155,7 @@
       sb('v52-bluemark', c.pendingBlueMarks);
       sb('v52-finance', (c.pendingExchanges || 0) + (c.pendingWithdrawals || 0) + (c.pendingGiftSlips || 0));
       sb('v52-reports', (c.openReports || 0) + (c.pendingAppeals || 0));
-      const bellCnt = document.getElementById('v63AdmBellCnt');
+      const bellCnt = document.getElementById('v64AdmBellCnt');
       if (bellCnt) { bellCnt.textContent = String(c.unreadAlerts || 0); bellCnt.style.display = (c.unreadAlerts || 0) > 0 ? 'inline-flex' : 'none'; }
       renderAll();
     } catch (_) {}
@@ -160,10 +168,10 @@
     host.innerHTML = `<div class="v52-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><strong>Google Play 2-Stage ကြော်ငြာစနစ် (စက္ကန့်မခုန် • ✕ နှိပ်မှထွက်)</strong><div style="display:flex;gap:6px;"><a href="/?preview_ad=1" target="_blank" class="v52-btn v52-btn-success v52-btn-sm">Shop နမူနာ</a><a href="/studio.html?preview_ad=1" target="_blank" class="v52-btn v52-btn-sm">Studio နမူနာ</a></div></div><div class="v52-grid-2"><label><input type="checkbox" id="aEn" ${s.enabled !== false ? 'checked' : ''}/> ဖွင့်မည်</label><label><input type="checkbox" id="aEnd" ${s.autoShowInstallCardOnEnd !== false ? 'checked' : ''}/> End-Card တက်မည်</label><input id="aCap" type="number" class="v52-input" value="${Number(s.dailyLimit || 2)}"/><button type="button" id="aSv" class="v52-btn v52-btn-primary v52-btn-sm">Settings သိမ်း</button></div></div>
     <div class="v52-card"><strong>Campaign အသစ်</strong><div class="v52-grid-2" style="margin-top:8px;"><select id="aPl" class="v52-select"><option value="shop">TIVO SHOP</option><option value="studio">TIVO STUDIO</option><option value="both">Both</option></select><select id="aSf" class="v52-select"><option value="web">Web</option><option value="app">App</option><option value="both">Both</option></select><select id="aMt" class="v52-select"><option value="image">Image</option><option value="video">Video</option></select><input id="aTi" class="v52-input" placeholder="ခေါင်းစဉ် *"/><input id="aSb" class="v52-input" placeholder="အကျဉ်းချုပ်"/><input id="aSc" type="number" value="5" class="v52-input"/><input id="aMu" class="v52-input" placeholder="Media URL"/><input id="aFu" class="v52-input" placeholder="APK URL"/><input id="aCu" class="v52-input" placeholder="Website URL"/></div><div style="display:flex;gap:8px;margin-top:8px;"><label class="v52-btn v52-btn-sm">Media တင်<input id="aUm" type="file" accept="image/*,video/*" style="display:none;"/></label><label class="v52-btn v52-btn-sm">APK တင်<input id="aUf" type="file" style="display:none;"/></label><button type="button" id="aAdd" class="v52-btn v52-btn-primary v52-btn-sm">Campaign ထည့်</button></div></div>
     <div class="v52-card">${ads.map((a) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(148,163,184,0.14);font-size:12.5px;"><span><strong>${esc(a.title)}</strong> [${esc(a.platform)}/${esc(a.surface)}] • ${a.skipSeconds}s</span><button type="button" class="v52-btn v52-btn-sm v52-btn-danger adel" data-id="${esc(a.id)}">ဖျက်</button></div>`).join('')}</div>`;
-    host.querySelector('#aSv').onclick = async () => { await origFetch('/api/v52/admin/ads/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: host.querySelector('#aEn').checked, autoShowInstallCardOnEnd: host.querySelector('#aEnd').checked, dailyLimit: Number(host.querySelector('#aCap').value || 2) }) }); admToast('Saved'); loadV52Admin(); };
-    const up = (f, sel, pf) => { if (!f) return; const r = new FileReader(); r.onload = async () => { const d = await (await origFetch('/api/v52/admin/upload', { method: 'POST', headers: hdr(), body: JSON.stringify({ dataUrl: r.result, prefix: pf }) })).json(); if (d.ok) { host.querySelector(sel).value = d.url; admToast('Upload OK'); } }; r.readAsDataURL(f); };
+    host.querySelector('#aSv').onclick = async () => { await origFetch('/api/v52/admin/ads/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({ enabled: host.querySelector('#aEn').checked, autoShowInstallCardOnEnd: host.querySelector('#aEnd').checked, dailyLimit: Number(host.querySelector('#aCap').value || 2) }) }); admToast('သိမ်းဆည်းပြီးပါပြီ'); loadV52Admin(); };
+    const up = (f, sel, pf) => { if (!f) return; const r = new FileReader(); r.onload = async () => { const d = await (await origFetch('/api/v52/admin/upload', { method: 'POST', headers: hdr(), body: JSON.stringify({ dataUrl: r.result, prefix: pf }) })).json(); if (d.ok) { host.querySelector(sel).value = d.url; admToast('Upload အောင်မြင်ပါသည်'); } }; r.readAsDataURL(f); };
     host.querySelector('#aUm').onchange = (e) => up(e.target.files?.[0], '#aMu', 'ad-m'); host.querySelector('#aUf').onchange = (e) => up(e.target.files?.[0], '#aFu', 'ad-f');
-    host.querySelector('#aAdd').onclick = async () => { const d = await (await origFetch('/api/v52/admin/ads', { method: 'POST', headers: hdr(), body: JSON.stringify({ platform: host.querySelector('#aPl').value, surface: host.querySelector('#aSf').value, mediaType: host.querySelector('#aMt').value, title: host.querySelector('#aTi').value.trim(), subtitle: host.querySelector('#aSb').value.trim(), skipSeconds: Number(host.querySelector('#aSc').value || 5), mediaUrl: host.querySelector('#aMu').value.trim(), fileUrl: host.querySelector('#aFu').value.trim(), ctaUrl: host.querySelector('#aCu').value.trim() }) })).json(); if (d.ok) { admToast('Added'); loadV52Admin(); } };
+    host.querySelector('#aAdd').onclick = async () => { const d = await (await origFetch('/api/v52/admin/ads', { method: 'POST', headers: hdr(), body: JSON.stringify({ platform: host.querySelector('#aPl').value, surface: host.querySelector('#aSf').value, mediaType: host.querySelector('#aMt').value, title: host.querySelector('#aTi').value.trim(), subtitle: host.querySelector('#aSb').value.trim(), skipSeconds: Number(host.querySelector('#aSc').value || 5), mediaUrl: host.querySelector('#aMu').value.trim(), fileUrl: host.querySelector('#aFu').value.trim(), ctaUrl: host.querySelector('#aCu').value.trim() }) })).json(); if (d.ok) { admToast('Campaign ထည့်ပြီးပါပြီ'); loadV52Admin(); } };
     host.querySelectorAll('.adel').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/ads/${encodeURIComponent(b.dataset.id)}`, { method: 'DELETE', headers: hdr() }); loadV52Admin(); }; });
   }
 
@@ -172,12 +180,15 @@
     const st = data.state, p = st.adminPermissions || {};
     renderAds();
 
-    // SCREEN 1: DEDICATED NOTIFICATION CENTER & UNIFIED SLIPS LEDGER
+    // SCREEN 1: UNIFIED NOTIFICATION BROADCAST + REAL-TIME ALERTS + UNIFIED SLIP LEDGER
     const pNf = document.getElementById('panel-v52-notifs');
     if (pNf) {
       const al = st.adminAlerts || [], slips = data.unifiedSlips || [];
       pNf.innerHTML = `<div class="v52-card" style="border-color:rgba(56,189,248,0.38);">
-        <strong style="font-size:15px;display:block;margin-bottom:8px;">User နှင့် Studio သို့ နိုတီ (Notification) တိုက်ရိုက်ပို့မည်</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="font-size:15px;">User နှင့် Studio သို့ နိုတီ တိုက်ရိုက်ပို့မည် (Real-Time + OS Push)</strong>
+          <button type="button" id="nfAskOs" class="v52-btn v52-btn-sm">ဖုန်းနိုတီ ဖွင့်မည်</button>
+        </div>
         <div class="v52-grid-2">
           <select id="nfTarget" class="v52-select"><option value="all">TIVO SHOP + TIVO STUDIO (၂ ခုလုံး)</option><option value="shop">TIVO SHOP Users သီးသန့်</option><option value="studio">TIVO STUDIO Creators သီးသန့်</option></select>
           <select id="nfSev" class="v52-select"><option value="info">သတင်းအချက်အလက် (Info)</option><option value="success">အောင်မြင်မှု / ပရိုမိုးရှင်း</option><option value="danger">အရေးကြီး သတိပေးချက်</option></select>
@@ -187,12 +198,13 @@
         <textarea id="nfMsg" class="v52-textarea" rows="2" style="margin-top:8px;" placeholder="User နှင့် Studio နိုတီခေါင်းလောင်းတွင် ပေါ်စေလိုသော စာသား *"></textarea>
         <button type="button" id="nfSendBtn" class="v52-btn v52-btn-primary v52-btn-sm" style="margin-top:8px;">နိုတီ ချက်ချင်းပေးပို့မည်</button>
       </div>
-      <div class="v52-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>Admin Real-Time သတိပေးချက်များ (${al.length})</strong><button type="button" id="rdAll" class="v52-btn v52-btn-sm">အားလုံးဖတ်ပြီးမှတ်</button></div>
+      <div class="v52-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>Real-Time စနစ်သတိပေးချက်များ (${al.length})</strong><button type="button" id="rdAll" class="v52-btn v52-btn-sm">အားလုံးဖတ်ပြီးမှတ်</button></div>
         <div style="max-height:220px;overflow-y:auto;">${al.slice(0, 30).map((a) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;"><strong>${esc(a.title)}</strong> ${!a.read ? '<span class="v52-pill v52-pill-red">NEW</span>' : ''}<div style="color:#94A3B8;margin-top:2px;">${esc(a.detail)}</div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">သတိပေးချက် မရှိသေးပါ။</div>'}</div>
       </div>
       <div class="v52-card"><strong>ဘဏ်စလစ်နှင့် ငွေလွှဲ/ငွေထုတ် မှတ်တမ်းအားလုံး (${slips.length})</strong>
         <div style="max-height:260px;overflow-y:auto;margin-top:8px;">${slips.slice(0, 40).map((s) => `<div style="padding:8px;margin-bottom:5px;border-radius:9px;background:#070C17;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;"><div><span class="v52-pill ${s.direction === 'OUT' ? 'v52-pill-red' : s.direction === 'TRANSFER' ? 'v52-pill-gold' : 'v52-pill-green'}">${esc(s.source)}</span> <strong>${esc(s.userName)}</strong><div style="color:#94A3B8;">${esc(s.bankName)} • TX: ${esc(s.txId)} ${s.slipUrl ? `<a href="${esc(s.slipUrl)}" target="_blank" style="color:#38BDF8;">[Slip]</a>` : ''}</div></div><div style="text-align:right;"><strong>${Number(s.amountMmk).toLocaleString()} MMK</strong><div style="font-size:11px;color:#38BDF8;">${esc(s.status)}</div></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">စလစ်မှတ်တမ်း မရှိသေးပါ။</div>'}</div>
       </div>`;
+      pNf.querySelector('#nfAskOs').onclick = async () => { const ok = await window.TIVO_V64?.requestOsNotifPermission?.(); admToast(ok ? 'ဖုန်းနိုတီ ဖွင့်ပြီးပါပြီ' : 'Browser တွင် Notification ခွင့်ပြုပါ', ok); };
       pNf.querySelector('#rdAll').onclick = async () => { await origFetch('/api/v52/admin/alerts/read-all', { method: 'POST', headers: hdr() }); loadV52Admin(); };
       pNf.querySelector('#nfSendBtn').onclick = async () => {
         const title = pNf.querySelector('#nfTitle').value.trim(), message = pNf.querySelector('#nfMsg').value.trim();
@@ -202,13 +214,13 @@
       };
     }
 
-    // SCREEN 2: DEDICATED ADMIN-ONLY MANUAL UPDATE CONTROL SCREEN
+    // SCREEN 2: DEDICATED MANUAL UPDATE PUBLISHER (ZERO AUTO-RELOAD!)
     const pUp = document.getElementById('panel-v52-updates');
     if (pUp) {
       const rel = st.manualReleases || { shop: { enabled: false, latestVersion: CURRENT_VER, notes: '' }, studio: { enabled: false, latestVersion: CURRENT_VER, notes: '' } };
       pUp.innerHTML = `<div class="v52-card" style="border-color:rgba(56,189,248,0.42);">
-        <strong style="font-size:15.5px;display:block;margin-bottom:6px;">Admin-Only Manual Update Control (အော်တိုအပ်ဒိတ် လုံးဝပိတ်ထားသည်)</strong>
-        <div style="font-size:12.5px;color:#94A3B8;margin-bottom:12px;">Admin မှ ဖွင့်၍ သိမ်းဆည်းလိုက်သည်နှင့် TIVO SHOP နှင့် TIVO STUDIO တွင် **အပ်ဒိတ်သတိပေးချက် + နိုတီခေါင်းလောင်း + App Update ခလုတ်** ချက်ချင်းပေါ်လာပါမည် (အော်တို Refresh မလုပ်ဘဲ User နှိပ်မှ အပ်ဒိတ်သွင်းမည်)။</div>
+        <strong style="font-size:15.5px;display:block;margin-bottom:6px;">တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ရန် (Auto-Update ပိတ်ထားပြီး)</strong>
+        <div style="font-size:12.5px;color:#94A3B8;margin-bottom:12px;">ဤနေရာမှ ဖွင့်၍ ထုတ်ပြန်လိုက်သည်နှင့် TIVO SHOP နှင့် TIVO STUDIO တွင် အပ်ဒိတ် UI Card + နိုတီ ချက်ချင်းပေါ်လာမည် (အော်တို Refresh မလုပ်ဘဲ အသုံးပြုသူနှိပ်မှ သွင်းမည်)။</div>
         <div class="v52-grid-2">
           <div style="padding:12px;border-radius:12px;background:#070C17;border:1px solid ${rel.shop?.enabled ? 'rgba(16,185,129,0.5)' : 'rgba(148,163,184,0.18)'};">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="color:#38BDF8;">TIVO SHOP Update</strong><span class="v52-pill ${rel.shop?.enabled ? 'v52-pill-green' : ''}">${rel.shop?.enabled ? 'PUBLISHED' : 'OFF'}</span></div>
@@ -223,9 +235,9 @@
             <textarea id="relStNote" class="v52-textarea" rows="2" style="margin-top:7px;" placeholder="ပြင်ဆင်ထားသော အချက်များ...">${esc(rel.studio?.notes || '')}</textarea>
           </div>
         </div>
-        <button type="button" id="relSaveBtn" class="v52-btn v52-btn-primary" style="margin-top:12px;">Admin Update ထုတ်ပြန်ပြီး နိုတီပို့မည်</button>
+        <button type="button" id="relSaveBtn" class="v52-btn v52-btn-primary" style="margin-top:12px;">အပ်ဒိတ် ထုတ်ပြန်ပြီး နိုတီပို့မည်</button>
       </div>`;
-      const bump = (inp) => { const ps = String(inp.value || CURRENT_VER).split('.').map(Number); ps[2] = (ps[2] || 0) + 1; inp.value = `${ps[0] || 63}.${ps[1] || 0}.${ps[2]}`; };
+      const bump = (inp) => { const ps = String(inp.value || CURRENT_VER).split('.').map(Number); ps[2] = (ps[2] || 0) + 1; inp.value = `${ps[0] || 64}.${ps[1] || 0}.${ps[2]}`; };
       pUp.querySelector('#relShBump').onclick = () => bump(pUp.querySelector('#relShVer'));
       pUp.querySelector('#relStBump').onclick = () => bump(pUp.querySelector('#relStVer'));
       pUp.querySelector('#relSaveBtn').onclick = async () => {
@@ -234,11 +246,11 @@
           studio: { enabled: pUp.querySelector('#relStEn').checked, latestVersion: pUp.querySelector('#relStVer').value.trim() || CURRENT_VER, notes: pUp.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         };
         const d = await (await origFetch('/api/v52/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
-        if (d.ok) { admToast('Admin Update ထုတ်ပြန်ပြီး User/Studio သို့ နိုတီပို့ပြီးပါပြီ!'); loadV52Admin(); } else admToast(d.error || 'Error', false);
+        if (d.ok) { admToast('အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ'); loadV52Admin(); } else admToast(d.error || 'Error', false);
       };
     }
 
-    // SCREEN 3: DEDICATED MASTER PERMISSIONS (CLEAN 3 SUB-TABS — ZERO WALL OF CHECKBOXES!)
+    // SCREEN 3: DEDICATED PERMISSIONS (3 CLEAN SUB-TABS)
     const pPm = document.getElementById('panel-v52-perms');
     if (pPm) {
       const groups = {
@@ -269,7 +281,7 @@
         ],
       };
       pPm.innerHTML = `<div class="v52-card">
-        <strong style="font-size:15px;display:block;margin-bottom:10px;">Master ခွင့်ပြုချက်များနှင့် စနစ်နှုန်းထားများ</strong>
+        <strong style="font-size:15px;display:block;margin-bottom:10px;">စနစ် ခွင့်ပြုချက်များနှင့် နှုန်းထားများ</strong>
         <div class="v52-tab-row v63-scroll-tabs">
           <button type="button" class="v52-tab-btn ${activePermTab === 'live' ? 'active' : ''}" data-pt="live">Live &amp; Creator</button>
           <button type="button" class="v52-tab-btn ${activePermTab === 'bluemark' ? 'active' : ''}" data-pt="bluemark">Blue Mark</button>
@@ -281,7 +293,7 @@
           ${activePermTab === 'bluemark' ? `<div><label class="v52-lbl">Min Age</label><input id="pmAge" type="number" class="v52-input" value="${Number(p.blueMarkMinAge ?? 16)}"/></div><div><label class="v52-lbl">Trial Days</label><input id="pmTD" type="number" class="v52-input" value="${Number(p.blueMarkTrialDays ?? 30)}"/></div><div><label class="v52-lbl">Renewal Price (MMK)</label><input id="pmBPr" type="number" class="v52-input" value="${Number(p.blueMarkPaidPriceMmk ?? 15000)}"/></div><div><label class="v52-lbl">Paid Days</label><input id="pmPD" type="number" class="v52-input" value="${Number(p.blueMarkPaidDays ?? 30)}"/></div>` : ''}
           ${activePermTab === 'finance' ? `<div><label class="v52-lbl">Gift → SHOP Wallet (%)</label><input id="pmGR" type="number" class="v52-input" value="${Number(p.giftExchangeRatePercent ?? 90)}"/></div><div><label class="v52-lbl">Gift Min (MMK)</label><input id="pmGM" type="number" class="v52-input" value="${Number(p.giftExchangeMinMmk ?? 1000)}"/></div><div><label class="v52-lbl">Withdraw Min (MMK)</label><input id="pmWMin" type="number" class="v52-input" value="${Number(p.withdrawMinMmk ?? 10000)}"/></div><div><label class="v52-lbl">Daily Max (MMK)</label><input id="pmWMax" type="number" class="v52-input" value="${Number(p.withdrawMaxDailyMmk ?? 500000)}"/></div><div><label class="v52-lbl">Withdraw Fee (%)</label><input id="pmWFee" type="number" class="v52-input" value="${Number(p.withdrawFeePercent ?? 5)}"/></div>` : ''}
         </div>
-        <button type="button" id="pmSave" class="v52-btn v52-btn-primary" style="margin-top:12px;">ဤအပိုင်း ခွင့်ပြုချက်များ သိမ်းဆည်းမည်</button>
+        <button type="button" id="pmSave" class="v52-btn v52-btn-primary" style="margin-top:12px;">ခွင့်ပြုချက်များ သိမ်းဆည်းမည်</button>
       </div>`;
       pPm.querySelectorAll('[data-pt]').forEach((tb) => { tb.onclick = () => { activePermTab = tb.dataset.pt; renderAll(); }; });
       pPm.querySelector('#pmSave').onclick = async () => {
@@ -293,15 +305,15 @@
         num('pmGR', 'giftExchangeRatePercent'); num('pmGM', 'giftExchangeMinMmk'); num('pmWMin', 'withdrawMinMmk');
         num('pmWMax', 'withdrawMaxDailyMmk'); num('pmWFee', 'withdrawFeePercent');
         const d = await (await origFetch('/api/v52/admin/permissions', { method: 'POST', headers: hdr(), body: JSON.stringify(body) })).json();
-        if (d.ok) { admToast('Master ခွင့်ပြုချက်များ သိမ်းဆည်းပြီးပါပြီ'); loadV52Admin(); } else admToast(d.error || 'Error', false);
+        if (d.ok) { admToast('သိမ်းဆည်းပြီးပါပြီ'); loadV52Admin(); } else admToast(d.error || 'Error', false);
       };
     }
 
-    // SCREEN 4: DEDICATED BLUE MARK
+    // SCREEN 4: BLUE MARK
     const pBm = document.getElementById('panel-v52-bluemark');
     if (pBm) {
       const q = st.blueMarkQueue || [];
-      pBm.innerHTML = `<div class="v52-card"><strong>Admin တိုက်ရိုက် Free Blue Mark ပေး / ဖြုတ်</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><input id="bmDid" class="v52-input" style="flex:1;min-width:150px;" placeholder="TV-XXXXXX / ST-XXXXXX"/><input id="bmDdays" type="number" class="v52-input" style="width:90px;" value="30"/><button type="button" id="bmGr" class="v52-btn v52-btn-success v52-btn-sm">Free ပေး</button><button type="button" id="bmRv" class="v52-btn v52-btn-danger v52-btn-sm">ဖြုတ်မည်</button></div></div>
+      pBm.innerHTML = `<div class="v52-card"><strong>တိုက်ရိုက် Free Blue Mark ပေး / ဖြုတ်</strong><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><input id="bmDid" class="v52-input" style="flex:1;min-width:150px;" placeholder="TV-XXXXXX / ST-XXXXXX"/><input id="bmDdays" type="number" class="v52-input" style="width:90px;" value="30"/><button type="button" id="bmGr" class="v52-btn v52-btn-success v52-btn-sm">Free ပေး</button><button type="button" id="bmRv" class="v52-btn v52-btn-danger v52-btn-sm">ဖြုတ်မည်</button></div></div>
       <div class="v52-card"><strong>Blue Mark ၃ ဆင့် လျှောက်လွှာတန်း (${q.length})</strong>
         ${q.map((a) => `<div style="padding:11px;margin-top:8px;border-radius:12px;background:#070C17;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;">
           ${a.faceScanUrl ? `<a href="${esc(a.faceScanUrl)}" target="_blank"><img src="${esc(a.faceScanUrl)}" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid #10B981;" alt="Face"/></a>` : ''}
@@ -314,12 +326,12 @@
           </div>
         </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;margin-top:6px;">မရှိသေးပါ။</div>'}
       </div>`;
-      const dir = async (grant) => { const d = await (await origFetch('/api/v52/admin/bluemark/direct', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetId: pBm.querySelector('#bmDid').value.trim(), grant, days: Number(pBm.querySelector('#bmDdays').value || 30) }) })).json(); admToast(d.ok ? (grant ? 'Free Blue Mark ပေးပြီး' : 'ဖြုတ်ပြီး') : (d.error || 'Error'), d.ok); loadV52Admin(); };
+      const dir = async (grant) => { const d = await (await origFetch('/api/v52/admin/bluemark/direct', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetId: pBm.querySelector('#bmDid').value.trim(), grant, days: Number(pBm.querySelector('#bmDdays').value || 30) }) })).json(); admToast(d.ok ? (grant ? 'Free Blue Mark ပေးပြီးပါပြီ' : 'ဖြုတ်ပြီးပါပြီ') : (d.error || 'Error'), d.ok); loadV52Admin(); };
       pBm.querySelector('#bmGr').onclick = () => dir(true); pBm.querySelector('#bmRv').onclick = () => dir(false);
-      pBm.querySelectorAll('.bmd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/bluemark/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ decision: b.dataset.d, days: Number(b.dataset.days || 30) }) }); admToast('Updated'); loadV52Admin(); }; });
+      pBm.querySelectorAll('.bmd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/bluemark/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ decision: b.dataset.d, days: Number(b.dataset.days || 30) }) }); admToast('အတည်ပြုပြီးပါပြီ'); loadV52Admin(); }; });
     }
 
-    // SCREEN 5: DEDICATED CREATOR FINANCE (EXCHANGE + BANK WITHDRAWAL + GIFT SLIPS)
+    // SCREEN 5: CREATOR FINANCE
     const pFin = document.getElementById('panel-v52-finance');
     if (pFin) {
       const exs = st.giftExchanges || [], wds = st.shopWithdrawals || [], gords = st.giftOrders || [], cat = st.giftCatalog || [];
@@ -327,23 +339,23 @@
       <div class="v52-card"><strong>အဆင့် ၂ — TIVO SHOP Wallet → ဘဏ်ငွေထုတ် (${wds.length})</strong>${wds.slice(0, 20).map((w) => `<div style="padding:8px;margin-top:6px;border-radius:9px;background:#070C17;font-size:12px;"><strong>${esc(w.userName)} — <span style="color:#FDE047;">${Number(w.netMmk).toLocaleString()} MMK</span></strong> (${esc(w.bankName)} • ${esc(w.accountNumber)}) • <strong>${esc(w.status)}</strong> ${w.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="v52-btn v52-btn-sm v52-btn-success wdd" data-id="${esc(w.id)}" data-ok="1">ဘဏ်လွှဲပြီး (PAID)</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger wdd" data-id="${esc(w.id)}" data-ok="0">ပယ်ချ</button></div>` : ''}</div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>
       <div class="v52-card"><strong>Live Gift ဘဏ်စလစ် (${gords.length})</strong>${gords.slice(0, 15).map((o) => `<div style="padding:8px;margin-top:6px;border-radius:9px;background:#070C17;font-size:12px;"><strong>${esc(o.senderName)} → ${esc(o.giftName)} (${Number(o.amountMmk).toLocaleString()} K)</strong> • TX: ${esc(o.txId)} (${esc(o.status)}) ${o.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="v52-btn v52-btn-sm v52-btn-success god" data-id="${esc(o.id)}" data-ok="1">Approve</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger god" data-id="${esc(o.id)}" data-ok="0">Reject</button></div>` : ''}</div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>
       <div class="v52-card"><strong>Gift ဈေးနှုန်း &amp; စက္ကန့်ကြာချိန်</strong>${cat.map((g, i) => `<div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:6px;margin-top:5px;font-size:12px;"><span>${esc(g.labelMy || g.name)}</span><input class="v52-input gp" data-i="${i}" type="number" value="${g.priceMmk}"/><input class="v52-input gd" data-i="${i}" type="number" value="${g.durationSec || 6}"/></div>`).join('')}<button type="button" id="gSv" class="v52-btn v52-btn-primary v52-btn-sm" style="margin-top:8px;">Gift Catalog သိမ်း</button></div>`;
-      pFin.querySelectorAll('.exd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/exchanges/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('Updated'); loadV52Admin(); }; });
-      pFin.querySelectorAll('.wdd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/withdrawals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('Updated'); loadV52Admin(); }; });
-      pFin.querySelectorAll('.god').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/gifts/orders/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('Updated'); loadV52Admin(); }; });
-      pFin.querySelector('#gSv').onclick = async () => { const nc = cat.map((g, i) => ({ ...g, priceMmk: Number(pFin.querySelector(`.gp[data-i="${i}"]`)?.value || g.priceMmk), durationSec: Number(pFin.querySelector(`.gd[data-i="${i}"]`)?.value || g.durationSec) })); await origFetch('/api/v52/admin/gifts/config', { method: 'POST', headers: hdr(), body: JSON.stringify({ giftCatalog: nc }) }); admToast('Saved'); loadV52Admin(); };
+      pFin.querySelectorAll('.exd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/exchanges/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('အတည်ပြုပြီးပါပြီ'); loadV52Admin(); }; });
+      pFin.querySelectorAll('.wdd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/withdrawals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('အတည်ပြုပြီးပါပြီ'); loadV52Admin(); }; });
+      pFin.querySelectorAll('.god').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/gifts/orders/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('အတည်ပြုပြီးပါပြီ'); loadV52Admin(); }; });
+      pFin.querySelector('#gSv').onclick = async () => { const nc = cat.map((g, i) => ({ ...g, priceMmk: Number(pFin.querySelector(`.gp[data-i="${i}"]`)?.value || g.priceMmk), durationSec: Number(pFin.querySelector(`.gd[data-i="${i}"]`)?.value || g.durationSec) })); await origFetch('/api/v52/admin/gifts/config', { method: 'POST', headers: hdr(), body: JSON.stringify({ giftCatalog: nc }) }); admToast('သိမ်းဆည်းပြီးပါပြီ'); loadV52Admin(); };
     }
 
-    // SCREEN 6: DEDICATED REPORTS & APPEALS
+    // SCREEN 6: REPORTS & APPEALS
     const pRep = document.getElementById('panel-v52-reports');
     if (pRep) {
       const reps = st.reports || [], apls = st.appeals || [];
       pRep.innerHTML = `<div class="v52-card"><strong>တိုင်ကြားမှုများ (${reps.length})</strong>${reps.map((r) => `<div style="padding:9px;margin-top:7px;border-radius:10px;background:#070C17;font-size:12px;"><strong>[${esc(r.category)}]</strong> ${esc(r.reporterName)} → <strong style="color:#FCA5A5;">${esc(r.targetName)}</strong> (${esc(r.status)})<div style="color:#FDE047;">"${esc(r.customText)}"</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"><select class="v52-select rh" data-id="${esc(r.id)}" style="width:auto;padding:5px 8px;font-size:11.5px;"><option value="24">24h</option><option value="72">3d</option><option value="168">7d</option><option value="720">30d</option></select><button type="button" class="v52-btn v52-btn-sm v52-btn-gold ra" data-id="${esc(r.id)}" data-a="temp_ban">ယာယီ Ban</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger ra" data-id="${esc(r.id)}" data-a="ban_target">အပြီး Ban</button><button type="button" class="v52-btn v52-btn-sm ra" data-id="${esc(r.id)}" data-a="stop_live">Live ရပ်</button></div></div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>
       <div class="v52-card"><strong>အယူခံစာများ (${apls.length})</strong>${apls.map((a) => `<div style="padding:9px;margin-top:7px;border-radius:10px;background:#070C17;font-size:12px;"><strong>${esc(a.accountId)}</strong> (${esc(a.status)}) — ${esc(a.message)} ${a.status === 'PENDING' ? `<div style="display:flex;gap:6px;margin-top:5px;"><button type="button" class="v52-btn v52-btn-sm v52-btn-success ad" data-id="${esc(a.id)}" data-ok="1">Unban</button><button type="button" class="v52-btn v52-btn-sm v52-btn-danger ad" data-id="${esc(a.id)}" data-ok="0">Reject</button></div>` : ''}</div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">မရှိသေးပါ။</div>'}</div>`;
-      pRep.querySelectorAll('.ra').forEach((b) => { b.onclick = async () => { const hrs = b.dataset.a === 'temp_ban' ? Number(pRep.querySelector(`.rh[data-id="${b.dataset.id}"]`)?.value || 24) : 0; await origFetch(`/api/v52/admin/reports/${encodeURIComponent(b.dataset.id)}/action`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.a, tempHours: hrs }) }); admToast('Done'); loadV52Admin(); }; });
-      pRep.querySelectorAll('.ad').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/appeals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('Done'); loadV52Admin(); }; });
+      pRep.querySelectorAll('.ra').forEach((b) => { b.onclick = async () => { const hrs = b.dataset.a === 'temp_ban' ? Number(pRep.querySelector(`.rh[data-id="${b.dataset.id}"]`)?.value || 24) : 0; await origFetch(`/api/v52/admin/reports/${encodeURIComponent(b.dataset.id)}/action`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.a, tempHours: hrs }) }); admToast('လုပ်ဆောင်ပြီးပါပြီ'); loadV52Admin(); }; });
+      pRep.querySelectorAll('.ad').forEach((b) => { b.onclick = async () => { await origFetch(`/api/v52/admin/appeals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); admToast('လုပ်ဆောင်ပြီးပါပြီ'); loadV52Admin(); }; });
     }
 
-    // SCREEN 7: DEDICATED 12-SEASON UI THEME
+    // SCREEN 7: 12-SEASON UI THEME
     const pTh = document.getElementById('panel-v52-theme');
     if (pTh) {
       const tc = st.themeConfig || {}, cat = data.themeCatalog || [], act = data.activeTheme || {};
@@ -352,7 +364,7 @@
         <select id="thSel" class="v52-select" style="margin-bottom:10px;"><option value="auto" ${tc.override === 'auto' ? 'selected' : ''}>Auto Calendar (၁၂ ရာသီ အလိုအလျောက်)</option>${cat.map((c) => `<option value="${esc(c.id)}" ${tc.override === c.id ? 'selected' : ''}>${esc(c.badge)} — ${esc(c.nameMy)}</option>`).join('')}</select>
         <button type="button" id="thSv" class="v52-btn v52-btn-primary v52-btn-sm">Seasonal UI သိမ်းမည်</button>
       </div>`;
-      pTh.querySelector('#thSv').onclick = async () => { await origFetch('/api/v52/admin/theme', { method: 'POST', headers: hdr(), body: JSON.stringify({ override: pTh.querySelector('#thSel').value, enableSeasonalButtons: true }) }); admToast('Seasonal UI ပြောင်းပြီး'); loadV52Admin(); };
+      pTh.querySelector('#thSv').onclick = async () => { await origFetch('/api/v52/admin/theme', { method: 'POST', headers: hdr(), body: JSON.stringify({ override: pTh.querySelector('#thSel').value, enableSeasonalButtons: true }) }); admToast('Seasonal UI ပြောင်းပြီးပါပြီ'); loadV52Admin(); };
     }
   }
 })();

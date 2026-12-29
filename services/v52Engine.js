@@ -64,7 +64,7 @@ function detectActiveTheme(overrideId) {
 }
 
 const DEFAULT_STATE = () => ({
-  version: '63.1.0',
+  version: '64.0.0',
   adminPermissions: {
     blueMarkTrialEnabled: true,
     blueMarkPromoBannerEnabled: true,
@@ -163,7 +163,7 @@ function loadState() {
       const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw, version: '63.1.0',
+        ...def, ...raw, version: '64.0.0',
         adminPermissions: { ...def.adminPermissions, ...(raw.adminPermissions || {}) },
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },
@@ -497,7 +497,7 @@ function mountV52Routes(app, io, hooks = {}) {
   });
 
   
-  // === V63_UNIFIED_NOTIFS_AND_RELEASES_START ===
+  // === V64_UNIFIED_NOTIFS_AND_RELEASES_START ===
   const pushUserNotification = ({ targetPlatform = 'all', targetActorId = '', type = 'system', severity = 'info', title, message }) => {
     const st = getState();
     st.userNotifications = Array.isArray(st.userNotifications) ? st.userNotifications : [];
@@ -510,7 +510,7 @@ function mountV52Routes(app, io, hooks = {}) {
     st.userNotifications.unshift(item);
     st.userNotifications = st.userNotifications.slice(0, 200);
     saveState();
-    if (io) io.emit('v63:notification', item);
+    if (io) io.emit('v64:notification', item);
     return item;
   };
 
@@ -518,11 +518,7 @@ function mountV52Routes(app, io, hooks = {}) {
     const st = getState(), u = getAuthUser(req), sa = getAuthStudioAccount(req);
     const pl = String(req.query.platform || (sa ? 'studio' : 'shop')).toLowerCase();
     const actorId = sa ? sa.studioId : (u ? (u.userId || u.id || '') : 'guest');
-    const list = (st.userNotifications || []).filter((n) => {
-      const pOk = n.targetPlatform === 'all' || n.targetPlatform === pl;
-      const aOk = !n.targetActorId || n.targetActorId === actorId;
-      return pOk && aOk;
-    }).slice(0, 40).map((n) => ({
+    const list = (st.userNotifications || []).filter((n) => (n.targetPlatform === 'all' || n.targetPlatform === pl) && (!n.targetActorId || n.targetActorId === actorId)).slice(0, 40).map((n) => ({
       id: n.id, type: n.type, severity: n.severity, title: n.title, message: n.message,
       createdAt: n.createdAt, read: Array.isArray(n.readBy) && n.readBy.includes(actorId),
     }));
@@ -533,10 +529,7 @@ function mountV52Routes(app, io, hooks = {}) {
   app.post('/api/v52/notifications/read-all', (req, res) => {
     const st = getState(), u = getAuthUser(req), sa = getAuthStudioAccount(req);
     const actorId = sa ? sa.studioId : (u ? (u.userId || u.id || '') : 'guest');
-    (st.userNotifications || []).forEach((n) => {
-      n.readBy = Array.isArray(n.readBy) ? n.readBy : [];
-      if (!n.readBy.includes(actorId)) n.readBy.push(actorId);
-    });
+    (st.userNotifications || []).forEach((n) => { n.readBy = Array.isArray(n.readBy) ? n.readBy : []; if (!n.readBy.includes(actorId)) n.readBy.push(actorId); });
     saveState();
     res.json({ ok: true });
   });
@@ -557,8 +550,8 @@ function mountV52Routes(app, io, hooks = {}) {
   app.get('/api/v52/release-info', (req, res) => {
     const st = getState();
     st.manualReleases = st.manualReleases || {
-      shop:   { enabled: false, releaseId: '', latestVersion: '63.1.0', title: 'TIVO SHOP v63.1.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
-      studio: { enabled: false, releaseId: '', latestVersion: '63.1.0', title: 'TIVO STUDIO v63.1.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
+      shop:   { enabled: false, releaseId: '', latestVersion: '64.0.0', title: 'TIVO SHOP v64.0.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
+      studio: { enabled: false, releaseId: '', latestVersion: '64.0.0', title: 'TIVO STUDIO v64.0.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -568,23 +561,23 @@ function mountV52Routes(app, io, hooks = {}) {
 
   app.post('/api/v52/admin/release-info', requireAdmin, (req, res) => {
     const st = getState(), b = req.body || {}, rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '63.1.0').slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '63.1.0').slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '64.0.0').slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '64.0.0').slice(0, 24);
     st.manualReleases = {
       shop:   { enabled: Boolean(b.shop?.enabled), releaseId: b.shop?.enabled ? rid : '', latestVersion: shVer, title: 'TIVO SHOP v' + shVer, notes: String(b.shop?.notes || '').slice(0, 240), apkUrl: String(b.shop?.apkUrl || '/api/v48/download-shop-apk').trim(), updatedAt: new Date().toISOString() },
       studio: { enabled: Boolean(b.studio?.enabled), releaseId: b.studio?.enabled ? rid : '', latestVersion: stVer, title: 'TIVO STUDIO v' + stVer, notes: String(b.studio?.notes || '').slice(0, 240), apkUrl: String(b.studio?.apkUrl || '/api/v48/download-studio-apk').trim(), updatedAt: new Date().toISOString() },
     };
     saveState();
     if (st.manualReleases.shop.enabled) {
-      pushUserNotification({ targetPlatform: 'shop', type: 'update', severity: 'info', title: 'TIVO SHOP အပ်ဒိတ်အသစ် (v' + shVer + ')', message: st.manualReleases.shop.notes || 'Admin မှ အပ်ဒိတ်အသစ် ခွင့်ပြုထုတ်ပြန်ထားပါသည်။ နှိပ်၍ အပ်ဒိတ်သွင်းပါ။' });
+      pushUserNotification({ targetPlatform: 'shop', type: 'update', severity: 'info', title: 'TIVO SHOP ဗာရှင်းအသစ် (v' + shVer + ')', message: st.manualReleases.shop.notes || 'ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ။ နှိပ်၍ အပ်ဒိတ်သွင်းနိုင်ပါသည်။' });
     }
     if (st.manualReleases.studio.enabled) {
-      pushUserNotification({ targetPlatform: 'studio', type: 'update', severity: 'info', title: 'TIVO STUDIO အပ်ဒိတ်အသစ် (v' + stVer + ')', message: st.manualReleases.studio.notes || 'Admin မှ Studio အပ်ဒိတ်အသစ် ခွင့်ပြုထုတ်ပြန်ထားပါသည်။ နှိပ်၍ အပ်ဒိတ်သွင်းပါ။' });
+      pushUserNotification({ targetPlatform: 'studio', type: 'update', severity: 'info', title: 'TIVO STUDIO ဗာရှင်းအသစ် (v' + stVer + ')', message: st.manualReleases.studio.notes || 'Studio ဗာရှင်းအသစ် ထွက်ရှိနေပါပြီ။ နှိပ်၍ အပ်ဒိတ်သွင်းနိုင်ပါသည်။' });
     }
-    if (io) io.emit('v63:update-published', st.manualReleases);
+    if (io) io.emit('v64:update-published', st.manualReleases);
     res.json({ ok: true, releases: st.manualReleases });
   });
-  // === V63_UNIFIED_NOTIFS_AND_RELEASES_END ===
+  // === V64_UNIFIED_NOTIFS_AND_RELEASES_END ===
 
   app.get('/api/v52/theme', (req, res) => {
     const st = getState();

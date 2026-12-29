@@ -1,6 +1,6 @@
 /* =========================================================================
-   TIVO STUDIO v63.0.0 — OPTION 1 OBSIDIAN NAVY 3D PRO (PHONE + TABLET + PC)
-   Clean dark inputs on ALL tabs | Separate Profile Rows | Zero Auto-Update
+   TIVO STUDIO v64.0.0 — UNIFIED OPTION 1 OBSIDIAN 3D + FULL LIGHT MODE
+   Phone 1-Col + Tablet + PC 3-Col | Live Gift Avatar Overlay | Zero Auto-Update
 ========================================================================= */
 :root {
   --bg: #070D19; --bg-2: #0B1324; --surface: #0E172A; --card: #121E36;
@@ -35,18 +35,15 @@ canvas:not(#studioCanvas):not(#p2OutCanvas):not(.st-meter-canvas) {
   display: none !important; pointer-events: none !important;
 }
 
+/* Auth Gate, Blocked Screen & Phone 2 */
 .st-auth-wrap, #stAuthGate, #stBlockedScreen, #stPhone2Pane { max-width: 480px; margin: 20px auto; padding: 16px; }
+#stAuthGate svg { max-width: 44px; max-height: 44px; }
 .st-auth-card, .st-card {
   background: linear-gradient(180deg, #111C33 0%, #0B1324 100%) !important;
   border: 1px solid var(--border) !important; border-radius: 16px !important;
   padding: 15px !important; margin-bottom: 12px !important; color: var(--text) !important;
   box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
 }
-html[data-theme="light"] .st-auth-card, html[data-theme="light"] .st-card {
-  background: #FFFFFF !important; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07) !important;
-}
-
-/* FORCE CLEAN DARK INPUTS ON ALL STUDIO TABS (FIXES WHITE BROWSER BOXES IN MATCH & SOURCES!) */
 body input[type="text"], body input[type="email"], body input[type="password"],
 body input[type="number"], body input[type="url"], body input[type="search"],
 body select, body textarea {
@@ -91,7 +88,6 @@ body input[type="range"] { width: 100%; accent-color: #38BDF8; cursor: pointer; 
   border-bottom: 1px solid rgba(56, 189, 248, 0.18);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
 }
-html[data-theme="light"] .st-header { background: #FFFFFF; border-bottom-color: rgba(15, 23, 42, 0.12); }
 .st-brand-btn { display: inline-flex; align-items: center; gap: 9px; background: transparent; border: none; padding: 0; cursor: pointer; text-align: left; }
 .st-brand-mark { width: 34px; height: 34px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
 .st-brand-word { line-height: 1.02; }
@@ -108,33 +104,17 @@ html[data-theme="light"] .st-header { background: #FFFFFF; border-bottom-color: 
 .st-hd-viewers { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: #CBD5E1; }
 
 .st-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.st-ai-pill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 10px; background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.48); color: #BAE6FD; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+.st-ai-pill { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px; border-radius: 10px; background: rgba(14, 165, 233, 0.14); border: 1px solid rgba(56, 189, 248, 0.48); color: #BAE6FD; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .st-hd-ico-btn { position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(148, 163, 184, 0.22); background: #121E36; color: #CBD5E1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .st-hd-badge { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #EF4444; color: #FFFFFF; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
 .st-hd-avatar-btn { width: 34px; height: 34px; border-radius: 50%; padding: 0; overflow: hidden; border: 2px solid rgba(56, 189, 248, 0.55); background: #13203A; cursor: pointer; }
 .st-hd-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-/* PC Nav Switcher inside Header so PC users can switch Broadcast / Sources / Match / Profile effortlessly! */
 .st-pc-nav { display: none; }
-@media (min-width: 1024px) {
-  .st-pc-nav { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 10px; background: #070C17; border: 1px solid rgba(148, 163, 184, 0.22); }
-  .st-pc-nav button { border: none; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 7px; cursor: pointer; }
-  .st-pc-nav button.active { background: #2563EB; color: #FFFFFF; }
-}
 
 .st-bm-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 12px 6px; padding: 11px 14px; border-radius: 14px; background: linear-gradient(135deg, #101E38 0%, #162B4E 100%); border: 1px solid rgba(56, 189, 248, 0.36); }
-.st-bm-banner strong { font-size: 14px; font-weight: 800; color: #F8FAFC; }
-.st-bm-try-btn { padding: 7px 14px; border-radius: 10px; background: linear-gradient(180deg, #273B60 0%, #1B2C4A 100%); border: 1px solid rgba(125, 211, 252, 0.38); color: #F8FAFC; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.st-bm-banner strong { font-size: 13.5px; font-weight: 800; color: #F8FAFC; }
+.st-bm-try-btn { padding: 7px 14px; border-radius: 10px; background: linear-gradient(180deg, #273B60 0%, #1B2C4A 100%); border: 1px solid rgba(125, 211, 252, 0.38); color: #F8FAFC; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .st-bm-x-btn { background: transparent; border: none; color: #94A3B8; font-size: 16px; font-weight: 700; cursor: pointer; padding: 4px 6px; }
-
-/* Admin Approved Update Banner (Appears ONLY when Admin turns ON an update!) */
-.v63-upd-banner {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-  max-width: 1420px; margin: 8px 12px; padding: 11px 14px; border-radius: 14px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(37, 99, 235, 0.36));
-  border: 1px solid rgba(56, 189, 248, 0.52); color: #F8FAFC;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
-}
 
 /* STRICT SCREEN ISOLATION */
 .st-main { width: 100%; max-width: 1440px; margin: 0 auto; padding: 8px 12px 16px; }
@@ -161,35 +141,48 @@ body.v52-drag-on #studioCanvas, body.v52-drag-on #stMonitorShell { touch-action:
 .st-mon-live-tag { position: absolute; top: 10px; right: 10px; z-index: 8; padding: 3px 9px; border-radius: 6px; background: #EF4444; color: #FFFFFF; font-size: 11px; font-weight: 900; letter-spacing: 0.05em; }
 .st-mon-live-tag.standby { background: rgba(15, 23, 42, 0.82); border: 1px solid rgba(148, 163, 184, 0.32); color: #94A3B8; }
 
+/* Animated On-Stage Gift Banner with Sender Avatar (Shown during Diamond/UC & Sticker Gifts!) */
+.st-stage-gift-pop {
+  position: absolute; left: 10px; bottom: 10px; right: 10px; z-index: 16;
+  display: none; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(11, 19, 36, 0.94), rgba(37, 99, 235, 0.88));
+  border: 1.5px solid #FACC15; color: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  animation: stGiftSlide 0.24s ease-out;
+}
+.st-stage-gift-pop.show { display: flex; }
+.st-stage-gift-pop img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #FACC15; flex-shrink: 0; }
+@keyframes stGiftSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
 .st-strip-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.14); }
 .st-q-group { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: #070C17; border: 1px solid rgba(148, 163, 184, 0.24); }
 .st-q-btn { border: none; background: transparent; color: #CBD5E1; font-size: 11px; font-weight: 800; padding: 5px 8px; border-radius: 6px; cursor: pointer; }
 .st-q-btn.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFFFFF; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45); }
 .st-pills-wrap { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.st-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.26); background: #13203A; color: #E2E8F0; cursor: pointer; }
+.st-chip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px; font-size: 11px; font-weight: 800; border: 1px solid rgba(148, 163, 184, 0.26); background: #13203A; color: #E2E8F0; cursor: pointer; white-space: nowrap; }
 .st-chip.on { background: rgba(16, 185, 129, 0.22); border-color: #10B981; color: #6EE7B7; }
 .st-chip.shop-ok { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.52); color: #6EE7B7; }
 .st-chip.shop-no { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.48); color: #FCA5A5; }
 .st-chip.gold { background: rgba(250, 204, 21, 0.16); border-color: rgba(250, 204, 21, 0.48); color: #FDE047; }
 
-.st-action-dock { display: grid; grid-template-columns: 1.65fr repeat(4, minmax(0, 1fr)); gap: 7px; align-items: stretch; }
+.st-action-dock { display: grid; grid-template-columns: 1.55fr repeat(5, minmax(0, 1fr)); gap: 6px; align-items: stretch; }
 .st-golive-3d {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  min-height: 56px; padding: 8px 14px; border-radius: 13px;
+  min-height: 54px; padding: 8px 10px; border-radius: 13px;
   border: 1px solid rgba(252, 165, 165, 0.48);
   background: linear-gradient(180deg, #F04444 0%, #C81E1E 100%);
-  color: #FFFFFF; font-size: 14.5px; font-weight: 900; letter-spacing: 0.04em;
+  color: #FFFFFF; font-size: 13.5px; font-weight: 900; letter-spacing: 0.03em;
   cursor: pointer; white-space: nowrap;
   box-shadow: 0 4px 0 #7F1D1D, 0 8px 18px rgba(239, 68, 68, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .st-golive-3d:active { transform: translateY(2px); box-shadow: 0 1px 0 #7F1D1D; }
 .st-golive-3d.stop-mode { background: linear-gradient(180deg, #DC2626 0%, #991B1B 100%); box-shadow: 0 4px 0 #450A0A, 0 0 20px rgba(239, 68, 68, 0.55); }
 .st-ico-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 56px; padding: 6px 3px; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 54px; padding: 5px 2px; border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.24);
   background: linear-gradient(180deg, #182745 0%, #101B32 100%);
-  color: #E2E8F0; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  color: #E2E8F0; font-size: 10px; font-weight: 700; cursor: pointer;
   box-shadow: 0 3px 0 rgba(2, 6, 23, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .st-ico-tile:hover { border-color: var(--cyan); color: #FFFFFF; }
@@ -215,17 +208,14 @@ body.v52-drag-on #studioCanvas, body.v52-drag-on #stMonitorShell { touch-action:
 .st-chat-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 4px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
 .st-chat-form { display: flex; gap: 6px; margin-top: 10px; padding: 4px; border-radius: 11px; background: #0A1121; border: 1px solid rgba(148, 163, 184, 0.24); }
 .st-chat-form input { flex: 1; min-width: 0; padding: 7px 10px !important; border: none !important; background: transparent !important; color: #F8FAFC !important; font-size: 12.5px !important; }
-.st-chat-send { padding: 7px 14px; border-radius: 8px; border: none; background: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 800; cursor: pointer; }
+.st-chat-send { padding: 7px 14px; border-radius: 8px; border: none; background: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 
-/* SOURCES & MATCH POLISH (Fixes raw layout in 00:04-00:08 of video!) */
 #stScreen-sources, #stScreen-match, #stScreen-help { max-width: 920px; margin: 0 auto; }
 #stScreen-sources h2, #stScreen-match h2 { margin: 4px 0 6px; font-size: 18px; font-weight: 900; color: var(--text); }
 #stScreen-sources label, #stScreen-match label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin: 8px 0 4px; }
-#stScreen-match .st-team-grid, #stScreen-sources .st-grid-2, #stScreen-match .st-grid-2 {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
-}
+#stScreen-match .st-team-grid, #stScreen-sources .st-grid-2, #stScreen-match .st-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 
-/* PROFILE SCREEN — CLEAN SEPARATED ROWS */
+/* PROFILE SCREEN */
 .st-prof-wrap { max-width: 680px; margin: 4px auto; display: flex; flex-direction: column; gap: 12px; }
 .st-prof-hero { display: flex; align-items: center; gap: 14px; padding: 18px 16px; border-radius: 16px; background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.24) 0%, #0E172A 64%); border: 1px solid rgba(56, 189, 248, 0.26); box-shadow: 0 8px 24px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
 .st-prof-av-box { position: relative; width: 68px; height: 68px; border-radius: 50%; flex-shrink: 0; padding: 2px; background: linear-gradient(135deg, #38BDF8, #2563EB); cursor: pointer; }
@@ -252,7 +242,7 @@ body.v52-drag-on #studioCanvas, body.v52-drag-on #stMonitorShell { touch-action:
 .st-prof-txt strong { display: block; font-size: 13.5px; font-weight: 800; color: #F8FAFC; }
 .st-prof-txt small { display: block; font-size: 11.5px; color: #94A3B8; margin-top: 2px; }
 .st-prof-chev { color: #64748B; font-size: 18px; font-weight: 800; }
-.st-upd-badge { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #6EE7B7; flex-shrink: 0; }
+.st-upd-badge { padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.45); color: #6EE7B7; flex-shrink: 0; white-space: nowrap; }
 .st-upd-badge.has-new { background: #2563EB; border-color: #7DD3FC; color: #FFFFFF; }
 
 /* BOTTOM NAV */
@@ -267,73 +257,33 @@ body.v52-drag-on #studioCanvas, body.v52-drag-on #stMonitorShell { touch-action:
 .st-modal-ov, .modal-backdrop { position: fixed; inset: 0; z-index: 10020; background: rgba(3, 6, 14, 0.84); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 12px; }
 .st-modal-ov.open, .modal-backdrop.open { display: flex; }
 .st-modal-box, .modal-card { width: 100%; max-width: 500px; max-height: 90dvh; overflow-y: auto; background: #0D1628; border: 1px solid rgba(56, 189, 248, 0.36); border-radius: 18px; padding: 18px; color: #F8FAFC; }
+#stEditProfModal label, #stPwModal label { display: block; margin: 10px 0 4px; font-size: 12px; font-weight: 700; color: #94A3B8; }
 
-/* STRICT RESPONSIVE BREAKPOINTS AT BOTTOM (ZERO DUPLICATE PILLS ON ANY SCREEN!) */
-.st-pc-only-pill { display: none !important; }
-@media (min-width: 1024px) {
-  .st-pc-only-pill { display: inline-flex !important; }
-  .st-pc-hd-meta { display: flex !important; align-items: center; gap: 10px; flex: 1; justify-content: center; flex-wrap: wrap; }
-  .st-mob-only { display: none !important; }
-  .st-bm-banner { display: none !important; }
-  .st-bottom-nav { display: none !important; }
-  .st-pc-score { display: block !important; }
-  .st-chat-card { height: 590px !important; }
-  .st-chat-feed { max-height: none !important; }
-  .st-action-dock { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; background: #0D1628; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; padding: 8px 10px; }
-  .st-action-dock .st-ico-tile { flex-direction: row; min-height: 38px; padding: 7px 12px; font-size: 12px; gap: 6px; }
-  .st-action-dock .st-golive-3d { order: 10; margin-left: auto; min-height: 38px; padding: 7px 18px; font-size: 12.5px; border-radius: 10px; }
-}
-
-/* === V631_STUDIO_COMPLETE_LIGHT_MODE === */
-html[data-theme="light"] .st-panel-card,
-html[data-theme="light"] .st-mon-card,
-html[data-theme="light"] .st-prof-hero,
-html[data-theme="light"] .st-stat-card,
-html[data-theme="light"] .st-prof-row,
-html[data-theme="light"] .st-action-dock,
-html[data-theme="light"] .st-modal-box,
-html[data-theme="light"] .modal-card {
-  background: #FFFFFF !important;
-  color: #0F172A !important;
+/* COMPLETE LIGHT MODE OVERRIDES FOR EVERY STUDIO COMPONENT */
+html[data-theme="light"] .st-header { background: #FFFFFF !important; border-bottom-color: rgba(15, 23, 42, 0.12) !important; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important; }
+html[data-theme="light"] .st-auth-card, html[data-theme="light"] .st-card,
+html[data-theme="light"] .st-panel-card, html[data-theme="light"] .st-mon-card,
+html[data-theme="light"] .st-prof-hero, html[data-theme="light"] .st-stat-card,
+html[data-theme="light"] .st-prof-row, html[data-theme="light"] .st-action-dock,
+html[data-theme="light"] .st-modal-box, html[data-theme="light"] .modal-card {
+  background: #FFFFFF !important; color: #0F172A !important;
   border-color: rgba(15, 23, 42, 0.14) !important;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
-html[data-theme="light"] .st-panel-hdr,
-html[data-theme="light"] .st-prof-name-row strong,
-html[data-theme="light"] .st-stat-val,
-html[data-theme="light"] .st-prof-txt strong,
-html[data-theme="light"] .st-hd-viewers {
-  color: #0F172A !important;
+html[data-theme="light"] .st-panel-hdr, html[data-theme="light"] .st-prof-name-row strong,
+html[data-theme="light"] .st-stat-val, html[data-theme="light"] .st-prof-txt strong,
+html[data-theme="light"] .st-hd-viewers { color: #0F172A !important; }
+html[data-theme="light"] .st-prof-sub, html[data-theme="light"] .st-stat-lbl,
+html[data-theme="light"] .st-prof-txt small, html[data-theme="light"] .st-sec-title { color: #475569 !important; }
+html[data-theme="light"] .st-ico-tile, html[data-theme="light"] .st-src-row,
+html[data-theme="light"] .st-chip, html[data-theme="light"] .st-btn,
+html[data-theme="light"] .st-hd-ico-btn, html[data-theme="light"] .st-sc-step,
+html[data-theme="light"] .st-q-group, html[data-theme="light"] .st-pc-nav {
+  background: #F1F5F9 !important; color: #0F172A !important;
+  border-color: rgba(15, 23, 42, 0.14) !important; box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08) !important;
 }
-html[data-theme="light"] .st-prof-sub,
-html[data-theme="light"] .st-stat-lbl,
-html[data-theme="light"] .st-prof-txt small,
-html[data-theme="light"] .st-sec-title {
-  color: #475569 !important;
-}
-html[data-theme="light"] .st-ico-tile,
-html[data-theme="light"] .st-src-row,
-html[data-theme="light"] .st-chip,
-html[data-theme="light"] .st-btn,
-html[data-theme="light"] .st-hd-ico-btn,
-html[data-theme="light"] .st-sc-step,
-html[data-theme="light"] .st-q-group,
-html[data-theme="light"] .st-pc-nav {
-  background: #F1F5F9 !important;
-  color: #0F172A !important;
-  border-color: rgba(15, 23, 42, 0.14) !important;
-  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08) !important;
-}
-html[data-theme="light"] .st-ico-tile svg,
-html[data-theme="light"] .st-prof-ico,
-html[data-theme="light"] .st-q-btn {
-  color: #334155 !important;
-}
-html[data-theme="light"] .st-q-btn.active,
-html[data-theme="light"] .st-pc-nav button.active {
-  background: #1D4ED8 !important;
-  color: #FFFFFF !important;
-}
+html[data-theme="light"] .st-ico-tile svg, html[data-theme="light"] .st-prof-ico, html[data-theme="light"] .st-q-btn { color: #334155 !important; }
+html[data-theme="light"] .st-q-btn.active, html[data-theme="light"] .st-pc-nav button.active { background: #1D4ED8 !important; color: #FFFFFF !important; }
 html[data-theme="light"] .st-chip.shop-ok { background: #ECFDF5 !important; color: #047857 !important; border-color: #6EE7B7 !important; }
 html[data-theme="light"] .st-chip.shop-no { background: #FEF2F2 !important; color: #B91C1C !important; border-color: #FCA5A5 !important; }
 html[data-theme="light"] .st-chip.gold { background: #FEFCE8 !important; color: #A16207 !important; border-color: #FDE047 !important; }
@@ -347,3 +297,22 @@ html[data-theme="light"] .st-chat-form input { color: #0F172A !important; }
 html[data-theme="light"] .st-bottom-nav { background: #FFFFFF !important; border-top-color: rgba(15, 23, 42, 0.12) !important; }
 html[data-theme="light"] .st-bnav-btn.active { border-top-color: #1D4ED8 !important; color: #1D4ED8 !important; background: linear-gradient(180deg, rgba(29, 78, 216, 0.08) 0%, transparent 100%) !important; }
 html[data-theme="light"] .st-monitor-shell { background: #0B1220 !important; border-color: #1E293B !important; }
+
+/* STRICT RESPONSIVE BREAKPOINTS */
+.st-pc-only-pill { display: none !important; }
+@media (min-width: 1024px) {
+  .st-pc-only-pill { display: inline-flex !important; }
+  .st-pc-nav { display: inline-flex !important; align-items: center; gap: 4px; padding: 3px; border-radius: 10px; background: #070C17; border: 1px solid rgba(148, 163, 184, 0.22); }
+  .st-pc-nav button { border: none; background: transparent; color: #94A3B8; font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 7px; cursor: pointer; }
+  .st-pc-nav button.active { background: #2563EB; color: #FFFFFF; }
+  .st-pc-hd-meta { display: flex !important; align-items: center; gap: 10px; flex: 1; justify-content: center; flex-wrap: wrap; }
+  .st-mob-only { display: none !important; }
+  .st-bm-banner { display: none !important; }
+  .st-bottom-nav { display: none !important; }
+  .st-pc-score { display: block !important; }
+  .st-chat-card { height: 590px !important; }
+  .st-chat-feed { max-height: none !important; }
+  .st-action-dock { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; background: #0D1628; border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 13px; padding: 8px 10px; }
+  .st-action-dock .st-ico-tile { flex-direction: row; min-height: 38px; padding: 7px 12px; font-size: 12px; gap: 6px; }
+  .st-action-dock .st-golive-3d { order: 10; margin-left: auto; min-height: 38px; padding: 7px 18px; font-size: 12.5px; border-radius: 10px; }
+}
