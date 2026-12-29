@@ -64,7 +64,7 @@ function detectActiveTheme(overrideId) {
 }
 
 const DEFAULT_STATE = () => ({
-  version: '60.0.0',
+  version: '61.0.0',
   adminPermissions: {
     blueMarkTrialEnabled: true,
     blueMarkPromoBannerEnabled: true,
@@ -163,7 +163,7 @@ function loadState() {
       const raw = JSON.parse(fs.readFileSync(srcFile, 'utf8'));
       const def = DEFAULT_STATE();
       state = {
-        ...def, ...raw, version: '60.0.0',
+        ...def, ...raw, version: '61.0.0',
         adminPermissions: { ...def.adminPermissions, ...(raw.adminPermissions || {}) },
         themeConfig: { ...def.themeConfig, ...(raw.themeConfig || {}) },
         adSettings: { ...def.adSettings, ...(raw.adSettings || {}) },

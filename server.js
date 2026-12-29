@@ -24,7 +24,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '60.0.0';
+const APP_VERSION = '61.0.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -1622,7 +1622,7 @@ function cmpSemVerServer(a, b) {
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; }
   return 0;
 }
-app.get('/api/studio-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '60.0.0' }); 
+app.get('/api/studio-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '61.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '60.0.0' }); 
   res.setHeader('Cache-Control', 'no-store');
   const u = db.studioUpdate || {};
   const authSt = getAuthStudioAccount(req);
@@ -1702,7 +1702,7 @@ app.post('/api/admin/studio-update', requireAdmin, async (req, res) => {
   saveDB();
 
   if (db.studioUpdate.enabled) {
-    io.emit('studio:update-available', { ...db.studioUpdate, apkAvailable: localStudio.exists, apkSizeMb: localStudio.exists ? localStudio.sizeMb : '' });
+    /* auto-update socket emit disabled */
     if (notifyAll) {
       const ntTitle = `TIVO STUDIO v${cleanVer} အပ်ဒိတ်အသစ်`;
       const ntBody = `${db.studioUpdate.title} — Live Studio အသစ်သို့ အပ်ဒိတ်တင်နိုင်ပါပြီ။`;
@@ -1714,13 +1714,13 @@ app.post('/api/admin/studio-update', requireAdmin, async (req, res) => {
       }
     }
   } else {
-    io.emit('studio:update-available', { ...db.studioUpdate, enabled: false });
+    /* auto-update socket emit disabled */
   }
   addLog('INFO', `Admin updated TIVO STUDIO release: v${cleanVer} enabled=${Boolean(enabled)} mode=${cleanMode}`);
   res.json({ ok: true, studioUpdate: db.studioUpdate });
 });
 
-app.get('/api/app-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '60.0.0' }); 
+app.get('/api/app-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '61.0.0' });  return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '60.0.0' }); 
   res.setHeader('Cache-Control', 'no-store');
   const u = db.appUpdate || {};
   const authUser = getAuthUser(req);
@@ -1789,7 +1789,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
   saveDB();
 
   if (db.appUpdate.enabled) {
-    io.emit('app:update-available', { ...db.appUpdate, apkAvailable: localApk.exists, apkSizeMb: localApk.exists ? localApk.sizeMb : '' });
+    /* auto-update socket emit disabled */
     if (notifyAll) {
       const ntTitle = `TIVO v${cleanVer} အပ်ဒိတ်အသစ်`;
       const ntBody = `${db.appUpdate.title} — စနစ်အသစ်သို့ အပ်ဒိတ်တင်နိုင်ပါပြီ။`;
@@ -1805,7 +1805,7 @@ app.post('/api/admin/app-update', requireAdmin, async (req, res) => {
       }
     }
   } else {
-    io.emit('app:update-disabled');
+    /* auto-update socket emit disabled */
   }
   addLog('INFO', `Admin ${db.appUpdate.enabled ? 'enabled' : 'disabled'} app update v${cleanVer} (${cleanMode}${cleanTargets.length ? ':' + cleanTargets.length : ''})`);
   res.json({ ok: true, update: db.appUpdate });

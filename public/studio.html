@@ -4,7 +4,7 @@
 <meta name="google" content="notranslate" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#070B14" />
-<link rel="manifest" href="/manifest-studio.json?v=600" />
+<link rel="manifest" href="/manifest-studio.json?v=610" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://tcg-game-shop.onrender.com/studio.html" />
 <meta name="application-name" content="TIVO STUDIO" />
@@ -13,17 +13,17 @@
 <meta name="apple-mobile-web-app-title" content="TIVO STUDIO" />
 <meta name="description" content="TIVO STUDIO — Official Live Broadcast Studio & Android APK for Esports, MLBB, PUBG, Free Fire, Dual-Phone HD Camera, Outer Game Screen Live & Blue Mark Creators." />
 <meta name="keywords" content="TIVO STUDIO, TIVO SHOP Live Studio, Live Studio APK Myanmar, MLBB Esports Live, PUBG Live Broadcast, Dual Phone Live" />
-<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=600" sizes="192x192" />
-<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=600" />
+<link rel="icon" type="image/png" href="/assets/images/studio-icon-192.png?v=610" sizes="192x192" />
+<link rel="apple-touch-icon" href="/assets/images/studio-logo.png?v=610" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TIVO STUDIO" />
 <meta property="og:title" content="TIVO STUDIO — Official Esports & Creator Live Broadcast App" />
 <meta property="og:description" content="WebRTC HD Live, Dual-Phone Wireless Camera, Outer Game Screen Capture, Floating In-Game CM & Official Blue Mark Creator Studio." />
-<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=600" />
+<meta property="og:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=610" />
 <meta property="og:url" content="https://tcg-game-shop.onrender.com/studio.html" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TIVO STUDIO — Official Live Broadcast" />
-<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=600" />
+<meta name="twitter:image" content="https://tcg-game-shop.onrender.com/assets/images/studio-og.png?v=610" />
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -38,11 +38,10 @@
   "publisher": { "@type": "Organization", "name": "TIVO SHOP", "url": "https://tcg-game-shop.onrender.com/" }
 }
 </script>
-<script>try{var _t=localStorage.getItem('tivo_studio_theme')||localStorage.getItem('tivo_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(_){}</script><link rel="stylesheet" href="/css/studio.css?v=600" />
+<script>try{var _t=localStorage.getItem('tivo_studio_theme')||localStorage.getItem('tivo_theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(_){}</script><link rel="stylesheet" href="/css/studio.css?v=610" />
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>TIVO STUDIO — Official Live Broadcast</title>
-
-  <link rel="stylesheet" href="/css/tivo-v52.css?v=600" />
+  <link rel="stylesheet" href="/css/tivo-v52.css?v=610" />
 </head>
 <body>
 <div id="stAuthGate" class="st-auth-wrap">
@@ -249,7 +248,6 @@
   </div>
 
 <div id="stAppShell" class="hidden">
-  <!-- EXACT OPTION 1 HEADER (Mobile 1000025702_2 + PC 1000025703_2) -->
   <header class="st-header">
     <button type="button" class="st-brand-btn" data-st-nav="broadcast">
       <span class="st-brand-mark">
@@ -265,11 +263,10 @@
       </span>
     </button>
 
-    <!-- PC CENTER TELEMETRY (Matches 1000025703_2.jpg) -->
     <div class="st-pc-hd-meta">
       <span id="opt1PcLivePill" class="st-hd-live-pill"><span class="st-hd-live-dot"></span><span id="opt1PcLiveTxt">STANDBY 00:00:00</span></span>
       <span id="opt1PcSpec" class="st-hd-spec-pill">1080p60  6.0 Mbps</span>
-      <span id="opt1PcViewers" class="st-hd-viewers">Viewers: 0</span>
+      <span class="st-hd-viewers">Viewers: <strong id="stViewerBadge">0</strong></span>
     </div>
 
     <div class="st-header-right">
@@ -284,14 +281,13 @@
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
       <button type="button" id="stChipProfileBtn" class="st-hd-avatar-btn" data-st-nav="profile" aria-label="Profile">
-        <img id="stTopAvatar" src="/assets/images/studio-logo.png?v=600" alt="Avatar"/>
+        <img id="stTopAvatar" src="/assets/images/studio-logo.png?v=610" alt="Avatar"/>
       </button>
     </div>
   </header>
 
   <div id="stBanner" class="st-banner hidden"></div>
 
-  <!-- SLIM BLUE MARK 1-MONTH FREE TRIAL BANNER (Mobile Only, Matches 1000025702_2.jpg) -->
   <div id="opt1BmBanner" class="st-bm-banner">
     <strong>Blue Mark 1-Month Free Trial</strong>
     <div style="display:flex;align-items:center;gap:6px;">
@@ -301,7 +297,7 @@
   </div>
 
   <main class="st-main">
-    <!-- TAB 1: LIVE BROADCAST (Mobile 1000025702_2.jpg + PC 3-Col 1000025703_2.jpg) -->
+    <!-- TAB 1: LIVE BROADCAST (REAL #stGoLiveBtn, #stStopLiveBtn, #stFullScreenLiveBtn, #stInlineCmFeed, #stInlineCmForm!) -->
     <section id="stScreen-broadcast" class="st-screen active">
       <div id="stPostLiveCard" class="st-card" style="display:none;border-color:rgba(16,185,129,0.55);background:rgba(16,185,129,0.08);">
           <div class="st-card-head">
@@ -320,7 +316,6 @@
           </div>
         </div>
       <div class="st-deck">
-        <!-- PC LEFT COLUMN: SOURCES & AUDIO -->
         <div class="st-col-left">
           <div class="st-panel-card">
             <div class="st-panel-hdr"><span>SOURCES &amp; AUDIO</span></div>
@@ -341,7 +336,6 @@
           </div>
         </div>
 
-        <!-- CENTER COLUMN: MONITOR + EXACT CONTROLS + PC SCOREBOARD -->
         <div class="st-col-center">
           <div class="st-mon-card">
             <div style="position:relative;">
@@ -482,7 +476,7 @@
             <button type="button" id="stOpenToolsModalBtn" class="st-btn"><svg class="st-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Studio Tools</span></button>
           </div>
         </div>
-              <span id="opt1MonLiveTag" class="st-mon-live-tag">LIVE</span>
+              <span id="stLiveBadge" class="st-mon-live-tag standby">STANDBY</span>
             </div>
             <div class="st-strip-row">
               <div class="st-q-group" id="opt1QBar">
@@ -497,27 +491,18 @@
                 <button type="button" id="opt1GiftBtn" class="st-chip gold st-mob-only"><strong id="opt1GiftBal">0 MMK</strong></button>
               </div>
             </div>
-            <div class="st-pc-dock">
-              <div class="st-pc-dock-left">
-                <button type="button" id="opt1PcFlip" class="st-pc-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3"/></svg><span>Flip Cam</span></button>
-                <button type="button" id="opt1PcMute" class="st-pc-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg><span>Mute</span></button>
-                <button type="button" id="opt1PcMir" class="st-pc-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="3" x2="12" y2="21"/><polyline points="8 8 4 12 8 16"/><polyline points="16 8 20 12 16 16"/></svg><span>Mirror</span></button>
-                <button type="button" id="opt1PcFs" class="st-pc-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span>Fullscreen</span></button>
-              </div>
-              <button type="button" id="opt1PcGoLive" class="st-golive-3d pc-sm">GO LIVE</button>
-            </div>
           </div>
 
-          <!-- MOBILE EXACT 5-BUTTON ACTION ROW (1000025702_2.jpg) -->
-          <div class="st-mob-actions">
-            <button type="button" id="opt1GoLiveBtn" class="st-golive-3d">GO LIVE</button>
+          <!-- REAL VISIBLE ACTION DOCK: REAL #stGoLiveBtn & #stStopLiveBtn + REAL #stFullScreenLiveBtn! -->
+          <div class="st-action-dock">
+            <button type="button" id="stGoLiveBtn" class="st-golive-3d">GO LIVE</button>
+            <button type="button" id="stStopLiveBtn" class="st-golive-3d stop-mode hidden">END STREAM</button>
             <button type="button" id="opt1FlipBtn" class="st-ico-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3"/></svg><span>Flip Cam</span></button>
             <button type="button" id="opt1MuteBtn" class="st-ico-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg><span>Mute</span></button>
             <button type="button" id="opt1ScreenBtn" class="st-ico-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Screen</span></button>
-            <button type="button" id="opt1FsBtn" class="st-ico-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span>Fullscreen</span></button>
+            <button type="button" id="stFullScreenLiveBtn" class="st-ico-tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg><span>Fullscreen</span></button>
           </div>
 
-          <!-- PC SCOREBOARD & OVERLAYS (1000025703_2.jpg) -->
           <div class="st-panel-card st-pc-score">
             <div class="st-panel-hdr"><span>SCOREBOARD &amp; OVERLAYS</span></div>
             <div class="st-sc-grid">
@@ -531,17 +516,17 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (PC) / INLINE CARD (MOBILE): LIVE CHAT & GIFTS -->
+        <!-- REAL #stInlineLiveCmCard + #stInlineCmFeed + #stInlineCmForm + #stInlineCmInp! -->
         <div class="st-col-right">
-          <div class="st-panel-card st-chat-card">
-            <div class="st-panel-hdr"><span>LIVE CHAT &amp; GIFTS</span></div>
+          <div id="stInlineLiveCmCard" class="st-panel-card st-chat-card">
+            <div class="st-panel-hdr"><span>LIVE CHAT &amp; GIFTS</span><span id="stInlineGiftTotPill" style="font-size:11px;color:#FACC15;"></span></div>
             <div id="opt1PinBox" class="st-pin-bar">Pinned: Welcome to TIVO STUDIO Creator Live!</div>
             <div id="opt1GiftAlert" class="st-gift-bar"></div>
-            <div id="opt1ChatFeed" class="st-chat-feed">
+            <div id="stInlineCmFeed" class="st-chat-feed">
               <div style="color:#64748B;text-align:center;padding:24px 8px;">Live စတင်လိုက်သည်နှင့် Viewer မှတ်ချက်နှင့် လက်ဆောင်များ ဤနေရာတွင် တိုက်ရိုက်ပေါ်ပါမည်။</div>
             </div>
-            <form id="opt1ChatForm" class="st-chat-form">
-              <input id="opt1ChatInp" type="text" placeholder="Message viewers..." autocomplete="off"/>
+            <form id="stInlineCmForm" class="st-chat-form">
+              <input id="stInlineCmInp" type="text" placeholder="Message viewers..." autocomplete="off"/>
               <button type="submit" class="st-chat-send">SEND</button>
             </form>
           </div>
@@ -549,7 +534,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: SOURCES & AUDIO (Preserved Real Native Controls) -->
     <section id="stScreen-sources" class="st-screen">
         <div class="st-screen-head">
           <div>
@@ -656,8 +640,6 @@
           </div>
         </div>
       </section>
-
-    <!-- TAB 3: MATCH SCOREBOARD & OVERLAYS (Preserved Real Native Controls) -->
     <section id="stScreen-match" class="st-screen">
         <div class="st-screen-head">
           <div>
@@ -710,8 +692,6 @@
           </div>
         </div>
       </section>
-
-    <!-- HELP (Preserved) -->
     <section id="stScreen-help" class="st-screen">
         <div class="st-screen-head">
           <div>
@@ -738,12 +718,11 @@
         </div>
       </section>
 
-    <!-- TAB 4: PROFILE (EXACT MATCH TO 1000025704_2.jpg!) -->
     <section id="stScreen-profile" class="st-screen">
       <div class="st-prof-wrap">
         <div class="st-prof-hero">
           <label class="st-prof-av-box" title="Change Avatar">
-            <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=600" alt="Creator"/>
+            <img id="stProfAvatar" src="/assets/images/studio-logo.png?v=610" alt="Creator"/>
             <input type="file" id="stProfAvatarFile" accept="image/*" style="display:none;"/>
           </label>
           <div class="st-prof-meta">
@@ -783,7 +762,6 @@
     </section>
   </main>
 
-  <!-- EXACT 4-TAB MOBILE BOTTOM NAV (Matches 1000025702_2 & 1000025704_2) -->
   <nav class="st-bottom-nav">
     <button type="button" class="st-bnav-btn active" data-st-nav="broadcast"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg><span>Live</span></button>
     <button type="button" class="st-bnav-btn" data-st-nav="sources"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg><span>Sources</span></button>
@@ -792,19 +770,14 @@
   </nav>
 
   
-  <div id="stNativeHiddenBridge" style="display:none !important;" aria-hidden="true">
+  <div id="stAuxHidden" style="display:none !important;" aria-hidden="true">
     <span id="stHeaderBlueTick"></span><span id="stRoleLabel"></span><span id="stTopVerPill"></span><span id="stTopUserName"></span>
-    <span id="stStreamHealthSub"></span><span id="stApkCapBadge"></span><span id="stLiveBadge">STANDBY</span><span id="stViewerBadge">0</span>
-    <button type="button" id="stGoLiveBtn">GO LIVE</button>
-    <button type="button" id="stStopLiveBtn" style="display:none;">STOP</button>
-    <button type="button" id="stFullScreenLiveBtn">FS</button>
-    <button type="button" id="stOpenToolsModalBtn">TOOLS</button>
-    <div id="stAudioMeter"></div><span id="stDragTargetPill"></span>
+    <span id="stStreamHealthSub"></span><span id="stApkCapBadge"></span>
+    <button type="button" id="stOpenToolsModalBtn"></button><div id="stAudioMeter"></div><span id="stDragTargetPill"></span>
     <button type="button" id="stStageModeRegBtn"></button><button type="button" id="stStageModeTrnBtn"></button>
     <button type="button" id="stStageOpenMatchBtn"></button><button type="button" id="stStageOpenTxtBtn"></button><button type="button" id="stStageOpenModBtn"></button>
     <input type="checkbox" id="stShowGiftsOnStageChk" checked/><input type="checkbox" id="stReadGiftsTtsChk" checked/>
     <select id="stResizeLayerSel"></select><input type="range" id="stUniversalScaleSlider" value="100"/><span id="stUniversalScaleLbl"></span>
-    <div id="stInlineLiveCmCard"><span id="stInlineGiftTotPill"></span><div id="stInlineCmFeed"></div><form id="stInlineCmForm"><input id="stInlineCmInp"/></form></div>
     <section id="stScreen-chat" class="st-screen"><input type="checkbox" id="stTtsReadCmChk"/><div id="stPinnedCmView"><span id="stPinnedCmTxt"></span><button type="button" id="stUnpinCmBtn"></button></div><div id="stLiveCmFeed"></div><form id="stHostCmForm"><input id="stHostCmInp"/><button type="submit" id="stHostCmSendBtn"></button></form><div id="stActiveRoomsList"></div></section>
     <button type="button" id="stOpenPwBtn"></button><button type="button" id="stSignOutBtn"></button>
     <div id="studioPromoAdSlot"></div>
@@ -1051,8 +1024,8 @@
 </div>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/studio.js?v=600"></script>
-  <script src="/js/tivo-v52-core.js?v=600"></script>
-  <script src="/js/tivo-v52-studio.js?v=600"></script>
+  <script src="/js/studio.js?v=610"></script>
+  <script src="/js/tivo-v52-core.js?v=610"></script>
+  <script src="/js/tivo-v52-studio.js?v=610"></script>
 </body>
 </html>
