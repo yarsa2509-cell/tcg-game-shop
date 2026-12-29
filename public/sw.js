@@ -1,5 +1,5 @@
-const SW_VERSION = 'tivo-sw-netfirst-v490';
-const RUNTIME_CACHE = 'tivo-runtime-v490';
+const SW_VERSION = 'tivo-sw-netfirst-v450';
+const RUNTIME_CACHE = 'tivo-runtime-v450';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -56,13 +56,13 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'TIVO SHOP', body: 'New notification', url: '/', tag: 'tivo-general', icon: '/assets/images/icon-192.png?v=490', badge: '/assets/images/icon-192.png?v=490' };
+  let data = { title: 'TIVO SHOP', body: 'New notification', url: '/', tag: 'tivo-general', icon: '/assets/images/icon-192.png?v=450', badge: '/assets/images/icon-192.png?v=450' };
   try { if (event.data) data = { ...data, ...event.data.json() }; } catch (_) {}
   event.waitUntil(
     self.registration.showNotification(data.title || 'TIVO SHOP', {
       body: data.body || '',
-      icon: data.icon || '/assets/images/icon-192.png?v=490',
-      badge: data.badge || '/assets/images/icon-192.png?v=490',
+      icon: data.icon || '/assets/images/icon-192.png?v=450',
+      badge: data.badge || '/assets/images/icon-192.png?v=450',
       tag: data.tag || 'tivo-general',
       renotify: true,
       requireInteraction: true,
