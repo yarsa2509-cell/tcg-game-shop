@@ -126,7 +126,14 @@
     if (!getStudioToken()) return;
     try {
       const d = await (await fetch(api('/api/suite/studio/me'), { headers: authHdr(), cache: 'no-store' })).json();
-      if (d?.ok) { meData = d; paintStudioData(); }
+      if (d?.ok) {
+        meData = d;
+        paintStudioData();
+        if (d.hasPassword === false && sessionStorage.getItem('ts_pw_prompted_studio') !== '1') {
+          sessionStorage.setItem('ts_pw_prompted_studio', '1');
+          setTimeout(() => S.openSetPasswordModal({ required: false, onDone: refreshStudioMe }), 1000);
+        }
+      }
     } catch (_) {}
   }
 
@@ -700,7 +707,7 @@
     if (false) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.15.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.16.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
@@ -848,9 +855,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=4515" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4516" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.15.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.16.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">ဖုန်းနှင့် PC တိုက်ရိုက်ထုတ်လွှင့်မှု • ပြိုင်ပွဲ Scoreboard • ဖန်တီးသူလက်ဆောင်စနစ် • တရားဝင် Blue Mark ပလက်ဖောင်း</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
@@ -904,7 +911,7 @@
       if (gt) { gt.classList.remove('hidden'); gt.style.display = 'block'; }
     });
     window.addEventListener('tivo:bluemark-updated', () => refreshStudioMe());
-    window.addEventListener('tivo:lang-changed', () => { applyStudioLanguage(); paintStudioData(); });
+    window.addEventListener('tivo:lang-changed', () => { applyStudioLanguage(); paintStudioData(); S.applyFullSiteLanguage(document.body); });
     document.getElementById('stLangModal')?.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       const dl = btn?.getAttribute('data-lang');

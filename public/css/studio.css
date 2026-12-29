@@ -824,3 +824,18 @@ body.ts-studio-subtab #tsBmBanner,
 body.ts-studio-subtab #tsSeasonBar {
   display: none !important;
 }
+
+/* === V45.16 STUDIO LOGO CLARITY & CLEAN HEADER ALIGNMENT === */
+.st-brand-mark {
+  width: 38px !important; height: 38px !important; flex-shrink: 0 !important;
+}
+.st-brand-mark img {
+  width: 38px !important; height: 38px !important; border-radius: 10px !important;
+  object-fit: contain !important; padding: 2px !important;
+  background: radial-gradient(circle at 50% 35%, #1A2C50 0%, #0B1426 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.50) !important;
+}
+body #stAuthGate #tsMinStudioAuth .ts-min-logo {
+  width: 64px !important; height: 64px !important; max-width: 64px !important; max-height: 64px !important;
+  border-radius: 18px !important; padding: 2px !important; object-fit: contain !important;
+}

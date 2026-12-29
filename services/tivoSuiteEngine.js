@@ -97,8 +97,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.15.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.15.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -110,7 +110,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=4515',
+        iconUrl: '/assets/images/tivo-logo.png?v=4516',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -124,7 +124,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=4515',
+        iconUrl: '/assets/images/studio-logo.png?v=4516',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -853,6 +853,8 @@ function mountTivoSuiteEngine(ctx = {}) {
       ok: true,
       studioId: sid,
       channelName: sa.channelName || sa.name || 'TIVO Creator',
+      email: sa.email || '',
+      hasPassword: Boolean(sa.passwordHash || sa.password || sa.passHash),
       avatar: sa.avatar || '/assets/images/studio-logo.png',
       verified: bmActive,
       blueMarkPending: st.blueMarkApps.some((a) => a.actorId === sid && a.status === 'PENDING'),
@@ -1040,6 +1042,9 @@ function mountTivoSuiteEngine(ctx = {}) {
       ok: true,
       userId: uid,
       name: u.name || uid,
+      email: u.email || '',
+      avatar: u.avatar || '/assets/images/tivo-logo.png',
+      hasPassword: Boolean(u.passwordHash || u.password || u.passHash),
       walletBalanceMmk: getUserBalance(u),
       verified: bmActive,
       blueMarkPending: st.blueMarkApps.some((a) => a.actorId === uid && a.status === 'PENDING'),
@@ -1259,6 +1264,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       ok: true,
       actorId,
       actorType: sa ? 'studio' : 'shop',
+      hasPassword: Boolean((sa || u) && ((sa || u).passwordHash || (sa || u).password || (sa || u).passHash)),
       active,
       canApply,
       blueMarkEnabled: st.settings.blueMarkEnabled !== false && (sa ? st.settings.blueMarkStudioEnabled !== false : st.settings.blueMarkShopEnabled !== false),
@@ -1293,16 +1299,27 @@ function mountTivoSuiteEngine(ctx = {}) {
     const age = Number(b.age || 0);
     const phone = String(b.phone || '').trim();
     const gmail = String(b.gmail || '').trim();
-    const securityPin = String(b.securityPin || '').trim();
+    const accountPassword = String(b.accountPassword || b.securityPin || '').trim();
     const faceLivenessScore = Number(b.faceLivenessScore || 0);
     const faceSharpnessScore = Number(b.faceSharpnessScore || 0);
     const facePhotoUrl = saveBase64File(b.facePhotoBase64, 'face');
+    const actorObj = sa || u;
 
     if (!fullName || fullName.length < 2) return res.status(400).json({ ok: false, error: 'အမည်အပြည့်အစုံ ထည့်ပါ' });
     if (age < Number(st.settings.blueMarkMinAge || 16) || age > 100) return res.status(400).json({ ok: false, error: `အသက် ${st.settings.blueMarkMinAge || 16} နှစ်နှင့်အထက် ဖြစ်ရပါမည်` });
     if (!phone || phone.length < 7) return res.status(400).json({ ok: false, error: 'ဖုန်းနံပါတ် အမှန်ထည့်ပါ' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)) return res.status(400).json({ ok: false, error: 'Gmail လိပ်စာ အမှန်ထည့်ပါ' });
-    if (!/^\d{6}$/.test(securityPin)) return res.status(400).json({ ok: false, error: 'လုံခြုံရေး PIN ၆ လုံး သတ်မှတ်ပါ' });
+
+    const actorHasPw = Boolean(actorObj && (actorObj.passwordHash || actorObj.password || actorObj.passHash));
+    if (!actorHasPw) {
+      return res.status(400).json({ ok: false, needSetPassword: true, error: 'Google ဖြင့် ဝင်ထားသော အကောင့်ဖြစ်၍ စကားဝှက် အရင်သတ်မှတ်ပါ' });
+    }
+    if (!accountPassword) {
+      return res.status(400).json({ ok: false, error: 'လက်ရှိ အကောင့်စကားဝှက် (Password) ထည့်သွင်းပါ' });
+    }
+    if (!verifyActorPassword(actorObj, accountPassword)) {
+      return res.status(403).json({ ok: false, error: 'လက်ရှိ အကောင့်စကားဝှက်နှင့် မကိုက်ညီပါ — အမှန်ထည့်သွင်းပါ' });
+    }
     if (!facePhotoUrl || faceLivenessScore < 60) {
       return res.status(400).json({ ok: false, error: 'တကယ့်ကင်မရာဖြင့် မျက်နှာစကန်ဖတ်ခြင်း (Live Face Scan) အောင်မြင်အောင် အရင်လုပ်ဆောင်ပါ' });
     }
@@ -1337,7 +1354,7 @@ function mountTivoSuiteEngine(ctx = {}) {
     const appRec = {
       id: 'BM-' + Date.now() + '-' + crypto.randomBytes(2).toString('hex'),
       actorId, actorType, fullName, age, phone, gmail,
-      securityPinHash: crypto.createHash('sha256').update(securityPin).digest('hex').slice(0, 16),
+      passwordVerified: true,
       facePhotoUrl, faceLivenessScore, faceSharpnessScore,
       planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl,
       status: 'PENDING', note: '',
@@ -1801,8 +1818,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.15.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.15.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.16.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1814,8 +1831,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.15.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.15.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.16.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.16.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1911,7 +1928,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4516' : '/assets/images/tivo-logo.png?v=4516',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),
@@ -2079,6 +2096,132 @@ function mountTivoSuiteEngine(ctx = {}) {
       persistCore();
       return res.json({ ok: true, token, user: { userId: uid, name: usr.name || uid, email: usr.email } });
     }
+  });
+
+  // =========================================================================
+  // 14. REAL GOOGLE SIGN-IN & GOOGLE-ACCOUNT PASSWORD SETUP (SHOP & STUDIO)
+  // =========================================================================
+  const getGoogleClientId = () => {
+    const c = core();
+    return String(
+      process.env.GOOGLE_CLIENT_ID ||
+      process.env.GOOGLE_WEB_CLIENT_ID ||
+      process.env.GSI_CLIENT_ID ||
+      c.googleClientId ||
+      c.settings?.googleClientId ||
+      ''
+    ).trim();
+  };
+
+  app.get('/api/suite/auth/google-config', (req, res) => {
+    const cid = getGoogleClientId();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true, enabled: Boolean(cid), clientId: cid });
+  });
+
+  app.post('/api/suite/auth/google', async (req, res) => {
+    const b = req.body || {};
+    const platform = b.platform === 'studio' ? 'studio' : 'shop';
+    const credential = String(b.credential || b.idToken || '').trim();
+    if (!credential) return res.status(400).json({ ok: false, error: 'Google credential မတွေ့ပါ' });
+
+    try {
+      const vr = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      const info = await vr.json();
+      if (!vr.ok || !info?.email) {
+        return res.status(401).json({ ok: false, error: 'Google အတည်ပြုချက် မအောင်မြင်ပါ' });
+      }
+      const expectedCid = getGoogleClientId();
+      if (expectedCid && info.aud && info.aud !== expectedCid) {
+        return res.status(401).json({ ok: false, error: 'Google Client ID မကိုက်ညီပါ' });
+      }
+      const email = String(info.email || '').trim().toLowerCase();
+      const dispName = String(info.name || email.split('@')[0]).trim().slice(0, 60);
+      const pic = String(info.picture || '').trim();
+      const googleSub = String(info.sub || '').trim();
+      const c = core();
+
+      if (platform === 'studio') {
+        c.studioAccounts = Array.isArray(c.studioAccounts) ? c.studioAccounts : [];
+        c.studioSessions = c.studioSessions && typeof c.studioSessions === 'object' ? c.studioSessions : {};
+        let acc = findStudioByIdOrEmail(email);
+        if (!acc) {
+          const sid = 'ST-' + String(Math.floor(100000 + Math.random() * 899999));
+          acc = {
+            studioId: sid, id: sid, channelName: dispName, name: dispName, email,
+            googleId: googleSub, loginProvider: 'google',
+            avatar: pic || '/assets/images/studio-logo.png',
+            createdAt: new Date().toISOString(),
+          };
+          c.studioAccounts.push(acc);
+        } else {
+          if (!acc.googleId) acc.googleId = googleSub;
+          if (!acc.avatar && pic) acc.avatar = pic;
+        }
+        const sid = String(acc.studioId || acc.id);
+        const token = 'st_' + crypto.randomBytes(24).toString('hex');
+        acc.token = token; acc.sessionToken = token;
+        c.studioSessions[token] = { studioId: sid, createdAt: Date.now() };
+        persistCore();
+        const hasPassword = Boolean(acc.passwordHash || acc.password || acc.passHash);
+        return res.json({ ok: true, token, needsPassword: !hasPassword, account: { studioId: sid, channelName: acc.channelName || acc.name, email, avatar: acc.avatar } });
+      } else {
+        c.users = Array.isArray(c.users) ? c.users : [];
+        c.sessions = c.sessions && typeof c.sessions === 'object' ? c.sessions : {};
+        let usr = findShopUserByIdOrEmail(email);
+        if (!usr) {
+          const uid = 'TV-' + String(Math.floor(100000 + Math.random() * 899999));
+          usr = {
+            userId: uid, id: uid, name: dispName, username: dispName, email,
+            googleId: googleSub, provider: 'google', balance: 0,
+            avatar: pic || '/assets/images/tivo-logo.png',
+            createdAt: new Date().toISOString(),
+          };
+          c.users.push(usr);
+        } else {
+          if (!usr.googleId) usr.googleId = googleSub;
+          if (!usr.avatar && pic) usr.avatar = pic;
+        }
+        const uid = String(usr.userId || usr.id);
+        const token = 'tv_' + crypto.randomBytes(24).toString('hex');
+        usr.token = token; usr.sessionToken = token;
+        c.sessions[token] = { userId: uid, createdAt: Date.now() };
+        persistCore();
+        const hasPassword = Boolean(usr.passwordHash || usr.password || usr.passHash);
+        return res.json({ ok: true, token, needsPassword: !hasPassword, user: { userId: uid, name: usr.name || uid, email, avatar: usr.avatar } });
+      }
+    } catch (_) {
+      return res.status(500).json({ ok: false, error: 'Google ဆာဗာ ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်' });
+    }
+  });
+
+  app.post('/api/suite/auth/set-password', (req, res) => {
+    const sa = authStudio(req), u = authShop(req);
+    const actor = sa || u;
+    if (!actor) return res.status(401).json({ ok: false, error: 'အကောင့်ဝင်ရောက်ရန် လိုအပ်ပါသည်' });
+
+    const newPw = String(req.body?.password || '').trim();
+    const curPw = String(req.body?.currentPassword || '').trim();
+    if (newPw.length < 6) return res.status(400).json({ ok: false, error: 'စကားဝှက်သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်' });
+
+    const hasExisting = Boolean(actor.passwordHash || actor.password || actor.passHash);
+    if (hasExisting && curPw && !verifyActorPassword(actor, curPw)) {
+      return res.status(403).json({ ok: false, error: 'လက်ရှိစကားဝှက် မမှန်ကန်ပါ' });
+    }
+    if (hasExisting && !curPw) {
+      return res.status(400).json({ ok: false, error: 'စကားဝှက်ပြောင်းရန် လက်ရှိစကားဝှက် ထည့်ပါ' });
+    }
+
+    let hashed = '';
+    if (bcrypt) { try { hashed = bcrypt.hashSync(newPw, 10); } catch (_) {} }
+    if (!hashed) {
+      const salt = crypto.randomBytes(12).toString('hex');
+      hashed = `${salt}:${crypto.scryptSync(newPw, salt, 64).toString('hex')}`;
+    }
+    actor.passwordHash = hashed;
+    if ('password' in actor) delete actor.password;
+    persistCore();
+    res.json({ ok: true, message: 'အကောင့်စကားဝှက် သတ်မှတ်ပြီးပါပြီ' });
   });
 }
 

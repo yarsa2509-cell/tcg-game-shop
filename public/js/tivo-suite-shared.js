@@ -315,6 +315,125 @@
   }
 
   // Runtime Anti-"Admin" Copy Sanitizer for Shop & Studio (Zero internal jargon in customer UI!)
+  
+  // =========================================================================
+  // FULL-WEBSITE AUTOMATIC TRANSLATION ENGINE (MY / EN / ZH / TH — EVERY PAGE)
+  // =========================================================================
+  const SITE_PHRASES = [
+    // Core Navigation & Headers
+    ['စတိုး', 'Store', '商店', 'ร้านค้า'],
+    ['ငွေဖြည့်', 'Wallet', '钱包', 'กระเป๋า'],
+    ['တိုက်ရိုက်', 'Live', '直播', 'ไลฟ์'],
+    ['ပွဲစဉ်', 'Arena', '赛事', 'แข่งขัน'],
+    ['ပရိုဖိုင်', 'Profile', '我的', 'โปรไฟล์'],
+    ['ကင်မရာ/စခရင်', 'Sources', '画面源', 'กล้อง/จอ'],
+    ['ပြိုင်ပွဲ', 'Match', '赛事', 'การแข่ง'],
+    ['အကောင့်နှင့် စက်တင်များ (Account & Settings)', 'Account & Settings', '账号与设置', 'บัญชีและการตั้งค่า'],
+    ['အကောင့်နှင့် စက်တင်များ', 'Account & Settings', '账号与设置', 'บัญชีและการตั้งค่า'],
+    // Profile Menu Items (Shop & Studio)
+    ['ပရိုဖိုင်နှင့် ဂိမ်း ID များ ပြင်ဆင်ရန်', 'Edit Profile & Game IDs', '编辑资料与游戏 ID', 'แก้ไขโปรไฟล์และ Game ID'],
+    ['အမည်၊ ဖုန်း၊ MLBB / PUBG / Free Fire ID', 'Name, Phone, MLBB / PUBG / Free Fire ID', '姓名、手机、游戏 ID', 'ชื่อ, เบอร์โทร, Game ID'],
+    ['မျက်နှာပြင် အလင်း/အမှောင် (Appearance)', 'Display Appearance', '外观主题', 'ธีมหน้าจอ'],
+    ['မျက်နှာပြင် အလင်း/အမှောင်', 'Display Appearance', '外观主题', 'ธีมหน้าจอ'],
+    ['အမှောင် (Dark Blue)', 'Dark Mode', '深色模式', 'โหมดมืด'],
+    ['အလင်း (Light Mode)', 'Light Mode', '浅色模式', 'โหมดสว่าง'],
+    ['ဘာသာစကား (Language)', 'Language', '语言设置', 'ภาษา'],
+    ['ဘာသာစကား', 'Language', '语言设置', 'ภาษา'],
+    ['အသိပေးချက်နှင့် ဘာသာစကား', 'Notifications & Language', '通知与语言', 'การแจ้งเตือนและภาษา'],
+    ['နိုတီနှင့် ဘာသာစကားစနစ်', 'Notifications & Language', '通知与语言', 'การแจ้งเตือนและภาษา'],
+    ['စကားဝှက် ပြောင်းရန်', 'Change Password', '修改密码', 'เปลี่ยนรหัสผ่าน'],
+    ['Password ပြောင်းရန်', 'Change Password', '修改密码', 'เปลี่ยนรหัสผ่าน'],
+    ['အကောင့်လုံခြုံရေး စကားဝှက်အသစ် သတ်မှတ်ရန်', 'Set a new account security password', '设置新的账号安全密码', 'ตั้งค่ารหัสผ่านความปลอดภัยใหม่'],
+    ['အပ်ဒိတ် စစ်ဆေးရန်', 'Check for Updates', '检查更新', 'ตรวจสอบอัปเดต'],
+    ['အက်ပ် အပ်ဒိတ် (App Update)', 'App Update', '应用更新', 'อัปเดตแอป'],
+    ['TIVO SHOP ထည့်သွင်းရန်', 'Download TIVO SHOP', '下载 TIVO SHOP', 'ดาวน์โหลด TIVO SHOP'],
+    ['TIVO SHOP ဒေါင်းလုဒ်', 'Download TIVO SHOP', '下载 TIVO SHOP', 'ดาวน์โหลด TIVO SHOP'],
+    ['ဖုန်းထဲ ထည့်သွင်းခြင်းနှင့် APK ဒေါင်းလုဒ်', 'Install app & download Android APK', '安装应用与下载 Android APK', 'ติดตั้งแอปและดาวน์โหลด Android APK'],
+    ['တရားဝင် Blue Mark လျှောက်ထားရန်', 'Blue Mark Verification', '官方蓝标认证', 'ยืนยันตัวตน Blue Mark'],
+    ['TIVO SHOP အကြောင်း', 'About TIVO SHOP', '关于 TIVO SHOP', 'เกี่ยวกับ TIVO SHOP'],
+    ['တရားဝင် ဆက်သွယ်ရန်', 'Official Contacts', '官方联系方式', 'ช่องทางติดต่ออย่างเป็นทางการ'],
+    ['အကောင့်ထွက်မည်', 'Sign Out', '退出登录', 'ออกจากระบบ'],
+    ['အကောင့်မှ ထွက်မည်', 'Sign Out', '退出登录', 'ออกจากระบบ'],
+    // Social Stats & Devices
+    ['စောင့်ကြည့်နေသည်', 'Following', '关注', 'กำลังติดตาม'],
+    ['စောင့်ကြည့်သူ', 'Followers', '粉丝', 'ผู้ติดตาม'],
+    ['Like အရေအတွက်', 'Likes', '获赞', 'ถูกใจ'],
+    ['Video အရေအတွက်', 'Videos', '视频', 'วิดีโอ'],
+    ['ဝင်ရောက်ထားသော ဖုန်း/စက်များ', 'Logged-in Devices', '已登录设备', 'อุปกรณ์ที่เข้าสู่ระบบ'],
+    ['ဖုန်းအမျိုးအစားနှင့် ဝင်ရောက်ချိန် ကြည့်ရန်', 'View phone models & exact login times', '查看设备型号与登录时间', 'ดูรุ่นอุปกรณ์และเวลาเข้าสู่ระบบ'],
+    ['1 လ အခမဲ့', '1-Month Free', '免费 1 个月', 'ฟรี 1 เดือน'],
+    // Store, Wallet, Live, Arena, Support
+    ['ဂိမ်းအားလုံး', 'All Games', '全部游戏', 'เกมทั้งหมด'],
+    ['ငွေဖြည့်ရန်', 'Top Up', '充值', 'เติมเงิน'],
+    ['ငွေထုတ်ရန်', 'Withdraw', '提现', 'ถอนเงิน'],
+    ['ငွေလက်ကျန်', 'Balance', '余额', 'ยอดเงินคงเหลือ'],
+    ['အော်ဒါမှတ်တမ်း', 'Order History', '订单记录', 'ประวัติคำสั่งซื้อ'],
+    ['လက်ဆောင်ပေး', 'Send Gift', '赠送礼物', 'ส่งของขวัญ'],
+    ['အသဲပေး', 'Like', '点赞', 'ถูกใจ'],
+    ['တိုင်ကြား', 'Report', '举报', 'รายงาน'],
+    ['ပေးပို့မည်', 'Send', '发送', 'ส่ง'],
+    ['သိမ်းဆည်းမည်', 'Save', '保存', 'บันทึก'],
+    ['ပိတ်မည်', 'Close', '关闭', 'ปิด'],
+    ['ကျော်မည်', 'Skip', '跳过', 'ข้าม'],
+    ['နောက်သို့', 'Back', '上一步', 'ย้อนกลับ'],
+    ['ရှေ့ဆက်မည်', 'Next', '下一步', 'ถัดไป'],
+    ['ဒေါင်းလုဒ်', 'Download', '下载', 'ดาวน์โหลด'],
+    ['အပ်ဒိတ်လုပ်မည်', 'Update Now', '立即更新', 'อัปเดตตอนนี้'],
+    // Studio Broadcast / Sources / Match
+    ['Live စတင်မည်', 'GO LIVE', '开始直播', 'เริ่มไลฟ์'],
+    ['Live ရပ်မည်', 'END STREAM', '结束直播', 'หยุดไลฟ์'],
+    ['ကင်မရာ ဖွင့်မည်', 'Open Camera', '开启摄像头', 'เปิดกล้อง'],
+    ['စခရင် ဖမ်းမည်', 'Screen Capture', '屏幕录制', 'จับภาพหน้าจอ'],
+    ['အဆင့်ဆင့် စတင်', 'Step-by-Step', '分步设置', 'ตั้งค่าทีละขั้น'],
+    ['LIVE CHAT & GIFTS', 'LIVE CHAT & GIFTS', '实时聊天与礼物', 'แชทสดและของขวัญ'],
+    ['Live အချက်အလက်', 'Live Details', '直播信息', 'ข้อมูลไลฟ์'],
+    ['Live ခေါင်းစဉ်', 'Live Title', '直播标题', 'หัวข้อไลฟ์'],
+    ['Live အမျိုးအစား', 'Live Category', '直播类型', 'ประเภทไลฟ์'],
+    ['Live သို့ ချက်ချင်း Sync', 'Sync to Live', '立即同步直播', 'ซิงค์ไปยังไลฟ์'],
+    ['စခရင်ပေါ်တင်မည့် ပုံ / Banner', 'On-Screen Banner / Logo', '屏幕横幅 / 图标', 'แบนเนอร์ / โลโก้บนหน้าจอ'],
+    ['အသိပေးချက်များ (Notifications)', 'Notifications', '消息通知', 'การแจ้งเตือน'],
+    ['အားလုံးဖတ်ပြီး', 'Mark All Read', '全部已读', 'อ่านทั้งหมด'],
+    ['ဖုန်းနိုတီ ဖွင့်မည်', 'Enable Push', '开启推送', 'เปิดแจ้งเตือน'],
+  ];
+
+  const LANG_IDX = { my: 0, en: 1, zh: 2, th: 3 };
+  const PHRASE_MAP = new Map();
+  SITE_PHRASES.forEach((row) => {
+    row.forEach((variant) => {
+      const k = String(variant || '').trim();
+      if (k && !PHRASE_MAP.has(k)) PHRASE_MAP.set(k, row);
+    });
+  });
+
+  function applyFullSiteLanguage(root = document.body) {
+    if (!root) return;
+    const tIdx = LANG_IDX[getLang()] ?? 0;
+    try {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const p = node.parentElement;
+        if (!p || p.tagName === 'SCRIPT' || p.tagName === 'STYLE' || p.tagName === 'OPTION') continue;
+        const raw = node.nodeValue;
+        const trimmed = raw ? raw.trim() : '';
+        if (!trimmed || trimmed.length > 90) continue;
+        const row = PHRASE_MAP.get(trimmed);
+        if (row && row[tIdx] && row[tIdx] !== trimmed) {
+          node.nodeValue = raw.replace(trimmed, row[tIdx]);
+        }
+      }
+      root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
+        const ph = (el.getAttribute('placeholder') || '').trim();
+        const row = PHRASE_MAP.get(ph);
+        if (row && row[tIdx] && row[tIdx] !== ph) el.setAttribute('placeholder', row[tIdx]);
+      });
+    } catch (_) {}
+  }
+
+  window.addEventListener('tivo:lang-changed', () => {
+    applyFullSiteLanguage(document.body);
+  });
+
   function sanitizeVisibleAdminWords() {
     if (isAdmin) return;
     try {
@@ -823,6 +942,108 @@
       remember: Boolean(localStorage.getItem(remKey)),
       err: '',
       busy: false,
+      shopAccount: null,
+      googleClientId: '',
+    };
+
+    // Detect active TIVO SHOP account on Studio Login for Google-style 1-Tap Account Chooser!
+    if (isSt) {
+      const stk = getShopToken();
+      const hdrs = stk ? { Authorization: `Bearer ${stk}`, 'x-auth-token': stk } : {};
+      fetch(api('/api/suite/shop/me'), { headers: hdrs, credentials: 'include', cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.ok && d.userId) {
+            state.shopAccount = { userId: d.userId, name: d.name || d.userId, email: d.email || '', avatar: d.avatar || '/assets/images/tivo-logo.png?v=4516' };
+            render();
+          }
+        }).catch(() => {});
+    }
+    // Load real Google Client ID for working Google Sign-In!
+    fetch(api('/api/suite/auth/google-config'), { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && d.clientId) {
+          state.googleClientId = d.clientId;
+          mountRealGoogleGsi();
+        }
+      }).catch(() => {});
+
+    let gsiInited = false;
+    const handleGoogleCredential = async (resp) => {
+      const cred = resp?.credential;
+      if (!cred) return;
+      state.busy = true; showErr(''); render();
+      try {
+        const r = await (await fetch(api('/api/suite/auth/google'), {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+          body: JSON.stringify({ platform: isSt ? 'studio' : 'shop', credential: cred }),
+        })).json();
+        if (r.ok && r.token) {
+          if (isSt) {
+            localStorage.setItem('tivo_studio_token', r.token);
+            localStorage.setItem('studio_token', r.token);
+          } else {
+            localStorage.setItem('tivo_token', r.token);
+            localStorage.setItem('tcg_token', r.token);
+            localStorage.setItem('tcg_user_token', r.token);
+          }
+          if (r.needsPassword) {
+            state.busy = false; render();
+            toast('Google ဖြင့် ဝင်ရောက်ပြီးပါပြီ — အကောင့်စကားဝှက် သတ်မှတ်ပါ', 'success');
+            openSetPasswordModal({
+              required: true,
+              onDone: () => location.replace(isSt ? '/studio.html' : '/profile.html'),
+            });
+          } else {
+            toast('Google ဖြင့် ဝင်ရောက်ပြီးပါပြီ', 'success');
+            setTimeout(() => location.replace(isSt ? '/studio.html' : '/profile.html'), 380);
+          }
+        } else {
+          state.busy = false; render();
+          showErr(r.error || 'Google ဖြင့် ဝင်ရောက်မှု မအောင်မြင်ပါ');
+        }
+      } catch (_) {
+        state.busy = false; render();
+        showErr('Google ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်');
+      }
+    };
+
+    const mountRealGoogleGsi = () => {
+      if (!state.googleClientId) return;
+      const runInit = () => {
+        if (!window.google?.accounts?.id) return;
+        if (!gsiInited) {
+          gsiInited = true;
+          try {
+            window.google.accounts.id.initialize({
+              client_id: state.googleClientId,
+              callback: handleGoogleCredential,
+              auto_select: false,
+              cancel_on_tap_outside: true,
+            });
+          } catch (_) {}
+        }
+        const slot = shell.querySelector('#tsMinGsiOverlay');
+        if (slot && !slot.dataset.rendered) {
+          slot.dataset.rendered = '1';
+          try {
+            window.google.accounts.id.renderButton(slot, {
+              type: 'standard', theme: 'outline', size: 'large', width: Math.max(160, slot.offsetWidth || 260),
+            });
+          } catch (_) {}
+        }
+      };
+      if (window.google?.accounts?.id) { runInit(); return; }
+      if (!document.querySelector('script[src*="accounts.google.com/gsi/client"]')) {
+        const sc = document.createElement('script');
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true; sc.defer = true;
+        sc.onload = () => setTimeout(runInit, 120);
+        document.head.appendChild(sc);
+      } else {
+        setTimeout(runInit, 450);
+      }
     };
 
     const ICO_MAIL = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>';
@@ -849,33 +1070,20 @@
       }
     };
 
-    new MutationObserver(() => {
-      const errNode = Array.from(nativeScope.querySelectorAll('[id*="Err"], [id*="Alert"], [id*="Msg"], .alert, .err, .st-auth-err')).find((el) => {
-        const tx = (el.textContent || '').trim();
-        return tx.length > 3 && !/display:\s*none/i.test(el.getAttribute('style') || '') && !el.classList.contains('hidden');
-      });
-      if (errNode) {
-        const tx = errNode.textContent.trim();
-        if (tx && tx !== state.err) {
-          state.busy = false;
-          showErr(tx);
-          const cta = shell.querySelector('#tsMinSubmit');
-          if (cta) cta.disabled = false;
-        }
-      }
-    }).observe(nativeScope, { childList: true, characterData: true, subtree: true, attributes: true });
+    // Clean error handling: errors ONLY show when user submits and server returns an error!
 
     const triggerNativeGoogle = () => {
+      if (state.googleClientId && window.google?.accounts?.id) {
+        try {
+          mountRealGoogleGsi();
+          window.google.accounts.id.prompt();
+          return;
+        } catch (_) {}
+      }
       const gBtn = nativeScope.querySelector('#stAuthGoogleBtn, #stGoogleLoginBtn, #googleLoginBtn, #authGoogleBtn')
         || Array.from(nativeScope.querySelectorAll('button, [role="button"]')).find((b) => /google|gmail/i.test((b.textContent || '') + ' ' + (b.id || '')));
-      if (gBtn) {
-        gBtn.click();
-        return;
-      }
-      if (window.google?.accounts?.id?.prompt) {
-        try { window.google.accounts.id.prompt(); return; } catch (_) {}
-      }
-      toast('Google ဝင်ရောက်မှု မဖွင့်ရသေးပါ — Email ဖြင့် တိုက်ရိုက်ဝင်နိုင်ပါသည်', 'warning');
+      if (gBtn) { gBtn.click(); return; }
+      toast('Google ဝင်ရောက်မှု ချိတ်ဆက်နေသည် — ခဏစောင့်ပြီး ထပ်နှိပ်ပါ သို့မဟုတ် Email ဖြင့် ဝင်ပါ', 'warning');
     };
 
     const triggerShopSso = async () => {
@@ -977,7 +1185,7 @@
 
     const render = () => {
       const lang = getLang();
-      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515';
+      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4516' : '/assets/images/tivo-logo.png?v=4516';
       const titleTxt = mode === 'shop_sso' ? tr('authShopSsoTitle') : (mode === 'signup' ? tr('authSignupTitle') : tr('authWelcome'));
       const subTxt = mode === 'shop_sso' ? tr('authShopSsoSub') : (mode === 'signup' ? tr('authSignupSub') : tr('authWelcomeSub'));
       const ctaTxt = mode === 'shop_sso' ? tr('authShopSsoBtn') : (mode === 'signup' ? tr('authSignupBtn') : tr('authLoginBtn'));
@@ -1011,6 +1219,15 @@
           <p class="ts-min-sub">${esc(subTxt)}</p>
 
           <div id="tsMinErrBox" class="ts-min-err ${state.err ? 'show' : ''}">${state.err ? `${STATUS_ICONS.error}<span>${esc(state.err)}</span>` : ''}</div>
+
+          ${(isSt && mode === 'login' && state.shopAccount) ? `<button type="button" id="tsMinShopQuickChip" class="ts-shop-acct-chip">
+            <img class="ts-shop-acct-av" src="${esc(state.shopAccount.avatar)}" alt=""/>
+            <span class="ts-shop-acct-meta">
+              <strong>${esc(state.shopAccount.name)} (${esc(state.shopAccount.userId)})</strong>
+              <small>TIVO SHOP ဖြင့် ဆက်လက်ဝင်မည်</small>
+            </span>
+            <span style="color:#34D399;flex-shrink:0;">${ICO_ARROW}</span>
+          </button>` : ''}
 
           <form id="tsMinForm" novalidate>
             ${mode === 'signup' ? `<div class="ts-min-field">
@@ -1050,8 +1267,11 @@
           ${mode !== 'shop_sso' ? `
             <div class="ts-min-div"><span>${esc(tr('authOrWith'))}</span></div>
             <div class="ts-min-providers ${isSt ? 'cols-2' : 'cols-1'}">
-              <button type="button" id="tsMinGoogleBtn" class="ts-min-prov-btn">${ICO_GOOGLE}<span>${esc(isSt ? tr('authGoogleShort') : tr('authGoogleBtn'))}</span></button>
-              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4515" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
+              <div class="ts-gsi-wrap">
+                <button type="button" id="tsMinGoogleBtn" class="ts-min-prov-btn">${ICO_GOOGLE}<span>${esc(isSt ? tr('authGoogleShort') : tr('authGoogleBtn'))}</span></button>
+                <div id="tsMinGsiOverlay" class="ts-gsi-overlay"></div>
+              </div>
+              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4516" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
             </div>
             <div class="ts-min-switch">
               <span>${esc(mode === 'signup' ? tr('authHaveAcc') : tr('authNoAcc'))}</span>
@@ -1065,8 +1285,7 @@
         </div>
 
         ${isSt ? `<div class="ts-min-extra-foot">
-          <button type="button" id="tsMinCasterBtn" class="ts-min-foot-pill">${esc(tr('authCasterLink'))}</button>
-          <button type="button" id="tsMinApkLink" class="ts-min-foot-pill">TIVO-STUDIO.apk</button>
+          <button type="button" id="tsMinApkLink" class="ts-min-foot-pill">TIVO STUDIO APK ဒေါင်းလုဒ်</button>
         </div>` : ''}
       `;
 
@@ -1088,6 +1307,8 @@
       shell.querySelector('#tsMinForm')?.addEventListener('submit', (e) => { e.preventDefault(); submitNativeAuth(); });
       shell.querySelector('#tsMinGoogleBtn')?.addEventListener('click', triggerNativeGoogle);
       shell.querySelector('#tsMinShopBtn')?.addEventListener('click', triggerShopSso);
+      shell.querySelector('#tsMinShopQuickChip')?.addEventListener('click', triggerShopSso);
+      if (state.googleClientId) setTimeout(mountRealGoogleGsi, 30);
       shell.querySelector('#tsMinModeToggle')?.addEventListener('click', () => { mode = mode === 'login' ? 'signup' : 'login'; state.err = ''; render(); });
       shell.querySelector('#tsMinBackEmail')?.addEventListener('click', () => { mode = 'login'; state.err = ''; render(); });
       shell.querySelector('#tsMinApkLink')?.addEventListener('click', () => openPlayStoreApkCard({ platform: 'studio' }));
@@ -1402,6 +1623,61 @@
   // =========================================================================
   // 3-STEP BLUE MARK VERIFICATION WIZARD (REAL CAMERA FACE SCAN + 1-MO FREE + 1-3 MO PAID)
   // =========================================================================
+  
+  // Clean Set-Password Modal for Google-Signed-In Accounts (Required for Blue Mark & 2nd-Phone Security!)
+  function openSetPasswordModal({ required = false, onDone = null } = {}) {
+    document.getElementById('tsSetPwModal')?.remove();
+    const ov = document.createElement('div');
+    ov.id = 'tsSetPwModal';
+    ov.className = 'ts-modal-ov';
+    ov.style.zIndex = '11250';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
+      <div class="ts-modal-hdr">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span class="ts-ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <strong style="font-size:15px;color:#FFFFFF;">အကောင့်စကားဝှက် သတ်မှတ်ရန်</strong>
+        </div>
+        ${!required ? '<button type="button" id="tsSpwX" class="ts-close-x" aria-label="Close">✕</button>' : ''}
+      </div>
+      <div class="ts-card" style="font-size:12.5px;color:#CBD5E1;line-height:1.55;">
+        Google အကောင့်ဖြင့် ဝင်ရောက်ထားသောကြောင့် Blue Mark လျှောက်ထားခြင်းနှင့် ဖုန်း ၂ လုံး လုံခြုံရေးအတွက် အကောင့်စကားဝှက် (အနည်းဆုံး ၆ လုံး) သတ်မှတ်ထားပါ။
+      </div>
+      <label class="ts-lbl">စကားဝှက်အသစ် (အနည်းဆုံး ၆ လုံး) *</label>
+      <input id="tsSpw1" type="password" class="ts-input" placeholder="စကားဝှက်အသစ်"/>
+      <label class="ts-lbl">စကားဝှက် ထပ်မံအတည်ပြုပါ *</label>
+      <input id="tsSpw2" type="password" class="ts-input" placeholder="စကားဝှက် ထပ်မံထည့်ပါ"/>
+      <div id="tsSpwMsg" class="ts-field-msg is-hint"></div>
+      <button type="button" id="tsSpwSave" class="ts-btn ts-btn-primary ts-btn-block" style="margin-top:12px;">စကားဝှက် သိမ်းဆည်းမည်</button>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsSpwX')?.addEventListener('click', () => ov.remove());
+    ov.querySelector('#tsSpwSave').onclick = async () => {
+      const p1 = ov.querySelector('#tsSpw1').value.trim();
+      const p2 = ov.querySelector('#tsSpw2').value.trim();
+      const msg = ov.querySelector('#tsSpwMsg');
+      if (p1.length < 6) { msg.className = 'ts-field-msg is-invalid'; msg.textContent = 'စကားဝှက်သည် အနည်းဆုံး ၆ လုံး ရှိရပါမည်'; return; }
+      if (p1 !== p2) { msg.className = 'ts-field-msg is-invalid'; msg.textContent = 'စကားဝှက် ၂ ခု မကိုက်ညီပါ'; return; }
+      const btn = ov.querySelector('#tsSpwSave'); btn.disabled = true;
+      try {
+        const r = await (await fetch(api('/api/suite/auth/set-password'), {
+          method: 'POST', headers: authHdr(), credentials: 'include',
+          body: JSON.stringify({ password: p1 }),
+        })).json();
+        if (r.ok) {
+          toast(r.message || 'အကောင့်စကားဝှက် သတ်မှတ်ပြီးပါပြီ', 'success');
+          ov.remove();
+          if (typeof onDone === 'function') onDone();
+        } else {
+          msg.className = 'ts-field-msg is-invalid'; msg.textContent = r.error || 'မအောင်မြင်ပါ';
+          btn.disabled = false;
+        }
+      } catch (_) {
+        msg.className = 'ts-field-msg is-invalid'; msg.textContent = 'ချိတ်ဆက်မှု အမှား';
+        btn.disabled = false;
+      }
+    };
+  }
+
   async function openBlueMarkWizard() {
     // Let server verify token or session cookie directly so logged-in users are never falsely blocked
     document.getElementById('tsBlueMarkModal')?.remove();
@@ -1411,7 +1687,7 @@
     ov.innerHTML = `<div class="ts-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div style="display:flex;align-items:center;gap:10px;"><span class="ts-bm-crest" style="width:36px;height:36px;border-radius:11px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.4l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"/></svg></span><div><strong style="display:block;font-size:15px;">တရားဝင် Blue Mark အတည်ပြုစနစ်</strong><small style="color:#7DD3FC;font-size:11px;">1-Month Free Trial • Live Face Scan</small></div></div>
-        <button type="button" id="tsBmX" class="ts-btn ts-btn-sm">✕</button>
+        <button type="button" id="tsBmX" class="ts-close-x" aria-label="Close">✕</button>
       </div>
       <div id="tsBmBody" style="font-size:13px;color:#CBD5E1;padding:10px 0;">အချက်အလက် စစ်ဆေးနေသည်...</div>
     </div>`;
@@ -1450,7 +1726,7 @@
       }
 
       const banks = cfgRes?.banks || [];
-      const form = { fullName: '', age: '', phone: '', gmail: '', securityPin: '', facePhotoBase64: '', faceLivenessScore: 0, faceSharpnessScore: 0, isFreeTrial: Boolean(stRes.trialEligible), planMonths: 1, paymentMethod: 'bank', bankName: banks[0]?.name || 'KBZPay', txId: '', slipBase64: '' };
+      const form = { fullName: '', age: '', phone: '', gmail: '', accountPassword: '', facePhotoBase64: '', faceLivenessScore: 0, faceSharpnessScore: 0, isFreeTrial: Boolean(stRes.trialEligible), planMonths: 1, paymentMethod: 'bank', bankName: banks[0]?.name || 'KBZPay', txId: '', slipBase64: '' };
       let step = 1;
 
       const renderStep = () => {
@@ -1470,14 +1746,19 @@
             </div>
             <label class="ts-lbl">Gmail လိပ်စာ *</label>
             <input id="bmGmail" type="email" class="ts-input" value="${esc(form.gmail)}" placeholder="Gmail လိပ်စာ"/>
-            <label class="ts-lbl">အကောင့်လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး) *</label>
-            <input id="bmPin" type="password" maxlength="6" class="ts-input" value="${esc(form.securityPin)}" placeholder="လုံခြုံရေး PIN (ဂဏန်း ၆ လုံး)"/>
+            ${stRes.hasPassword === false ? `<div class="ts-card" style="border-color:rgba(245,158,11,0.55);background:rgba(245,158,11,0.12);margin-top:8px;">
+              <strong style="display:block;font-size:12.5px;color:#FBBF24;">Google အကောင့်အတွက် စကားဝှက် မသတ်မှတ်ရသေးပါ</strong>
+              <div style="font-size:11.5px;color:#E2E8F0;margin:4px 0 8px;">Blue Mark လျှောက်ထားရန် လက်ရှိအကောင့်စကားဝှက် ကိုက်ညီရန်လိုအပ်ပါသည်။</div>
+              <button type="button" id="bmSetPwNow" class="ts-btn ts-btn-gold ts-btn-sm">စကားဝှက် အခုသတ်မှတ်မည်</button>
+            </div>` : `<label class="ts-lbl">လက်ရှိ အကောင့်စကားဝှက် (Account Password) *</label>
+            <input id="bmPin" type="password" class="ts-input" value="${esc(form.accountPassword)}" placeholder="လက်ရှိအသုံးပြုနေသော အကောင့်စကားဝှက်"/>`}
             <div id="bmValMsg" class="ts-field-msg is-hint">အချက်အလက်အားလုံး အမှန်ဖြည့်ပြီး ရှေ့ဆက်မည် နှိပ်ပါ</div>
             <div class="ts-wizard-foot" style="margin-top:12px;">
               <button type="button" id="bmCancel1" class="ts-btn ts-btn-ghost ts-btn-sm">ပိတ်မည်</button>
               <button type="button" id="bmNext1" class="ts-btn ts-btn-primary">ရှေ့ဆက်မည်</button>
             </div>`;
           body.querySelector('#bmCancel1').onclick = closeAll;
+          body.querySelector('#bmSetPwNow')?.addEventListener('click', () => openSetPasswordModal({ onDone: () => { stRes.hasPassword = true; renderStep(); } }));
           const setFieldState = (id, ok) => {
             const el = body.querySelector(id);
             if (!el) return;
@@ -1489,13 +1770,13 @@
             form.age = body.querySelector('#bmAge').value.trim();
             form.phone = body.querySelector('#bmPhone').value.trim();
             form.gmail = body.querySelector('#bmGmail').value.trim();
-            form.securityPin = body.querySelector('#bmPin').value.trim();
+            form.accountPassword = (body.querySelector('#bmPin')?.value || '').trim();
             const minA = Number(stRes.minAge || 16);
             const okName = form.fullName.length >= 2;
             const okAge = Number(form.age) >= minA && Number(form.age) <= 100;
             const okPhone = form.phone.length >= 7;
             const okMail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.gmail);
-            const okPin = /^\d{6}$/.test(form.securityPin);
+            const okPin = stRes.hasPassword !== false && form.accountPassword.length >= 4;
             setFieldState('#bmName', okName);
             setFieldState('#bmAge', okAge);
             setFieldState('#bmPhone', okPhone);
@@ -1506,7 +1787,7 @@
               : !okAge ? `အသက် ${minA} နှစ်နှင့်အထက် ဖြစ်ရပါမည်`
               : !okPhone ? 'ဖုန်းနံပါတ် အမှန်ထည့်သွင်းပါ'
               : !okMail ? 'Gmail လိပ်စာ ပုံစံမမှန်ပါ'
-              : !okPin ? 'လုံခြုံရေး PIN ဂဏန်း ၆ လုံး ထည့်သွင်းပါ' : '';
+              : !okPin ? (stRes.hasPassword === false ? 'စကားဝှက် အရင်သတ်မှတ်ပါ' : 'လက်ရှိ အကောင့်စကားဝှက် ထည့်သွင်းပါ') : '';
             if (err) {
               if (msgEl) { msgEl.className = 'ts-field-msg is-invalid'; msgEl.textContent = err; }
               if (showToast) toast(err, 'error');
@@ -1860,9 +2141,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.15.0';
+    const CURRENT_VER = '45.16.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4516' : '/assets/images/tivo-logo.png?v=4516';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -1871,7 +2152,7 @@
         <span class="ts-upd-title">${appName} • အပ်ဒိတ်</span>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
           <button type="button" id="tsUpdRecheck" class="ts-btn ts-btn-sm">ပြန်စစ်</button>
-          <button type="button" id="tsUpdX" class="ts-btn ts-btn-sm" style="min-width:34px;padding:0;" aria-label="Close">✕</button>
+          <button type="button" id="tsUpdX" class="ts-close-x" aria-label="Close">✕</button>
         </div>
       </div>
       <div id="tsUpdBody" style="font-size:13px;color:#CBD5E1;">စစ်ဆေးနေသည်...</div>
@@ -1885,7 +2166,7 @@
       try {
         const d = await (await fetch(api(`/api/suite/release-info?platform=${pl}&t=${Date.now()}`), { cache: 'no-store' })).json();
         const rel = d?.release;
-        if (!d?.ok || !rel || !rel.enabled) {
+        if (!d?.ok || !rel || !rel.enabled || !isNewAdminRelease(rel, CURRENT_VER)) {
           body.innerHTML = `<div class="ts-upd-hero latest">
             <img class="ts-upd-logo" src="${appLogo}" alt="${appName}"/>
             <div style="min-width:0;flex:1;">
@@ -1927,6 +2208,7 @@
         body.querySelector('#tsUpdWeb').onclick = () => {
           body.querySelector('#tsUpdWeb').disabled = true;
           body.querySelector('#tsUpdApkBtn').disabled = true;
+          if (rel.releaseId) localStorage.setItem(`tivo_applied_rel_${pl}`, String(rel.releaseId));
           runWebUpdateWithProgress(body.querySelector('#tsUpdProg'), rel.latestVersion);
         };
       } catch (_) {
@@ -2029,7 +2311,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4516' : '/assets/images/tivo-logo.png?v=4516';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -2110,13 +2392,31 @@
     ov.querySelectorAll('.ts-nf-upd').forEach((b) => { b.onclick = () => { ov.remove(); openOfficialUpdateModal(platformName); }; });
   }
 
+  function isNewAdminRelease(rel, currentVer = '45.16.0') {
+    if (!rel || !rel.enabled || !rel.releaseId) return false;
+    const appliedId = localStorage.getItem(`tivo_applied_rel_${platformName}`) || '';
+    if (appliedId && appliedId === String(rel.releaseId)) return false;
+    // Also check if release version is older than current build unless freshly re-published
+    const cmp = (a, b) => {
+      const pa = String(a || '0').split('.').map((n) => parseInt(n, 10) || 0);
+      const pb = String(b || '0').split('.').map((n) => parseInt(n, 10) || 0);
+      for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+        if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
+      }
+      return 0;
+    };
+    if (cmp(rel.latestVersion, currentVer) < 0) return false;
+    return true;
+  }
+
   async function checkAdminPublishedUpdateQuietly() {
     if (isAdmin || isLiveWatchOrBroadcastActive()) return;
+    if (location.pathname.toLowerCase().includes('auth')) return;
     try {
       const d = await (await fetch(api(`/api/suite/release-info?platform=${platformName}`), { cache: 'no-store' })).json();
       const rel = d?.release;
-      if (!d?.ok || !rel || !rel.enabled) return;
-      const key = String(rel.releaseId || rel.latestVersion || '');
+      if (!d?.ok || !isNewAdminRelease(rel, '45.16.0')) return;
+      const key = String(rel.releaseId);
       if (sessionStorage.getItem(`ts_upd_seen_${platformName}_${key}`) === '1') return;
       sessionStorage.setItem(`ts_upd_seen_${platformName}_${key}`, '1');
       if (!isLiveWatchOrBroadcastActive()) openOfficialUpdateModal(platformName);
@@ -2126,7 +2426,8 @@
   function bootSharedUi() {
     upgradeAllFileInputs(document);
     sanitizeVisibleAdminWords();
-    setTimeout(sanitizeVisibleAdminWords, 1200);
+    applyFullSiteLanguage(document.body);
+    setTimeout(() => { sanitizeVisibleAdminWords(); applyFullSiteLanguage(document.body); }, 950);
     new MutationObserver(() => upgradeAllFileInputs(document)).observe(document.body, { childList: true, subtree: true });
     if (!isAdmin) {
       const bell = document.getElementById(isStudio ? 'stInboxBtn' : 'headerInboxBtn');
@@ -2214,6 +2515,16 @@
             fp.textContent = meta.badge;
             tivoEl.appendChild(fp);
           }
+          // Add matching seasonal pill on Studio Bottom-Nav Live Tab (identical to TIVO SHOP!)
+          const liveNav = document.querySelector('.st-bottom-nav [data-st-nav="broadcast"]');
+          if (liveNav && !document.getElementById('stNavFestTag')) {
+            const nt = document.createElement('span');
+            nt.id = 'stNavFestTag';
+            nt.className = 'st-bnav-fest-tag';
+            nt.style.background = meta.bg;
+            nt.textContent = meta.badge;
+            liveNav.appendChild(nt);
+          }
         }
       }
     }
@@ -2264,7 +2575,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4515' : '/assets/images/tivo-logo.png?v=4515');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4516' : '/assets/images/tivo-logo.png?v=4516');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -2274,7 +2585,7 @@
     ov.innerHTML = `<div class="ts-play-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <span class="ts-pill ts-pill-green">Official Verified App</span>
-        <button type="button" id="tsPlayClose" class="ts-btn ts-btn-sm" aria-label="Close">✕</button>
+        <button type="button" id="tsPlayClose" class="ts-close-x" aria-label="Close">✕</button>
       </div>
       <div class="ts-play-app-row">
         <img class="ts-play-icon" src="${esc(icon)}" alt="${esc(title)}"/>
@@ -2287,7 +2598,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.15.0</strong><small>Official</small></div>
+        <div><strong>v45.16.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -2324,7 +2635,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4515')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4516')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>
@@ -2387,6 +2698,7 @@
   }
 
   window.TIVO_SUITE = {
+    openSetPasswordModal, applyFullSiteLanguage, isNewAdminRelease,
     setLang, mountMinimalAuthScreen,
     STATUS_ICONS, statusBadge, renderStepper, openStepWizard, openOnboardingTour, sanitizeVisibleAdminWords,
     getLang, tr, fmtDateTimeSec, openDevicesModal,
