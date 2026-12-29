@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.7.0 • Official Verified Production';
+        aboutSub.textContent = 'TIVO SHOP • v45.8.0 • Official Verified Production';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.7.0';
+      if (aboutVal) aboutVal.textContent = 'v45.8.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.7.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.8.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -448,27 +448,22 @@
       topBox.querySelector('#tsProfAppealBtn')?.addEventListener('click', () => S.openAppealModal(d.userId));
       topBox.querySelector('#tsShopBmTrialBtn')?.addEventListener('click', () => S.openBlueMarkWizard());
 
-      // B) BOTTOM BLOCK (AT THE VERY BOTTOM OF PROFILE PAGE — NEVER AT THE TOP!): Logged-in Phone Models & Reports
+      // B) BOTTOM BLOCK: Clean Clickable Row -> Opens Dedicated Logged-in Devices Screen!
       const botBox = document.createElement('section');
       botBox.id = 'tsUserBottomDevices';
-      botBox.style.cssText = 'width:100%;max-width:680px;margin:14px auto 28px;padding:0 12px;box-sizing:border-box;';
+      botBox.style.cssText = 'width:100%;max-width:680px;margin:12px auto 28px;padding:0 12px;box-sizing:border-box;';
       botBox.innerHTML = `
-        <div class="ts-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong style="font-size:13.5px;">ဝင်ရောက်ထားသော ဖုန်းအမျိုးအစားများ (${d.activeDeviceCount})</strong>
-              <div style="font-size:11.5px;color:${d.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">
-                ${d.twoDeviceWarning ? 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
-              </div>
-            </div>
-            ${d.activeDeviceCount >= 2 ? '<button type="button" id="tsKillDevs" class="ts-btn ts-btn-danger ts-btn-sm">အခြားစက် ထွက်ခိုင်း</button>' : ''}
-          </div>
-          <div style="margin-top:7px;font-size:12px;color:#CBD5E1;">
-            ${(d.devices || []).length ? (d.devices || []).map((dv) => `<div style="padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);"><strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} (${esc(dv.country || '-')})</div>`).join('') : '<div style="color:#94A3B8;">လက်ရှိဖုန်း စာရင်းသွင်းနေဆဲ...</div>'}
-          </div>
-        </div>
-        ${(d.reports || []).length ? `<div class="ts-card">
-          <strong style="font-size:13.5px;display:block;margin-bottom:6px;">တိုင်ကြားမှုနှင့် အစီရင်ခံစာ မှတ်တမ်း (${d.reports.length})</strong>
+        <button type="button" id="tsShopOpenDevScreen" class="ts-dev-row-btn">
+          <span class="ts-ico-box ${d.twoDeviceWarning ? 'red' : 'green'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+          <span style="flex:1;min-width:0;">
+            <strong style="display:block;font-size:13.5px;color:#FFFFFF;">${esc(S.tr('devicesTitle'))}</strong>
+            <small style="display:block;font-size:11.5px;color:${d.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">${esc(d.twoDeviceWarning ? S.tr('devicesSubWarn') : S.tr('devicesSubOk'))}</small>
+          </span>
+          <span class="ts-pill ${d.twoDeviceWarning ? 'ts-pill-red' : 'ts-pill-green'}">${d.activeDeviceCount || (d.devices || []).length}</span>
+          <span style="color:#64748B;font-size:18px;font-weight:800;">›</span>
+        </button>
+        ${(d.reports || []).length ? `<div class="ts-card" style="margin-top:10px;">
+          <strong style="font-size:13.5px;display:block;margin-bottom:6px;">တိုင်ကြားမှုနှင့် အစီရင်ခံစာ (${d.reports.length})</strong>
           ${d.reports.slice(0, 6).map((r) => `<div style="padding:7px 9px;margin-bottom:5px;border-radius:9px;background:#070C17;font-size:12px;">
             <strong>[${esc(r.category)}]</strong> ${esc(r.targetName)} — <span style="color:#38BDF8;">${esc(r.status)}</span>
             <div style="color:#CBD5E1;margin-top:2px;">${esc(r.reason)}</div>
@@ -476,11 +471,9 @@
           </div>`).join('')}
         </div>` : ''}`;
       pageMain.appendChild(botBox);
-      botBox.querySelector('#tsKillDevs')?.addEventListener('click', async () => {
-        const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
-        toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
-        location.reload();
-      });
+      botBox.querySelector('#tsShopOpenDevScreen').onclick = () => {
+        S.openDevicesModal(d.devices || [], Boolean(d.twoDeviceWarning), () => location.reload());
+      };
     } catch (_) {}
   }
 

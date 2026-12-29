@@ -505,3 +505,53 @@ input[type="file"].ts-file-hidden {
   color: #F87171 !important;
 }
 .st-prof-row { min-height: 60px !important; padding: 12px 14px !important; }
+
+/* === V45.8 FIXES FOR STUDIO LOGIN (1000025738) & MATCH TAB (1000025737) === */
+/* 1. Constrain logos/icons INSIDE #stAuthGate buttons so OAuth button icon NEVER blows up huge! */
+#stAuthGate button img {
+  width: 22px !important; height: 22px !important;
+  max-width: 22px !important; max-height: 22px !important;
+  border-radius: 6px !important; margin: 0 !important;
+  object-fit: contain !important; flex-shrink: 0 !important;
+}
+#stAuthGate button {
+  width: 100%; min-height: 46px !important; padding: 10px 14px !important;
+  line-height: 1.25 !important; text-align: center !important;
+}
+#stAuthGate .st-auth-tabs button, #stAuthGate [class*="auth-tab"] button {
+  min-height: 38px !important; width: auto !important;
+}
+#stAuthGate button[id*="Pw"], #stAuthGate button[id*="Eye"], #stAuthGate .pw-toggle {
+  width: auto !important; min-height: 32px !important; padding: 4px 12px !important;
+  display: inline-flex !important;
+}
+
+/* 2. Style ALL inputs (including <input id="..."> WITHOUT explicit type="text"!) in Match & Sources! */
+#stScreen-match input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#stScreen-sources input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#stScreen-help input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+  display: block !important; width: 100% !important; min-height: 42px !important;
+  padding: 10px 13px !important; margin: 4px 0 8px !important; border-radius: 10px !important;
+  background: var(--input) !important; color: var(--text) !important;
+  border: 1px solid var(--border) !important; font-size: 13.5px !important;
+  outline: none !important; box-sizing: border-box !important;
+}
+#stScreen-match input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+#stScreen-sources input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus {
+  border-color: var(--cyan) !important;
+}
+#stScreen-match button { min-height: 40px !important; padding: 8px 14px !important; }
+#stScreen-match [id*="ScoreAVal"], #stScreen-match [id*="ScoreBVal"],
+#stScreen-match input[type="number"] {
+  text-align: center !important; font-weight: 900 !important; font-size: 16px !important;
+}
+
+/* 3. TIVO SHOP-Style Festival Badge Pill inside Studio Header */
+.st-fest-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 900;
+  letter-spacing: 0.05em; color: #FFFFFF;
+  background: linear-gradient(135deg, #059669, #DC2626);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  margin-left: 6px; vertical-align: middle;
+}

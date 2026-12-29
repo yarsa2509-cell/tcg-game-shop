@@ -87,35 +87,27 @@
     const bmBan = document.getElementById('tsBmBanner');
     if (bmBan && (meData.verified || meData.blueMarkPending)) bmBan.style.display = 'none';
     
-    // Render Studio Logged-in Devices at the VERY BOTTOM of Studio Profile!
+    // Clean Clickable Bottom Row -> Opens Dedicated Logged-in Devices Screen!
     const profWrap = document.querySelector('#stScreen-profile .st-prof-wrap');
     if (profWrap) {
-      let devCard = document.getElementById('tsStudioBottomDevices');
-      if (!devCard) {
-        devCard = document.createElement('div');
-        devCard.id = 'tsStudioBottomDevices';
-        devCard.className = 'ts-card';
-        devCard.style.marginTop = '4px';
-        profWrap.appendChild(devCard);
+      let devBtn = document.getElementById('tsStudioBottomDevices');
+      if (!devBtn) {
+        devBtn = document.createElement('button');
+        devBtn.type = 'button';
+        devBtn.id = 'tsStudioBottomDevices';
+        devBtn.className = 'ts-dev-row-btn';
+        profWrap.appendChild(devBtn);
       }
       const devs = meData.devices || [];
-      devCard.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div>
-          <strong style="font-size:13.5px;">ဝင်ရောက်ထားသော ဖုန်းအမျိုးအစားများ (${meData.activeDeviceCount || devs.length})</strong>
-          <div style="font-size:11.5px;color:${meData.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">
-            ${meData.twoDeviceWarning ? 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်ရောက်နေပါသည်' : 'အကောင့်လုံခြုံရေး ပုံမှန်အခြေအနေ'}
-          </div>
-        </div>
-        ${(meData.activeDeviceCount || devs.length) >= 2 ? '<button type="button" id="tsStKillDevs" class="ts-btn ts-btn-danger ts-btn-sm">အခြားစက် ထွက်ခိုင်း</button>' : ''}
-      </div>
-      <div style="margin-top:7px;font-size:12px;color:#CBD5E1;">
-        ${devs.length ? devs.map((dv) => `<div style="padding:5px 0;border-top:1px solid rgba(148,163,184,0.12);"><strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} (${esc(dv.country || '-')})</div>`).join('') : '<div style="color:#94A3B8;">လက်ရှိဖုန်း စာရင်းသွင်းနေဆဲ...</div>'}
-      </div>`;
-      devCard.querySelector('#tsStKillDevs')?.addEventListener('click', async () => {
-        const r = await (await fetch(api('/api/suite/device/logout-others'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ deviceId: S.getDeviceId() }) })).json();
-        toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
-        refreshStudioMe();
-      });
+      const cnt = meData.activeDeviceCount || devs.length;
+      devBtn.innerHTML = `<span class="ts-ico-box ${meData.twoDeviceWarning ? 'red' : 'green'}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+        <span style="flex:1;min-width:0;">
+          <strong style="display:block;font-size:13.5px;color:#FFFFFF;">${esc(S.tr('devicesTitle'))}</strong>
+          <small style="display:block;font-size:11.5px;color:${meData.twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};margin-top:2px;">${esc(meData.twoDeviceWarning ? S.tr('devicesSubWarn') : S.tr('devicesSubOk'))}</small>
+        </span>
+        <span class="ts-pill ${meData.twoDeviceWarning ? 'ts-pill-red' : 'ts-pill-green'}">${cnt}</span>
+        <span style="color:#64748B;font-size:18px;font-weight:800;">›</span>`;
+      devBtn.onclick = () => S.openDevicesModal(devs, Boolean(meData.twoDeviceWarning), () => refreshStudioMe());
     }
 
     const bmGold = document.getElementById('tsBmGoldPill');
@@ -469,6 +461,11 @@
     // 1. Bulletproof #stAuthGate Polish & Working 1-Tap TIVO SHOP SSO Login!
     const gate = document.getElementById('stAuthGate');
     if (gate && !gate.dataset.tsGatePolished) {
+      gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
+        if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.8.0');
+        }
+      });
       gate.dataset.tsGatePolished = '1';
       // Fix empty tiny password toggle button so it shows readable text
       gate.querySelectorAll('button').forEach((b) => {
@@ -531,9 +528,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=457" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=458" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.7.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">Official Version v45.8.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Phone &amp; PC Live Streaming • Tournament Scoreboard • Creator Monetization • Blue Mark Verified Platform</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>

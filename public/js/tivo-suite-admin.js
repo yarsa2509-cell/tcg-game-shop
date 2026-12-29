@@ -2,16 +2,23 @@
   'use strict';
   if (!location.pathname.toLowerCase().includes('admin')) return;
 
-  let memPin = '', stateData = null;
-  function getAdminPin() {
-    if (memPin) return memPin;
-    for (const k of ['tivo_admin_pin', 'admin_pin', 'tcg_admin_pin', 'adm_pin']) {
-      const v = sessionStorage.getItem(k) || localStorage.getItem(k);
-      if (v && v.trim().length >= 4) { memPin = v.trim(); return memPin; }
+  let memPin = '', memToken = '', stateData = null, activeSysSub = 'update';
+  function getAdminCreds() {
+    if (!memPin) {
+      for (const k of ['tivo_admin_pin', 'admin_pin', 'tcg_admin_pin', 'adm_pin']) {
+        const v = sessionStorage.getItem(k) || localStorage.getItem(k);
+        if (v && v.trim().length >= 4) { memPin = v.trim(); break; }
+      }
+      const pi = document.querySelector('#admPinInput, #adminPinInput');
+      if (!memPin && pi && pi.value && pi.value.trim().length >= 4) memPin = pi.value.trim();
     }
-    const pi = document.querySelector('#admPinInput, #adminPinInput');
-    if (pi && pi.value && pi.value.trim().length >= 4) { memPin = pi.value.trim(); return memPin; }
-    return '';
+    if (!memToken) {
+      for (const k of ['tivo_admin_token', 'admin_token', 'tcg_admin_token', 'adm_token']) {
+        const v = sessionStorage.getItem(k) || localStorage.getItem(k);
+        if (v && v.trim().length >= 8) { memToken = v.trim(); break; }
+      }
+    }
+    return { pin: memPin, token: memToken };
   }
   const origFetch = window.fetch.bind(window);
   window.fetch = async (input, init) => {
@@ -19,20 +26,29 @@
     try {
       const h = init?.headers;
       if (h) {
-        const hp = typeof h.get === 'function' ? (h.get('x-admin-pin') || h.get('X-Admin-Pin')) : (h['x-admin-pin'] || h['X-Admin-Pin']);
-        if (hp && String(hp).trim().length >= 4 && !memPin) {
-          memPin = String(hp).trim();
-          setTimeout(loadAdminSuite, 150);
-        }
+        const g = (k) => (typeof h.get === 'function' ? h.get(k) : (h[k] || h[k.toLowerCase()] || h[k.toUpperCase()]));
+        const hp = g('x-admin-pin') || g('X-Admin-Pin');
+        const ht = g('x-admin-token') || g('X-Admin-Token') || String(g('authorization') || g('Authorization') || '').replace(/^Bearer\s+/i, '');
+        let got = false;
+        if (hp && String(hp).trim().length >= 4 && !memPin) { memPin = String(hp).trim(); got = true; }
+        if (ht && String(ht).trim().length >= 8 && !memToken) { memToken = String(ht).trim(); got = true; }
+        if (got && !u.includes('/api/suite/admin/')) setTimeout(loadAdminSuite, 180);
       }
     } catch (_) {}
     const res = await origFetch(input, init);
-    if (u.includes('/api/admin/login') && res.ok) {
+    if (u.includes('/api/admin/') && res.ok && !u.includes('/api/suite/')) {
       try {
-        const j = await res.clone().json();
-        if (j?.ok && init?.body) {
-          const p = JSON.parse(String(init.body));
-          if (p.pin) { memPin = String(p.pin).trim(); setTimeout(loadAdminSuite, 200); }
+        if (u.includes('/login')) {
+          const j = await res.clone().json();
+          if (j?.token) memToken = String(j.token).trim();
+          if (j?.adminToken) memToken = String(j.adminToken).trim();
+          if (init?.body) {
+            const p = JSON.parse(String(init.body));
+            if (p.pin) memPin = String(p.pin).trim();
+          }
+          setTimeout(loadAdminSuite, 220);
+        } else if (!stateData) {
+          setTimeout(loadAdminSuite, 300);
         }
       } catch (_) {}
     }
@@ -44,7 +60,21 @@
   }, true);
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const hdr = () => ({ 'Content-Type': 'application/json', 'x-admin-pin': getAdminPin() });
+  const fmtSec = (iso) => {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '-';
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  };
+  const hdr = () => {
+    const { pin, token } = getAdminCreds();
+    const out = { 'Content-Type': 'application/json' };
+    if (pin) out['x-admin-pin'] = pin;
+    if (token) { out['x-admin-token'] = token; out.Authorization = `Bearer ${token}`; }
+    return out;
+  };
+  const admFetch = (url, opts = {}) => origFetch(url, { credentials: 'include', ...opts, headers: { ...hdr(), ...(opts.headers || {}) } });
   const toast = (m, ok = true) => {
     document.querySelector('.ts-toast')?.remove();
     const d = document.createElement('div'); d.className = `ts-toast ${ok ? '' : 'err'}`;
@@ -93,9 +123,10 @@
 
   async function loadAdminSuite() {
     cleanExistingAdminLabels();
-    if (!getAdminPin()) return;
+    const _cr = getAdminCreds();
+    if (!_cr.pin && !_cr.token && !document.querySelector('#panel-overview:not(.hidden)')) return;
     try {
-      const r = await origFetch('/api/suite/admin/state', { headers: hdr(), cache: 'no-store' });
+      const r = await admFetch('/api/suite/admin/state', { headers: hdr(), cache: 'no-store' });
       const d = await r.json();
       if (!r.ok || !d.ok) return;
       stateData = d;
@@ -113,7 +144,7 @@
     if (slotOv) {
       const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
       slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Master Control (v45.7.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
+        <strong style="font-size:15px;">TIVO Master Control (v45.8.0) — TIVO SHOP နှင့် TIVO STUDIO ၂ ခုခွဲ ထိန်းချုပ်မှု</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-2col" style="margin-bottom:10px;">
@@ -191,7 +222,7 @@
         </div>
       </div>`;
       slotOrd.querySelector('#fSaveBtn').onclick = async () => {
-        await origFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
+        await admFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
           autoApproveGiftBankSlip: slotOrd.querySelector('#fAutoG').checked,
           autoApproveGiftExchange: slotOrd.querySelector('#fAutoE').checked,
           autoApproveBankWithdraw: slotOrd.querySelector('#fAutoW').checked,
@@ -203,9 +234,9 @@
         }) });
         toast('ငွေစနစ် Settings သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
       };
-      slotOrd.querySelectorAll('.f-go').forEach((b) => { b.onclick = async () => { await origFetch(`/api/suite/admin/finance/gift-order/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
-      slotOrd.querySelectorAll('.f-ex').forEach((b) => { b.onclick = async () => { await origFetch(`/api/suite/admin/finance/exchange/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
-      slotOrd.querySelectorAll('.f-wd').forEach((b) => { b.onclick = async () => { await origFetch(`/api/suite/admin/finance/withdraw/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
+      slotOrd.querySelectorAll('.f-go').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/gift-order/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
+      slotOrd.querySelectorAll('.f-ex').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/exchange/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
+      slotOrd.querySelectorAll('.f-wd').forEach((b) => { b.onclick = async () => { await admFetch(`/api/suite/admin/finance/withdraw/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) }); toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite(); }; });
     }
 
     // 2. IN #panel-studio-accounts -> Blue Mark 3-Step Face Scan Review + TV-ID/ST-ID Search & Direct Grant
@@ -248,7 +279,7 @@
       </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">Blue Mark လျှောက်လွှာ မရှိသေးပါ။</div>'}`;
       const runSearch = async () => {
         const q = slotBm.querySelector('#bmSearchQ').value.trim();
-        const res = await (await origFetch(`/api/suite/admin/accounts/search?q=${encodeURIComponent(q)}`, { headers: hdr() })).json();
+        const res = await (await admFetch(`/api/suite/admin/accounts/search?q=${encodeURIComponent(q)}`, { headers: hdr() })).json();
         const out = slotBm.querySelector('#bmSearchOut');
         out.innerHTML = (res?.results || []).map((u) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;margin-top:5px;border-radius:9px;background:#070C17;font-size:12px;">
           <div><strong>${esc(u.name)}</strong> (${esc(u.id)}) <span class="ts-pill">${esc(u.type.toUpperCase())}</span> ${u.verified ? '<span class="ts-pill ts-pill-green">VERIFIED</span>' : ''}</div>
@@ -257,14 +288,14 @@
         out.querySelectorAll('.bm-dir').forEach((b) => {
           b.onclick = async () => {
             const mo = Number(slotBm.querySelector('#bmDirectMo').value || 1);
-            await origFetch('/api/suite/admin/bluemark/direct', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetId: b.dataset.id, grant: b.dataset.g === '1', months: mo }) });
+            await admFetch('/api/suite/admin/bluemark/direct', { method: 'POST', headers: hdr(), body: JSON.stringify({ targetId: b.dataset.id, grant: b.dataset.g === '1', months: mo }) });
             toast(b.dataset.g === '1' ? `Blue Mark (${mo} လ) ပေးပြီးပါပြီ` : 'Blue Mark ဖြုတ်ပြီးပါပြီ');
             runSearch(); loadAdminSuite();
           };
         });
       };
       slotBm.querySelector('#bmCfgSave').onclick = async () => {
-        await origFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
+        await admFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
           blueMarkEnabled: true,
           blueMarkShopEnabled: slotBm.querySelector('#bmShopEn').checked,
           blueMarkStudioEnabled: slotBm.querySelector('#bmStudEn').checked,
@@ -279,7 +310,7 @@
       slotBm.querySelector('#bmSearchBtn').onclick = runSearch;
       slotBm.querySelectorAll('.bm-dec').forEach((b) => {
         b.onclick = async () => {
-          await origFetch(`/api/suite/admin/bluemark/decision/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1', months: Number(b.dataset.mo || 1) }) });
+          await admFetch(`/api/suite/admin/bluemark/decision/${encodeURIComponent(b.dataset.id)}`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1', months: Number(b.dataset.mo || 1) }) });
           toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite();
         };
       });
@@ -299,17 +330,17 @@
       </div>`).join('') : ''}
       <div style="max-height:220px;overflow-y:auto;">
         ${flat.slice(0, 30).map((dv) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;margin-bottom:4px;border-radius:8px;background:#070C17;font-size:11.5px;">
-          <span><strong>${esc(dv.actorName)} (${esc(dv.actorId)})</strong> [${esc(dv.actorType.toUpperCase())}] — <strong>${esc(dv.model)}</strong> (${esc(dv.os)} • ${esc(dv.country)})</span>
+          <div><strong>${esc(dv.actorName)} (${esc(dv.actorId)})</strong> <span class="ts-pill">${esc(dv.actorType.toUpperCase())}</span><div style="color:#CBD5E1;margin-top:2px;">ဖုန်း: <strong>${esc(dv.model)}</strong> • ${esc(dv.os)} • ${esc(dv.browser)} • ${esc(dv.country)}</div><div style="color:#94A3B8;font-size:11px;margin-top:2px;">ဝင်ချိန်: ${esc(fmtSec(dv.firstSeen))} • နောက်ဆုံး: ${esc(fmtSec(dv.lastSeen))}</div></div>
           <button type="button" class="ts-btn ts-btn-sm ${dv.blocked ? 'ts-btn-success' : 'ts-btn-danger'} d-blk" data-a="${esc(dv.actorId)}" data-d="${esc(dv.deviceId)}" data-b="${dv.blocked ? '0' : '1'}">${dv.blocked ? 'Unblock' : 'Block'}</button>
         </div>`).join('') || '<div style="color:#94A3B8;font-size:12px;">ဖုန်းဝင်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။</div>'}
       </div>`;
       slotDev.querySelector('#dSaveSec').onclick = async () => {
-        await origFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({ strictTwoDeviceSecurity: slotDev.querySelector('#dStrict2').checked }) });
+        await admFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({ strictTwoDeviceSecurity: slotDev.querySelector('#dStrict2').checked }) });
         toast('လုံခြုံရေး Setting သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
       };
       slotDev.querySelectorAll('.d-blk').forEach((b) => {
         b.onclick = async () => {
-          await origFetch('/api/suite/admin/devices/block', { method: 'POST', headers: hdr(), body: JSON.stringify({ actorId: b.dataset.a, deviceId: b.dataset.d, blocked: b.dataset.b === '1' }) });
+          await admFetch('/api/suite/admin/devices/block', { method: 'POST', headers: hdr(), body: JSON.stringify({ actorId: b.dataset.a, deviceId: b.dataset.d, blocked: b.dataset.b === '1' }) });
           toast('စက်အခြေအနေ ပြောင်းလဲပြီးပါပြီ'); loadAdminSuite();
         };
       });
@@ -358,7 +389,7 @@
         const title = slotRep.querySelector('#admNfTi').value.trim();
         const message = slotRep.querySelector('#admNfMsg').value.trim();
         if (!title || !message) return toast('ခေါင်းစဉ်နှင့် စာသား အပြည့်အစုံ ရေးပါ', false);
-        const r = await (await origFetch('/api/suite/admin/notifications/broadcast', {
+        const r = await (await admFetch('/api/suite/admin/notifications/broadcast', {
           method: 'POST', headers: hdr(),
           body: JSON.stringify({
             targetPlatform: slotRep.querySelector('#admNfPl').value,
@@ -373,13 +404,13 @@
       slotRep.querySelectorAll('.r-act').forEach((b) => {
         b.onclick = async () => {
           const hrs = Number(slotRep.querySelector(`.r-hrs[data-id="${b.dataset.id}"]`)?.value || 24);
-          await origFetch(`/api/suite/admin/reports/${encodeURIComponent(b.dataset.id)}/action`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.a, hours: hrs }) });
+          await admFetch(`/api/suite/admin/reports/${encodeURIComponent(b.dataset.id)}/action`, { method: 'POST', headers: hdr(), body: JSON.stringify({ action: b.dataset.a, hours: hrs }) });
           toast('အရေးယူပြီးပါပြီ'); loadAdminSuite();
         };
       });
       slotRep.querySelectorAll('.a-dec').forEach((b) => {
         b.onclick = async () => {
-          await origFetch(`/api/suite/admin/appeals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) });
+          await admFetch(`/api/suite/admin/appeals/${encodeURIComponent(b.dataset.id)}/decision`, { method: 'POST', headers: hdr(), body: JSON.stringify({ approve: b.dataset.ok === '1' }) });
           toast('လုပ်ဆောင်ပြီးပါပြီ'); loadAdminSuite();
         };
       });
@@ -426,7 +457,7 @@
       slotAds.querySelector('#adShFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { shMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
       slotAds.querySelector('#adStFile').onchange = (e) => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { stMediaB64 = String(r.result || ''); }; r.readAsDataURL(f); };
       slotAds.querySelector('#adSaveBtn').onclick = async () => {
-        await origFetch('/api/suite/admin/ads', { method: 'POST', headers: hdr(), body: JSON.stringify({
+        await admFetch('/api/suite/admin/ads', { method: 'POST', headers: hdr(), body: JSON.stringify({
           shop: { enabled: slotAds.querySelector('#adShEn').checked, title: slotAds.querySelector('#adShTi').value.trim(), headline: slotAds.querySelector('#adShHl').value.trim(), countdownSec: Number(slotAds.querySelector('#adShSec').value || 5), maxPerDay: Number(slotAds.querySelector('#adShMax').value || 2), apkUrl: slotAds.querySelector('#adShApk').value.trim(), mediaBase64: shMediaB64 },
           studio: { enabled: slotAds.querySelector('#adStEn').checked, title: slotAds.querySelector('#adStTi').value.trim(), headline: slotAds.querySelector('#adStHl').value.trim(), countdownSec: Number(slotAds.querySelector('#adStSec').value || 5), maxPerDay: Number(slotAds.querySelector('#adStMax').value || 2), apkUrl: slotAds.querySelector('#adStApk').value.trim(), mediaBase64: stMediaB64 },
         }) });
@@ -434,96 +465,121 @@
       };
     }
 
-    // 6. IN #panel-backup -> 12-Month Seasons + Separate Geo-Blocking + Separate AI + Separate Official Updates (Shop vs Studio!)
+    // 6. IN #panel-backup -> Clean 4-SubTab Executive Control (Update | 12-Month Seasons | Geo-Block | AI & System)
     const slotGeo = ensureInPlaceSlot('panel-backup', 'tsSlotGeo');
     if (slotGeo) {
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
+      const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">၁၂ လရာသီ၊ နိုင်ငံဘန်း၊ AI နှင့် အပ်ဒိတ် (TIVO SHOP &amp; TIVO STUDIO ၂ ခုခွဲ)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.8.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
-
-      <div class="ts-card" style="border-color:rgba(250,204,21,0.36);">
-        <strong style="font-size:14px;display:block;margin-bottom:7px;">၁။ ၁၂ လရာသီ ပွဲတော် UI (TIVO SHOP + TIVO STUDIO)</strong>
-        <div class="ts-grid-2">
-          <div><label class="ts-lbl">ရာသီစနစ်</label><select id="seaMode" class="ts-select"><option value="auto" ${(s.seasonMode || 'auto') === 'auto' ? 'selected' : ''}>အလိုအလျောက် (လက်ရှိလ)</option><option value="manual" ${s.seasonMode === 'manual' ? 'selected' : ''}>ကိုယ်တိုင်ရွေးမည် (လ ၁–၁၂)</option><option value="off" ${s.seasonMode === 'off' ? 'selected' : ''}>ပိတ်ထားမည်</option></select></div>
-          <div><label class="ts-lbl">ကိုယ်တိုင်ရွေးမည့် လ</label><select id="seaMo" class="ts-select">${moOpts}</select></div>
-        </div>
-        <div class="ts-perm-grid" style="margin-top:8px;">
-          <label class="ts-perm-row"><span>TIVO SHOP ၁၂ လရာသီ ဖွင့်မည်</span><input type="checkbox" id="seaShop" ${s.seasonShopEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>TIVO STUDIO ၁၂ လရာသီ ဖွင့်မည်</span><input type="checkbox" id="seaStud" ${s.seasonStudioEnabled !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-        </div>
+      <div class="ts-adm-subtabs">
+        <button type="button" class="ts-adm-subtab ${tab === 'update' ? 'active' : ''}" data-st="update">အပ်ဒိတ် ထုတ်ပြန်</button>
+        <button type="button" class="ts-adm-subtab ${tab === 'season' ? 'active' : ''}" data-st="season">၁၂ လရာသီ</button>
+        <button type="button" class="ts-adm-subtab ${tab === 'geo' ? 'active' : ''}" data-st="geo">နိုင်ငံဘန်း</button>
+        <button type="button" class="ts-adm-subtab ${tab === 'ai' ? 'active' : ''}" data-st="ai">AI &amp; စနစ်</button>
       </div>
 
-      <div class="ts-card" style="border-color:rgba(239,68,68,0.4);">
-        <strong style="font-size:14px;display:block;margin-bottom:7px;">၂။ နိုင်ငံအလိုက် ပိတ်ပင်ခြင်း (Real IP HTTP 451 — ၂ ခုခွဲ)</strong>
+      <div class="ts-adm-pane ${tab === 'update' ? 'active' : ''}" data-sp="update">
         <div class="ts-adm-2col">
-          <div style="padding:9px;border-radius:10px;background:#070C17;">
-            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="gShopEn" ${s.geoBlockShopEnabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO SHOP နိုင်ငံဘန်း</strong></label>
+          <div class="ts-card" style="margin:0;border-color:rgba(56,189,248,0.45);">
+            <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
+            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
+            <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.8.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
+            <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
+          </div>
+          <div class="ts-card" style="margin:0;border-color:rgba(16,185,129,0.45);">
+            <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
+            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
+            <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.8.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
+            <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
+          </div>
+        </div>
+        <button type="button" id="relPubBtn" class="ts-btn ts-btn-success" style="margin-top:10px;">အပ်ဒိတ် ထုတ်ပြန်မည်</button>
+      </div>
+
+      <div class="ts-adm-pane ${tab === 'season' ? 'active' : ''}" data-sp="season">
+        <div class="ts-grid-2">
+          <div><label class="ts-lbl">၁၂ လရာသီ စနစ်</label><select id="seaMode" class="ts-select"><option value="auto" ${(s.seasonMode || 'auto') === 'auto' ? 'selected' : ''}>အလိုအလျောက် (လက်ရှိလ)</option><option value="manual" ${s.seasonMode === 'manual' ? 'selected' : ''}>ကိုယ်တိုင်ရွေးမည် (လ ၁–၁၂)</option><option value="off" ${s.seasonMode === 'off' ? 'selected' : ''}>ပိတ်ထားမည်</option></select></div>
+          <div><label class="ts-lbl">ရွေးမည့် လ</label><select id="seaMo" class="ts-select">${moOpts}</select></div>
+        </div>
+        <div class="ts-perm-grid" style="margin-top:9px;">
+          <label class="ts-perm-row"><span>TIVO SHOP ၁၂ လရာသီ</span><input type="checkbox" id="seaShop" ${s.seasonShopEnabled !== false ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>TIVO STUDIO ၁၂ လရာသီ</span><input type="checkbox" id="seaStud" ${s.seasonStudioEnabled !== false ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+        </div>
+        <button type="button" id="seaSaveBtn" class="ts-btn ts-btn-primary" style="margin-top:10px;">၁၂ လရာသီ သိမ်းမည်</button>
+      </div>
+
+      <div class="ts-adm-pane ${tab === 'geo' ? 'active' : ''}" data-sp="geo">
+        <div class="ts-adm-2col">
+          <div class="ts-card" style="margin:0;border-color:rgba(239,68,68,0.4);">
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:7px;cursor:pointer;"><input type="checkbox" id="gShopEn" ${s.geoBlockShopEnabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>TIVO SHOP နိုင်ငံဘန်း</strong></label>
             <input id="gShopCodes" class="ts-input" value="${esc((s.blockedCountriesShop || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ (ကော်မာခံ၍ ရေးပါ)"/>
           </div>
-          <div style="padding:9px;border-radius:10px;background:#070C17;">
-            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="gStudEn" ${s.geoBlockStudioEnabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO STUDIO နိုင်ငံဘန်း</strong></label>
+          <div class="ts-card" style="margin:0;border-color:rgba(239,68,68,0.4);">
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:7px;cursor:pointer;"><input type="checkbox" id="gStudEn" ${s.geoBlockStudioEnabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>TIVO STUDIO နိုင်ငံဘန်း</strong></label>
             <input id="gStudCodes" class="ts-input" value="${esc((s.blockedCountriesStudio || []).join(', '))}" placeholder="နိုင်ငံကုဒ်များ (ကော်မာခံ၍ ရေးပါ)"/>
           </div>
         </div>
+        <button type="button" id="geoSaveBtn" class="ts-btn ts-btn-danger" style="margin-top:10px;">နိုင်ငံဘန်း သိမ်းမည်</button>
       </div>
 
-      <div class="ts-card">
-        <strong style="font-size:14px;display:block;margin-bottom:7px;">၃။ AI စနစ်နှင့် စနစ်ခွင့်ပြုချက်များ (Shop &amp; Studio)</strong>
+      <div class="ts-adm-pane ${tab === 'ai' ? 'active' : ''}" data-sp="ai">
         <div class="ts-perm-grid">
-          <label class="ts-perm-row"><span>TIVO SHOP AI စနစ် ဖွင့်မည်</span><input type="checkbox" id="aiShEn" ${s.aiEnabledShop !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>TIVO STUDIO AI စနစ် ဖွင့်မည်</span><input type="checkbox" id="aiStEn" ${s.aiEnabledStudio !== false ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>TIVO SHOP ချိတ်မှ Studio Live မြင်ခွင့်ပြုမည်</span><input type="checkbox" id="cLink" ${s.requireLinkedShopForLive ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>TIVO STUDIO Live ထုတ်လွှင့်ခွင့်</span><input type="checkbox" id="cLive" ${s.allowLiveStreaming ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>စိန် / UC လက်ဆောင်စနစ်</span><input type="checkbox" id="cDia" ${s.allowDiamondUcGifts ? 'checked' : ''} style="width:17px;height:17px;"/></label>
-          <label class="ts-perm-row"><span>Live လက်ဆောင် AI Voice TTS</span><input type="checkbox" id="cTts" ${s.allowGiftTtsVoice ? 'checked' : ''} style="width:17px;height:17px;"/></label>
+          <label class="ts-perm-row"><span>TIVO SHOP AI စနစ်</span><input type="checkbox" id="aiShEn" ${s.aiEnabledShop !== false ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>TIVO STUDIO AI စနစ်</span><input type="checkbox" id="aiStEn" ${s.aiEnabledStudio !== false ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>SHOP ချိတ်မှ Studio Live မြင်ခွင့်</span><input type="checkbox" id="cLink" ${s.requireLinkedShopForLive ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>Studio Live ထုတ်လွှင့်ခွင့်</span><input type="checkbox" id="cLive" ${s.allowLiveStreaming ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>စိန် / UC လက်ဆောင်စနစ်</span><input type="checkbox" id="cDia" ${s.allowDiamondUcGifts ? 'checked' : ''} style="width:18px;height:18px;"/></label>
+          <label class="ts-perm-row"><span>Live လက်ဆောင် AI Voice TTS</span><input type="checkbox" id="cTts" ${s.allowGiftTtsVoice ? 'checked' : ''} style="width:18px;height:18px;"/></label>
         </div>
-        <button type="button" id="gSaveAll" class="ts-btn ts-btn-primary ts-btn-sm" style="margin-top:10px;">စနစ် Settings သိမ်းမည်</button>
-      </div>
-
-      <div class="ts-card" style="border-color:rgba(56,189,248,0.45);">
-        <strong style="font-size:14.5px;display:block;margin-bottom:6px;">၄။ တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ရန် (Admin ထုတ်ပြန်မှသာ UI ဖြင့်ပေါ်မည် — Auto-Update ပိတ်ထားသည်)</strong>
-        <div class="ts-adm-2col">
-          <div style="padding:10px;border-radius:10px;background:#070C17;">
-            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO SHOP Update ထုတ်ပြန်မည်</strong></label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.7.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
-            <textarea id="relShNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
-          </div>
-          <div style="padding:10px;border-radius:10px;background:#070C17;">
-            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:6px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:17px;height:17px;"/> <strong>TIVO STUDIO Update ထုတ်ပြန်မည်</strong></label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.7.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
-            <textarea id="relStNote" class="ts-textarea" rows="2" style="margin-top:6px;" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
-          </div>
-        </div>
-        <button type="button" id="relPubBtn" class="ts-btn ts-btn-success ts-btn-sm" style="margin-top:9px;">အပ်ဒိတ် ထုတ်ပြန်မည်</button>
+        <button type="button" id="aiSaveBtn" class="ts-btn ts-btn-primary" style="margin-top:10px;">AI နှင့် စနစ် သိမ်းမည်</button>
       </div>`;
 
-      slotGeo.querySelector('#gSaveAll').onclick = async () => {
-        await origFetch('/api/suite/admin/settings', { method: 'POST', headers: hdr(), body: JSON.stringify({
-          seasonMode: slotGeo.querySelector('#seaMode').value,
-          seasonMonth: Number(slotGeo.querySelector('#seaMo').value || 12),
-          seasonShopEnabled: slotGeo.querySelector('#seaShop').checked,
-          seasonStudioEnabled: slotGeo.querySelector('#seaStud').checked,
-          geoBlockShopEnabled: slotGeo.querySelector('#gShopEn').checked,
-          geoBlockStudioEnabled: slotGeo.querySelector('#gStudEn').checked,
-          blockedCountriesShop: slotGeo.querySelector('#gShopCodes').value,
-          blockedCountriesStudio: slotGeo.querySelector('#gStudCodes').value,
-          aiEnabledShop: slotGeo.querySelector('#aiShEn').checked,
-          aiEnabledStudio: slotGeo.querySelector('#aiStEn').checked,
-          requireLinkedShopForLive: slotGeo.querySelector('#cLink').checked,
-          allowLiveStreaming: slotGeo.querySelector('#cLive').checked,
-          allowDiamondUcGifts: slotGeo.querySelector('#cDia').checked,
-          allowGiftTtsVoice: slotGeo.querySelector('#cTts').checked,
-        }) });
-        toast('၁၂ ရာသီ၊ နိုင်ငံဘန်းနှင့် AI Settings သိမ်းဆည်းပြီးပါပြီ'); loadAdminSuite();
+      slotGeo.querySelectorAll('.ts-adm-subtab').forEach((tb) => {
+        tb.onclick = () => {
+          activeSysSub = tb.dataset.st;
+          slotGeo.querySelectorAll('.ts-adm-subtab').forEach((x) => x.classList.toggle('active', x === tb));
+          slotGeo.querySelectorAll('.ts-adm-pane').forEach((p) => p.classList.toggle('active', p.dataset.sp === activeSysSub));
+        };
+      });
+      const savePart = async (payload, okMsg) => {
+        const r = await (await admFetch('/api/suite/admin/settings', { method: 'POST', body: JSON.stringify(payload) })).json();
+        toast(r.ok ? okMsg : (r.error || 'မအောင်မြင်ပါ'), r.ok);
+        if (r.ok) loadAdminSuite();
       };
+      slotGeo.querySelector('#seaSaveBtn').onclick = () => savePart({
+        seasonMode: slotGeo.querySelector('#seaMode').value,
+        seasonMonth: Number(slotGeo.querySelector('#seaMo').value || 12),
+        seasonShopEnabled: slotGeo.querySelector('#seaShop').checked,
+        seasonStudioEnabled: slotGeo.querySelector('#seaStud').checked,
+      }, '၁၂ လရာသီ သိမ်းပြီးပါပြီ');
+      slotGeo.querySelector('#geoSaveBtn').onclick = () => savePart({
+        geoBlockShopEnabled: slotGeo.querySelector('#gShopEn').checked,
+        geoBlockStudioEnabled: slotGeo.querySelector('#gStudEn').checked,
+        blockedCountriesShop: slotGeo.querySelector('#gShopCodes').value,
+        blockedCountriesStudio: slotGeo.querySelector('#gStudCodes').value,
+      }, 'နိုင်ငံဘန်း သိမ်းပြီးပါပြီ');
+      slotGeo.querySelector('#aiSaveBtn').onclick = () => savePart({
+        aiEnabledShop: slotGeo.querySelector('#aiShEn').checked,
+        aiEnabledStudio: slotGeo.querySelector('#aiStEn').checked,
+        requireLinkedShopForLive: slotGeo.querySelector('#cLink').checked,
+        allowLiveStreaming: slotGeo.querySelector('#cLive').checked,
+        allowDiamondUcGifts: slotGeo.querySelector('#cDia').checked,
+        allowGiftTtsVoice: slotGeo.querySelector('#cTts').checked,
+      }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
-        await origFetch('/api/suite/admin/release-info', { method: 'POST', headers: hdr(), body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.7.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.7.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
-        }) });
-        toast('တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ'); loadAdminSuite();
+        const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.8.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.8.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+        }) })).json();
+        toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
+        if (r.ok) loadAdminSuite();
       };
     }
   }

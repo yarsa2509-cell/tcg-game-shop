@@ -114,6 +114,117 @@
   }
 
   // Persistent Device Fingerprint + Real Model Hint (navigator.userAgentData when supported)
+  
+  function getLang() {
+    const raw = String(localStorage.getItem('tivo_lang') || localStorage.getItem('tcg_lang') || localStorage.getItem('studio_lang') || document.documentElement.lang || 'my').toLowerCase();
+    return raw.startsWith('en') ? 'en' : 'my';
+  }
+  const I18N = {
+    my: {
+      devicesTitle: 'ဝင်ရောက်ထားသော ဖုန်း/စက်များ',
+      devicesSubOk: 'ဖုန်းအမျိုးအစားနှင့် ဝင်ရောက်ချိန် ကြည့်ရန်',
+      devicesSubWarn: 'သတိပေးချက်: ဖုန်း ၂ လုံးနှင့်အထက် ဝင်နေသည်',
+      currentPhone: 'လက်ရှိဖုန်း',
+      otherDevice: 'အခြားစက်',
+      trusted: 'အတည်ပြုပြီး',
+      firstLogin: 'စတင်ဝင်ချိန်',
+      lastActive: 'နောက်ဆုံးအသုံးပြုချိန်',
+      kickOthers: 'အခြားစက်အားလုံး ထွက်ခိုင်းမည်',
+      freeOneMonth: '1 လ အခမဲ့',
+      verified: 'Verified',
+      pending: 'စစ်ဆေးနေဆဲ',
+      download: 'ဒေါင်းလုဒ်',
+      updateNow: 'အပ်ဒိတ်လုပ်မည်',
+      close: 'ပိတ်မည်',
+      pickFile: 'ပုံဖိုင် ရွေးမည်',
+      pickVideo: 'ဗီဒီယို ရွေးမည်',
+      picked: 'ရွေးပြီး ✓',
+      choose: 'ရွေးမည်',
+    },
+    en: {
+      devicesTitle: 'Logged-in Devices',
+      devicesSubOk: 'View phone models & exact login times',
+      devicesSubWarn: 'Alert: 2+ devices logged in',
+      currentPhone: 'This Device',
+      otherDevice: 'Other Device',
+      trusted: 'Trusted',
+      firstLogin: 'First Login',
+      lastActive: 'Last Active',
+      kickOthers: 'Sign Out Other Devices',
+      freeOneMonth: '1-Month Free',
+      verified: 'Verified',
+      pending: 'Pending',
+      download: 'Download',
+      updateNow: 'Update Now',
+      close: 'Close',
+      pickFile: 'Select Image',
+      pickVideo: 'Select Video',
+      picked: 'Selected ✓',
+      choose: 'Choose',
+    },
+  };
+  const tr = (k) => (I18N[getLang()]?.[k] || I18N.my[k] || k);
+
+  function fmtDateTimeSec(iso) {
+    if (!iso) return '-';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '-';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} • ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  // Dedicated Separate Screen for Logged-in Phone Models & Exact Date/Time (Sec)
+  function openDevicesModal(devices = [], twoDeviceWarning = false, onAfterKick = null) {
+    document.getElementById('tsDevicesScreen')?.remove();
+    const list = Array.isArray(devices) ? devices : [];
+    const curId = getDeviceId();
+    const ov = document.createElement('div');
+    ov.id = 'tsDevicesScreen';
+    ov.className = 'ts-modal-ov';
+    ov.innerHTML = `<div class="ts-modal-box" style="max-width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="ts-ico-box ${twoDeviceWarning ? 'red' : ''}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+          <div>
+            <strong style="display:block;font-size:15px;">${esc(tr('devicesTitle'))} (${list.length})</strong>
+            <small style="color:${twoDeviceWarning ? '#FCA5A5' : '#94A3B8'};font-size:11.5px;">${esc(twoDeviceWarning ? tr('devicesSubWarn') : tr('devicesSubOk'))}</small>
+          </div>
+        </div>
+        <button type="button" id="tsDvX" class="ts-btn ts-btn-sm">✕</button>
+      </div>
+      <div style="max-height:58dvh;overflow-y:auto;">
+        ${list.length ? list.map((dv) => {
+          const isCur = Boolean(dv.isCurrent || dv.deviceId === curId);
+          return `<div class="ts-dev-item ${isCur ? 'current' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:14px;color:#FFFFFF;">${esc(dv.model || 'Mobile Device')}</strong>
+              <div style="display:flex;gap:5px;">
+                ${isCur ? `<span class="ts-pill ts-pill-green">${esc(tr('currentPhone'))}</span>` : `<span class="ts-pill ts-pill-red">${esc(tr('otherDevice'))}</span>`}
+                ${dv.verified ? `<span class="ts-pill">${esc(tr('trusted'))}</span>` : ''}
+              </div>
+            </div>
+            <div style="font-size:12px;color:#94A3B8;margin-top:3px;">${esc(dv.os || '-')} • ${esc(dv.browser || '-')} • ${esc(dv.country || '-')}${dv.screen ? ` • ${esc(dv.screen)}` : ''}</div>
+            <div class="ts-dev-meta-grid">
+              <div><small>${esc(tr('firstLogin'))}</small><strong>${esc(fmtDateTimeSec(dv.firstSeen))}</strong></div>
+              <div><small>${esc(tr('lastActive'))}</small><strong>${esc(fmtDateTimeSec(dv.lastSeen))}</strong></div>
+            </div>
+          </div>`;
+        }).join('') : '<div class="ts-card" style="text-align:center;color:#94A3B8;">လက်ရှိဖုန်း စာရင်းသွင်းနေဆဲ...</div>'}
+      </div>
+      ${list.length >= 2 ? `<button type="button" id="tsDvKickAll" class="ts-btn ts-btn-danger ts-btn-block" style="margin-top:10px;">${esc(tr('kickOthers'))}</button>` : ''}
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#tsDvX').onclick = () => ov.remove();
+    ov.querySelector('#tsDvKickAll')?.addEventListener('click', async () => {
+      const r = await (await fetch(api('/api/suite/device/logout-others'), {
+        method: 'POST', headers: authHdr(), credentials: 'include', body: JSON.stringify({ deviceId: curId }),
+      })).json();
+      toast(r.message || 'ထွက်ခိုင်းပြီးပါပြီ', r.ok);
+      ov.remove();
+      if (typeof onAfterKick === 'function') onAfterKick();
+    });
+  }
+
   function getDeviceId() {
     let id = localStorage.getItem('tivo_device_uid');
     if (!id) {
@@ -229,8 +340,8 @@
     try {
       const modelHint = await detectModelHint();
       const d = await (await fetch(api('/api/suite/device/heartbeat'), {
-        method: 'POST', headers: authHdr(),
-        body: JSON.stringify({ deviceId: getDeviceId(), modelHint }),
+        method: 'POST', headers: authHdr(), credentials: 'include',
+        body: JSON.stringify({ deviceId: getDeviceId(), modelHint, screenHint: `${window.screen?.width || 0}x${window.screen?.height || 0}` }),
       })).json();
       if (d?.deviceBlocked) {
         toast('လုံခြုံရေးအရ ဤစက်မှ အကောင့်ထွက်ခိုင်းထားပါသည်။ ပြန်လည်ဝင်ရောက်ပါ။', false);
@@ -579,7 +690,7 @@
   
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.7.0';
+    const CURRENT_VER = '45.8.0';
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
     ov.innerHTML = `<div class="ts-modal-box" style="max-width:420px;">
@@ -632,10 +743,18 @@
   function upgradeAllFileInputs(root = document) {
     const inputs = root.querySelectorAll('input[type="file"]');
     inputs.forEach((inp) => {
-      if (inp.dataset.tsFileUi || /avatar|photo|pic/i.test((inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.className || '')) || inp.closest('label, .st-prof-av-box, [class*="avatar"], [class*="prof-av"]')) return;
+      if (inp.dataset.tsFileUi) return;
+      if (/avatar|photo|pic/i.test((inp.id || '') + ' ' + (inp.name || '') + ' ' + (inp.className || '')) || inp.closest('.st-prof-av-box, [class*="avatar"], [class*="prof-av"]')) return;
       if (getComputedStyle(inp).display === 'none') return;
       inp.dataset.tsFileUi = '1';
       inp.classList.add('ts-file-hidden');
+      // If wrapped in a <label> with loose text like "Logo တင်မည်", hide duplicate loose text nodes!
+      const pLbl = inp.closest('label');
+      if (pLbl) {
+        Array.from(pLbl.childNodes).forEach((nd) => {
+          if (nd.nodeType === 3 && nd.textContent.trim()) nd.textContent = '';
+        });
+      }
 
       const accept = String(inp.getAttribute('accept') || '');
       const idLow = String(inp.id || '').toLowerCase();
@@ -699,7 +818,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=457' : '/assets/images/tivo-logo.png?v=457';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=458' : '/assets/images/tivo-logo.png?v=458';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -873,6 +992,16 @@
         bar.style.background = meta.bg;
         bar.innerHTML = `<span>${esc(meta.name)}</span><span class="ts-pill" style="background:rgba(0,0,0,0.28);color:#FFFFFF;border-color:rgba(255,255,255,0.3);">${esc(meta.badge)}</span>`;
         hdrEl.parentElement.insertBefore(bar, hdrEl.nextSibling);
+        if (isStudio && !document.getElementById('stHeaderFestPill')) {
+          const word = document.querySelector('.st-brand-word');
+          if (word) {
+            const fp = document.createElement('span');
+            fp.id = 'stHeaderFestPill';
+            fp.className = 'st-fest-pill';
+            fp.textContent = meta.badge;
+            word.appendChild(fp);
+          }
+        }
       }
     }
 
@@ -922,7 +1051,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=457' : '/assets/images/tivo-logo.png?v=457');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=458' : '/assets/images/tivo-logo.png?v=458');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -945,7 +1074,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.7.0</strong><small>Official</small></div>
+        <div><strong>v45.8.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <a href="${esc(apkUrl)}" download class="ts-play-install-btn">ဒေါင်းလုဒ်</a>
@@ -973,7 +1102,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=457')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=458')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>
@@ -1036,6 +1165,7 @@
   }
 
   window.TIVO_SUITE = {
+    getLang, tr, fmtDateTimeSec, openDevicesModal,
     SEASONS_12, openPlayStoreApkCard, showGoogleStyleInterstitialAd,
     upgradeAllFileInputs, openNotificationCenter, fetchNotifications, isLiveWatchOrBroadcastActive,
     openOfficialUpdateModal,

@@ -359,3 +359,50 @@ input[type="file"].ts-file-hidden {
 /* Uniform crisp buttons across Shop / Studio / Admin */
 .ts-btn { min-height: 40px; padding: 8px 15px; font-size: 13px; border-radius: 11px; }
 .ts-btn-sm { min-height: 34px; padding: 6px 12px; font-size: 12px; border-radius: 9px; }
+
+/* === V45.8 LUXURY GOLD BLUE MARK BADGE + DEDICATED DEVICE SCREEN + CLEAN ADMIN UI === */
+.ts-gold-free-pill {
+  background: linear-gradient(115deg, #92400E 0%, #F59E0B 28%, #FEF08A 50%, #F59E0B 72%, #B45309 100%) !important;
+  background-size: 240% 100% !important;
+  padding: 5px 12px !important;
+  font-size: 11.5px !important; font-weight: 900 !important;
+  color: #1F1200 !important;
+  border: 1.5px solid #FEF08A !important;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.55), 0 4px 12px rgba(180, 83, 9, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.85) !important;
+}
+.ts-dev-row-btn {
+  width: 100%; display: flex; align-items: center; gap: 12px;
+  padding: 13px 15px; border-radius: 14px; text-align: left; cursor: pointer;
+  background: linear-gradient(180deg, #13203A 0%, #0D1628 100%);
+  border: 1px solid rgba(56, 189, 248, 0.24); color: #F8FAFC;
+  box-shadow: 0 5px 14px rgba(2, 6, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.ts-dev-row-btn:hover { border-color: rgba(56, 189, 248, 0.52); background: #162645; }
+.ts-dev-item {
+  padding: 12px; border-radius: 13px; margin-bottom: 9px;
+  background: #070C17; border: 1px solid rgba(148, 163, 184, 0.20);
+}
+.ts-dev-item.current { border-color: rgba(16, 185, 129, 0.52); background: rgba(16, 185, 129, 0.07); }
+.ts-dev-meta-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+  padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.12);
+  font-size: 11.5px; color: #CBD5E1;
+}
+.ts-dev-meta-grid small { display: block; font-size: 10px; color: #64748B; }
+.ts-adm-subtabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+  padding: 5px; border-radius: 12px; background: #070C17;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.ts-adm-subtab {
+  flex: 1 1 auto; min-width: 110px; padding: 8px 12px; border-radius: 9px;
+  border: none; background: transparent; color: #94A3B8;
+  font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+  white-space: nowrap;
+}
+.ts-adm-subtab.active {
+  background: linear-gradient(135deg, #2563EB, #0EA5E9); color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+.ts-adm-pane { display: none; }
+.ts-adm-pane.active { display: block; }

@@ -22,10 +22,18 @@ const { syncAllOfficialAssets, loadManifest, loadMlbbHeroCatalog, saveManifest, 
 
 const app = express();
 app.use(createGeoBlockMiddleware());
+// TIVO_V458_KILL_AUTO_UPDATE: permanently disable legacy auto-update endpoints (Admin manual release only)
+app.use((req, res, next) => {
+  if (req.method === 'GET' && (req.path === '/api/app-update' || req.path === '/api/studio-update')) {
+    return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '45.8.0' });
+  }
+  next();
+});
+
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' }, maxHttpBufferSize: 15 * 1024 * 1024 });
 
-const APP_VERSION = '45.7.0';
+const APP_VERSION = '45.8.0';
 const PORT = process.env.PORT || 3000;
 const ADMIN_PIN = process.env.ADMIN_PIN || '25092026';
 const STARTED_AT = Date.now();
@@ -1568,7 +1576,7 @@ function cmpSemVerServer(a, b) {
   for (let i = 0; i < Math.max(pa.length, pb.length); i++) { if ((pa[i] || 0) > (pb[i] || 0)) return 1; if ((pa[i] || 0) < (pb[i] || 0)) return -1; }
   return 0;
 }
-app.get('/api/studio-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '45.7.0' }); 
+app.get('/api/studio-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '45.8.0' }); 
   res.setHeader('Cache-Control', 'no-store');
   const u = db.studioUpdate || {};
   const authSt = getAuthStudioAccount(req);
@@ -1666,7 +1674,7 @@ app.post('/api/admin/studio-update', requireAdmin, async (req, res) => {
   res.json({ ok: true, studioUpdate: db.studioUpdate });
 });
 
-app.get('/api/app-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '45.7.0' }); 
+app.get('/api/app-update', (req, res) => { return res.json({ ok: true, hasUpdate: false, forceUpdate: false, autoUpdateDisabled: true, latestVersion: '45.8.0' }); 
   res.setHeader('Cache-Control', 'no-store');
   const u = db.appUpdate || {};
   const authUser = getAuthUser(req);
@@ -5898,6 +5906,7 @@ mountTivoSuiteEngine({
   io: typeof io !== 'undefined' ? io : null,
   getCoreState: () => (db),
   saveCoreState: () => { saveDB(); },
+  requireAdminMiddleware: typeof requireAdmin === 'function' ? requireAdmin : null,
   resolveShopUser: getAuthUser,
   resolveStudioAccount: getAuthStudioAccount,
 });

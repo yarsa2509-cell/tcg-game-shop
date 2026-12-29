@@ -95,8 +95,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.8.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.8.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -108,7 +108,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=457',
+        iconUrl: '/assets/images/tivo-logo.png?v=458',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -122,7 +122,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=457',
+        iconUrl: '/assets/images/studio-logo.png?v=458',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -183,9 +183,18 @@ function parseUserAgentDevice(ua = '') {
   if (/Android/i.test(s)) {
     const v = (s.match(/Android\s+([0-9.]+)/i) || [])[1] || '';
     os = v ? `Android ${v}` : 'Android';
-    const dm = s.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build\/|\))/i);
-    if (dm && dm[1] && !/^K$/i.test(dm[1].trim())) model = dm[1].trim();
-    else model = 'Android Phone';
+    const dm = s.match(/Android[^;]*;\s*(?:[a-z]{2}(?:-[A-Z]{2})?;\s*)?([^;)]+?)(?:\s+Build\/|\))/i);
+    if (dm && dm[1] && !/^K$/i.test(dm[1].trim()) && !/^wv$/i.test(dm[1].trim())) {
+      const rawM = dm[1].trim();
+      if (/^SM-/i.test(rawM)) model = `Samsung ${rawM}`;
+      else if (/^CPH|^P[A-Z]{2}M/i.test(rawM)) model = `OPPO ${rawM}`;
+      else if (/^V\d{4}/i.test(rawM)) model = `vivo ${rawM}`;
+      else if (/^RMX/i.test(rawM)) model = `realme ${rawM}`;
+      else if (/^2\d{5}|^M\d{4}|Redmi|POCO|Mi /i.test(rawM)) model = /Redmi|POCO|Xiaomi|Mi /i.test(rawM) ? rawM : `Xiaomi / Redmi ${rawM}`;
+      else model = rawM;
+    } else {
+      model = 'Android Phone';
+    }
   } else if (/iPhone/i.test(s)) {
     const v = (s.match(/OS\s+([0-9_]+)/i) || [])[1]?.replace(/_/g, '.') || '';
     os = v ? `iOS ${v}` : 'iOS';
@@ -332,7 +341,7 @@ function createGeoBlockMiddleware() {
 }
 
 function mountTivoSuiteEngine(ctx = {}) {
-  const { app, io, getCoreState, saveCoreState, verifyAdminPin, resolveShopUser, resolveStudioAccount } = ctx;
+  const { app, io, getCoreState, saveCoreState, verifyAdminPin, requireAdminMiddleware, resolveShopUser, resolveStudioAccount } = ctx;
   if (!app || app._tivoSuiteMounted) return;
   app._tivoSuiteMounted = true;
   loadSuiteState();
@@ -413,16 +422,22 @@ function mountTivoSuiteEngine(ctx = {}) {
   };
 
   const requireAdmin = (req, res, next) => {
+    // 1. Direct PIN header/query check (always accepted when matched)
     const pin = String(req.headers['x-admin-pin'] || req.query.pin || '').trim();
-    if (!pin) return res.status(401).json({ ok: false, error: 'PIN လိုအပ်ပါသည်' });
-    if (typeof verifyAdminPin === 'function') {
-      if (verifyAdminPin(pin)) return next();
-      return res.status(401).json({ ok: false, error: 'PIN မှားယွင်းနေပါသည်' });
-    }
     const c = core();
     const expected = String(c.adminPin || process.env.ADMIN_PIN || '250907');
-    if (pin === expected) return next();
-    return res.status(401).json({ ok: false, error: 'PIN မှားယွင်းနေပါသည်' });
+    if (pin) {
+      if (typeof verifyAdminPin === 'function' ? verifyAdminPin(pin) : (pin === expected)) return next();
+    }
+    // 2. Delegate to server.js native requireAdmin middleware (supports adminToken / Bearer / x-admin-token / sessions!)
+    if (typeof requireAdminMiddleware === 'function') {
+      return requireAdminMiddleware(req, res, next);
+    }
+    // 3. Fallback admin session token check in core state
+    const tok = String(req.headers['x-admin-token'] || req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    if (tok && c.adminSessions && c.adminSessions[tok]) return next();
+    if (tok && c.adminTokens && (Array.isArray(c.adminTokens) ? c.adminTokens.includes(tok) : c.adminTokens[tok])) return next();
+    return res.status(401).json({ ok: false, error: 'Admin ဝင်ရောက်ခွင့် လိုအပ်ပါသည်' });
   };
 
   const getLinkedShopForStudio = (sa) => {
@@ -1219,10 +1234,10 @@ function mountTivoSuiteEngine(ctx = {}) {
     let dev = st.devices[actorId].find((d) => d.deviceId === deviceId);
     const isNewDevice = !dev;
     if (!dev) {
-      dev = { deviceId, actorId, actorType, actorName, model, os: parsed.os, browser: parsed.browser, ip, country, firstSeen: now, lastSeen: now, blocked: false, verified: st.devices[actorId].length === 0 };
+      dev = { deviceId, actorId, actorType, actorName, model, os: parsed.os, browser: parsed.browser, screen: String(req.body?.screenHint || '').slice(0, 24), ip, country, firstSeen: now, lastSeen: now, blocked: false, verified: st.devices[actorId].length === 0 };
       st.devices[actorId].unshift(dev);
     } else {
-      dev.model = model; dev.os = parsed.os; dev.browser = parsed.browser; dev.ip = ip; dev.country = country; dev.lastSeen = now;
+      if (customModel || dev.model === 'Android Phone' || dev.model === 'Web Device') dev.model = model; dev.os = parsed.os; dev.browser = parsed.browser; if (req.body?.screenHint) dev.screen = String(req.body.screenHint).slice(0, 24); dev.ip = ip; dev.country = country; dev.lastSeen = now;
     }
 
     const activeDevices = st.devices[actorId].filter((d) => !d.blocked);
@@ -1250,7 +1265,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       multiDeviceDetected,
       activeDevices: activeDevices.map((d) => ({
         deviceId: d.deviceId, model: d.model, os: d.os, browser: d.browser, country: d.country,
-        lastSeen: d.lastSeen, verified: Boolean(d.verified), isCurrent: d.deviceId === deviceId,
+        firstSeen: d.firstSeen, lastSeen: d.lastSeen, screen: d.screen || '', ip: d.ip || '', verified: Boolean(d.verified), isCurrent: d.deviceId === deviceId,
       })),
     });
   });
@@ -1547,8 +1562,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.7.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.8.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.8.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1560,8 +1575,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.7.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.7.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.8.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.8.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1657,7 +1672,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=457' : '/assets/images/tivo-logo.png?v=457',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=458' : '/assets/images/tivo-logo.png?v=458',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),
