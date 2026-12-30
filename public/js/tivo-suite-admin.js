@@ -222,7 +222,7 @@
     if (pOv) {
       pOv.querySelectorAll('strong, span, div').forEach((el) => {
         if (el.children.length === 0 && /^v?43\.\d+\.\d+$|^v?45\.[0-9]\.0$/i.test((el.textContent || '').trim())) {
-          el.textContent = 'v45.17.0';
+          el.textContent = 'v45.18.0';
         }
       });
     }
@@ -250,64 +250,142 @@
     const slotOv = ensureInPlaceSlot('panel-overview', 'tsSlotOverview');
     if (slotOv) {
       const jump = (pid) => document.querySelector(`button[data-panel="${pid}"]`)?.click();
+      const an = stateData?.analytics || { totalUsers: 0, totalCreators: 0, verifiedCount: 0, totalWalletMmk: 0, totalGiftMmk: 0, totalWdMmk: 0, shopSharePct: 72, days: [] };
       const finPend = (sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0);
       const bmPend = sm.pendingBlueMarks || 0;
       const devWarn = sm.multiDeviceCount || 0;
       const repPend = (sm.openReports || 0) + (sm.pendingAppeals || 0);
-      slotOv.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">TIVO Operations ဗဟို (v45.17.0) — TIVO SHOP နှင့် TIVO STUDIO</strong>
-        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <select id="tsOpsLangSel" class="ts-min-lang-sel" aria-label="Language">
-            <option value="my" ${getOpsLang() === 'my' ? 'selected' : ''}>မြန်မာ</option>
-            <option value="en" ${getOpsLang() === 'en' ? 'selected' : ''}>English</option>
-            <option value="zh" ${getOpsLang() === 'zh' ? 'selected' : ''}>中文</option>
-            <option value="th" ${getOpsLang() === 'th' ? 'selected' : ''}>ไทย</option>
-          </select>
-          ${stPill('READY', 'Manual Release Mode')}
-        </div>
-      </div>
-      <div class="ts-ops-readiness">
-        <button type="button" class="ts-ops-tile" data-jump="orders">
-          <span class="ts-ico-box ${finPend ? 'gold' : 'green'}">${finPend ? OPS_ICONS.warning : OPS_ICONS.success}</span>
-          <div><strong>ငွေစနစ်</strong><small>${finPend ? `စစ်ဆေးရန် ${finPend} ခု` : 'အားလုံး စစ်ဆေးပြီး'}</small></div>
-        </button>
-        <button type="button" class="ts-ops-tile" data-jump="studio-accounts">
-          <span class="ts-ico-box ${bmPend ? 'gold' : 'green'}">${bmPend ? OPS_ICONS.warning : OPS_ICONS.success}</span>
-          <div><strong>Blue Mark</strong><small>${bmPend ? `လျှောက်လွှာ ${bmPend} ခု` : 'အားလုံး စစ်ဆေးပြီး'}</small></div>
-        </button>
-        <button type="button" class="ts-ops-tile" data-jump="users">
-          <span class="ts-ico-box ${devWarn ? 'red' : 'green'}">${devWarn ? OPS_ICONS.error : OPS_ICONS.success}</span>
-          <div><strong>ဖုန်းလုံခြုံရေး</strong><small>${devWarn ? `သတိပေးချက် ${devWarn} ခု` : 'ပုံမှန် အခြေအနေ'}</small></div>
-        </button>
-        <button type="button" class="ts-ops-tile" data-jump="support">
-          <span class="ts-ico-box ${repPend ? 'red' : 'green'}">${repPend ? OPS_ICONS.warning : OPS_ICONS.success}</span>
-          <div><strong>တိုင်ကြား &amp; အယူခံ</strong><small>${repPend ? `စစ်ဆေးရန် ${repPend} ခု` : 'မရှိသေးပါ'}</small></div>
-        </button>
-      </div>
-      <div class="ts-adm-2col" style="margin-bottom:10px;">
-        <div class="ts-card" style="margin:0;border-color:rgba(56,189,248,0.4);">
-          <strong style="color:#38BDF8;font-size:13px;">TIVO SHOP (User Platform)</strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;font-size:12px;">
-            <div style="padding:7px;border-radius:8px;background:#070C17;">Users: <strong style="color:#FFFFFF;">${sm.shopUsersCount || 0}</strong></div>
-            <div style="padding:7px;border-radius:8px;background:#070C17;">Blue Mark: <strong style="color:#38BDF8;">${sm.verifiedShopCount || 0}</strong></div>
+      const days = Array.isArray(an.days) && an.days.length === 7 ? an.days : Array.from({ length: 7 }, (_, i) => ({ label: `D${i + 1}`, revenue: 0, activity: 0 }));
+
+      const maxRev = Math.max(1000, ...days.map((d) => Number(d.revenue || 0)));
+      const pts = days.map((d, i) => {
+        const x = Math.round((i / 6) * 260);
+        const y = Math.round(58 - (Number(d.revenue || 0) / maxRev) * 44);
+        return `${x},${y}`;
+      });
+      const linePath = `M ${pts.join(' L ')}`;
+      const areaPath = `${linePath} L 260,64 L 0,64 Z`;
+
+      const waitingItems = [
+        ...st.giftOrders.filter((o) => o.status === 'PENDING').slice(0, 2).map((o) => ({ title: `${o.senderName} • ${o.giftName}`, sub: `${Number(o.amountMmk).toLocaleString()} MMK (Gift Slip)`, panel: 'orders', badge: 'Review' })),
+        ...st.withdrawals.filter((w) => w.status === 'PENDING').slice(0, 2).map((w) => ({ title: `${w.userName} • ${w.bankName}`, sub: `${Number(w.netMmk).toLocaleString()} MMK (Withdraw)`, panel: 'orders', badge: 'Pay' })),
+        ...st.blueMarkApps.filter((a) => a.status === 'PENDING').slice(0, 2).map((a) => ({ title: `${a.fullName} (${a.actorId})`, sub: `Blue Mark • Face ${a.faceLivenessScore}%`, panel: 'studio-accounts', badge: 'Verify' })),
+        ...st.appeals.filter((a) => a.status === 'PENDING').slice(0, 1).map((a) => ({ title: `${a.actorName || a.actorId}`, sub: 'Ban Appeal Review', panel: 'support', badge: 'Check' })),
+      ].slice(0, 4);
+
+      const maxAct = Math.max(1, ...days.map((d) => Number(d.activity || 0)));
+      const pctShop = Math.max(10, Math.min(95, Number(an.shopSharePct || 72)));
+      const dashCirc = 2 * Math.PI * 36;
+      const dashShop = (pctShop / 100) * dashCirc;
+
+      slotOv.innerHTML = `<div class="ts-v45-shell">
+        <div class="ts-v45-topbar">
+          <div class="ts-v45-greet">
+            <h2>TIVO Operations V45</h2>
+            <small>TIVO SHOP &amp; TIVO STUDIO • တရားဝင် စီမံခန့်ခွဲမှု ဗဟို (v45.18.0)</small>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="ts-v45-range-pills">
+              <button type="button" class="ts-v45-rpill active" data-rng="7">7 days</button>
+              <button type="button" class="ts-v45-rpill" data-rng="30">30 days</button>
+              <button type="button" class="ts-v45-rpill" data-rng="90">90 days</button>
+            </div>
+            <select id="tsOpsLangSel" class="ts-min-lang-sel" aria-label="Language">
+              <option value="my" ${getOpsLang() === 'my' ? 'selected' : ''}>မြန်မာ</option>
+              <option value="en" ${getOpsLang() === 'en' ? 'selected' : ''}>English</option>
+              <option value="zh" ${getOpsLang() === 'zh' ? 'selected' : ''}>中文</option>
+              <option value="th" ${getOpsLang() === 'th' ? 'selected' : ''}>ไทย</option>
+            </select>
+            ${stPill('READY', 'Manual Release')}
           </div>
         </div>
-        <div class="ts-card" style="margin:0;border-color:rgba(16,185,129,0.4);">
-          <strong style="color:#6EE7B7;font-size:13px;">TIVO STUDIO (Creator Platform)</strong>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;font-size:12px;">
-            <div style="padding:7px;border-radius:8px;background:#070C17;">Creators: <strong style="color:#FFFFFF;">${sm.studioCreatorsCount || 0}</strong></div>
-            <div style="padding:7px;border-radius:8px;background:#070C17;">Linked / BM: <strong style="color:#6EE7B7;">${sm.linkedStudiosCount || 0} / ${sm.verifiedStudioCount || 0}</strong></div>
+
+        <div class="ts-v45-hero-grid">
+          <div class="ts-v45-card-mag">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="ts-v45-lbl">Gift &amp; Order Volume</span>
+              <span class="ts-pill" style="background:rgba(255,255,255,0.16);color:#FFF;border:none;">Live</span>
+            </div>
+            <div class="ts-v45-big">${Number(an.totalGiftMmk || 0).toLocaleString()} MMK</div>
+            <div class="ts-v45-sub">Paid Withdrawals: ${Number(an.totalWdMmk || 0).toLocaleString()} MMK</div>
+            <svg viewBox="0 0 260 66" style="width:100%;height:58px;margin-top:8px;display:block;" preserveAspectRatio="none">
+              <defs><linearGradient id="tsMagFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F472B6" stop-opacity="0.55"/><stop offset="100%" stop-color="#F472B6" stop-opacity="0.02"/></linearGradient></defs>
+              <path d="${areaPath}" fill="url(#tsMagFill)"/>
+              <path d="${linePath}" fill="none" stroke="#F9A8D4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="ts-v45-card-sky">
+            <span class="ts-v45-lbl">Wallet Volume</span>
+            <div class="ts-v45-big">${Number(an.totalWalletMmk || 0).toLocaleString()} K</div>
+            <div class="ts-v45-sub">Shop Users: <strong>${an.totalUsers}</strong> • Creators: <strong>${an.totalCreators}</strong></div>
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+              <div style="display:flex;justify-content:space-between;"><span>Pending Finance</span><strong>${finPend}</strong></div>
+              <div style="height:6px;border-radius:99px;background:rgba(255,255,255,0.22);overflow:hidden;"><div style="width:${Math.min(100, finPend * 15 + 12)}%;height:100%;background:#FFFFFF;border-radius:99px;"></div></div>
+            </div>
+          </div>
+
+          <div class="ts-v45-card-em">
+            <span class="ts-v45-lbl">Verified Blue Marks</span>
+            <div class="ts-v45-big">${an.verifiedCount} Active</div>
+            <div class="ts-v45-sub">Pending Blue Mark: <strong>${bmPend}</strong> • 2-Phone Alerts: <strong>${devWarn}</strong></div>
+            <div style="margin-top:14px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;">
+              <div style="display:flex;justify-content:space-between;"><span>Security Shield</span><strong>${devWarn ? 'Alert' : 'Protected'}</strong></div>
+              <div style="height:6px;border-radius:99px;background:rgba(255,255,255,0.22);overflow:hidden;"><div style="width:${devWarn ? 55 : 96}%;height:100%;background:#6EE7B7;border-radius:99px;"></div></div>
+            </div>
           </div>
         </div>
-      </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;">
-        <button type="button" id="tsQUpd" class="ts-btn ts-btn-primary ts-btn-sm">အပ်ဒိတ် &amp; ၁၂ ရာသီ &amp; နိုင်ငံဘန်း</button>
-        <button type="button" id="tsQAds" class="ts-btn ts-btn-gold ts-btn-sm">Google Play ကြော်ငြာ &amp; APK</button>
-        <button type="button" id="tsQNtf" class="ts-btn ts-btn-success ts-btn-sm">နိုတီပို့ရန်</button>
-        <button type="button" id="tsQBm" class="ts-btn ts-btn-sm">Blue Mark (${sm.pendingBlueMarks || 0})</button>
-        <button type="button" id="tsQFin" class="ts-btn ts-btn-sm">ငွေစနစ် (${(sm.pendingGiftSlips || 0) + (sm.pendingExchanges || 0) + (sm.pendingWithdrawals || 0)})</button>
-        <button type="button" id="tsQDev" class="ts-btn ts-btn-danger ts-btn-sm">ဖုန်း ၂ လုံး (${sm.multiDeviceCount || 0})</button>
+
+        <div class="ts-v45-mid-grid">
+          <div class="ts-v45-glass">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <strong style="font-size:13.5px;color:#FFFFFF;">Waiting for you (${finPend + bmPend + repPend})</strong>
+              <button type="button" class="ts-btn ts-btn-sm" data-jump="orders">All</button>
+            </div>
+            ${waitingItems.length ? waitingItems.map((it) => `<div class="ts-v45-wait-row">
+              <div style="min-width:0;flex:1;"><strong>${esc(it.title)}</strong><small>${esc(it.sub)}</small></div>
+              <button type="button" class="ts-btn ts-btn-primary ts-btn-sm" data-jump="${esc(it.panel)}">${esc(it.badge)}</button>
+            </div>`).join('') : '<div style="padding:20px 8px;text-align:center;color:#6EE7B7;font-size:12.5px;font-weight:700;">စစ်ဆေးရန် ကျန်ရှိမှု မရှိတော့ပါ ✓</div>'}
+          </div>
+
+          <div class="ts-v45-card-amb">
+            <strong style="font-size:13.5px;display:block;margin-bottom:6px;">Platform Split</strong>
+            <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:6px;">
+              <svg width="96" height="96" viewBox="0 0 96 96">
+                <circle cx="48" cy="48" r="36" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="12"/>
+                <circle cx="48" cy="48" r="36" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-dasharray="${dashShop.toFixed(1)} ${dashCirc.toFixed(1)}" transform="rotate(-90 48 48)" stroke-linecap="round"/>
+                <text x="48" y="52" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">${pctShop}%</text>
+              </svg>
+              <div style="font-size:11.5px;line-height:1.7;">
+                <div><strong>SHOP:</strong> ${pctShop}%</div>
+                <div><strong>STUDIO:</strong> ${100 - pctShop}%</div>
+                <div><strong>Reports:</strong> ${repPend}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ts-v45-glass">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:13.5px;color:#FFFFFF;">Activity (7 days)</strong>
+              <span class="ts-pill">${days.reduce((a, b) => a + Number(b.activity || 0), 0)} ops</span>
+            </div>
+            <div class="ts-v45-bars">
+              ${days.map((d) => {
+                const hPct = Math.max(12, Math.round((Number(d.activity || 0) / maxAct) * 100));
+                return `<div class="ts-v45-bar-col"><div class="ts-v45-bar" style="height:${hPct}%;"></div><span>${esc(d.label)}</span></div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="ts-ops-readiness">
+          <button type="button" class="ts-ops-tile" data-jump="orders"><span class="ts-ico-box ${finPend ? 'gold' : 'green'}">${finPend ? OPS_ICONS.warning : OPS_ICONS.success}</span><div><strong>ငွေစနစ်</strong><small>${finPend ? `စစ်ဆေးရန် ${finPend}` : 'အားလုံးပြီး'}</small></div></button>
+          <button type="button" class="ts-ops-tile" data-jump="studio-accounts"><span class="ts-ico-box ${bmPend ? 'gold' : 'green'}">${bmPend ? OPS_ICONS.warning : OPS_ICONS.success}</span><div><strong>Blue Mark</strong><small>${bmPend ? `လျှောက်လွှာ ${bmPend}` : 'အားလုံးပြီး'}</small></div></button>
+          <button type="button" class="ts-ops-tile" data-jump="users"><span class="ts-ico-box ${devWarn ? 'red' : 'green'}">${devWarn ? OPS_ICONS.error : OPS_ICONS.success}</span><div><strong>ဖုန်းလုံခြုံရေး</strong><small>${devWarn ? `သတိပေး ${devWarn}` : 'ပုံမှန်'}</small></div></button>
+          <button type="button" class="ts-ops-tile" id="tsQUpd" data-jump="backup"><span class="ts-ico-box">${OPS_ICONS.info}</span><div><strong>အပ်ဒိတ် &amp; နိုင်ငံဘန်း</strong><small>Shop &amp; Studio</small></div></button>
+        </div>
       </div>`;
+
       slotOv.querySelector('#tsOpsLangSel')?.addEventListener('change', (e) => {
         const c = e.target.value;
         localStorage.setItem('tivo_lang', c); localStorage.setItem('tcg_lang', c); localStorage.setItem('studio_lang', c);
@@ -315,14 +393,13 @@
         applyOpsLanguage();
         toast('ဘာသာစကား ပြောင်းလဲပြီးပါပြီ', 'success');
       });
+      slotOv.querySelectorAll('.ts-v45-rpill').forEach((rp) => {
+        rp.onclick = () => {
+          slotOv.querySelectorAll('.ts-v45-rpill').forEach((x) => x.classList.toggle('active', x === rp));
+        };
+      });
       applyOpsLanguage();
       slotOv.querySelectorAll('[data-jump]').forEach((t) => { t.onclick = () => jump(t.dataset.jump); });
-      slotOv.querySelector('#tsQUpd').onclick = () => jump('backup');
-      slotOv.querySelector('#tsQAds').onclick = () => jump('ads');
-      slotOv.querySelector('#tsQNtf').onclick = () => jump('support');
-      slotOv.querySelector('#tsQBm').onclick = () => jump('studio-accounts');
-      slotOv.querySelector('#tsQFin').onclick = () => jump('orders');
-      slotOv.querySelector('#tsQDev').onclick = () => jump('users');
     }
 
     // 1. IN #panel-orders -> 3 Separate Sub-Screens (Money Settings | Gift Slips | Gift Exchange & Bank Withdraw)
@@ -636,7 +713,7 @@
       const moOpts = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => `<option value="${m}" ${Number(s.seasonMonth || 12) === m ? 'selected' : ''}>လ ${m}</option>`).join('');
       const tab = activeSysSub || 'update';
       slotGeo.innerHTML = `<div class="ts-adm-sec-hdr">
-        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.17.0)</strong>
+        <strong style="font-size:15px;">စနစ်ထိန်းချုပ်မှု — TIVO SHOP နှင့် TIVO STUDIO (v45.18.0)</strong>
         <span class="ts-pill ts-pill-green">Auto-Update: OFF</span>
       </div>
       <div class="ts-adm-subtabs">
@@ -652,7 +729,7 @@
             <strong style="color:#38BDF8;font-size:13.5px;display:block;margin-bottom:6px;">TIVO SHOP အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relShEn" ${st.manualReleases?.shop?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.17.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relShVer" class="ts-input" value="${esc(st.manualReleases?.shop?.latestVersion || '45.18.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relShNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.shop?.notes || '')}</textarea>
           </div>
@@ -660,7 +737,7 @@
             <strong style="color:#6EE7B7;font-size:13.5px;display:block;margin-bottom:6px;">TIVO STUDIO အပ်ဒိတ်</strong>
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-bottom:8px;cursor:pointer;"><input type="checkbox" id="relStEn" ${st.manualReleases?.studio?.enabled ? 'checked' : ''} style="width:18px;height:18px;"/> <strong>အပ်ဒိတ် ဖွင့်ထုတ်ပြန်မည်</strong></label>
             <label class="ts-lbl">ဗာရှင်းနံပါတ်</label>
-            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.17.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
+            <input id="relStVer" class="ts-input" value="${esc(st.manualReleases?.studio?.latestVersion || '45.18.0')}" placeholder="ဗာရှင်းနံပါတ်"/>
             <label class="ts-lbl">အပ်ဒိတ် မှတ်ချက်</label>
             <textarea id="relStNote" class="ts-textarea" rows="2" placeholder="အပ်ဒိတ် မှတ်ချက်">${esc(st.manualReleases?.studio?.notes || '')}</textarea>
           </div>
@@ -764,16 +841,16 @@
       }, 'AI နှင့် စနစ် Settings သိမ်းပြီးပါပြီ');
       slotGeo.querySelector('#relPubBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.17.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.17.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: slotGeo.querySelector('#relShEn').checked, latestVersion: slotGeo.querySelector('#relShVer').value.trim() || '45.18.0', notes: slotGeo.querySelector('#relShNote').value.trim(), apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: slotGeo.querySelector('#relStEn').checked, latestVersion: slotGeo.querySelector('#relStVer').value.trim() || '45.18.0', notes: slotGeo.querySelector('#relStNote').value.trim(), apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'တရားဝင် အပ်ဒိတ် ထုတ်ပြန်ပြီးပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();
       };
       slotGeo.querySelector('#relOffBtn').onclick = async () => {
         const r = await (await admFetch('/api/suite/admin/release-info', { method: 'POST', body: JSON.stringify({
-          shop: { enabled: false, latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
-          studio: { enabled: false, latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
+          shop: { enabled: false, latestVersion: '45.18.0', notes: '', apkUrl: '/api/v48/download-shop-apk' },
+          studio: { enabled: false, latestVersion: '45.18.0', notes: '', apkUrl: '/api/v48/download-studio-apk' },
         }) })).json();
         toast(r.ok ? 'အပ်ဒိတ် ထုတ်ပြန်မှုအားလုံး ပိတ်လိုက်ပါပြီ' : (r.error || 'မအောင်မြင်ပါ'), r.ok);
         if (r.ok) loadAdminSuite();

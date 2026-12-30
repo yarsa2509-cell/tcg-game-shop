@@ -35,15 +35,15 @@
     const scrubProfileVersions = () => {
       const aboutSub = document.getElementById('subAboutVal');
       if (aboutSub && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(aboutSub.textContent || '')) {
-        aboutSub.textContent = 'TIVO SHOP • v45.17.0';
+        aboutSub.textContent = 'TIVO SHOP • v45.18.0';
       }
       const aboutVal = document.getElementById('aboutVersionVal');
-      if (aboutVal) aboutVal.textContent = 'v45.17.0';
+      if (aboutVal) aboutVal.textContent = 'v45.18.0';
       const uBtn = document.getElementById('openAppUpdateBtn');
       if (uBtn) {
         uBtn.querySelectorAll('small, span, div').forEach((el) => {
           if (el.children.length === 0 && /52\.0\.7|43\.0\.0|45\.[0-4]/.test(el.textContent || '')) {
-            el.textContent = 'လက်ရှိဗားရှင်း: v45.17.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
+            el.textContent = 'လက်ရှိဗားရှင်း: v45.18.0 • ဗားရှင်းအသစ် စစ်ဆေးရန်';
           }
         });
       }
@@ -121,7 +121,7 @@
     if (p.includes('profile')) {
       document.querySelectorAll('small, span, div').forEach((el) => {
         if (el.children.length === 0 && /v?52\.0\.7|Official Verified Production/i.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.17.0').replace(/\s*•\s*Official Verified Production/gi, '');
+          el.textContent = el.textContent.replace(/v?52\.0\.7/gi, 'v45.18.0').replace(/\s*•\s*Official Verified Production/gi, '');
         }
       });
     }
@@ -343,17 +343,12 @@
         const sock = io(API_BASE || undefined);
         sock.on('suite:live-gift', (g) => {
           if (!g) return;
-          document.getElementById('tsLiveGiftPop')?.remove();
-          const pop = document.createElement('div');
-          pop.id = 'tsLiveGiftPop'; pop.className = 'ts-live-gift-pop';
-          pop.innerHTML = `<img src="${esc(g.senderAvatar || '/assets/images/tivo-logo.png')}" alt=""/>
-            <div style="min-width:0;">
-              <strong style="display:block;font-size:13px;color:#FACC15;">${esc(g.senderName)} → ${esc(g.giftName)}</strong>
-              <div style="font-size:12px;color:#F8FAFC;">${g.message ? esc(g.message) : `+${Number(g.amountMmk || 0).toLocaleString()} MMK`}</div>
-            </div>`;
-          document.body.appendChild(pop);
-          setTimeout(() => pop.remove(), Math.max(4500, Number(g.durationSec || 6) * 1000));
+          S.playCinematicGiftEffect(g);
           speakGiftVoice(g.ttsText);
+        });
+        sock.on('suite:live-heart', (h) => {
+          if (!h) return;
+          S.spawnYouTubeHearts(Math.min(5, Number(h.count || 1)), false);
         });
       } catch (_) {}
     }
@@ -458,6 +453,15 @@
       // Update EXISTING Blue Mark row subtitle & pill (NO duplicate card!)
       const bmSub = document.getElementById('subBlueMarkVal');
       if (bmSub) bmSub.textContent = d.verified ? 'တရားဝင် Blue Mark သက်တမ်းရှိနေပါသည် ✓' : '၁ လ အခမဲ့ အစမ်းသုံး • တကယ့်မျက်နှာစကန်စနစ်';
+      const idEl = document.querySelector('#profUserId, [id*="UserId"], .prof-id-badge')
+        || Array.from(document.querySelectorAll('span, small, div')).find((el) => el.children.length === 0 && /TV-\d{5,}/i.test(el.textContent || ''));
+      if (idEl && d.userId) S.attachIdCopyButton(idEl, d.userId);
+      const avBox = document.querySelector('#profAvatarWrap, .prof-avatar-wrap, .profile-avatar-box')
+        || document.querySelector('#profAvatarImg, img[id*="Avatar"]')?.parentElement;
+      if (avBox) S.attachAvatarCameraBadge(avBox);
+      document.querySelectorAll('input[placeholder*="ဥပမာ"]').forEach((inp) => {
+        inp.placeholder = inp.placeholder.replace(/ဥပမာ\s*\d+/g, '').trim() || 'ထည့်သွင်းပါ';
+      });
       const bmPill = document.getElementById('profBlueMarkPill');
       if (bmPill) {
         if (d.verified) {
@@ -541,32 +545,75 @@
   async function mountWalletBankCashout() {
     if (!p.includes('wallet') || document.getElementById('tsWalletWdCard')) return;
     const host = document.querySelector('main, .wallet-wrap, .container') || document.body;
+    let selectedBank = 'KBZPay';
+    const FEE_PCT = 5;
+
     const card = document.createElement('section');
     card.id = 'tsWalletWdCard';
     card.className = 'ts-card';
-    card.style.cssText = 'max-width:680px;margin:14px auto;';
-    card.innerHTML = `<strong style="font-size:15px;display:block;margin-bottom:4px;">TIVO SHOP Wallet မှ ကိုယ်ပိုင်ဘဏ်သို့ ငွေထုတ်ယူရန်</strong>
-      <small style="color:#94A3B8;display:block;margin-bottom:10px;">KBZPay, WavePay, AYA Pay, CB Pay, uab Pay များသို့ တိုက်ရိုက်ထုတ်ယူနိုင်ပါသည်။</small>
-      <div class="ts-grid-2">
-        <input id="tsWdAmt" type="number" class="ts-input" placeholder="ထုတ်ယူမည့် ပမာဏ (MMK)"/>
-        <select id="tsWdBank" class="ts-select"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYA Pay">AYA Pay</option><option value="CB Pay">CB Pay</option><option value="uab Pay">uab Pay</option></select>
-        <input id="tsWdName" class="ts-input" placeholder="ဘဏ်အကောင့်ပိုင်ရှင် အမည် *"/>
-        <input id="tsWdNum" class="ts-input" placeholder="ဖုန်း / ဘဏ်အကောင့်နံပါတ် *"/>
+    card.style.cssText = 'max-width:680px;margin:14px auto;padding:16px;';
+    card.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <div>
+          <strong style="font-size:15.5px;display:block;color:#FFFFFF;">ဘဏ်သို့ ငွေထုတ်ယူရန် (Bank Cashout)</strong>
+          <small style="color:#94A3B8;font-size:11.5px;">လက်ခံမည့် ဘဏ်ရွေးချယ်၍ အချက်အလက်အမှန် ဖြည့်သွင်းပါ</small>
+        </div>
+        <span class="ts-pill ts-pill-green">ဝန်ဆောင်ခ ${FEE_PCT}%</span>
       </div>
-      <button type="button" id="tsWdGo" class="ts-btn ts-btn-success ts-btn-block" style="margin-top:10px;">ဘဏ်သို့ ငွေထုတ်လွှာ တင်သွင်းမည်</button>`;
+      <label class="ts-lbl">လက်ခံမည့် ဘဏ်ရွေးချယ်ပါ *</label>
+      ${S.renderBankPicker(selectedBank, 'tsShopWdBanks')}
+      <label class="ts-lbl">ထုတ်ယူမည့် ပမာဏ (MMK) *</label>
+      <div class="ts-amt-chips">
+        ${[10000, 30000, 50000, 100000, 300000].map((v) => `<button type="button" class="ts-amt-chip" data-amt="${v}">${v.toLocaleString()} K</button>`).join('')}
+      </div>
+      <input id="tsWdAmt" type="number" class="ts-input" placeholder="အနည်းဆုံး 10,000 MMK"/>
+      <div class="ts-fee-box" id="tsShopFeeBox">
+        <div><small>ထုတ်ယူငွေ</small><strong id="tsFeeGross">0 K</strong></div>
+        <div><small>ဝန်ဆောင်ခ (${FEE_PCT}%)</small><strong id="tsFeeCut" style="color:#FBBF24;">0 K</strong></div>
+        <div class="net"><small>အမှန်တကယ်ရမည်</small><strong id="tsFeeNet">0 K</strong></div>
+      </div>
+      <div class="ts-grid-2">
+        <div><label class="ts-lbl">ဘဏ်အကောင့်ပိုင်ရှင် အမည် *</label><input id="tsWdName" class="ts-input" placeholder="အကောင့်ပိုင်ရှင် အမည်"/></div>
+        <div><label class="ts-lbl">ဖုန်း / ဘဏ်အကောင့်နံပါတ် *</label><input id="tsWdNum" class="ts-input" placeholder="09xxxxxxxxx"/></div>
+      </div>
+      <button type="button" id="tsWdGo" class="ts-btn ts-btn-success ts-btn-block" style="margin-top:12px;">ဘဏ်သို့ ငွေထုတ်လွှာ တင်သွင်းမည်</button>
+      <div id="tsWdHist" style="margin-top:10px;font-size:12px;"></div>`;
     host.appendChild(card);
+
+    S.wireBankPicker(card, 'tsShopWdBanks', (bk) => { selectedBank = bk; });
+    const amtInp = card.querySelector('#tsWdAmt');
+    const syncFee = () => {
+      const a = Math.max(0, Number(amtInp.value || 0));
+      const cut = Math.round(a * (FEE_PCT / 100));
+      const net = Math.max(0, a - cut);
+      card.querySelector('#tsFeeGross').textContent = `${a.toLocaleString()} K`;
+      card.querySelector('#tsFeeCut').textContent = `${cut.toLocaleString()} K`;
+      card.querySelector('#tsFeeNet').textContent = `${net.toLocaleString()} K`;
+    };
+    amtInp.addEventListener('input', syncFee);
+    card.querySelectorAll('.ts-amt-chip').forEach((ch) => {
+      ch.onclick = () => {
+        card.querySelectorAll('.ts-amt-chip').forEach((x) => x.classList.toggle('active', x === ch));
+        amtInp.value = ch.dataset.amt;
+        syncFee();
+      };
+    });
+
     card.querySelector('#tsWdGo').onclick = async () => {
-      const r = await (await fetch(api('/api/suite/wallet/withdraw'), {
-        method: 'POST', headers: authHdr(),
-        body: JSON.stringify({
-          amountMmk: Number(card.querySelector('#tsWdAmt').value || 0),
-          bankName: card.querySelector('#tsWdBank').value,
-          accountName: card.querySelector('#tsWdName').value.trim(),
-          accountNumber: card.querySelector('#tsWdNum').value.trim(),
-        }),
-      })).json();
-      if (r.ok) { toast(r.message || 'ငွေထုတ်လွှာ တင်သွင်းပြီးပါပြီ'); card.querySelector('#tsWdAmt').value = ''; }
-      else toast(r.error || 'မအောင်မြင်ပါ', false);
+      const amountMmk = Number(amtInp.value || 0);
+      const accountName = card.querySelector('#tsWdName').value.trim();
+      const accountNumber = card.querySelector('#tsWdNum').value.trim();
+      if (amountMmk < 10000) return toast('အနည်းဆုံး 10,000 MMK ထည့်သွင်းပါ', 'error');
+      if (!accountName || !accountNumber) return toast('ဘဏ်အကောင့်ပိုင်ရှင် အမည်နှင့် နံပါတ် အပြည့်အစုံ ထည့်ပါ', 'error');
+      const btn = card.querySelector('#tsWdGo'); btn.disabled = true;
+      try {
+        const r = await (await fetch(api('/api/suite/wallet/withdraw'), {
+          method: 'POST', headers: authHdr(), credentials: 'include',
+          body: JSON.stringify({ amountMmk, bankName: selectedBank, accountName, accountNumber }),
+        })).json();
+        toast(r.ok ? (r.message || 'ငွေထုတ်လွှာ တင်သွင်းပြီးပါပြီ') : (r.error || 'မအောင်မြင်ပါ'), r.ok ? 'success' : 'error');
+        if (r.ok) { amtInp.value = ''; syncFee(); setTimeout(() => location.reload(), 900); }
+        else btn.disabled = false;
+      } catch (_) { toast('ချိတ်ဆက်မှု အမှား', 'error'); btn.disabled = false; }
     };
   }
 

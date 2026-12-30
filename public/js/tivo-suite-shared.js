@@ -473,6 +473,252 @@
 
   // Persistent Device Fingerprint + Real Model Hint (navigator.userAgentData when supported)
   
+  
+  // =========================================================================
+  // OFFICIAL MYANMAR BANK LOGO CARDS + COPY ID + AVATAR CAMERA BADGE
+  // =========================================================================
+  const BANK_BRANDS = [
+    { id: 'KBZPay',  label: 'KBZPay',  short: 'KP',  bg: 'linear-gradient(135deg,#0052A5,#003380)', color: '#FFFFFF' },
+    { id: 'WavePay', label: 'WavePay', short: 'WP',  bg: 'linear-gradient(135deg,#FACC15,#EAB308)', color: '#1E1B00' },
+    { id: 'AYA Pay', label: 'AYA Pay', short: 'AYA', bg: 'linear-gradient(135deg,#DC2626,#991B1B)', color: '#FFFFFF' },
+    { id: 'CB Pay',  label: 'CB Pay',  short: 'CB',  bg: 'linear-gradient(135deg,#1D4ED8,#0F172A)', color: '#FDE047' },
+    { id: 'uab Pay', label: 'uab Pay', short: 'uab', bg: 'linear-gradient(135deg,#059669,#064E3B)', color: '#FFFFFF' },
+  ];
+
+  function renderBankPicker(selectedBank = 'KBZPay', gridId = 'tsBankPicker') {
+    const sel = String(selectedBank || 'KBZPay').toLowerCase();
+    return `<div id="${esc(gridId)}" class="ts-bank-grid" role="radiogroup">
+      ${BANK_BRANDS.map((b) => {
+        const on = sel.includes(b.id.toLowerCase().split(' ')[0]);
+        return `<button type="button" class="ts-bank-card ${on ? 'active' : ''}" data-bank="${esc(b.id)}">
+          <span class="ts-bank-mark" style="background:${b.bg};color:${b.color};">${esc(b.short)}</span>
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b.label)}</span>
+        </button>`;
+      }).join('')}
+    </div>`;
+  }
+
+  function wireBankPicker(root, gridId, onChange) {
+    const g = root?.querySelector?.(`#${gridId}`);
+    if (!g) return;
+    g.querySelectorAll('.ts-bank-card').forEach((btn) => {
+      btn.onclick = () => {
+        g.querySelectorAll('.ts-bank-card').forEach((x) => x.classList.toggle('active', x === btn));
+        if (typeof onChange === 'function') onChange(btn.dataset.bank || 'KBZPay');
+      };
+    });
+  }
+
+  function attachIdCopyButton(targetEl, idValue) {
+    if (!targetEl || !idValue) return;
+    const cleanId = String(idValue).trim();
+    if (!cleanId) return;
+    let btn = targetEl.parentElement?.querySelector('.ts-id-copy-btn');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ts-id-copy-btn';
+      btn.setAttribute('aria-label', 'Copy ID');
+      targetEl.insertAdjacentElement('afterend', btn);
+    }
+    const ICO_COPY = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const ICO_CHK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><polyline points="20 6 9 17 4 12"/></svg>';
+    btn.innerHTML = `${ICO_COPY}<span>Copy</span>`;
+    btn.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const done = () => {
+        btn.classList.add('copied');
+        btn.innerHTML = `${ICO_CHK}<span>Copied</span>`;
+        toast(`ID (${cleanId}) ကော်ပီကူးပြီးပါပြီ`, 'success');
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = `${ICO_COPY}<span>Copy</span>`; }, 1800);
+      };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(cleanId).then(done).catch(done);
+      else {
+        const ta = document.createElement('textarea'); ta.value = cleanId; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        ta.remove(); done();
+      }
+    };
+  }
+
+  function attachAvatarCameraBadge(containerEl) {
+    if (!containerEl || containerEl.querySelector('.ts-av-cam-badge')) return;
+    if (getComputedStyle(containerEl).position === 'static') containerEl.style.position = 'relative';
+    const b = document.createElement('span');
+    b.className = 'ts-av-cam-badge';
+    b.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+    containerEl.appendChild(b);
+  }
+
+  // =========================================================================
+  // TIKTOK-GRADE FULL-SCREEN CINEMATIC CANVAS GIFT ENGINE (DRAGON / CASTLE / CAR)
+  // + YOUTUBE LIVE-STYLE FLOATING HEARTS ENGINE
+  // =========================================================================
+  let ytHeartCombo = 0, ytHeartTimer = null;
+  function spawnYouTubeHearts(count = 1, showCombo = true) {
+    const palette = ['#EF4444', '#EC4899', '#F59E0B', '#38BDF8', '#A855F7', '#10B981'];
+    const n = Math.min(12, Math.max(1, count));
+    for (let i = 0; i < n; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'ts-yt-heart-el';
+        const col = palette[Math.floor(Math.random() * palette.length)];
+        const sz = 22 + Math.floor(Math.random() * 14);
+        el.style.right = `${14 + Math.floor(Math.random() * 28)}px`;
+        el.style.setProperty('--dx1', `${-22 + Math.floor(Math.random() * 44)}px`);
+        el.style.setProperty('--dx2', `${-30 + Math.floor(Math.random() * 60)}px`);
+        el.style.setProperty('--dx3', `${-24 + Math.floor(Math.random() * 48)}px`);
+        el.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${col}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 2200);
+      }, i * 75);
+    }
+    if (showCombo) {
+      ytHeartCombo += n;
+      let cb = document.getElementById('tsYtHeartCombo');
+      if (!cb) { cb = document.createElement('div'); cb.id = 'tsYtHeartCombo'; cb.className = 'ts-yt-heart-combo'; document.body.appendChild(cb); }
+      cb.textContent = `×${ytHeartCombo}`;
+      clearTimeout(ytHeartTimer);
+      ytHeartTimer = setTimeout(() => { ytHeartCombo = 0; document.getElementById('tsYtHeartCombo')?.remove(); }, 2200);
+    }
+  }
+
+  function playCinematicGiftEffect(g = {}) {
+    if (!g) return;
+    const nameStr = `${g.giftId || ''} ${g.giftName || ''}`.toLowerCase();
+    const isDragon = /dragon|နဂါး/.test(nameStr);
+    const isCastle = /castle|နန်းတော်|galaxy|crown|သရဖူ/.test(nameStr);
+    const isCar    = /car|ကား|rocket|ဒုံး/.test(nameStr);
+    const durMs = Math.max(isDragon || isCastle ? 6200 : 4400, Math.min(11000, Number(g.durationSec || 6) * 1000));
+
+    document.getElementById('tsGiftVipBanner')?.remove();
+    const ban = document.createElement('div');
+    ban.id = 'tsGiftVipBanner';
+    ban.className = 'ts-gift-vip-banner';
+    ban.innerHTML = `<img src="${esc(g.senderAvatar || '/assets/images/tivo-logo.png')}" alt=""/>
+      <div style="min-width:0;">
+        <strong style="display:block;font-size:14px;color:#FEF08A;">${esc(g.senderName || 'VIP')} → ${esc(g.giftName || 'Gift')}</strong>
+        <div style="font-size:12px;color:#FFFFFF;margin-top:2px;">${g.message ? esc(g.message) : `+${Number(g.amountMmk || 0).toLocaleString()} MMK`}</div>
+      </div>`;
+    document.body.appendChild(ban);
+    setTimeout(() => ban.remove(), durMs);
+
+    document.getElementById('tsGiftStageCanvas')?.remove();
+    const cv = document.createElement('canvas');
+    cv.id = 'tsGiftStageCanvas';
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = window.innerWidth, H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const ctx = cv.getContext('2d');
+    ctx.scale(dpr, dpr);
+    document.body.appendChild(cv);
+
+    const sparks = [];
+    const spawnSpark = (x, y, hue, spd = 3.5) => {
+      const a = Math.random() * Math.PI * 2;
+      const v = (0.4 + Math.random()) * spd;
+      sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 0.8, r: 2 + Math.random() * 4.5, life: 1, decay: 0.016 + Math.random() * 0.02, hue });
+    };
+
+    const t0 = performance.now();
+    const drawFrame = (now) => {
+      const el = now - t0;
+      const p = Math.min(1, el / durMs);
+      ctx.clearRect(0, 0, W, H);
+      const fade = p > 0.84 ? (1 - p) / 0.16 : Math.min(1, p / 0.10);
+      ctx.save();
+      ctx.globalAlpha = fade;
+
+      if (isDragon) {
+        const headX = -120 + (W + 320) * Math.min(1, p * 1.15);
+        const headY = H * 0.44 + Math.sin(el * 0.0045) * (H * 0.13);
+        const ringR = ((el * 0.25) % 240);
+        ctx.strokeStyle = `rgba(250, 204, 21, ${(1 - ringR / 240) * 0.45})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(headX, headY, ringR, 0, Math.PI * 2); ctx.stroke();
+
+        const segs = 28;
+        for (let i = segs; i >= 0; i--) {
+          const sx = headX - i * 16;
+          const sy = H * 0.44 + Math.sin((el - i * 48) * 0.0045) * (H * 0.13);
+          const rad = Math.max(5, 24 - i * 0.68);
+          const grad = ctx.createRadialGradient(sx - 4, sy - 4, 2, sx, sy, rad * 1.3);
+          grad.addColorStop(0, '#FEF08A');
+          grad.addColorStop(0.55, '#F59E0B');
+          grad.addColorStop(1, '#B45309');
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.fill();
+          if (i % 2 === 0 && i > 0 && i < segs - 2) {
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath();
+            ctx.moveTo(sx - 4, sy - rad);
+            ctx.lineTo(sx + 5, sy - rad - 13);
+            ctx.lineTo(sx + 8, sy - rad + 2);
+            ctx.closePath(); ctx.fill();
+          }
+        }
+        ctx.strokeStyle = '#FEF08A'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(headX - 8, headY - 18); ctx.lineTo(headX - 24, headY - 40); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(headX + 2, headY - 20); ctx.lineTo(headX - 10, headY - 42); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(headX + 9, headY - 6, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath(); ctx.arc(headX + 10, headY - 6, 2.2, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 4; k++) spawnSpark(headX + 22, headY + 2, 20 + Math.random() * 35, 5.2);
+      } else if (isCastle) {
+        const cx = W / 2, cy = H * 0.56;
+        const glow = ctx.createRadialGradient(cx, cy - 30, 10, cx, cy - 30, 190);
+        glow.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+        glow.addColorStop(0.5, 'rgba(139, 92, 246, 0.28)');
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#F59E0B';
+        ctx.fillRect(cx - 70, cy - 40, 140, 80);
+        ctx.fillStyle = '#FDE047';
+        [-64, 0, 64].forEach((ox) => {
+          ctx.fillRect(cx + ox - 16, cy - 95, 32, 65);
+          ctx.beginPath(); ctx.moveTo(cx + ox - 20, cy - 95); ctx.lineTo(cx + ox, cy - 130); ctx.lineTo(cx + ox + 20, cy - 95); ctx.closePath(); ctx.fill();
+        });
+        if (Math.random() < 0.35) {
+          const fx = W * (0.2 + Math.random() * 0.6), fy = H * (0.22 + Math.random() * 0.3);
+          const hue = Math.floor(Math.random() * 360);
+          for (let k = 0; k < 10; k++) spawnSpark(fx, fy, hue, 4.8);
+        }
+      } else if (isCar) {
+        const cx = -160 + (W + 340) * Math.min(1, p * 1.25);
+        const cy = H * 0.62;
+        const beam = ctx.createLinearGradient(cx + 60, cy, cx + 260, cy);
+        beam.addColorStop(0, 'rgba(56, 189, 248, 0.72)');
+        beam.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(cx + 60, cy - 8); ctx.lineTo(cx + 260, cy - 48); ctx.lineTo(cx + 260, cy + 32); ctx.lineTo(cx + 60, cy + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#2563EB';
+        ctx.beginPath(); ctx.roundRect(cx - 75, cy - 18, 150, 34, 12); ctx.fill();
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath(); ctx.roundRect(cx - 38, cy - 36, 78, 22, 10); ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.arc(cx - 42, cy + 16, 14, 0, Math.PI * 2); ctx.arc(cx + 44, cy + 16, 14, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 3; k++) spawnSpark(cx - 78, cy + 8, 195 + Math.random() * 40, 4.0);
+      } else {
+        if (el < durMs * 0.72 && Math.random() < 0.45) {
+          spawnSpark(W * (0.25 + Math.random() * 0.5), H * (0.32 + Math.random() * 0.35), 35 + Math.random() * 300, 4.2);
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.05; sp.life -= sp.decay;
+        if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.fillStyle = `hsla(${sp.hue}, 96%, 62%, ${sp.life})`;
+        ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      if (el < durMs) requestAnimationFrame(drawFrame);
+      else cv.remove();
+    };
+    requestAnimationFrame(drawFrame);
+  }
+
   function getLang() {
     const raw = String(localStorage.getItem('tivo_lang') || localStorage.getItem('tcg_lang') || localStorage.getItem('studio_lang') || document.documentElement.lang || 'my').toLowerCase();
     if (raw.startsWith('en')) return 'en';
@@ -954,7 +1200,7 @@
         .then((r) => r.json())
         .then((d) => {
           if (d?.ok && d.userId) {
-            state.shopAccount = { userId: d.userId, name: d.name || d.userId, email: d.email || '', avatar: d.avatar || '/assets/images/tivo-logo.png?v=4517' };
+            state.shopAccount = { userId: d.userId, name: d.name || d.userId, email: d.email || '', avatar: d.avatar || '/assets/images/tivo-logo.png?v=4518' };
             render();
           }
         }).catch(() => {});
@@ -1095,26 +1341,35 @@
       });
     };
 
-    const triggerShopSso = async () => {
+    const authorizeShopToStudio = async () => {
       const shopTk = getShopToken();
-      if (shopTk) {
-        state.busy = true; render();
-        try {
-          const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${shopTk}`, 'x-auth-token': shopTk },
-            credentials: 'include', body: JSON.stringify({}),
-          })).json();
-          if (r.ok && r.token) {
-            persistAuthSession(r.token, r.studioAccount || null);
-            toast('TIVO SHOP အကောင့်ဖြင့် ဝင်ရောက်ပြီးပါပြီ', 'success');
-            setTimeout(() => location.reload(), 380);
-            return;
-          }
-        } catch (_) {}
-        state.busy = false;
+      state.busy = true; showErr(''); render();
+      try {
+        const hdrs = { 'Content-Type': 'application/json' };
+        if (shopTk) { hdrs.Authorization = `Bearer ${shopTk}`; hdrs['x-auth-token'] = shopTk; }
+        const r = await (await fetch(api('/api/suite/studio/shop-sso'), {
+          method: 'POST', headers: hdrs, credentials: 'include', body: JSON.stringify({}),
+        })).json();
+        if (r.ok && r.token) {
+          persistAuthSession(r.token, r.studioAccount || null);
+          toast('TIVO SHOP ဖြင့် TIVO STUDIO ချိတ်ဆက်ဝင်ရောက်ပြီးပါပြီ', 'success');
+          setTimeout(() => location.replace('/studio.html'), 380);
+          return;
+        }
+        state.busy = false; mode = 'shop_sso'; render();
+        showErr(r.error || 'TIVO SHOP အကောင့် ပြန်လည်အတည်ပြုပါ');
+      } catch (_) {
+        state.busy = false; mode = 'shop_sso'; render();
+        showErr('ချိတ်ဆက်မှု အမှားဖြစ်နေပါသည်');
       }
-      mode = 'shop_sso'; state.err = ''; render();
+    };
+
+    const triggerShopSso = () => {
+      if (state.shopAccount) {
+        mode = 'shop_consent'; state.err = ''; render();
+      } else {
+        mode = 'shop_sso'; state.err = ''; render();
+      }
     };
 
     const submitNativeAuth = async () => {
@@ -1224,7 +1479,7 @@
 
     const render = () => {
       const lang = getLang();
-      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4517' : '/assets/images/tivo-logo.png?v=4517';
+      const logoSrc = isSt ? '/assets/images/studio-logo.png?v=4518' : '/assets/images/tivo-logo.png?v=4518';
       const titleTxt = mode === 'shop_sso' ? tr('authShopSsoTitle') : (mode === 'signup' ? tr('authSignupTitle') : tr('authWelcome'));
       const subTxt = mode === 'shop_sso' ? tr('authShopSsoSub') : (mode === 'signup' ? tr('authSignupSub') : tr('authWelcomeSub'));
       const ctaTxt = mode === 'shop_sso' ? tr('authShopSsoBtn') : (mode === 'signup' ? tr('authSignupBtn') : tr('authLoginBtn'));
@@ -1247,6 +1502,37 @@
         </div>
 
         <div class="ts-min-card">
+          ${mode === 'shop_consent' && state.shopAccount ? `
+            <div class="ts-oauth-bridge">
+              <img class="ts-oauth-app-ico" src="/assets/images/tivo-logo.png?v=4518" alt="TIVO SHOP"/>
+              <span class="ts-oauth-link-dot">${STATUS_ICONS.success}</span>
+              <img class="ts-oauth-app-ico" src="/assets/images/studio-logo.png?v=4518" alt="TIVO STUDIO"/>
+            </div>
+            <h1 class="ts-min-title" style="font-size:20px;">TIVO STUDIO ကို ခွင့်ပြုမည်လား?</h1>
+            <p class="ts-min-sub" style="margin-bottom:14px;">TIVO SHOP အကောင့်ဖြင့် TIVO STUDIO သို့ လုံခြုံစွာ ချိတ်ဆက်ဝင်ရောက်မည်</p>
+            <div class="ts-oauth-user-box">
+              <img src="${esc(state.shopAccount.avatar)}" alt=""/>
+              <div style="min-width:0;flex:1;">
+                <strong style="display:block;font-size:13.5px;color:#FFFFFF;">${esc(state.shopAccount.name)}</strong>
+                <small style="display:block;font-size:11.5px;color:#7DD3FC;">${esc(state.shopAccount.userId)}${state.shopAccount.email ? ` • ${esc(state.shopAccount.email)}` : ''}</small>
+              </div>
+              <span class="ts-pill ts-pill-green">TIVO SHOP</span>
+            </div>
+            <ul class="ts-oauth-scopes">
+              <li>${STATUS_ICONS.success}<span>ပရိုဖိုင် အချက်အလက်နှင့် TV-ID ချိတ်ဆက်ခြင်း</span></li>
+              <li>${STATUS_ICONS.success}<span>Live လက်ဆောင်ဝင်ငွေနှင့် Wallet ငွေထုတ်စနစ်</span></li>
+              <li>${STATUS_ICONS.success}<span>TIVO SHOP Live စခရင်တွင် တိုက်ရိုက်ထုတ်လွှင့်ပြသခြင်း</span></li>
+            </ul>
+            <div id="tsMinErrBox" class="ts-min-err ${state.err ? 'show' : ''}">${state.err ? `${STATUS_ICONS.error}<span>${esc(state.err)}</span>` : ''}</div>
+            <button type="button" id="tsOAuthApproveBtn" class="ts-min-cta" style="background:linear-gradient(135deg,#10B981,#059669)!important;" ${state.busy ? 'disabled' : ''}>
+              ${state.busy ? '<span class="ts-spinner"></span>' : ''}
+              <span>ခွင့်ပြု၍ TIVO STUDIO ဝင်မည်</span>
+              ${!state.busy ? `<span class="ts-min-cta-arr">${ICO_ARROW}</span>` : ''}
+            </button>
+            <div class="ts-min-switch" style="margin-top:12px;">
+              <button type="button" id="tsOAuthCancelBtn">ပယ်ဖျက်မည် / အခြားအကောင့်သုံးမည်</button>
+            </div>
+          ` : `
           <div class="ts-min-logo-wrap">
             <img class="ts-min-logo" src="${logoSrc}" alt="${isSt ? 'TIVO STUDIO' : 'TIVO SHOP'}"/>
           </div>
@@ -1303,7 +1589,7 @@
             <div class="ts-min-div"><span>${esc(tr('authOrWith'))}</span></div>
             <div class="ts-min-providers ${isSt ? 'cols-2' : 'cols-1'}">
               <button type="button" id="tsMinGoogleBtn" class="ts-min-prov-btn">${ICO_GOOGLE}<span>${esc(isSt ? tr('authGoogleShort') : tr('authGoogleBtn'))}</span></button>
-              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4517" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
+              ${isSt ? `<button type="button" id="tsMinShopBtn" class="ts-min-prov-btn"><img src="/assets/images/tivo-logo.png?v=4518" alt="TIVO SHOP"/><span>${esc(tr('authShopShort'))}</span></button>` : ''}
             </div>
             <div class="ts-min-switch">
               <span>${esc(mode === 'signup' ? tr('authHaveAcc') : tr('authNoAcc'))}</span>
@@ -1313,6 +1599,7 @@
             <div class="ts-min-switch">
               <button type="button" id="tsMinBackEmail">${esc(tr('authBackEmail'))}</button>
             </div>
+          `}
           `}
         </div>
 
@@ -1342,6 +1629,8 @@
       shell.querySelector('#tsMinShopQuickChip')?.addEventListener('click', triggerShopSso);
       shell.querySelector('#tsMinModeToggle')?.addEventListener('click', () => { mode = mode === 'login' ? 'signup' : 'login'; state.err = ''; render(); });
       shell.querySelector('#tsMinBackEmail')?.addEventListener('click', () => { mode = 'login'; state.err = ''; render(); });
+      shell.querySelector('#tsOAuthApproveBtn')?.addEventListener('click', authorizeShopToStudio);
+      shell.querySelector('#tsOAuthCancelBtn')?.addEventListener('click', () => { mode = 'login'; state.err = ''; render(); });
       shell.querySelector('#tsMinApkLink')?.addEventListener('click', () => openPlayStoreApkCard({ platform: 'studio' }));
       shell.querySelector('#tsMinCasterBtn')?.addEventListener('click', () => {
         const det = nativeScope.querySelector('details, [id*="Caster"], [id*="Phone2"]');
@@ -1970,12 +2259,18 @@
                   <option value="wallet" ${form.paymentMethod === 'wallet' ? 'selected' : ''}>TIVO SHOP Wallet မှ ပေးချေမည်</option>
                 </select>
                 <div id="bmBankFields" style="${form.paymentMethod === 'wallet' ? 'display:none;' : ''}">
-                  <label class="ts-lbl">ဘဏ်အမည် *</label>
-                  <input id="bmBank" class="ts-input" value="${esc(form.bankName)}" placeholder="ဘဏ်အမည်"/>
+                  <label class="ts-lbl">ငွေလွှဲမည့် ဘဏ်ရွေးချယ်ပါ *</label>
+                  ${renderBankPicker(form.bankName || 'KBZPay', 'bmBankGrid')}
+                  <div class="ts-card" style="font-size:12px;color:#BAE6FD;margin-top:6px;">
+                    ${banks.length ? banks.map((b) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(148,163,184,0.12);"><span><strong>${esc(b.name)}</strong>: ${esc(b.number)} (${esc(b.accountName)})</span><button type="button" class="ts-id-copy-btn bm-copy-acc" data-num="${esc(b.number)}">Copy</button></div>`).join('') : '<div>KBZPay / WavePay သို့ ငွေလွှဲပြီး TX ID နှင့် စလစ်ပုံ တင်ပါ</div>'}
+                  </div>
+                  <input id="bmBank" type="hidden" value="${esc(form.bankName || 'KBZPay')}"/>
                   <label class="ts-lbl">ငွေလွှဲနံပါတ် (TX ID) *</label>
                   <input id="bmTx" class="ts-input" value="${esc(form.txId)}" placeholder="ငွေလွှဲနံပါတ် (TX ID)"/>
                   <label class="ts-lbl">ငွေလွှဲစလစ်ပုံ (Slip)</label>
-                  <input id="bmSlip" type="file" accept="image/*" class="ts-input"/>
+                  <input id="bmSlip" type="file" accept="image/*" class="ts-file-hidden"/>
+                  <button type="button" id="bmSlipPickBtn" class="ts-file-ui"><span class="ts-file-ui-left"><span class="ts-file-ui-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span id="bmSlipPickTxt" class="ts-file-ui-txt">${form.slipBase64 ? 'စလစ်ပုံ တင်ထားပြီး ✓' : 'ငွေလွှဲစလစ်ပုံ ရွေးမည်'}</span></span><span class="ts-file-ui-pill">ရွေးမည်</span></button>
+                  <div id="bmSlipPrev" style="margin-top:6px;">${form.slipBase64 ? `<img src="${form.slipBase64}" style="max-height:110px;border-radius:10px;border:1px solid rgba(56,189,248,0.4);" alt="Slip"/>` : ''}</div>
                 </div>
               </div>
             </div>
@@ -1991,7 +2286,27 @@
           });
           body.querySelector('#bmMonths')?.addEventListener('change', (e) => { form.planMonths = Number(e.target.value || 1); renderStep(); });
           body.querySelector('#bmPayM')?.addEventListener('change', (e) => { form.paymentMethod = e.target.value; renderStep(); });
-          body.querySelector('#bmSlip')?.addEventListener('change', (e) => { const f = e.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { form.slipBase64 = String(rd.result || ''); }; rd.readAsDataURL(f); });
+          wireBankPicker(body, 'bmBankGrid', (bk) => { form.bankName = bk; const h = body.querySelector('#bmBank'); if (h) h.value = bk; });
+          body.querySelectorAll('.bm-copy-acc').forEach((cb) => {
+            cb.onclick = () => {
+              const num = cb.dataset.num || '';
+              if (navigator.clipboard?.writeText) navigator.clipboard.writeText(num).catch(() => {});
+              toast(`အကောင့်နံပါတ် (${num}) ကော်ပီကူးပြီးပါပြီ`, 'success');
+            };
+          });
+          body.querySelector('#bmSlipPickBtn')?.addEventListener('click', () => body.querySelector('#bmSlip')?.click());
+          body.querySelector('#bmSlip')?.addEventListener('change', (e) => {
+            const f = e.target.files?.[0]; if (!f) return;
+            const txtEl = body.querySelector('#bmSlipPickTxt'); if (txtEl) txtEl.textContent = f.name;
+            body.querySelector('#bmSlipPickBtn')?.classList.add('has-file');
+            const rd = new FileReader();
+            rd.onload = () => {
+              form.slipBase64 = String(rd.result || '');
+              const prev = body.querySelector('#bmSlipPrev');
+              if (prev) prev.innerHTML = `<img src="${form.slipBase64}" style="max-height:110px;border-radius:10px;border:1px solid rgba(56,189,248,0.4);" alt="Slip"/>`;
+            };
+            rd.readAsDataURL(f);
+          });
           body.querySelector('#bmBack2').onclick = () => { step = 2; renderStep(); };
           body.querySelector('#bmSubmit').onclick = async () => {
             if (!form.isFreeTrial && form.paymentMethod === 'bank') {
@@ -2172,9 +2487,9 @@
 
   async function openOfficialUpdateModal(targetPl) {
     const pl = targetPl || (isStudio ? 'studio' : 'shop');
-    const CURRENT_VER = '45.17.0';
+    const CURRENT_VER = '45.18.0';
     const appName = pl === 'studio' ? 'TIVO STUDIO' : 'TIVO SHOP';
-    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4517' : '/assets/images/tivo-logo.png?v=4517';
+    const appLogo = pl === 'studio' ? '/assets/images/studio-logo.png?v=4518' : '/assets/images/tivo-logo.png?v=4518';
 
     document.getElementById('tsUpdModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'tsUpdModal'; ov.className = 'ts-modal-ov';
@@ -2264,6 +2579,8 @@
       const cs = getComputedStyle(inp);
       if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0 || inp.offsetWidth < 24 || inp.offsetHeight < 12) return;
       // If parent <label> or sibling already has an SVG icon or custom upload button, skip!
+      const forLbl = inp.id ? document.querySelector(`label[for="${CSS.escape(inp.id)}"]`) : null;
+      if (forLbl && (forLbl.querySelector('svg') || /ဓာတ်ပုံ|Slip|စလစ်/i.test(forLbl.textContent || ''))) { inp.classList.add('ts-file-hidden'); return; }
       const wrap = inp.closest('label') || inp.parentElement;
       if (wrap && wrap.querySelector('svg, .ts-file-ui, [class*="upload-ico"], [class*="attach"]')) return;
       inp.dataset.tsFileUi = '1';
@@ -2342,7 +2659,7 @@
   async function sendOsPush(title, body) {
     try {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      const icon = isStudio ? '/assets/images/studio-logo.png?v=4517' : '/assets/images/tivo-logo.png?v=4517';
+      const icon = isStudio ? '/assets/images/studio-logo.png?v=4518' : '/assets/images/tivo-logo.png?v=4518';
       const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
       if (reg?.showNotification) await reg.showNotification(title, { body, icon, badge: icon, tag: 'tivo-notif', renotify: true });
       else new Notification(title, { body, icon });
@@ -2423,7 +2740,7 @@
     ov.querySelectorAll('.ts-nf-upd').forEach((b) => { b.onclick = () => { ov.remove(); openOfficialUpdateModal(platformName); }; });
   }
 
-  function isNewAdminRelease(rel, currentVer = '45.17.0') {
+  function isNewAdminRelease(rel, currentVer = '45.18.0') {
     if (!rel || !rel.enabled || !rel.releaseId) return false;
     const appliedId = localStorage.getItem(`tivo_applied_rel_${platformName}`) || '';
     if (appliedId && appliedId === String(rel.releaseId)) return false;
@@ -2446,7 +2763,7 @@
     try {
       const d = await (await fetch(api(`/api/suite/release-info?platform=${platformName}`), { cache: 'no-store' })).json();
       const rel = d?.release;
-      if (!d?.ok || !isNewAdminRelease(rel, '45.17.0')) return;
+      if (!d?.ok || !isNewAdminRelease(rel, '45.18.0')) return;
       const key = String(rel.releaseId);
       if (sessionStorage.getItem(`ts_upd_seen_${platformName}_${key}`) === '1') return;
       sessionStorage.setItem(`ts_upd_seen_${platformName}_${key}`, '1');
@@ -2606,7 +2923,7 @@
     const cat = ad.category || (isSt ? 'Video & Live Tools' : 'Gaming & Shopping');
     const rating = ad.rating || '4.9';
     const size = ad.size || (isSt ? '15 MB' : '14 MB');
-    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4517' : '/assets/images/tivo-logo.png?v=4517');
+    const icon = ad.iconUrl || (isSt ? '/assets/images/studio-logo.png?v=4518' : '/assets/images/tivo-logo.png?v=4518');
     const apkUrl = ad.apkUrl || (isSt ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk');
     const headline = ad.headline || (isSt ? 'TIVO STUDIO APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်းပြီး HD Live လွှင့်ပါ။' : 'TIVO SHOP APK ကို ဖုန်းထဲတိုက်ရိုက်ထည့်သွင်း အသုံးပြုပါ။');
 
@@ -2629,7 +2946,7 @@
       <div class="ts-play-metrics">
         <div><strong>${esc(rating)} ★</strong><small>Rating</small></div>
         <div><strong>${esc(size)}</strong><small>APK Size</small></div>
-        <div><strong>v45.17.0</strong><small>Official</small></div>
+        <div><strong>v45.18.0</strong><small>Official</small></div>
       </div>
       <div style="font-size:12.5px;color:#CBD5E1;line-height:1.55;margin-bottom:14px;">${esc(headline)}</div>
       <div id="tsPlayProg" style="display:none;"></div>
@@ -2666,7 +2983,7 @@
     const isVid = ad.mediaUrl && /\.(mp4|webm)(\?|$)/i.test(ad.mediaUrl);
     const mediaHtml = ad.mediaUrl
       ? (isVid ? `<video src="${esc(ad.mediaUrl)}" autoplay muted playsinline loop></video>` : `<img src="${esc(ad.mediaUrl)}" alt="Ad"/>`)
-      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4517')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
+      : `<div style="text-align:center;padding:24px;"><img src="${esc(ad.iconUrl || '/assets/images/tivo-logo.png?v=4518')}" style="width:76px;height:76px;border-radius:18px;margin-bottom:10px;" alt=""/><strong style="display:block;font-size:18px;color:#FFFFFF;">${esc(ad.title)}</strong></div>`;
 
     ov.innerHTML = `<div class="ts-ad-topbar">
       <span class="ts-ad-pill">Sponsored • Official Ad</span>
@@ -2729,6 +3046,7 @@
   }
 
   window.TIVO_SUITE = {
+    BANK_BRANDS, renderBankPicker, wireBankPicker, attachIdCopyButton, attachAvatarCameraBadge, spawnYouTubeHearts, playCinematicGiftEffect,
     openSetPasswordModal, applyFullSiteLanguage, isNewAdminRelease,
     setLang, mountMinimalAuthScreen,
     STATUS_ICONS, statusBadge, renderStepper, openStepWizard, openOnboardingTour, sanitizeVisibleAdminWords,

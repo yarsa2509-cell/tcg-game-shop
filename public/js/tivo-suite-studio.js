@@ -74,6 +74,11 @@
     });
 
     set('tsStatHearts',    meData.stats?.videoHearts || 0);
+    const stIdEl = document.getElementById('stProfIdLbl') || document.getElementById('stProfId')
+      || Array.from(document.querySelectorAll('#stScreen-profile span, #stScreen-profile small, #stScreen-profile div')).find((el) => el.children.length === 0 && /ST-\d{5,}/i.test(el.textContent || ''));
+    if (stIdEl && meData.studioId) S.attachIdCopyButton(stIdEl, meData.studioId);
+    const stAvBox = document.querySelector('#stProfAvatarImg, #stScreen-profile img[id*="Av"]')?.parentElement || document.querySelector('.st-prof-av-box');
+    if (stAvBox) S.attachAvatarCameraBadge(stAvBox);
     set('tsStatFollowers', meData.stats?.followers || 0);
     set('tsStatFollowing', meData.stats?.following || 0);
     set('tsStatVideos',    meData.stats?.videos || 0);
@@ -255,18 +260,52 @@
           if (r.ok) { toast(r.message || 'လဲလှယ်ပြီးပါပြီ'); openCreatorHub('exchange'); } else toast(r.error || 'မအောင်မြင်ပါ', false);
         };
       } else if (tab === 'withdraw') {
-        b.innerHTML = `<div class="ts-card" style="font-size:12px;color:#CBD5E1;"><strong>TIVO SHOP Wallet (${Number(shop?.walletBalanceMmk || 0).toLocaleString()} MMK) → ဘဏ်ငွေထုတ်</strong><br/>အနည်းဆုံး ${Number(stg.withdrawMinMmk).toLocaleString()} K • ဝန်ဆောင်ခ ${stg.withdrawFeePercent}%</div>
+        let selBk = 'KBZPay';
+        const feeP = Number(stg.withdrawFeePercent || 5);
+        b.innerHTML = `<div class="ts-card" style="font-size:12px;color:#CBD5E1;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div><strong style="display:block;color:#FFFFFF;">TIVO SHOP Wallet: ${Number(shop?.walletBalanceMmk || 0).toLocaleString()} MMK</strong><small style="color:#94A3B8;">အနည်းဆုံး ${Number(stg.withdrawMinMmk).toLocaleString()} K • ဝန်ဆောင်ခ ${feeP}%</small></div>
+            <span class="ts-pill ts-pill-green">ဘဏ်ထုတ်</span>
+          </div>
+          <label class="ts-lbl">လက်ခံမည့် ဘဏ်ရွေးချယ်ပါ *</label>
+          ${S.renderBankPicker(selBk, 'tsStWdBanks')}
+          <div class="ts-amt-chips">
+            ${[10000, 30000, 50000, 100000].map((v) => `<button type="button" class="ts-amt-chip" data-amt="${v}">${v.toLocaleString()} K</button>`).join('')}
+          </div>
           <input id="tsWdA" type="number" class="ts-input" placeholder="ထုတ်ယူမည့် ပမာဏ (MMK)"/>
-          <select id="tsWdB" class="ts-select" style="margin-top:7px;"><option value="KBZPay">KBZPay</option><option value="WavePay">WavePay</option><option value="AYA Pay">AYA Pay</option><option value="CB Pay">CB Pay</option><option value="uab Pay">uab Pay</option></select>
-          <input id="tsWdN" class="ts-input" style="margin-top:7px;" placeholder="ဘဏ်အကောင့်ပိုင်ရှင် အမည် *"/>
-          <input id="tsWdNo" class="ts-input" style="margin-top:7px;" placeholder="ဖုန်း / ဘဏ်အကောင့်နံပါတ် *"/>
+          <div class="ts-fee-box">
+            <div><small>ထုတ်ယူငွေ</small><strong id="stFeeG">0 K</strong></div>
+            <div><small>ဝန်ဆောင်ခ (${feeP}%)</small><strong id="stFeeC" style="color:#FBBF24;">0 K</strong></div>
+            <div class="net"><small>ရရှိမည့်ငွေ</small><strong id="stFeeN">0 K</strong></div>
+          </div>
+          <input id="tsWdN" class="ts-input" style="margin-top:6px;" placeholder="ဘဏ်အကောင့်ပိုင်ရှင် အမည် *"/>
+          <input id="tsWdNo" class="ts-input" style="margin-top:6px;" placeholder="ဖုန်း / ဘဏ်အကောင့်နံပါတ် *"/>
           <button type="button" id="tsWdGo" class="ts-btn ts-btn-success ts-btn-block" style="margin-top:10px;">ဘဏ်သို့ ငွေထုတ်လွှာ တင်သွင်းမည်</button>
-          ${(meData?.withdrawals || []).slice(0, 6).map((x) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:12px;"><span>${esc(x.bankName)} (${esc(x.accountNumber)}) — ${Number(x.netMmk).toLocaleString()} K</span><strong>${esc(x.status)}</strong></div>`).join('')}`;
-        b.querySelector('#tsWdGo').onclick = async () => {
-          const r = await (await fetch(api('/api/suite/wallet/withdraw'), { method: 'POST', headers: authHdr(), body: JSON.stringify({ amountMmk: Number(b.querySelector('#tsWdA').value || 0), bankName: b.querySelector('#tsWdB').value, accountName: b.querySelector('#tsWdN').value.trim(), accountNumber: b.querySelector('#tsWdNo').value.trim() }) })).json();
-          if (r.ok) { toast(r.message || 'ငွေထုတ်လွှာ တင်သွင်းပြီးပါပြီ'); openCreatorHub('withdraw'); } else toast(r.error || 'မအောင်မြင်ပါ', false);
+          ${(meData?.withdrawals || []).slice(0, 6).map((x) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(148,163,184,0.12);font-size:12px;"><span><strong>${esc(x.bankName)}</strong> (${esc(x.accountNumber)}) — ${Number(x.netMmk).toLocaleString()} K</span>${S.statusBadge(x.status)}</div>`).join('')}`;
+        S.wireBankPicker(b, 'tsStWdBanks', (bk) => { selBk = bk; });
+        const aInp = b.querySelector('#tsWdA');
+        const updF = () => {
+          const a = Math.max(0, Number(aInp.value || 0));
+          const cut = Math.round(a * (feeP / 100));
+          b.querySelector('#stFeeG').textContent = `${a.toLocaleString()} K`;
+          b.querySelector('#stFeeC').textContent = `${cut.toLocaleString()} K`;
+          b.querySelector('#stFeeN').textContent = `${Math.max(0, a - cut).toLocaleString()} K`;
         };
-      } else if (tab === 'videos') {
+        aInp.addEventListener('input', updF);
+        b.querySelectorAll('.ts-amt-chip').forEach((ch) => { ch.onclick = () => { aInp.value = ch.dataset.amt; updF(); }; });
+        b.querySelector('#tsWdGo').onclick = async () => {
+          const r = await (await fetch(api('/api/suite/studio/withdraw'), {
+            method: 'POST', headers: authHdr(), body: JSON.stringify({
+              amountMmk: Number(aInp.value || 0),
+              bankName: selBk,
+              accountName: b.querySelector('#tsWdN').value.trim(),
+              accountNumber: b.querySelector('#tsWdNo').value.trim(),
+            }),
+          })).json();
+          toast(r.ok ? r.message : (r.error || 'မအောင်မြင်ပါ'), r.ok ? 'success' : 'error');
+          if (r.ok) { await refreshStudioMe(); draw(); }
+        };
+      }
+      if (tab === 'videos') {
         b.innerHTML = `<select id="tsVk" class="ts-select"><option value="highlight">Live Highlight</option><option value="video">YouTube Style Video</option></select>
           <label class="ts-lbl">ခေါင်းစဉ် *</label><input id="tsVt" class="ts-input" placeholder="ဗီဒီယို ခေါင်းစဉ်"/>
           <label class="ts-lbl">ဂိမ်း</label><input id="tsVg" class="ts-input" value="MLBB"/>
@@ -637,7 +676,60 @@
       };
     });
     const dragBtn = document.getElementById('tsDragBtn');
-    if (dragBtn) dragBtn.onclick = () => { const on = document.body.classList.toggle('ts-drag-on'); dragBtn.textContent = on ? 'Drag: ON' : 'Drag: OFF'; dragBtn.classList.toggle('on', on); };
+    const enableDragOnEl = (el, storeKey) => {
+      if (!el || el.dataset.tsDragWired) return;
+      el.dataset.tsDragWired = '1';
+      el.setAttribute('data-ts-draggable', '1');
+      try {
+        const saved = JSON.parse(localStorage.getItem(storeKey) || 'null');
+        if (saved && typeof saved.x === 'number') { el.style.left = saved.x + '%'; el.style.top = saved.y + '%'; }
+      } catch (_) {}
+      let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      const start = (cx, cy) => {
+        if (!document.body.classList.contains('ts-drag-on')) return;
+        const p = el.parentElement; if (!p) return;
+        dragging = true; sx = cx; sy = cy;
+        const pr = p.getBoundingClientRect(), er = el.getBoundingClientRect();
+        ox = er.left - pr.left; oy = er.top - pr.top;
+      };
+      const move = (cx, cy) => {
+        if (!dragging) return;
+        const p = el.parentElement; if (!p) return;
+        const pr = p.getBoundingClientRect();
+        const nx = Math.max(0, Math.min(pr.width - el.offsetWidth, ox + (cx - sx)));
+        const ny = Math.max(0, Math.min(pr.height - el.offsetHeight, oy + (cy - sy)));
+        const px = Math.round((nx / Math.max(1, pr.width)) * 100);
+        const py = Math.round((ny / Math.max(1, pr.height)) * 100);
+        el.style.left = px + '%'; el.style.top = py + '%';
+        try { localStorage.setItem(storeKey, JSON.stringify({ x: px, y: py })); } catch (_) {}
+      };
+      const end = () => { dragging = false; };
+      el.addEventListener('pointerdown', (e) => { start(e.clientX, e.clientY); el.setPointerCapture?.(e.pointerId); });
+      el.addEventListener('pointermove', (e) => move(e.clientX, e.clientY));
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
+    };
+    if (dragBtn) {
+      dragBtn.onclick = () => {
+        const on = document.body.classList.toggle('ts-drag-on');
+        dragBtn.textContent = on ? 'Drag: ON' : 'Drag: OFF';
+        dragBtn.classList.toggle('on', on);
+        const mon = document.getElementById('stMonitorShell');
+        if (on && mon) {
+          let sbChip = document.getElementById('tsDragScoreOverlay');
+          if (!sbChip) {
+            sbChip = document.createElement('div');
+            sbChip.id = 'tsDragScoreOverlay';
+            sbChip.className = 'ts-drag-chip-overlay';
+            sbChip.style.cssText = 'left:4%;top:12%;';
+            sbChip.textContent = 'Scoreboard Overlay (ဆွဲရွှေ့ပါ)';
+            mon.appendChild(sbChip);
+          }
+          enableDragOnEl(sbChip, 'tivo_drag_score_pos');
+          toast('Drag Mode ဖွင့်ပြီး — စခရင်ပေါ်က Overlay များကို လက်ဖြင့်ဆွဲရွှေ့နိုင်ပါသည်', 'info');
+        }
+      };
+    }
 
     // Action Dock controls
     document.getElementById('tsFlipBtn')?.addEventListener('click', () => { (document.getElementById('stFlipCamBtn') || document.getElementById('stPickCamBtn'))?.click(); });
@@ -707,7 +799,7 @@
     if (false) {
       gate.querySelectorAll('a, span, small, div, p').forEach((el) => {
         if (el.children.length === 0 && /v?41\.\d+\.\d+|v?52\.\d+\.\d+/.test(el.textContent || '')) {
-          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.17.0');
+          el.textContent = el.textContent.replace(/v?\d+\.\d+\.\d+/g, 'v45.18.0');
         }
       });
       gate.dataset.tsGatePolished = '1';
@@ -855,9 +947,9 @@
           <button type="button" id="tsAbX" class="ts-btn ts-btn-sm">✕</button>
         </div>
         <div class="ts-card" style="text-align:center;">
-          <img src="/assets/images/studio-logo.png?v=4517" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
+          <img src="/assets/images/studio-logo.png?v=4518" style="width:68px;height:68px;border-radius:16px;margin-bottom:8px;" alt="TIVO STUDIO"/>
           <strong style="display:block;font-size:16px;">TIVO STUDIO</strong>
-          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.17.0</div>
+          <div style="font-size:12.5px;color:#38BDF8;font-weight:800;margin-top:3px;">တရားဝင်ဗာရှင်း v45.18.0</div>
           <div style="font-size:12px;color:#94A3B8;margin-top:6px;">ဖုန်းနှင့် PC တိုက်ရိုက်ထုတ်လွှင့်မှု • ပြိုင်ပွဲ Scoreboard • ဖန်တီးသူလက်ဆောင်စနစ် • တရားဝင် Blue Mark ပလက်ဖောင်း</div>
         </div>
         <button type="button" id="tsAbUpd" class="ts-btn ts-btn-primary ts-btn-block">စနစ် အပ်ဒိတ်စစ်ဆေးရန်</button>
@@ -870,64 +962,38 @@
     document.getElementById('tsStudioHelpBtn')?.addEventListener('click', () => {
       document.getElementById('tsHelpStModal')?.remove();
       const ov = document.createElement('div'); ov.id = 'tsHelpStModal'; ov.className = 'ts-modal-ov';
-      ov.innerHTML = `<div class="ts-modal-box" style="max-width:450px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="font-size:15.5px;">အကူအညီနှင့် ဆက်သွယ်ရန်</strong>
-          <button type="button" id="tsHlX" class="ts-btn ts-btn-sm">✕</button>
+      ov.innerHTML = `<div class="ts-modal-box" style="max-width:440px;">
+        <div class="ts-modal-hdr">
+          <strong style="font-size:15.5px;color:#FFFFFF;">အကူအညီနှင့် ဆက်သွယ်ရန်</strong>
+          <button type="button" id="tsHlX" class="ts-close-x" aria-label="Close">✕</button>
         </div>
-        <div class="ts-card" style="font-size:12.5px;color:#CBD5E1;line-height:1.6;">
-          <strong style="color:#FFFFFF;display:block;margin-bottom:4px;">TIVO STUDIO အသုံးပြုနည်း အကျဉ်း</strong>
-          ၁။ Sources တွင် ကင်မရာ သို့မဟုတ် စခရင်ဖမ်းစနစ် ဖွင့်ပါ။<br/>
-          ၂။ Match တွင် Live ခေါင်းစဉ်၊ Team Logo နှင့် Scoreboard ချိန်ညှိပါ။<br/>
-          ၃။ TIVO SHOP အကောင့် ချိတ်ဆက်ပြီး GO LIVE နှိပ်၍ စတင်ထုတ်လွှင့်နိုင်ပါသည်။
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button type="button" id="tsHlRpt" class="ts-btn ts-btn-danger">တိုင်ကြားစာပို့မည်</button>
-          <button type="button" id="tsHlApl" class="ts-btn ts-btn-primary">အယူခံတင်မည်</button>
-        </div>
-        <button type="button" id="tsHlTour" class="ts-btn ts-btn-success ts-btn-block" style="margin-top:8px;">အဆင့်ဆင့် လမ်းညွှန် ပြန်ကြည့်မည်</button>
-        <a href="/support.html" class="ts-btn ts-btn-block" style="margin-top:8px;text-decoration:none;">တရားဝင် Customer Support ဖွင့်မည်</a>
+        <button type="button" id="tsHlTour" class="ts-help-row">
+          <span class="ts-ico-box green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+          <span style="flex:1;min-width:0;"><strong>အဆင့်ဆင့် လမ်းညွှန် ကြည့်ရန်</strong><small>ကင်မရာ၊ Live စတင်ခြင်းနှင့် TIVO SHOP ချိတ်ဆက်နည်း</small></span>
+          <span style="color:#64748B;">›</span>
+        </button>
+        <a href="/support.html" class="ts-help-row">
+          <span class="ts-ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span style="flex:1;min-width:0;"><strong>24/7 တိုက်ရိုက် ဝန်ဆောင်မှု (Support Chat)</strong><small>TIVO AI နှင့် ဝန်ဆောင်မှုအဖွဲ့ထံ တိုက်ရိုက်မေးမြန်းရန်</small></span>
+          <span style="color:#64748B;">›</span>
+        </a>
+        <button type="button" id="tsHlRep" class="ts-help-row">
+          <span class="ts-ico-box red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>
+          <span style="flex:1;min-width:0;"><strong>ပြဿနာ သို့မဟုတ် အသုံးပြုသူ တိုင်ကြားရန်</strong><small>စည်းကမ်းဖောက်ဖျက်မှုနှင့် နည်းပညာအခက်အခဲ တင်ပြရန်</small></span>
+          <span style="color:#64748B;">›</span>
+        </button>
+        <button type="button" id="tsHlApl" class="ts-help-row">
+          <span class="ts-ico-box gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          <span style="flex:1;min-width:0;"><strong>အကောင့်ကန့်သတ်မှု အယူခံတင်ရန်</strong><small>မှားယွင်းကန့်သတ်ခံရပါက ပြန်လည်စစ်ဆေးတောင်းဆိုရန်</small></span>
+          <span style="color:#64748B;">›</span>
+        </button>
       </div>`;
       document.body.appendChild(ov);
       ov.querySelector('#tsHlX').onclick = () => ov.remove();
-      ov.querySelector('#tsHlRpt').onclick = () => { ov.remove(); S.openReportModal(); };
+      ov.querySelector('#tsHlRep').onclick = () => { ov.remove(); S.openReportModal({ targetType: 'creator', targetId: meData?.studioId || '', targetName: meData?.channelName || 'TIVO STUDIO' }); };
       ov.querySelector('#tsHlApl').onclick = () => { ov.remove(); S.openAppealModal(meData?.studioId || ''); };
       ov.querySelector('#tsHlTour').onclick = () => { ov.remove(); S.openOnboardingTour(true); };
     });
-
-    // Fix empty/tiny close buttons inside #stAiModal and other legacy modals
-    document.querySelectorAll('#stAiModal button[id*="Close"], #stAiModal .close-btn, #stEditProfModal button[id*="Close"], #stPwModal button[id*="Close"]').forEach((cb) => {
-      if (!cb.textContent.trim()) cb.textContent = '✕';
-    });
-
-    document.getElementById('stSignOutBtn')?.addEventListener('click', () => {
-      const m = document.getElementById('stLogoutModal');
-      if (m) { m.classList.add('open'); m.style.display = 'flex'; return; }
-      localStorage.removeItem('tivo_studio_token');
-      localStorage.removeItem('studio_token');
-      toast('TIVO STUDIO အကောင့်မှ ထွက်ခွာပြီးပါပြီ');
-      const sh = document.getElementById('stAppShell'), gt = document.getElementById('stAuthGate');
-      if (sh) sh.style.display = 'none';
-      if (gt) { gt.classList.remove('hidden'); gt.style.display = 'block'; }
-    });
-    window.addEventListener('tivo:bluemark-updated', () => refreshStudioMe());
-    window.addEventListener('tivo:lang-changed', () => { applyStudioLanguage(); paintStudioData(); S.applyFullSiteLanguage(document.body); });
-    document.getElementById('stLangModal')?.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      const dl = btn?.getAttribute('data-lang');
-      if (dl) S.setLang(dl);
-      else setTimeout(() => { applyStudioLanguage(); paintStudioData(); }, 160);
-    });
-
-
-    // Theme toggle
-    document.getElementById('stThemeCycleBtn')?.addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('tivo_theme', next);
-    });
-    const savedTh = localStorage.getItem('tivo_theme');
-    if (savedTh) document.documentElement.setAttribute('data-theme', savedTh);
 
     // Nav tabs & chat observer
     document.addEventListener('click', (e) => {

@@ -97,8 +97,8 @@ function defaultSuiteState() {
     blueMarkApps: [],         // { id, actorId, actorType, fullName, age, phone, gmail, securityPinHash, facePhotoUrl, faceLivenessScore, faceSharpnessScore, planMonths, isFreeTrial, amountMmk, paymentMethod, bankName, txId, slipUrl, status:'PENDING'|'APPROVED'|'REJECTED', note, createdAt }
     devices: {},              // actorId -> [{ deviceId, actorId, actorType, actorName, model, os, browser, ip, country, firstSeen, lastSeen, blocked, verified }]
     manualReleases: {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.18.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.18.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     },
     ads: {
       shop: {
@@ -110,7 +110,7 @@ function defaultSuiteState() {
         size: '14 MB',
         headline: 'TIVO SHOP တရားဝင် APK ကို ထည့်သွင်းပြီး ပိုမိုမြန်ဆန်စွာ အသုံးပြုပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/tivo-logo.png?v=4517',
+        iconUrl: '/assets/images/tivo-logo.png?v=4518',
         apkUrl: '/api/v48/download-shop-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -124,7 +124,7 @@ function defaultSuiteState() {
         size: '15 MB',
         headline: 'TIVO STUDIO တရားဝင် APK ကို ထည့်သွင်းပြီး ဖုန်းဖြင့် HD Live လွှင့်ပါ',
         mediaUrl: '',
-        iconUrl: '/assets/images/studio-logo.png?v=4517',
+        iconUrl: '/assets/images/studio-logo.png?v=4518',
         apkUrl: '/api/v48/download-studio-apk',
         countdownSec: 5,
         maxPerDay: 2,
@@ -1294,7 +1294,16 @@ function mountTivoSuiteEngine(ctx = {}) {
     const active = isBlueMarkActive(actorId);
     const rec = st.blueMarks[actorId] || null;
     const pendingApp = st.blueMarkApps.find((a) => a.actorId === actorId && a.status === 'PENDING') || null;
-    const trialUsed = Boolean(rec?.trialUsed || st.blueMarkApps.some((a) => a.actorId === actorId && a.isFreeTrial && a.status !== 'REJECTED'));
+    const actorEmailLow = String((sa || u)?.email || '').trim().toLowerCase();
+    const linkedShopId = sa ? String(st.studioShopLinks[actorId]?.shopUserId || '') : '';
+    const linkedStudId = u ? String(Object.keys(st.studioShopLinks || {}).find((k) => st.studioShopLinks[k]?.shopUserId === actorId) || '') : '';
+    const alreadyEverApplied = st.blueMarkApps.some((a) => (
+      a.actorId === actorId ||
+      (linkedShopId && a.actorId === linkedShopId) ||
+      (linkedStudId && a.actorId === linkedStudId) ||
+      (actorEmailLow && String(a.gmail || '').trim().toLowerCase() === actorEmailLow)
+    ) && a.status !== 'REJECTED');
+    const trialUsed = Boolean(rec?.trialUsed || alreadyEverApplied);
     const canApply = !active && !pendingApp;
 
     res.setHeader('Cache-Control', 'no-store');
@@ -1324,9 +1333,11 @@ function mountTivoSuiteEngine(ctx = {}) {
     const actorType = sa ? 'studio' : 'shop';
     const actorId = sa ? String(sa.studioId || sa.id) : String(u.userId || u.id);
 
-    // STRICT 1-PER-ACCOUNT & CANNOT RE-APPLY UNTIL EXPIRY!
-    if (isBlueMarkActive(actorId)) {
-      return res.status(400).json({ ok: false, error: 'သင့်အကောင့်တွင် Blue Mark သက်တမ်းရှိနေဆဲဖြစ်ပါသည်။ သက်တမ်းကုန်ဆုံးပြီးမှသာ ထပ်မံလျှောက်ထားနိုင်ပါမည်။' });
+    // STRICT 1-PER-ACCOUNT across BOTH TIVO SHOP & TIVO STUDIO!
+    const actorEmailLow = String((sa || u)?.email || '').trim().toLowerCase();
+    const linkedShopId = sa ? String(st.studioShopLinks[actorId]?.shopUserId || '') : '';
+    if (isBlueMarkActive(actorId) || (linkedShopId && isBlueMarkActive(linkedShopId))) {
+      return res.status(400).json({ ok: false, error: 'သင့်အကောင့်တွင် တရားဝင် Blue Mark ရရှိပြီးဖြစ်ပါသည်။ အကောင့်တစ်ခုလျှင် တစ်ကြိမ်သာ လျှောက်ထားနိုင်ပါသည်။' });
     }
     if (st.blueMarkApps.some((a) => a.actorId === actorId && a.status === 'PENDING')) {
       return res.status(400).json({ ok: false, error: 'လျှောက်လွှာတစ်ခု စစ်ဆေးနေဆဲဖြစ်ပါသည်။' });
@@ -1362,7 +1373,7 @@ function mountTivoSuiteEngine(ctx = {}) {
       return res.status(400).json({ ok: false, error: 'တကယ့်ကင်မရာဖြင့် မျက်နှာစကန်ဖတ်ခြင်း (Live Face Scan) အောင်မြင်အောင် အရင်လုပ်ဆောင်ပါ' });
     }
 
-    const trialUsed = Boolean(st.blueMarks[actorId]?.trialUsed || st.blueMarkApps.some((a) => a.actorId === actorId && a.isFreeTrial && a.status !== 'REJECTED'));
+    const trialUsed = Boolean(st.blueMarks[actorId]?.trialUsed || st.blueMarkApps.some((a) => (a.actorId === actorId || (linkedShopId && a.actorId === linkedShopId) || (actorEmailLow && String(a.gmail || '').toLowerCase() === actorEmailLow)) && a.isFreeTrial && a.status !== 'REJECTED'));
     const isFreeTrial = Boolean(b.isFreeTrial);
     let planMonths = Math.max(1, Math.min(3, Number(b.planMonths || 1)));
     let amountMmk = 0, paymentMethod = 'free_trial', bankName = '', txId = '', slipUrl = '';
@@ -1633,6 +1644,35 @@ function mountTivoSuiteEngine(ctx = {}) {
     res.json({
       ok: true,
       state: st,
+      analytics: (() => {
+        const usersList = getShopUsers();
+        const studiosList = getStudioAccounts();
+        const totalWalletMmk = usersList.reduce((acc, u) => acc + getUserBalance(u), 0);
+        const totalGiftMmk = (st.giftOrders || []).filter((o) => o.status === 'APPROVED').reduce((acc, o) => acc + Number(o.amountMmk || 0), 0);
+        const totalWdMmk = (st.withdrawals || []).filter((w) => w.status === 'PAID').reduce((acc, w) => acc + Number(w.netMmk || 0), 0);
+        const verifiedCount = Object.values(st.blueMarks || {}).filter((b) => b && b.active).length;
+        const days = [];
+        for (let d = 6; d >= 0; d--) {
+          const dt = new Date(Date.now() - d * 86400000);
+          const key = dt.toISOString().slice(0, 10);
+          const lbl = `${dt.getDate()}/${dt.getMonth() + 1}`;
+          const gDay = (st.giftOrders || []).filter((o) => String(o.createdAt || '').startsWith(key)).reduce((a, o) => a + Number(o.amountMmk || 0), 0);
+          const cDay = (st.giftOrders || []).filter((o) => String(o.createdAt || '').startsWith(key)).length
+            + (st.withdrawals || []).filter((w) => String(w.createdAt || '').startsWith(key)).length
+            + (st.blueMarkApps || []).filter((b) => String(b.createdAt || '').startsWith(key)).length;
+          days.push({ label: lbl, revenue: gDay, activity: cDay });
+        }
+        return {
+          totalUsers: usersList.length,
+          totalCreators: studiosList.length,
+          verifiedCount,
+          totalWalletMmk,
+          totalGiftMmk,
+          totalWdMmk,
+          shopSharePct: usersList.length + studiosList.length ? Math.round((usersList.length / (usersList.length + studiosList.length)) * 100) : 72,
+          days,
+        };
+      })(),
       summary: {
         pendingGiftSlips: st.giftOrders.filter((x) => x.status === 'PENDING').length,
         pendingExchanges: st.exchanges.filter((x) => x.status === 'PENDING').length,
@@ -1856,8 +1896,8 @@ function mountTivoSuiteEngine(ctx = {}) {
   app.get('/api/suite/release-info', (req, res) => {
     const st = loadSuiteState();
     st.manualReleases = st.manualReleases || {
-      shop: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
-      studio: { enabled: false, releaseId: '', latestVersion: '45.17.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
+      shop: { enabled: false, releaseId: '', latestVersion: '45.18.0', notes: '', apkUrl: '/api/v48/download-shop-apk', updatedAt: '' },
+      studio: { enabled: false, releaseId: '', latestVersion: '45.18.0', notes: '', apkUrl: '/api/v48/download-studio-apk', updatedAt: '' },
     };
     const pl = String(req.query.platform || 'shop').toLowerCase();
     res.setHeader('Cache-Control', 'no-store');
@@ -1869,8 +1909,8 @@ function mountTivoSuiteEngine(ctx = {}) {
     const st = loadSuiteState();
     const b = req.body || {};
     const rid = 'REL-' + Date.now();
-    const shVer = String(b.shop?.latestVersion || '45.17.0').trim().slice(0, 24);
-    const stVer = String(b.studio?.latestVersion || '45.17.0').trim().slice(0, 24);
+    const shVer = String(b.shop?.latestVersion || '45.18.0').trim().slice(0, 24);
+    const stVer = String(b.studio?.latestVersion || '45.18.0').trim().slice(0, 24);
     st.manualReleases = {
       shop: {
         enabled: Boolean(b.shop?.enabled),
@@ -1966,7 +2006,7 @@ function mountTivoSuiteEngine(ctx = {}) {
         size: String(b[pl].size || '15 MB').trim().slice(0, 20),
         headline: String(b[pl].headline || '').trim().slice(0, 220),
         mediaUrl,
-        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4517' : '/assets/images/tivo-logo.png?v=4517',
+        iconUrl: pl === 'studio' ? '/assets/images/studio-logo.png?v=4518' : '/assets/images/tivo-logo.png?v=4518',
         apkUrl: String(b[pl].apkUrl || (pl === 'studio' ? '/api/v48/download-studio-apk' : '/api/v48/download-shop-apk')).trim(),
         countdownSec: Math.max(3, Math.min(30, Number(b[pl].countdownSec || 5))),
         maxPerDay: Math.max(1, Math.min(20, Number(b[pl].maxPerDay || 2))),

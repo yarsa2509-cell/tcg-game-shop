@@ -638,3 +638,268 @@ body.ts-auth-clean-body {
 .ts-min-top-util {
   justify-content: flex-end !important;
 }
+
+
+/* ============================================================================
+   V45.18 ULTIMATE SUITE — ADMIN V45 BENTO • BANK LOGO CARDS • OAUTH CONSENT
+   • ID COPY & AVATAR CAMERA BADGE • TIKTOK GIFT CANVAS • YOUTUBE LIVE HEARTS
+============================================================================ */
+
+/* 1. OFFICIAL MYANMAR BANK LOGO SELECTOR CARDS */
+.ts-bank-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px; margin: 8px 0 10px;
+}
+.ts-bank-card {
+  display: flex; align-items: center; gap: 8px; padding: 9px 10px;
+  border-radius: 12px; background: #070C17;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  color: #E2E8F0; font-size: 12px; font-weight: 800; cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.12s ease, background 0.16s ease;
+  text-align: left; min-height: 44px;
+}
+.ts-bank-card:hover { border-color: rgba(56, 189, 248, 0.55); }
+.ts-bank-card.active {
+  border-color: #38BDF8; background: rgba(37, 99, 235, 0.20); color: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+}
+.ts-bank-mark {
+  width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 900; letter-spacing: -0.02em;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.ts-amt-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+.ts-amt-chip {
+  padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+  background: #0B1426; border: 1px solid rgba(148, 163, 184, 0.26); color: #CBD5E1;
+  cursor: pointer; transition: all 0.15s ease;
+}
+.ts-amt-chip:hover, .ts-amt-chip.active {
+  background: rgba(37, 99, 235, 0.24); border-color: #38BDF8; color: #FFFFFF;
+}
+.ts-fee-box {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  padding: 10px 11px; border-radius: 12px; margin: 8px 0 10px;
+  background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.32);
+  text-align: center;
+}
+.ts-fee-box small { display: block; font-size: 10.5px; color: #94A3B8; }
+.ts-fee-box strong { display: block; font-size: 13px; color: #FFFFFF; margin-top: 2px; }
+.ts-fee-box .net strong { color: #34D399; }
+
+/* 2. RENDER-WITH-GITHUB STYLE OAUTH AUTHORIZATION CONSENT CARD */
+.ts-oauth-bridge {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin: 4px 0 14px;
+}
+.ts-oauth-app-ico {
+  width: 56px; height: 56px; border-radius: 16px; object-fit: contain; padding: 3px;
+  background: radial-gradient(circle at 50% 35%, #1A2C50, #0B1426);
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.48);
+}
+.ts-oauth-link-dot {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, #10B981, #059669); color: #FFFFFF;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+}
+.ts-oauth-user-box {
+  display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 13px;
+  background: #070C17; border: 1px solid var(--ds-border); margin-bottom: 12px;
+}
+.ts-oauth-user-box img {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #38BDF8;
+}
+.ts-oauth-scopes {
+  list-style: none; padding: 0; margin: 0 0 16px;
+  display: flex; flex-direction: column; gap: 7px;
+}
+.ts-oauth-scopes li {
+  display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 12.5px; color: #E2E8F0;
+}
+.ts-oauth-scopes li svg { color: #34D399; flex-shrink: 0; }
+
+/* 3. ONE-TAP ID COPY BUTTON + AVATAR CAMERA UPLOAD BADGE */
+.ts-id-copy-btn {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; height: 24px !important; min-height: 24px !important;
+  padding: 0 8px !important; margin-left: 6px !important; border-radius: 999px !important;
+  background: rgba(56, 189, 248, 0.16) !important; border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  color: #7DD3FC !important; font-size: 10.5px !important; font-weight: 800 !important;
+  cursor: pointer !important; vertical-align: middle !important;
+}
+.ts-id-copy-btn.copied {
+  background: rgba(16, 185, 129, 0.24) !important; border-color: #34D399 !important; color: #6EE7B7 !important;
+}
+.ts-av-cam-badge {
+  position: absolute !important; right: -2px !important; bottom: -2px !important; z-index: 5 !important;
+  width: 26px !important; height: 26px !important; border-radius: 50% !important;
+  background: linear-gradient(135deg, #2563EB, #0EA5E9) !important;
+  border: 2px solid #0B1222 !important; color: #FFFFFF !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.50) !important; pointer-events: none !important;
+}
+
+/* 4. FIX LEGACY MODAL HEADER X ALIGNMENT (Studio Password / Edit Profile / Shop Modals) */
+.st-modal-hdr, .modal-hdr, .modal-header,
+#stPwModal > div > div:first-child, #stEditProfModal > div > div:first-child {
+  display: flex !important; align-items: center !important; justify-content: space-between !important;
+  gap: 10px !important; width: 100% !important;
+}
+.st-modal-hdr button, .modal-hdr button, #stPwModal button[id*="Close"], #stPwModal button[id*="X"] {
+  margin-left: auto !important; flex-shrink: 0 !important;
+}
+
+/* 5. CLEAN OFFICIAL HELP CENTER ROWS */
+.ts-help-row {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 13px;
+  border-radius: 13px; margin-bottom: 8px; text-align: left; cursor: pointer;
+  background: #070C17; border: 1px solid rgba(148, 163, 184, 0.20); color: #F8FAFC;
+  text-decoration: none; box-sizing: border-box;
+}
+.ts-help-row:hover { border-color: rgba(56, 189, 248, 0.48); background: #0E182D; }
+.ts-help-row strong { display: block; font-size: 13.5px; color: #FFFFFF; }
+.ts-help-row small { display: block; font-size: 11.5px; color: #94A3B8; margin-top: 2px; }
+
+/* 6. TIKTOK-GRADE FULL-SCREEN CINEMATIC GIFT CANVAS + YOUTUBE LIVE FLOATING HEARTS */
+#tsGiftStageCanvas {
+  position: fixed; inset: 0; width: 100vw; height: 100vh;
+  z-index: 10850; pointer-events: none;
+}
+.ts-gift-vip-banner {
+  position: fixed; left: 50%; top: 14%; transform: translateX(-50%);
+  z-index: 10860; display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px; border-radius: 999px; max-width: min(92vw, 440px);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(180, 83, 9, 0.88));
+  border: 2px solid #FDE047;
+  box-shadow: 0 12px 40px rgba(245, 158, 11, 0.50), 0 0 28px rgba(250, 204, 21, 0.35);
+  animation: tsGiftPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.ts-gift-vip-banner img {
+  width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+  border: 2px solid #FEF08A; flex-shrink: 0;
+}
+@keyframes tsGiftPopIn {
+  0%   { opacity: 0; transform: translate(-50%, -18px) scale(0.86); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+@keyframes tsYtHeartFloat {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.55); }
+  15%  { opacity: 1; transform: translate(var(--dx1, -12px), -40px) scale(1.12); }
+  55%  { opacity: 0.95; transform: translate(var(--dx2, 16px), -145px) scale(1.0); }
+  100% { opacity: 0; transform: translate(var(--dx3, -10px), -260px) scale(0.75); }
+}
+.ts-yt-heart-el {
+  position: fixed; right: 20px; bottom: 92px; z-index: 10840;
+  pointer-events: none; will-change: transform, opacity;
+  animation: tsYtHeartFloat 2.1s cubic-bezier(0.22, 0.72, 0.38, 1) forwards;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+.ts-yt-heart-combo {
+  position: fixed; right: 18px; bottom: 132px; z-index: 10845;
+  padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 900;
+  background: linear-gradient(135deg, #EC4899, #EF4444); color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(236, 72, 153, 0.48); pointer-events: none;
+}
+
+/* 7. ADMIN DASHBOARD V45 BENTO GLASSMORPHIC THEME */
+.ts-v45-shell { padding: 4px 0 12px; }
+.ts-v45-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+}
+.ts-v45-greet h2 {
+  margin: 0; font-size: clamp(18px, 4.2vw, 23px); font-weight: 900;
+  color: #FFFFFF; letter-spacing: -0.02em;
+}
+.ts-v45-greet small { display: block; font-size: 12px; color: #94A3B8; margin-top: 2px; }
+.ts-v45-range-pills {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.20);
+}
+.ts-v45-rpill {
+  padding: 5px 11px; border-radius: 999px; border: none; background: transparent;
+  color: #94A3B8; font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.ts-v45-rpill.active { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+.ts-v45-hero-grid {
+  display: grid; grid-template-columns: 1.55fr 1fr 1fr; gap: 12px; margin-bottom: 12px;
+}
+@media (max-width: 900px) { .ts-v45-hero-grid { grid-template-columns: 1fr; } }
+.ts-v45-card-mag {
+  padding: 16px; border-radius: 20px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #831843 0%, #6D28D9 52%, #4C1D95 100%);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  box-shadow: 0 14px 32px rgba(131, 24, 67, 0.35); color: #FFFFFF;
+}
+.ts-v45-card-sky {
+  padding: 16px; border-radius: 20px; position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #38BDF8 0%, #2563EB 55%, #1D4ED8 100%);
+  border: 1px solid rgba(186, 230, 253, 0.42);
+  box-shadow: 0 14px 32px rgba(37, 99, 235, 0.32); color: #FFFFFF;
+}
+.ts-v45-card-em {
+  padding: 16px; border-radius: 20px; position: relative; overflow: hidden;
+  background: linear-gradient(145deg, #065F46 0%, #0F766E 55%, #115E59 100%);
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  box-shadow: 0 14px 32px rgba(6, 95, 70, 0.34); color: #FFFFFF;
+}
+.ts-v45-lbl { font-size: 11.5px; font-weight: 700; opacity: 0.85; }
+.ts-v45-big {
+  font-size: clamp(22px, 5vw, 28px); font-weight: 900; letter-spacing: -0.02em;
+  margin: 4px 0 6px; line-height: 1.15;
+}
+.ts-v45-sub { font-size: 11.5px; opacity: 0.82; }
+.ts-v45-mid-grid {
+  display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 12px; margin-bottom: 12px;
+}
+@media (max-width: 900px) { .ts-v45-mid-grid { grid-template-columns: 1fr; } }
+.ts-v45-glass {
+  padding: 15px; border-radius: 20px;
+  background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.42);
+}
+.ts-v45-card-amb {
+  padding: 15px; border-radius: 20px;
+  background: linear-gradient(145deg, #F59E0B 0%, #EA580C 100%);
+  border: 1px solid rgba(254, 240, 138, 0.42);
+  box-shadow: 0 14px 32px rgba(234, 88, 12, 0.32); color: #FFFFFF;
+}
+.ts-v45-wait-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 9px;
+  padding: 8px 10px; border-radius: 12px; margin-top: 7px;
+  background: rgba(7, 12, 23, 0.72); border: 1px solid rgba(148, 163, 184, 0.14);
+}
+.ts-v45-wait-row strong { display: block; font-size: 12.5px; color: #FFFFFF; }
+.ts-v45-wait-row small { display: block; font-size: 11px; color: #94A3B8; }
+.ts-v45-bars {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  align-items: end; height: 110px; margin-top: 12px;
+}
+.ts-v45-bar-col {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end;
+}
+.ts-v45-bar {
+  width: 100%; border-radius: 7px 7px 3px 3px; min-height: 10px;
+  background: linear-gradient(180deg, #FB7185 0%, #F97316 100%);
+}
+.ts-v45-bar-col span { font-size: 9.5px; color: #94A3B8; }
+.ts-v45-pipe {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 8px;
+}
+@media (max-width: 760px) { .ts-v45-pipe { grid-template-columns: 1fr; } }
+.ts-v45-pipe-col {
+  padding: 10px; border-radius: 14px; background: rgba(7, 12, 23, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.ts-v45-pipe-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 12px; font-weight: 800; color: #FFFFFF;
+}
